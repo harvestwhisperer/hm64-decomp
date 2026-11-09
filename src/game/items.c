@@ -33,6 +33,7 @@ ToolUse toolUse;
 ItemContext itemInfo[10];
 
 // shared bss (load game screen)
+u32 totalTurnipsShipped;
 u32 totalStrawberriesShipped;
 u32 totalTomatoesShipped;
 u32 totalCabbageShipped;
@@ -40,6 +41,7 @@ u32 totalCornShipped;
 u32 totalEggplantsShipped;
 u32 totalPotatoesShipped;
 
+// consumable tool counters (seeds, feed)
 u8 tomatoSeedsQuantity;
 u8 cabbageSeedsQuantity;
 u8 grassSeedsQuantity;
@@ -50,13 +52,10 @@ u8 potatoSeedsQuantity;
 u8 pinkCatMintSeedsQuantity;
 u8 strawberrySeedsQuantity;
 u8 eggplantSeedsQuantity;
-
-u32 totalTurnipsShipped;
-
-// consumable tool counters (seeds, feed)
 u8 blueMistSeedsQuantity;
 u16 chickenFeedQuantity;
 u16 fodderQuantity;
+
 u8 wateringCanUses;
 
 u8 upgradedToolIndex;
@@ -65,9 +64,9 @@ u8 upgradedToolLevelIndex;
 // data
 // offsets for tool sweeping effects (sickle and watering can)
 u8 toolSweepOffsetsLeft[] = { 8, 0, 7, 6, 5, 4, 3, 2, 1, 0, 0, 0 };
-u8 toolSweepOffsetsRight[] = { 8, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0 }; 
+u8 toolSweepOffsetsRight[] = { 8, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0 };
 
-u16 itemSpriteAnimations[96][4] = {
+u16 itemSpriteAnimations[224][4] = {
     { 0xFFFF,  0xFFFF,  0xFFFF,  0xFFFF }, /* 0 */
     {      0,      61,      62,      62 }, /* WEED_HELD_ITEM */
     {      1,       1,       1,      66 }, /* ROCK_HELD_ITEM */
@@ -164,6 +163,7 @@ u16 itemSpriteAnimations[96][4] = {
     {      0,       0,       0,       0 }, /* 93 */
     {      0,       0,       0,       0 }, /* 94 */
     {      0,       0,       0,       0 }, /* 95 */
+    [221] = { 69, 69, 69, 69 }, /* 221 - needs to add PACK_ANIM_DATA(160, ANIM_TYPE_LOOP, 0), in holdableItems2AnimationScripts slot 69 */
 };
 
 // entity metadata struct
@@ -391,7 +391,7 @@ u16 itemEntityMetadata[224][5] = {
     { ENTITY_ASSET_STATIC_ITEM,   144,   144,   144,   144 }, /* BROKEN_MUSIC_BOX_HELD_ITEM */
     { ENTITY_ASSET_STATIC_ITEM,   149,   149,   149,   149 }, /* 219 */
     { ENTITY_ASSET_STATIC_ITEM,   147,   147,   147,   147 }, /* 220 */
-    { 0, 0, 0, 0, 0 }, /* 221 */
+    { ENTITY_ASSET_STATIC_ITEM,   252,   252,   252,   252 }, /* 221 (0xFC) */
     { 0, 0, 0, 0, 0 }, /* 222 */
     { 0, 0, 0, 0, 0 }, /* 223 */
 };
@@ -619,7 +619,7 @@ u16 itemPaletteOverrides[] = {
     0xFFFF, /* BROKEN_MUSIC_BOX_HELD_ITEM */
     0xFFFF, /* 219 */
     0xFFFF, /* 220 */
-        0, /* 221 */
+    0xFFFF, /* 221 - GOLDEN_EGG_HELD_ITEM */
         0, /* 222 */
         0, /* 223 */
 };
@@ -846,7 +846,7 @@ u8 heldItemDialogueItemIndices[] = {
      0, /* BROKEN_MUSIC_BOX_HELD_ITEM */
      0, /* 219 */
      0, /* 220 */
-     0, /* 221 */
+    36, /* 221 - GOLDEN_EGG_HELD_ITEM (0x24) */
      0, /* 222 */
      0, /* 223 */
 };
@@ -1073,7 +1073,7 @@ u16 itemTextIndices[] = {
        0, /* BROKEN_MUSIC_BOX_HELD_ITEM */
        0, /* 219 */
        0, /* 220 */
-       0, /* 221 */
+     362, /* 221 - GOLDEN_EGG_HELD_ITEM (assets/text/shop/text362.txt) */
        0, /* 222 */
        0, /* 223 */
 };
@@ -1300,7 +1300,7 @@ u16 itemShippingValues[] = {
        0, /* BROKEN_MUSIC_BOX_HELD_ITEM */
        0, /* 219 */
        0, /* 220 */
-       0, /* 221 */
+     100, /* 221 - GOLDEN_EGG_HELD_ITEM (0x0064) */
        0, /* 222 */
        0, /* 223 */
 };
@@ -1527,7 +1527,7 @@ u16 itemFlags[] = {
     0, /* BROKEN_MUSIC_BOX_HELD_ITEM */
     0, /* 219 */
     0, /* 220 */
-    0, /* 221 */
+    ITEM_HARVEST_GODDESS_OFFERABLE | ITEM_FREEZER_STORABLE | ITEM_INCUBATOR_PLACEABLE | ITEM_THROWABLE | ITEM_SHIPPABLE | ITEM_RUCKSACK_STORABLE | ITEM_EATABLE, /* 221 - GOLDEN_EGG_HELD_ITEM (0x822F) */
     0, /* 222 */
     0, /* 223 */
 };
@@ -1998,8 +1998,8 @@ static const u8 goldenWateringCanSprayPatternBack[];
 
 // forward declarations
 bool processStumpHit(u8 arg0, s16 x, s16 z);
-bool processBoulderHit(u8 arg0, s16 x, s16 z);          
-void handleBlueFeatherUse();         
+bool processBoulderHit(u8 arg0, s16 x, s16 z);
+void handleBlueFeatherUse();
 void useSickle();
 void useHoe();
 void useAx();
@@ -2033,7 +2033,7 @@ u8 allocateGroundItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
 #endif
 u8 allocateThrownItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, bool useAttachment);
 void setItemPosition(u8 index, f32 x, f32 y, f32 z);
-void loadHeldItemEntity(u8, u16);   
+void loadHeldItemEntity(u8, u16);
 bool handlePutDownHeldItem(u8 itemIndex);
 void processItemShipping(u8 index);
 void handleItemDroppedInWater(u8 arg0, u8 index);
@@ -2075,7 +2075,7 @@ void spawnToolEffectEntity(u8 itemOffset, u8 animationIndex, f32 x, f32 y, f32 z
     setEntityCoordinates(ENTITY_ITEM_BASE_INDEX + itemOffset, x, y, z);
     setEntityColor(ENTITY_ITEM_BASE_INDEX + itemOffset, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.r, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.g, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.b, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.a);
     setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemOffset, animationIndex);
-    
+
 }
 
 void spawnFishingRodEntity(u8 itemOffset, u8 animationIndex, f32 x, f32 y, f32 z) {
@@ -2088,7 +2088,7 @@ void spawnFishingRodEntity(u8 itemOffset, u8 animationIndex, f32 x, f32 y, f32 z
     setEntityCoordinates(ENTITY_ITEM_BASE_INDEX + itemOffset, x, y, z);
     setEntityColor(ENTITY_ITEM_BASE_INDEX + itemOffset, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.r, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.g, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.b, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.a);
     setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemOffset, animationIndex);
-    
+
 }
 
 void setItemEntityAnimation(u8 itemOffset, u8 animationIndex) {
@@ -2105,7 +2105,7 @@ bool processStumpHit(u8 groundObjectIndex, s16 x, s16 z) {
 
     s16 temp;
     s16 temp2;
-    
+
     switch (groundObjectIndex) {
 
         case STUMP:
@@ -2124,7 +2124,7 @@ bool processStumpHit(u8 groundObjectIndex, s16 x, s16 z) {
             temp = x - 1;
             temp2 = z - 1;
             break;
- 
+
     }
 
     if (toolUse.stumpHitPositionX != temp || toolUse.stumpHitPositionZ != temp2) {
@@ -2138,17 +2138,17 @@ bool processStumpHit(u8 groundObjectIndex, s16 x, s16 z) {
         case 0:
             toolUse.stumpHitCounter += 1;
             break;
-        
+
         case 1:
             toolUse.stumpHitCounter += 3;
             break;
-        
+
         case 2:
             toolUse.stumpHitCounter += 6;
             break;
-        
+
     }
-    
+
     // break stump after multiple hits
     if (toolUse.stumpHitCounter >= 6) {
         toolUse.stumpHitCounter = 0;
@@ -2156,16 +2156,16 @@ bool processStumpHit(u8 groundObjectIndex, s16 x, s16 z) {
     }
 
     return result;
-    
+
 }
 
 bool processBoulderHit(u8 groundObjectIndex, s16 x, s16 z) {
-    
+
     bool result = FALSE;
 
     s16 temp;
     s16 temp2;
-    
+
     switch (groundObjectIndex) {
 
         case BOULDER:
@@ -2184,7 +2184,7 @@ bool processBoulderHit(u8 groundObjectIndex, s16 x, s16 z) {
             temp = x - 1;
             temp2 = z - 1;
             break;
- 
+
     }
 
     if (toolUse.boulderHitPositionX != temp || toolUse.boulderHitPositionZ != temp2) {
@@ -2198,17 +2198,17 @@ bool processBoulderHit(u8 groundObjectIndex, s16 x, s16 z) {
         case 0:
             toolUse.boulderHitCounter += 1;
             break;
-        
+
         case 1:
             toolUse.boulderHitCounter += 3;
             break;
-        
+
         case 2:
             toolUse.boulderHitCounter += 6;
             break;
-        
+
     }
-    
+
     // break boulder after multiple hits
     if (toolUse.boulderHitCounter >= 6) {
         toolUse.boulderHitCounter = 0;
@@ -2216,27 +2216,27 @@ bool processBoulderHit(u8 groundObjectIndex, s16 x, s16 z) {
     }
 
     return result;
-    
+
 }
 
 inline u8 handleMusicBoxDigging(s16 x, s16 z) {
-    
+
     if (gBaseMapIndex == FARM) {
-         
-        setDailyEventBit(POWER_NUT_ELIGIBLE_TOOL_USE); 
-        
+
+        setDailyEventBit(POWER_NUT_ELIGIBLE_TOOL_USE);
+
         if (x == 12 && z == 2) {
             toolUse.musicBoxTileDigCounter++;
         } else {
-            toolUse.musicBoxTileDigCounter = 0;    
+            toolUse.musicBoxTileDigCounter = 0;
         }
-        
+
     } else {
         toolUse.musicBoxTileDigCounter = 0;
     }
-    
+
     return toolUse.musicBoxTileDigCounter;
-    
+
 }
 
 void handleToolUse(void) {
@@ -2313,13 +2313,13 @@ void handleToolUse(void) {
         case 23:
             useUnknownTool();
             break;
-        case FISHING_POLE:
+        case FISHING_ROD:
             useFishingPole();
             break;
         case MIRACLE_POTION:
             useMiraclePotion();
             break;
-        case COW_MEDICINE:
+        case ANIMAL_MEDICINE:
             useCowMedicine();
             break;
         case GRASS_SEEDS:
@@ -2341,7 +2341,7 @@ void processToolUseState(void) {
 
     if (toolUse.toolUseState) {
 
-        switch (toolUse.toolUseState) {        
+        switch (toolUse.toolUseState) {
             case 2:
                 handleToolUse();
             case 3:
@@ -2359,14 +2359,14 @@ void processToolUseState(void) {
 // alternate for reference
 // void processToolUseState(void) {
 
-//     int temp = toolUse.toolUseState; 
+//     int temp = toolUse.toolUseState;
 
 //     if (temp) {
 //         if (temp != 3) {
 //             if (temp < 4) {
 //                 if (temp == 2) {
 //                     handleToolUse();
-//                 }       
+//                 }
 //             }
 //         }
 //     }
@@ -2376,7 +2376,7 @@ void processToolUseState(void) {
 void useSickle(void) {
 
     Vec3f vec;
-    
+
     f32 tempF;
     u8 temp1, temp2;
     u8 temp3, temp4;
@@ -2391,7 +2391,7 @@ void useSickle(void) {
     u8 arr4[3];
     u8 arr5[12];
     u8 arr6[8];
-    
+
     u32 padding[2];
 
     memcpy(arr1, silverToolSwingPatternCardinalFront, 3);
@@ -2409,29 +2409,29 @@ void useSickle(void) {
             temp1 = 1;
             temp2 = 8;
             break;
-        
+
         case 1:
-            
+
             temp1 = 1;
-            
+
             if (direction & 1) {
-                
+
                 if (entities[ENTITY_PLAYER].direction < 5) {
                     temp2 = arr3[toolUse.stepIndex];
                 } else {
-                    temp2 = arr4[toolUse.stepIndex]; 
+                    temp2 = arr4[toolUse.stepIndex];
                 }
-                
+
             } else if (entities[ENTITY_PLAYER].direction < 5) {
                 temp2 = arr1[toolUse.stepIndex];
             } else {
                 temp2 = arr2[toolUse.stepIndex];
             }
-            
+
             break;
-        
+
         case 2:
-            
+
             temp1 = 0;
 
             if ((u8)direction < 5) {
@@ -2439,24 +2439,24 @@ void useSickle(void) {
             } else {
                 temp2 = arr6[toolUse.stepIndex];
             }
-            
+
             break;
-        
+
     }
 
     tempF = (f32)temp1;
-            
+
     vec = getOffsetTileCoordinates(tempF, temp2);
     currentGroundObjectIndex = getGroundObjectIndexFromPlayerPosition(tempF, temp2);
-    
+
     if ((getGroundObjectToolInteractionFlags(currentGroundObjectIndex) & GROUND_OBJECT_CUTTABLE) && vec.y != 65535.0f && (gBaseMapIndex == GREENHOUSE || gSeason != WINTER)) {
 
         if (currentGroundObjectIndex == GRASS_RIPE) {
-            
+
             groundObjectIndex = GRASS_CUT;
             fodderQuantity += adjustValue(fodderQuantity, 1, MAX_FODDER);
             temp4 = 62;
-            
+
         } else {
 
             switch (getGroundObjectMapAdditionIndex(currentGroundObjectIndex)) {
@@ -2470,15 +2470,15 @@ void useSickle(void) {
                 default:
                     groundObjectIndex = BASE_TILE;
                     break;
-                
-            }         
+
+            }
 
             temp4 = 1;
-            
+
         }
 
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
-           
+
         temp3 = allocateGroundItemSlot(1, ITEM_STATE_THROW_LANDED, temp4, 0, 8);
 
         vec = getGroundObjectWorldPosition(0, (u8)vec.x, (u8)vec.z);
@@ -2499,42 +2499,42 @@ void useSickle(void) {
             case 2:
                 playSfx(GOLDEN_SICKLE_SFX );
                 break;
-            
+
         }
-        
+
     }
 
     toolUse.stepIndex++;
-    
+
     switch (gPlayer.currentToolLevel) {
-            
+
         case 0:
             toolUse.toolUseState = 0;
             break;
-        
+
         case 1:
 
             if (toolUse.stepIndex == 3) {
                 toolUse.toolUseState = 0;
             }
-    
+
             break;
-        
+
         case 2:
 
             if (toolUse.stepIndex == 9) {
                 toolUse.toolUseState = 0;
             }
-            
+
             break;
-            
+
     }
 
     handleHitFarmAnimalWithTool();
     handleHitChickenWithTool();
     handleHitDogWithTool();
     handleHitHorseWithTool();
-    
+
 }
 
 void useHoe(void) {
@@ -2543,7 +2543,7 @@ void useHoe(void) {
     f32 tempF;
     u8 temp;
     s32 tempX, tempZ;
-    
+
     u8 direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
 
     switch (gPlayer.currentToolLevel) {
@@ -2557,7 +2557,7 @@ void useHoe(void) {
         case 2:
             temp = toolUse.stepIndex + 1;
             break;
-        
+
     }
 
     tempF = temp;
@@ -2565,13 +2565,13 @@ void useHoe(void) {
     vec = getOffsetTileCoordinates(tempF, 8);
 
     if (vec.y != 65535.0f) {
-        
+
         if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(tempF, 8)) & GROUND_OBJECT_TILLABLE) && (gBaseMapIndex == GREENHOUSE || gBaseMapIndex == MINE || gBaseMapIndex == MINE_2 || gSeason != WINTER)) {
 
             addGroundObjectToMap(gBaseMapIndex, TILLED, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
-            
+
             vec = getGroundObjectWorldPosition(0, (u8)vec.x, (u8)vec.z);
-            
+
             spawnToolEffectEntity(toolUse.stepIndex, 0, vec.x, vec.y, vec.z);
 
             if (toolUse.stepIndex == 0) {
@@ -2581,11 +2581,11 @@ void useHoe(void) {
 
                 handleMusicBoxDigging(tempX, tempZ);
                 playSfx(HOE_SFX);
-                
+
             } else {
                 playSfx(HOE_SFX);
             }
-            
+
         } else {
             toolUse.toolUseState = 0;
             playSfx(27);
@@ -2594,11 +2594,11 @@ void useHoe(void) {
         toolUse.stepIndex++;
 
         switch (gPlayer.currentToolLevel) {
-            
+
             case 0:
                 toolUse.toolUseState = 0;
                 break;
-            
+
             case 1:
 
                 if (!checkDailyEventBit(74)) {
@@ -2608,21 +2608,21 @@ void useHoe(void) {
                         if (toolUse.stepIndex == 2) {
                             toolUse.toolUseState = 0;
                         }
-                        
+
                     } else {
                         if (toolUse.stepIndex == 3) {
                             toolUse.toolUseState = 0;
                         }
                     }
-                    
+
                 } else {
                     toolUse.toolUseState = 0;
                 }
 
                 break;
-            
+
             case 2:
-                
+
                 if (!checkDailyEventBit(74)) {
 
                     if (direction & 1) {
@@ -2630,19 +2630,19 @@ void useHoe(void) {
                         if (toolUse.stepIndex == 4) {
                             toolUse.toolUseState = 0;
                         }
-                        
+
                     } else {
                         if (toolUse.stepIndex == 6) {
                             toolUse.toolUseState = 0;
                         }
                     }
-                    
+
                 } else {
                     toolUse.toolUseState = 0;
                 }
 
                 break;
-            
+
         }
 
     } else {
@@ -2654,11 +2654,11 @@ void useHoe(void) {
     handleHitChickenWithTool();
     handleHitDogWithTool();
     handleHitHorseWithTool();
-    
+
 }
 
 void useAx(void) {
-    
+
     Vec3f vec;
     Vec3f vec2;
     u8 groundObjectIndex;
@@ -2696,9 +2696,9 @@ void useAx(void) {
 
                         vec2.x = -16.0f;
                         vec2.z = 16.0f;
-                        
+
                         break;
-                    
+
                     case 0xCA:
                         addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
                         addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX + 1, (u8)vec.z - groundObjectsGridZ);
@@ -2709,18 +2709,18 @@ void useAx(void) {
                         vec2.z = -16.0f;
 
 break;
-                    
+
                     case 0xCB:
                         addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
                         addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX - 1, (u8)vec.z - groundObjectsGridZ);
                         addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ - 1);
                         addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX - 1, (u8)vec.z - groundObjectsGridZ - 1);
-    
+
                         vec2.x = -16.0f;
                         vec2.z = -16.0f;
-    
+
                         break;
-                    
+
                 }
 
                 groundObjectIndex = allocateGroundItemSlot(1, ITEM_STATE_THROW_LANDED, 61, 0, 8);
@@ -2728,12 +2728,12 @@ break;
                 vec = getGroundObjectWorldPosition(MAIN_MAP_INDEX, (u8)vec.x, (u8)vec.z);
                 vec.x += vec2.x;
                 vec.z += vec2.z;
-                
+
                 setItemPosition(groundObjectIndex, vec.x, vec.y, vec.z);
                 gLumber += adjustValue(gLumber, 6, MAX_LUMBER);
-                
+
             }
-            
+
         } else {
             toolUse.toolUseState = 0;
         }
@@ -2751,29 +2751,29 @@ break;
                 case 2:
                     playSfx(GOLDEN_AX_SFX);
                     break;
-                
+
             }
-            
+
         }
 
         toolUse.stepIndex++;
 
         switch (gPlayer.currentToolLevel) {
-        
+
             case 0:
                 toolUse.toolUseState = 0;
                 break;
-            
+
             case 1:
                 toolUse.toolUseState = 0;
                 break;
-            
+
             case 2:
                 toolUse.toolUseState = 0;
                 break;
 
         }
-        
+
     } else {
         toolUse.toolUseState = 0;
     }
@@ -2782,7 +2782,7 @@ break;
     handleHitChickenWithTool();
     handleHitDogWithTool();
     handleHitHorseWithTool();
-    
+
 }
 
 void useHammer(void) {
@@ -2794,11 +2794,11 @@ void useHammer(void) {
     u8 groundObjectIndex;
 
     vec = getOffsetTileCoordinates(1.0f, 8);
-    
+
     if (vec.y != 65535.0f) {
-        
+
         groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, 8);
-    
+
         if (getGroundObjectToolInteractionFlags(groundObjectIndex) & GROUND_OBJECT_HAMMERABLE) {
 
             vec2.y = 0.0f;
@@ -2808,18 +2808,18 @@ void useHammer(void) {
                 case SMALL_ROCK:
 
                     addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
-                    
+
                     vec2.x = 0.0f;
                     vec2.z = 0.0f;
-                    
+
                     toolUse.boulderHitCounter = 0;
-                    
+
                         groundObjectIndex = allocateGroundItemSlot(1, 12, 2, 0, 8);
-                    
+
                     vec = getGroundObjectWorldPosition(MAIN_MAP_INDEX, (u8)vec.x, (u8)vec.z);
                     vec.x += vec2.x;
                     vec.z += vec2.z;
-                
+
                     setItemPosition(groundObjectIndex, vec.x, vec.y, vec.z);
                     break;
 
@@ -2828,9 +2828,9 @@ void useHammer(void) {
                 case BROKEN_LOG:
                     addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
                     break;
-                
+
                 case BOULDER ... 0xC7:
-                    
+
                     if (processBoulderHit(groundObjectIndex, (s16)vec.x / 32, (s16)vec.z / 32)) {
 
                         switch (groundObjectIndex) {
@@ -2845,7 +2845,7 @@ void useHammer(void) {
                                 vec2.z = 16.0f;
 
                                 temp = 60;
-                                
+
                                 break;
 
                             case 0xC5:
@@ -2858,7 +2858,7 @@ void useHammer(void) {
                                 vec2.z = 16.0f;
 
                                 temp = 60;
-                                
+
                                 break;
 
                             case 0xC6:
@@ -2871,9 +2871,9 @@ void useHammer(void) {
                                 vec2.z = -16.0f;
 
                                 temp = 60;
-                                
+
                                 break;
-                        
+
                             case 0xC7:
                                 addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
                                 addGroundObjectToMap(gBaseMapIndex, BASE_TILE, (u8)vec.x - groundObjectsGridX - 1, (u8)vec.z - groundObjectsGridZ);
@@ -2884,7 +2884,7 @@ void useHammer(void) {
                                 vec2.z = -16.0f;
 
                                 temp = 60;
-                                
+
                                 break;
 
                         }
@@ -2893,16 +2893,16 @@ void useHammer(void) {
                         vec = getGroundObjectWorldPosition(MAIN_MAP_INDEX, (u8)vec.x, (u8)vec.z);
                         vec.x += vec2.x;
                         vec.z += vec2.z;
-                    
+
                         setItemPosition(groundObjectIndex, vec.x, vec.y, vec.z);
                         break;
-                    
+
                     }
-                    
+
                     break;
-                
+
             }
-            
+
         } else {
             toolUse.toolUseState = 0;
         }
@@ -2920,49 +2920,49 @@ void useHammer(void) {
                 case 2:
                     playSfx(GOLDEN_HAMMER_SFX);
                     break;
-                
+
             }
-            
+
         }
 
         toolUse.stepIndex++;
 
         switch (gPlayer.currentToolLevel) {
-        
+
             case 0:
                 toolUse.toolUseState = 0;
                 break;
-            
+
             case 1:
                 toolUse.toolUseState = 0;
                 break;
-            
+
             case 2:
                 toolUse.toolUseState = 0;
                 break;
 
         }
-    
+
     } else {
         toolUse.toolUseState = 0;
     }
- 
+
     if (gBaseMapIndex == MOUNTAIN_1 && (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0, 32.0f) == 0x11) && (gPlayer.currentToolLevel == 2)) {
         deactivateMapObject(MAIN_MAP_INDEX, 3);
         setDailyEventBit(POWER_NUT_ELIGIBLE_TOOL_USE);
     }
-    
+
     handleHitFarmAnimalWithTool();
     handleHitChickenWithTool();
     handleHitDogWithTool();
     handleHitHorseWithTool();
-    
+
 }
 
 void useWateringCan(void) {
-    
+
     Vec3f vec;
-    
+
     f32 tempF;
     u8 temp1, temp2;
     s32 tempX, tempZ;
@@ -2975,7 +2975,7 @@ void useWateringCan(void) {
     u8 arr4[3];
     u8 arr5[12];
     u8 arr6[8];
-    
+
     u32 padding[2];
 
     memcpy(arr1, silverToolSwingPatternCardinalFront, 3);
@@ -2984,7 +2984,7 @@ void useWateringCan(void) {
     memcpy(arr4, silverToolSwingPatternDiagonalBack, 3);
     memcpy(arr5, goldenWateringCanSprayPatternFront, 9);
     memcpy(arr6, goldenWateringCanSprayPatternBack, 9);
-    
+
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
 
     switch (gPlayer.currentToolLevel) {
@@ -2993,17 +2993,17 @@ void useWateringCan(void) {
             temp1 = 1;
             temp2 = 8;
             break;
-        
+
         case 1:
-            
+
             temp1 = 1;
-            
+
             if (direction & 1) {
-                
+
                 if (entities[ENTITY_PLAYER].direction < 5) {
                     temp2 = arr3[toolUse.stepIndex];
                 } else {
-                    temp2 = arr4[toolUse.stepIndex]; 
+                    temp2 = arr4[toolUse.stepIndex];
                 }
 
             } else if (entities[ENTITY_PLAYER].direction < 5) {
@@ -3011,11 +3011,11 @@ void useWateringCan(void) {
             } else {
                 temp2 = arr2[toolUse.stepIndex];
             }
-            
+
             break;
-        
+
         case 2:
-            
+
             temp1 = 2;
 
             if ((u8)direction < 5) {
@@ -3023,26 +3023,26 @@ void useWateringCan(void) {
             } else {
                 temp2 = arr6[toolUse.stepIndex];
             }
-            
+
             break;
-        
+
     }
 
     tempF = (f32)temp1;
-            
+
     vec = getOffsetTileCoordinates(tempF, temp2);
     currentGroundObjectIndex = getGroundObjectIndexFromPlayerPosition(tempF, temp2);
-    
+
     if (wateringCanUses != 0) {
 
         if ((getGroundObjectToolInteractionFlags(currentGroundObjectIndex) & GROUND_OBJECT_WATERABLE) && vec.y != 65535.0f) {
 
             if (currentGroundObjectIndex == TILLED) {
-                temp2 = TILLED_WATERED;            
+                temp2 = TILLED_WATERED;
             } else {
                 temp2 = currentGroundObjectIndex + 1;
             }
-            
+
             addGroundObjectToMap(gBaseMapIndex, temp2, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
 
             vec = getGroundObjectWorldPosition(0, (u8)vec.x, (u8)vec.z);
@@ -3051,18 +3051,18 @@ void useWateringCan(void) {
             if (gBaseMapIndex == POND) {
                 blueMistFlowerPlot = temp2;
             }
-            
+
         } else {
 
             vec = getGroundObjectWorldPosition(0, (u8)vec.x, (u8)vec.z);
             vec.y = entities[ENTITY_PLAYER].coordinates.y;
 
             spawnToolEffectEntity(toolUse.stepIndex, 1, vec.x, vec.y, vec.z);
-            
-        } 
+
+        }
 
         wateringCanUses--;
-        
+
         if (toolUse.stepIndex == 0) {
 
             switch (gPlayer.currentToolLevel) {
@@ -3076,37 +3076,37 @@ void useWateringCan(void) {
                 case 2:
                     playSfx(GOLDEN_WATERING_CAN_SFX);
                     break;
-                
+
             }
-            
+
         }
-        
+
     }
 
     toolUse.stepIndex++;
 
     switch (gPlayer.currentToolLevel) {
-            
+
         case 0:
             toolUse.toolUseState = 0;
             break;
-        
+
         case 1:
 
             if (toolUse.stepIndex == 3) {
                 toolUse.toolUseState = 0;
             }
-    
+
             break;
-        
+
         case 2:
 
             if (toolUse.stepIndex == 9) {
                 toolUse.toolUseState = 0;
             }
-            
+
             break;
-            
+
     }
 
 }
@@ -3141,15 +3141,15 @@ void useTurnipSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     } else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
         if (gSeason == SPRING || gBaseMapIndex == GREENHOUSE) {
@@ -3157,17 +3157,17 @@ void useTurnipSeeds(void) {
         } else {
             groundObjectIndex = INVALID_GROUND_OBJECT;
         }
-        
+
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
-        
+
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3183,7 +3183,7 @@ void usePotatoSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     } else {
@@ -3191,7 +3191,7 @@ void usePotatoSeeds(void) {
     }
 
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
         if (gSeason == SPRING || gBaseMapIndex == GREENHOUSE) {
@@ -3199,17 +3199,17 @@ void usePotatoSeeds(void) {
         } else {
           groundObjectIndex = INVALID_GROUND_OBJECT;
         }
-        
+
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
-        
+
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3217,7 +3217,7 @@ void usePotatoSeeds(void) {
 }
 
 void useCabbageSeeds(void) {
- 
+
     u8 direction;
     u8 temp;
     u8 groundObjectIndex;
@@ -3225,33 +3225,33 @@ void useCabbageSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     } else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
-        
+
         if (gSeason == SPRING || gBaseMapIndex == GREENHOUSE) {
           groundObjectIndex = applyRainToSownCrop(CABBAGE_PLANTED_STAGE_1);
         } else {
           groundObjectIndex = INVALID_GROUND_OBJECT;
         }
-        
+
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
 
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3267,15 +3267,15 @@ void useTomatoSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     } else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
         if (gSeason == SUMMER || gBaseMapIndex == GREENHOUSE) {
@@ -3283,17 +3283,17 @@ void useTomatoSeeds(void) {
         } else {
           groundObjectIndex = INVALID_GROUND_OBJECT;
         }
-        
+
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
 
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3309,15 +3309,15 @@ void useCornSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     } else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
         if (gSeason == SUMMER || gBaseMapIndex == GREENHOUSE) {
@@ -3325,16 +3325,16 @@ void useCornSeeds(void) {
         } else {
             groundObjectIndex = INVALID_GROUND_OBJECT;
         }
-        
+
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3350,7 +3350,7 @@ void useEggplantSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     }
@@ -3359,7 +3359,7 @@ void useEggplantSeeds(void) {
     }
 
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
         if (gSeason == AUTUMN || gBaseMapIndex == GREENHOUSE) {
@@ -3367,17 +3367,17 @@ void useEggplantSeeds(void) {
         } else {
             groundObjectIndex = INVALID_GROUND_OBJECT;
         }
-        
+
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
 
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3385,7 +3385,7 @@ void useEggplantSeeds(void) {
 }
 
 void useStrawberrySeeds(void) {
-    
+
     u8 direction;
     u8 temp;
     u8 groundObjectIndex;
@@ -3393,7 +3393,7 @@ void useStrawberrySeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     }
@@ -3419,7 +3419,7 @@ void useStrawberrySeeds(void) {
     }
 
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3435,18 +3435,18 @@ void useMoonDropSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     }
     else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
-        
+
         if ((gSeason == SPRING || gSeason == SUMMER) || gBaseMapIndex == GREENHOUSE) {
             groundObjectIndex = applyRainToSownCrop(MOONDROP_PLANTED_STAGE_1);
         } else {
@@ -3456,13 +3456,13 @@ void useMoonDropSeeds(void) {
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
 
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3478,15 +3478,15 @@ void usePinkCatMintSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     } else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
         if ((gSeason >= SPRING && gSeason < AUTUMN) || gBaseMapIndex == GREENHOUSE) {
@@ -3497,13 +3497,13 @@ void usePinkCatMintSeeds(void) {
 
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3518,25 +3518,25 @@ void useBlueMistSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     } else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
         addGroundObjectToMap(gBaseMapIndex, 0xB2, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3544,17 +3544,17 @@ void useBlueMistSeeds(void) {
 }
 
 void useChickenFeed(void) {
-    
+
     u8 levelInteractionIndex;
-    
+
     levelInteractionIndex = checkChickenFeedInteraction(gBaseMapIndex);
-  
+
     if (levelInteractionIndex != 0xFF) {
         setChickenFeedSprite(levelInteractionIndex - 0x13);
         gChickens[levelInteractionIndex - 0x13].flags |= CHICKEN_FED;
     }
-    
-    toolUse.toolUseState = 0;  
+
+    toolUse.toolUseState = 0;
 
 }
 
@@ -3600,30 +3600,30 @@ void useGrassSeeds(void) {
     Vec3f vec;
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-    
+
     if (direction < DIRECTION_NE) {
         temp = toolSweepOffsetsLeft[toolUse.stepIndex];
     }
     else {
         temp = toolSweepOffsetsRight[toolUse.stepIndex];
     }
-    
+
     vec = getOffsetTileCoordinates(0.0f, temp);
- 
+
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
         if (gBaseMapIndex == FARM) {
-            addGroundObjectToMap(FARM, 0x85, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);    
+            addGroundObjectToMap(FARM, 0x85, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
         }
 
     }
-    
+
     if (toolUse.stepIndex == 0) {
         playSfx(SEEDS_SFX);
     }
-    
+
     toolUse.stepIndex++;
-    
+
     if (toolUse.stepIndex == 9) {
         toolUse.toolUseState = 0;
     }
@@ -3663,21 +3663,21 @@ static const u8 goldenWateringCanSprayPatternFront[12] = { 3, 4, 5, 2, 8, 6, 1, 
 static const u8 goldenWateringCanSprayPatternBack[12] = { 5, 4, 3, 6, 8, 2, 7, 0, 1, 0, 0, 0 };
 
 void handleBlueFeatherUse(void) {
-     
+
     clearDailyEventBit(SUCCESSFULLY_USED_CONSUMABLE_TOOL);
-    
+
     if (npcTalkingTo == 0xFF) goto func_end;
 
     getBlueFeatherResponse(npcTalkingTo, 0);
-    
+
     npcs[npcTalkingTo].animationMode = npcs[npcTalkingTo].defaultAnimationMode;
-    
+
     setSpecialDialogueBit(USED_BLUE_FEATHER_DIALOGUE);
-    
+
     switch (npcTalkingTo) {
         case MARIA:
             if (npcAffection[MARIA] >= 220) {
-                gWife = MARIA;   
+                gWife = MARIA;
                 setDailyEventBit(SUCCESSFULLY_USED_CONSUMABLE_TOOL);
                 setLifeEventBit(ENGAGED);
                 setDefaultBabyName(MARIA);
@@ -3725,7 +3725,7 @@ void handleBlueFeatherUse(void) {
         gPlayer.currentTool = 0;
 
     }
-    
+
 func_end:
         toolUse.toolUseState = 0;
 
@@ -3779,11 +3779,11 @@ void clearAllItemContextSlots(void) {
 void loadActiveItemEntities(void) {
 
     u8 i;
-    
+
     for (i = 0; i < 10; i++) {
         if (itemInfo[i].flags & ITEM_CONTEXT_ACTIVE) {
             loadHeldItemEntity(i, itemInfo[i].heldItemIndex);
-        }    
+        }
     }
 
 }
@@ -3796,15 +3796,15 @@ inline u8 initializeHeldItem(u8 index, u8 stateIndex, u32 heldItemIndex, u16 has
     item->heldItemIndex = heldItemIndex;
     item->itemAnimationFrameCounter = 0;
     item->flags = hasDirectionFrame | (useAttachment | 1);
-    
+
     gItemBeingHeld = getHeldItemDialogueItemIndex(heldItemIndex);
-    
+
     return index;
 
 }
 
 u8 allocateThrownItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, bool useAttachment) {
-    
+
     u8 found = FALSE;
 
     while (index < 10 && !found) {
@@ -3831,9 +3831,9 @@ u8 allocateThrownItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
 u8 allocateGroundItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, bool useAttachment) {
     ItemContext *item = &itemInfo[index];
 
-    
+
     u8 found = FALSE;
-    
+
     while (index < 10 && !found) {
 
         if (!(item->flags & ITEM_CONTEXT_ACTIVE)) {
@@ -3846,7 +3846,7 @@ u8 allocateGroundItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
     }
 
     if (found) {
-        
+
         item->stateIndex = stateIndex;
         item->heldItemIndex = heldItemIndex;
         item->flags = hasDirectionFrame | (useAttachment | 1);
@@ -3855,7 +3855,7 @@ u8 allocateGroundItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
     } else {
         index = 0xff;
     }
-    
+
     return index;
 
 }
@@ -3879,7 +3879,7 @@ void setItemState(u8 index, u8 stateIndex) {
     if (itemInfo[index].flags & ITEM_CONTEXT_ACTIVE) {
         itemInfo[index].stateIndex = stateIndex;
     }
-    
+
 }
 
 void setItemPosition(u8 index, f32 x, f32 y, f32 z) {
@@ -3901,7 +3901,7 @@ void setItemAttachmentOffset(u8 index, f32 x, f32 y, f32 z) {
     item->attachmentOffset.y = y;
     item->attachmentOffset.z = z;
     item->flags |= ITEM_CONTEXT_USE_ATTACHMENT;
-     
+
 }
 
 void loadHeldItemEntity(u8 itemIndex, u16 heldItemIndex) {
@@ -3951,7 +3951,7 @@ u16 getItemFlags(u16 index) {
 u16 getItemAnimationIndex(u16 index) {
 
   u16 result;
-  
+
   result = itemEntityMetadata[index][gSeason];
 
   if (185 < index && index < 194) {
@@ -3981,11 +3981,11 @@ u8 getItemFatigueReductionValue(u16 index) {
 bool handlePickUpGroundItem(void) {
 
     u32 padding[4];
-    
+
     u8 groundObjectIndex;
     u8 heldItemIndex;
     bool result = FALSE;
-    
+
     if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
         if (gPlayer.heldItem == 0) {
@@ -3999,7 +3999,7 @@ bool handlePickUpGroundItem(void) {
             if (groundObjectIndex && (groundObjectIndex != 0xFF && heldItemIndex)) {
 
                 gPlayer.heldItem = heldItemIndex;
-                
+
                 switch (groundObjectIndex) {
 
                     // replace with stalks
@@ -4012,9 +4012,9 @@ bool handlePickUpGroundItem(void) {
                     case EGGPLANT_RIPE ... EGGPLANT_RIPE_WATERED:
                         addGroundObjectToMapFromPlayerPosition(0x2A, 1.0f, 8);
                         break;
-                    
+
                     default:
-                        
+
                         switch (getGroundObjectMapAdditionIndex(groundObjectIndex)) {
 
                             case 4:
@@ -4026,23 +4026,23 @@ bool handlePickUpGroundItem(void) {
                             default:
                                 addGroundObjectToMapFromPlayerPosition(BASE_TILE, 1.0f, 8);
                                 break;
-                            
-                        }         
+
+                        }
 
                         break;
 
                 }
-                
+
                 result = TRUE;
 
             }
-            
+
         }
-        
+
     }
 
     return result;
-    
+
 }
 
 // handle putting objects down
@@ -4058,18 +4058,18 @@ bool handlePutDownHeldItem(u8 itemIndex) {
     u8 direction;
     u8 i;
     u8 levelInteractionIndex;
-    
+
     bool result = FALSE;
 
     heldItemIndex = itemInfo[itemIndex].heldItemIndex;
-    
-    switch (itemInfo[itemIndex].heldItemIndex) {        
-        
-        case ROCK_HELD_ITEM:              
+
+    switch (itemInfo[itemIndex].heldItemIndex) {
+
+        case ROCK_HELD_ITEM:
             addGroundObjectToMapFromPlayerPosition(4, 1.0f, 8);
             setGroundObjects(mapControllers[MAIN_MAP_INDEX].mainMapIndex);
             break;
-        
+
         case LOG_HELD_ITEM:
             if ((getLevelInteractionIndexFromEntityPosition(0, 0, 32.0f) == 0x11) && (gBaseMapIndex == FARM)) {
                 gLumber += adjustValue(gLumber, 1, MAX_LUMBER);
@@ -4080,22 +4080,22 @@ bool handlePutDownHeldItem(u8 itemIndex) {
             break;
 
         // chicken and chick (multiple sprites per direction)
-        case CHICKEN_HELD_ITEM:                                     
-        case 0x61:                                     
-        case 0x62:                                     
-        case 0x63:                                     
-        case 0x64:                                     
-        case 0x65:                                     
-        case 0x66:                                     
-        case 0x67:                                     
-        case 0x68:                                     
-        case 0x69:                                     
-        case 0x6A:                                     
-        case 0x6B:                                     
-        case 0x6C:                                     
-        case 0x6D:                                     
-        case 0x6E:                                     
-        case 0x6F:                                     
+        case CHICKEN_HELD_ITEM:
+        case 0x61:
+        case 0x62:
+        case 0x63:
+        case 0x64:
+        case 0x65:
+        case 0x66:
+        case 0x67:
+        case 0x68:
+        case 0x69:
+        case 0x6A:
+        case 0x6B:
+        case 0x6C:
+        case 0x6D:
+        case 0x6E:
+        case 0x6F:
 
             vec2 = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
 
@@ -4107,17 +4107,17 @@ bool handlePutDownHeldItem(u8 itemIndex) {
             gChickens[gPlayer.heldAnimalIndex].flags &= ~8;
 
             initializeChickenEntity(gPlayer.heldAnimalIndex);
-            
+
             break;
 
-        case DOG_HELD_ITEM:                                     
-        case 0x59:                                     
-        case 0x5A:                                     
-        case 0x5B:                                     
-        case 0x5C:                                     
-        case 0x5D:                                     
-        case 0x5E:                                     
-        case 0x5F:                              
+        case DOG_HELD_ITEM:
+        case 0x59:
+        case 0x5A:
+        case 0x5B:
+        case 0x5C:
+        case 0x5D:
+        case 0x5E:
+        case 0x5F:
 
             vec3 = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
 
@@ -4129,133 +4129,133 @@ bool handlePutDownHeldItem(u8 itemIndex) {
             dogInfo.flags &= ~8;
 
             initializeDogEntity();
-            
+
             break;
 
-        case DOG_2_HELD_ITEM:                                     
-        case 0xAC:                                     
-        case 0xAD:                                     
-        case 0xAE:                                     
-        case 0xAF:                                     
-        case 0xB0:                                     
-        case 0xB1:                                     
-        case 0xB2:     
+        case DOG_2_HELD_ITEM:
+        case 0xAC:
+        case 0xAD:
+        case 0xAE:
+        case 0xAF:
+        case 0xB0:
+        case 0xB1:
+        case 0xB2:
             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             initializeMiscAnimalEntity(spawnMiscAnimal(0, direction, vec.x, vec.y, vec.z), 0);
 
             break;
-        
-        case PUPPY_1_HELD_ITEM:                                     
-        case 0x7C:                                     
-        case 0x7D:                                     
-        case 0x7E:                                     
-        case 0x7F:                                     
-        case 0x80:                                     
-        case 0x81:                                     
-        case 0x82: 
+
+        case PUPPY_1_HELD_ITEM:
+        case 0x7C:
+        case 0x7D:
+        case 0x7E:
+        case 0x7F:
+        case 0x80:
+        case 0x81:
+        case 0x82:
             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             initializeMiscAnimalEntity(spawnMiscAnimal(1, direction, vec.x, vec.y, vec.z), 0);
 
             break;
 
-        case CAT_HELD_ITEM:                                     
-        case 0x84:                                     
-        case 0x85:                                     
-        case 0x86:                                     
-        case 0x87:                                     
-        case 0x88:                                     
-        case 0x89:                                     
-        case 0x8A:        
+        case CAT_HELD_ITEM:
+        case 0x84:
+        case 0x85:
+        case 0x86:
+        case 0x87:
+        case 0x88:
+        case 0x89:
+        case 0x8A:
             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             initializeMiscAnimalEntity(spawnMiscAnimal(2, direction, vec.x, vec.y, vec.z), 0);
 
             break;
 
-        case FOX_HELD_ITEM:                                     
-        case 0x8C:                                     
-        case 0x8D:                                     
-        case 0x8E:                                     
-        case 0x8F:                                     
-        case 0x90:                                     
-        case 0x91:                                     
-        case 0x92:   
+        case FOX_HELD_ITEM:
+        case 0x8C:
+        case 0x8D:
+        case 0x8E:
+        case 0x8F:
+        case 0x90:
+        case 0x91:
+        case 0x92:
             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             initializeMiscAnimalEntity(spawnMiscAnimal(7, direction, vec.x, vec.y, vec.z), 0);
 
-            break;       
-                
-        case SQUIRREL_HELD_ITEM:                                     
-        case 0x94:                                     
-        case 0x95:                                     
-        case 0x96:                                     
-        case 0x97:                                     
-        case 0x98:                                     
-        case 0x99:                                     
-        case 0x9A:  
+            break;
+
+        case SQUIRREL_HELD_ITEM:
+        case 0x94:
+        case 0x95:
+        case 0x96:
+        case 0x97:
+        case 0x98:
+        case 0x99:
+        case 0x9A:
             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             initializeMiscAnimalEntity(spawnMiscAnimal(9, direction, vec.x, vec.y, vec.z), 0);
 
-            break;     
+            break;
 
-        case RABBIT_HELD_ITEM:                                     
-        case 0x9C:                                     
-        case 0x9D:                                     
-        case 0x9E:                                     
-        case 0x9F:                                     
-        case 0xA0:                                     
-        case 0xA1:                                     
-        case 0xA2:         
+        case RABBIT_HELD_ITEM:
+        case 0x9C:
+        case 0x9D:
+        case 0x9E:
+        case 0x9F:
+        case 0xA0:
+        case 0xA1:
+        case 0xA2:
             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             initializeMiscAnimalEntity(spawnMiscAnimal(8, direction, vec.x, vec.y, vec.z), 0);
-            break;     
-        
-        case MONKEY_HELD_ITEM:                                     
-        case 0xA4:                                     
-        case 0xA5:                                     
-        case 0xA6:                                     
-        case 0xA7:                                     
-        case 0xA8:                                     
-        case 0xA9:                                     
-        case 0xAA:    
+            break;
+
+        case MONKEY_HELD_ITEM:
+        case 0xA4:
+        case 0xA5:
+        case 0xA6:
+        case 0xA7:
+        case 0xA8:
+        case 0xA9:
+        case 0xAA:
             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             initializeMiscAnimalEntity(spawnMiscAnimal(10, direction, vec.x, vec.y, vec.z), 0);
-            break;     
+            break;
 
-        case BUTTERFLY_HELD_ITEM:                                     
-        case LADYBUG_HELD_ITEM:                                     
-        case CICADA_HELD_ITEM:                                     
-        case HORNED_BEETLE_HELD_ITEM:                                     
-        case STAG_BEETLE_HELD_ITEM:                                     
-        case RED_DRAGONFLY_HELD_ITEM:                                     
-        case CRICKET_HELD_ITEM:                  
-            
-            switch (heldItemIndex) {                          
-                case BUTTERFLY_HELD_ITEM:                                  
+        case BUTTERFLY_HELD_ITEM:
+        case LADYBUG_HELD_ITEM:
+        case CICADA_HELD_ITEM:
+        case HORNED_BEETLE_HELD_ITEM:
+        case STAG_BEETLE_HELD_ITEM:
+        case RED_DRAGONFLY_HELD_ITEM:
+        case CRICKET_HELD_ITEM:
+
+            switch (heldItemIndex) {
+                case BUTTERFLY_HELD_ITEM:
                     temp = 0xF;
                     break;
-                case LADYBUG_HELD_ITEM:                                  
+                case LADYBUG_HELD_ITEM:
                     temp = 0x10;
                     break;
-                case CICADA_HELD_ITEM:                                  
+                case CICADA_HELD_ITEM:
                     temp = 0x11;
                     break;
-                case HORNED_BEETLE_HELD_ITEM:                                  
+                case HORNED_BEETLE_HELD_ITEM:
                     temp = 0x12;
                     break;
-                case STAG_BEETLE_HELD_ITEM:                                  
+                case STAG_BEETLE_HELD_ITEM:
                     temp = 0x13;
                     break;
-                case RED_DRAGONFLY_HELD_ITEM:                                  
+                case RED_DRAGONFLY_HELD_ITEM:
                     temp = 0x14;
                     break;
-                case CRICKET_HELD_ITEM:                                  
+                case CRICKET_HELD_ITEM:
                     temp = 0x15;
                     break;
             }
@@ -4264,35 +4264,35 @@ bool handlePutDownHeldItem(u8 itemIndex) {
 
             direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
             vec.y = entities[ENTITY_PLAYER].coordinates.y;
-            
+
             initializeMiscAnimalEntity(spawnMiscAnimal(temp, direction, vec.x, vec.y, vec.z), 1);
 
             break;
 
-       case EGG_HELD_ITEM:                              
+            case EGG_HELD_ITEM:
+            case GOLDEN_EGG_HELD_ITEM: {
+                u8 newEggIndex = initializeNewChicken(itemInfo[itemIndex].heldItemIndex == GOLDEN_EGG_HELD_ITEM ? CHICKEN_GOLDEN_EGG : CHICKEN_EGG, 0xFF);
 
-            gPlayer.heldAnimalIndex = initializeNewChicken(0, 0xFF);
+                if (newEggIndex != 0xFF) {
+                    gPlayer.heldAnimalIndex = newEggIndex;
+                    gChickens[newEggIndex].coordinates.x = 92.0f;
+                    gChickens[newEggIndex].coordinates.y = 0;
+                    gChickens[newEggIndex].coordinates.z = -148.0f;
 
-            gChickens[gPlayer.heldAnimalIndex].coordinates.x = 92.0f;
-            gChickens[gPlayer.heldAnimalIndex].coordinates.y = 0;
-            gChickens[gPlayer.heldAnimalIndex].coordinates.z = -148.0f;
-            
-            gChickens[gPlayer.heldAnimalIndex].direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
-            gChickens[gPlayer.heldAnimalIndex].location = gBaseMapIndex;
-            
-            gChickens[gPlayer.heldAnimalIndex].flags &= ~8;
-            gChickens[gPlayer.heldAnimalIndex].flags |= 0x20;
-
-            initializeChickenEntity(gPlayer.heldAnimalIndex);
-
-            break;
-
-        case FODDER_HELD_ITEM:                    
+                    gChickens[newEggIndex].direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
+                    gChickens[newEggIndex].location = gBaseMapIndex;
+                    gChickens[newEggIndex].flags &= ~8;
+                    gChickens[newEggIndex].flags |= 0x20;
+                    initializeChickenEntity(newEggIndex);
+                }
+                break;
+            }
+        case FODDER_HELD_ITEM:
 
             levelInteractionIndex = checkBarnAnimalFeedInteraction(gBaseMapIndex);
 
             if (levelInteractionIndex == 0x12) {
-                
+
                 setBarnFodderSprite(8);
 
                 for (i = 0; i < MAX_FARM_ANIMALS; i++) {
@@ -4300,22 +4300,22 @@ bool handlePutDownHeldItem(u8 itemIndex) {
                 }
 
             } else {
-                
+
                 setBarnFodderSprite(levelInteractionIndex - 0x13);
                 gFarmAnimals[levelInteractionIndex - 0x13].flags |= FARM_ANIMAL_FED;
-                
+
             }
 
 break;
-        
-        case BABY_HELD_ITEM:                                     
-        case 0xBB:                                     
-        case 0xBC:                                     
-        case 0xBD:                                     
-        case 0xBE:                                     
-        case 0xBF:                                     
-        case 0xC0:                                     
-        case 0xC1:                  
+
+        case BABY_HELD_ITEM:
+        case 0xBB:
+        case 0xBC:
+        case 0xBD:
+        case 0xBE:
+        case 0xBF:
+        case 0xC0:
+        case 0xC1:
 
             npcs[BABY].levelIndex = HOUSE;
             npcs[BABY].startingCoordinates.y = 0;
@@ -4326,22 +4326,22 @@ break;
 
             npcs[BABY].startingCoordinates.x = -192.0f;
             npcs[BABY].startingCoordinates.z = -64.0f;
-            
+
             npcs[BABY].flags |= NPC_ACTIVE;
-            
+
             setDailyEventBit(PICKED_UP_BABY);
             setupNPCEntity(BABY, 0);
 
             break;
-            
-        case BABY_GROWN_HELD_ITEM:                                     
-        case 0xC3:                                     
-        case 0xC4:                                     
-        case 0xC5:                                     
-        case 0xC6:                                     
-        case 0xC7:                                     
-        case 0xC8:                                     
-        case 0xC9:                               
+
+        case BABY_GROWN_HELD_ITEM:
+        case 0xC3:
+        case 0xC4:
+        case 0xC5:
+        case 0xC6:
+        case 0xC7:
+        case 0xC8:
+        case 0xC9:
 
             vec4 = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
 
@@ -4354,16 +4354,16 @@ break;
             npcs[BABY].defaultAnimationMode = NPC_ANIMATION_CUSTOM;
             npcs[BABY].idleAnimation = 57;
             npcs[BABY].animationMode = NPC_ANIMATION_CUSTOM;
-            
+
             setDailyEventBit(PICKED_UP_BABY);
             setupNPCEntity(BABY, 0);
-            
+
             break;
-        
+
     }
 
 return result;
-    
+
 }
 
 u8 getHeldItemDialogueItemIndex(u8 index) {
@@ -4390,9 +4390,9 @@ void showHeldItemText(u8 index) {
 void processItemShipping(u8 index) {
 
     u32 result;
-    
+
     dailyShippingBinValue += adjustValue(dailyShippingBinValue, itemShippingValues[index], MAX_TOTAL_SHIPPING);
-     
+
     switch (index) {
         case TURNIP_HELD_ITEM:
             totalTurnipsShipped += adjustValue(totalTurnipsShipped, 1, MAX_ITEM_SHIPPING_VALUE);
@@ -4429,9 +4429,10 @@ void processItemShipping(u8 index) {
             gTotalMilkShipped += adjustValue(gTotalMilkShipped, 1, MAX_ANIMAL_ITEM_SHIPPED);
             break;
         case EGG_HELD_ITEM:
+        case GOLDEN_EGG_HELD_ITEM:
             gTotalEggsShipped += adjustValue(gTotalEggsShipped, 1, MAX_ANIMAL_ITEM_SHIPPED);
             break;
-            
+
     }
 
     handleHorseShippingItem();
@@ -4458,7 +4459,7 @@ void handleItemDroppedInWater(u8 arg0, u8 itemIndex) {
     u8 temp;
     u8 temp2;
     u8 flags;
-    
+
     item->attachmentOffset.x = 0;
     item->attachmentOffset.y = 0;
     item->attachmentOffset.z = 0;
@@ -4466,34 +4467,34 @@ void handleItemDroppedInWater(u8 arg0, u8 itemIndex) {
 
     setEntityMovementVector(ENTITY_ITEM_BASE_INDEX + itemIndex, 0.0f, 0.0f, 0.0f, 0.0f);
     setEntityTrackingTarget(ENTITY_ITEM_BASE_INDEX + itemIndex, 0xFFFF, 0xFF);
-    
+
     setEntityCollidable(ENTITY_ITEM_BASE_INDEX + itemIndex, FALSE);
     setEntityYMovement(ENTITY_ITEM_BASE_INDEX + itemIndex, FALSE);
     setEntityTracksCollisions(ENTITY_ITEM_BASE_INDEX + itemIndex, FALSE);
     enableEntityMovement(ENTITY_ITEM_BASE_INDEX + itemIndex, FALSE);
 
     if (gBaseMapIndex == FARM) {
-        
+
         temp = getLevelInteractionIndexFromEntityPosition(0, 0.0f, 32.0f);
-        
+
         if (26 < temp && temp2 < 28 || temp == 29) {
             setVec3f(itemIndex, 288.0f, 80.0f, -404.0f);
             item->flags |= ITEM_CONTEXT_USE_POSITION;
             setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemIndex, 0xE9);
-        } 
+        }
 
     }
-    
+
     if (gBaseMapIndex == MOUNTAIN_1) {
-        
+
         temp = getLevelInteractionIndexFromEntityPosition(0, 0.0f, 40.0f);
-        
+
         if (temp == 0x10 || temp == 0x14) {
             setVec3f(itemIndex, 160.0f, 64.0f, -128.0f);
             item->flags |= ITEM_CONTEXT_USE_POSITION;
             setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemIndex, 0xE9);
         }
-        
+
         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
 
             if (!checkLifeEventBit(MET_KAPPA) && !checkDailyEventBit(MOUNTAIN_1_CUTSCENE_DAILY)
@@ -4507,22 +4508,22 @@ void handleItemDroppedInWater(u8 arg0, u8 itemIndex) {
             }
 
         }
-        
+
     }
 
     if (gBaseMapIndex == POND) {
-        
+
         temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
-        
+
         if (temp == 0x10) {
             setVec3f(itemIndex, -16.0f, 80.0f, -224.0f);
             item->flags |= ITEM_CONTEXT_USE_POSITION;
             setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemIndex, 233);
         }
-        
+
         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
             if (!checkDailyEventBit(HARVEST_GODDESS_INTERACTION) && (itemFlags[item->heldItemIndex] & ITEM_HARVEST_GODDESS_OFFERABLE) && 8 < gHour && gHour < 17) {
-                setDailyEventBit(HARVEST_GODDESS_OFFERING);    
+                setDailyEventBit(HARVEST_GODDESS_OFFERING);
             }
         }
 
@@ -4546,7 +4547,7 @@ void updateHeldItemState(void) {
 
 
         if (item->flags & ITEM_CONTEXT_ACTIVE) {
-            
+
             do {
 
                 y = 14.0f;
@@ -4558,7 +4559,7 @@ void updateHeldItemState(void) {
                 z2 = 16.0f;
 
                 set = FALSE;
-                
+
                 switch (item->stateIndex) {
 
                     case ITEM_STATE_HELD:
@@ -4612,13 +4613,13 @@ void updateHeldItemState(void) {
                         break;
 
                     case ITEM_STATE_THROW_FLIGHT:
-                        
+
                         if (entities[ENTITY_ITEM_BASE_INDEX + i].flags & 0x800) {
-                            
+
                             item->movement.x = 0;
                             item->movement.y = 0;
                             item->movement.z = 0;
-                            
+
                             setCameraTrackingEntity(ENTITY_ITEM_BASE_INDEX + i, FALSE);
                             setEntityCollidable(ENTITY_ITEM_BASE_INDEX + i, FALSE);
                             setEntityYMovement(ENTITY_ITEM_BASE_INDEX + i, FALSE);
@@ -4645,7 +4646,7 @@ void updateHeldItemState(void) {
                     case ITEM_STATE_THROW_LANDED:
 
                         deactivateEntity(ENTITY_ITEM_BASE_INDEX + i);
-                        loadEntity(ENTITY_ITEM_BASE_INDEX + i, 0x5E, 1);
+                        loadEntity(ENTITY_ITEM_BASE_INDEX + i, 94, 1);
                         setEntityColor(ENTITY_ITEM_BASE_INDEX + i, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.r, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.g, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.b, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.a);
                         setEntityMovementVector(ENTITY_ITEM_BASE_INDEX + i, 0.0f, 0.0f, 0.0f, 0.0f);
                         setCameraTrackingEntity(ENTITY_ITEM_BASE_INDEX + i, FALSE);
@@ -4708,9 +4709,9 @@ void updateHeldItemState(void) {
                         break;
 
                     case ITEM_STATE_EATING:
-                        
+
                         setEntityTrackingTarget(ENTITY_ITEM_BASE_INDEX + i, 0, 0);
-                        
+
                         item->attachmentOffset.x = x;
                         item->attachmentOffset.y = y2;
                         item->attachmentOffset.z = z3;
@@ -4793,11 +4794,11 @@ void updateHeldItemState(void) {
                                 item->flags = 0;
 
                             }
-                            
+
                             if (checkDailyEventBit(HARVEST_GODDESS_OFFERING)) {
-                                
+
                                 if (checkSpecialDialogueBit(HARVEST_GODDESS_OFFERING_ADVICE_DIALOGUE)) {
-                                    
+
                                     if (!checkSpecialDialogueBit(GRAPEVINE_SPIRIT_AWAKENED_DIALOGUE)) {
                                          gCutsceneIndex = CUTSCENE_MOUNTAIN_HARVEST_GODDESS_GRAPEVINE_OFFERING;
                                     } else {
@@ -4820,31 +4821,31 @@ void updateHeldItemState(void) {
                             if (checkDailyEventBit(KAPPA_LARGE_FISH_OFFERING_DAILY)) {
                                 gCutsceneIndex = CUTSCENE_MOUNTAIN_KAPPA_POWER_NUT;
                                 loadCutscene(FALSE);
-                            } 
-                            
+                            }
+
                         } else {
                             item->itemAnimationFrameCounter++;
                         }
-                        
+
                         break;
-                    
+
                 }
-                
+
             } while (set);
 
             if (item->flags & ITEM_CONTEXT_USE_POSITION) {
                 setEntityCoordinates(ENTITY_ITEM_BASE_INDEX + i, item->position.x, item->position.y, item->position.z);
             }
-            
+
             if (item->flags & ITEM_CONTEXT_USE_ATTACHMENT) {
                 setEntityAttachmentOffset(ENTITY_ITEM_BASE_INDEX + i, item->attachmentOffset.x, item->attachmentOffset.y, item->attachmentOffset.z);
             }
-            
+
             setEntityMovementVector(ENTITY_ITEM_BASE_INDEX + i, item->movement.x, 0.0f, item->movement.z, 4.0f);
             setEntityDirection(ENTITY_ITEM_BASE_INDEX + i, entities[ENTITY_PLAYER].direction);
-            
+
         }
-        
+
     }
-    
+
 }

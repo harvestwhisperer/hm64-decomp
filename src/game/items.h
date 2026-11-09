@@ -4,54 +4,54 @@
 #include "common.h"
 
 #define TOTAL_ITEMS 67
-#define MAX_KEY_ITEMS 24 
+#define MAX_KEY_ITEMS 24
 #define MAX_TOOLS 30
 
 /* holdable item flags */
-#define ITEM_EATABLE                    0x1  
-#define ITEM_RUCKSACK_STORABLE          0x2   
-#define ITEM_SHIPPABLE                  0x4   
-#define ITEM_THROWABLE                  0x8  
-#define ITEM_PLACEABLE_ON_GROUND        0x10  
-#define ITEM_INCUBATOR_PLACEABLE        0x20   
-#define ITEM_ANIMAL_FEED                0x40   
-#define ITEM_SMALL_ANIMAL               0x80  
-#define ITEM_BABY                       0x100   
-#define ITEM_FREEZER_STORABLE           0x200   
+#define ITEM_EATABLE                    0x1
+#define ITEM_RUCKSACK_STORABLE          0x2
+#define ITEM_SHIPPABLE                  0x4
+#define ITEM_THROWABLE                  0x8
+#define ITEM_PLACEABLE_ON_GROUND        0x10
+#define ITEM_INCUBATOR_PLACEABLE        0x20
+#define ITEM_ANIMAL_FEED                0x40
+#define ITEM_SMALL_ANIMAL               0x80
+#define ITEM_BABY                       0x100
+#define ITEM_FREEZER_STORABLE           0x200
 #define ITEM_CRIB_PLACEABLE             0x400
-#define ITEM_TOOL                       0x800  
-#define ITEM_CABINET_STORABLE           0x1000  
+#define ITEM_TOOL                       0x800
+#define ITEM_CABINET_STORABLE           0x1000
 #define ITEM_LUMBER_STORABLE            0x2000
-#define ITEM_HAS_ALCOHOL                0x4000  
-#define ITEM_HARVEST_GODDESS_OFFERABLE  0x8000 
+#define ITEM_HAS_ALCOHOL                0x4000
+#define ITEM_HARVEST_GODDESS_OFFERABLE  0x8000
 
 /* ItemContext flags */
-#define ITEM_CONTEXT_ACTIVE             0x01  
-#define ITEM_CONTEXT_USE_POSITION       0x02  
-#define ITEM_CONTEXT_HAS_DIRECTION_FRAME 0x04  
-#define ITEM_CONTEXT_USE_ATTACHMENT     0x08 
+#define ITEM_CONTEXT_ACTIVE             0x01
+#define ITEM_CONTEXT_USE_POSITION       0x02
+#define ITEM_CONTEXT_HAS_DIRECTION_FRAME 0x04
+#define ITEM_CONTEXT_USE_ATTACHMENT     0x08
 
 /* Item state indices */
-#define ITEM_STATE_INACTIVE             0   
+#define ITEM_STATE_INACTIVE             0
 #define ITEM_STATE_CLEANUP              1   // Wait then clear (after throw lands, shipping, etc.)
-#define ITEM_STATE_HELD                 2   
-#define ITEM_STATE_THROW_START          3  
-#define ITEM_STATE_THROW_MOTION         4  
-#define ITEM_STATE_THROW_FLIGHT         5   
-#define ITEM_STATE_PICKUP               6   
-#define ITEM_STATE_PICKUP_DONE          7   
-#define ITEM_STATE_PLACE                8   
-#define ITEM_STATE_PUT_DOWN             9   
-#define ITEM_STATE_EATING               10  
-#define ITEM_STATE_THROW_LANDED         12  
-#define ITEM_STATE_RAISED               13  
-#define ITEM_STATE_SHIP                 14 
-#define ITEM_STATE_DIALOGUE_SELECTION          16 
-#define ITEM_STATE_DOG_BOWL             17  
-#define ITEM_STATE_FEED_DOG             18  
-#define ITEM_STATE_RAISED_ALT           19 
-#define ITEM_STATE_DROP_IN_WATER        20  
-#define ITEM_STATE_TOOL_ACQUIRED        21  
+#define ITEM_STATE_HELD                 2
+#define ITEM_STATE_THROW_START          3
+#define ITEM_STATE_THROW_MOTION         4
+#define ITEM_STATE_THROW_FLIGHT         5
+#define ITEM_STATE_PICKUP               6
+#define ITEM_STATE_PICKUP_DONE          7
+#define ITEM_STATE_PLACE                8
+#define ITEM_STATE_PUT_DOWN             9
+#define ITEM_STATE_EATING               10
+#define ITEM_STATE_THROW_LANDED         12
+#define ITEM_STATE_RAISED               13
+#define ITEM_STATE_SHIP                 14
+#define ITEM_STATE_DIALOGUE_SELECTION          16
+#define ITEM_STATE_DOG_BOWL             17
+#define ITEM_STATE_FEED_DOG             18
+#define ITEM_STATE_RAISED_ALT           19
+#define ITEM_STATE_DROP_IN_WATER        20
+#define ITEM_STATE_TOOL_ACQUIRED        21
 
 /* tools */
 #define SICKLE 1
@@ -77,9 +77,9 @@
 #define BALL 21
 #define FEEDING_BOTTLE 22
 // 23
-#define FISHING_POLE 24
+#define FISHING_ROD 24
 #define MIRACLE_POTION 25
-#define COW_MEDICINE 26
+#define ANIMAL_MEDICINE 26
 #define GRASS_SEEDS 27
 #define BLUE_FEATHER 28
 #define EMPTY_BOTTLE 29
@@ -108,11 +108,12 @@
 #define STAMINA_CARROT 21
 
 /* item indices */
+#define NONE_HELD_ITEM1 0
 #define WEED_HELD_ITEM 1
 #define ROCK_HELD_ITEM 2
 #define LOG_HELD_ITEM 3
 #define MOONDROP_FLOWER_HELD_ITEM 4
-#define PINK_CAT_MINT_FLOWER_HELD_ITEM 5  
+#define PINK_CAT_MINT_FLOWER_HELD_ITEM 5
 #define BLUE_MIST_FLOWER_HELD_ITEM 6
 #define CAKE_HELD_ITEM 7
 #define PIE_HELD_ITEM 8
@@ -168,7 +169,7 @@
 #define POWER_NUT_HELD_ITEM 87
 #define DOG_HELD_ITEM 88
 // multiple directions
-#define CHICKEN_HELD_ITEM 96
+#define CHICKEN_HELD_ITEM 96 // index 81 on shopItemsAnimationScripts ends on index 88
 // multiple directions
 #define CHICK_HELD_ITEM 104
 // 105-111
@@ -192,7 +193,7 @@
 // multiple directions
 #define MONKEY_HELD_ITEM 163
 // multiple directions
-#define DOG_2_HELD_ITEM 171
+#define DOG_2_HELD_ITEM 171 // Starts in index 73 on shopItemsAnimationScripts and ends on index 80
 // multiple directions
 #define BUTTERFLY_HELD_ITEM 179
 #define LADYBUG_HELD_ITEM 180
@@ -222,7 +223,12 @@
 #define SILVER_WATERING_CAN_HELD_ITEM 216
 #define GOLDEN_WATERING_CAN_HELD_ITEM 217
 #define BROKEN_MUSIC_BOX_HELD_ITEM 218
-#define OCARINA_HELD_ITEM 225
+#define MAP_HELD_ITEM 219
+#define PENDANT_HELD_ITEM 220
+#define GOLDEN_EGG_HELD_ITEM 221 // needs to add PACK_ANIM_DATA(159, ANIM_TYPE_LOOP, 0), on slot 251 and PACK_ANIM_DATA(160, ANIM_TYPE_LOOP, 0), on slot 252 from shopItemsAnimationScripts it needs to be forced on make to take the change on that file
+#define BABY_HELD_ITEM3 222
+#define PLAYER_HELD_ITEM 223
+#define PLAYER_HELD_ITEM2 224
 
 /* held item dialogue indices */
 #define HELD_ITEM_DIALOGUE_TURNIP                1   // TURNIP (13)
@@ -300,27 +306,27 @@
 
 // 0x80204DF8
 typedef struct {
-    Vec3f position;             
-    Vec3f movement;              
-    Vec3f attachmentOffset;      
-    u16 unk_24;                  
-    u16 itemAnimationFrameCounter; 
-    u16 heldItemIndex;           
-    u8 stateIndex;               
-    u8 flags;                
+    Vec3f position;
+    Vec3f movement;
+    Vec3f attachmentOffset;
+    u16 unk_24;
+    u16 itemAnimationFrameCounter;
+    u16 heldItemIndex;
+    u8 stateIndex;
+    u8 flags;
 } ItemContext;
 
 // 0x80189828
 typedef struct {
     u16 unk_0; // unused
     u8 stepIndex;
-    u8 stumpHitCounter; 
+    u8 stumpHitCounter;
     s16 stumpHitPositionX;
     s16 stumpHitPositionZ;
-    u8 boulderHitCounter; 
+    u8 boulderHitCounter;
     s16 boulderHitPositionX;
     s16 boulderHitPositionZ;
-    u8 toolUseState; 
+    u8 toolUseState;
     u8 musicBoxTileDigCounter;
 } ToolUse;
 

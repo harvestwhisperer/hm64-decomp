@@ -21,24 +21,21 @@
 #include "assetIndices/cutscenes.h"
 #include "assetIndices/maps.h"
 
-// shared bss
 u32 D_8016FB00;
 
-void setupGameStart(void) {
+void setupGameStart(void)
+{
 
     // set up game
     initializeAll();
 
-    if (contPattern & 1) {
-#if TESTING
-        initializeNewGameState();
-        initializeGameVariables();
+    if (contPattern & 1)
+    {
+        // launchIntroCutscene(OPENING_LOGOS, 0x61, 1);
         startGame();
-        acquireKeyItem(OCARINA);
-#else
-        launchIntroCutscene(CUTSCENE_OPENING_LOGOS, SQUARE_SPAWN_POINT_1, 1);
-#endif
-    } else {
+    }
+    else
+    {
 
         setMainLoopCallbackFunctionIndex(NO_OP);
         setMessageBoxViewSpacePosition(0, 0, -64.0f, 352.0f);
@@ -47,35 +44,31 @@ void setupGameStart(void) {
 
         // load "no controller" dialogue
         initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, TEXT_1_TEXT_INDEX, 25, MESSAGE_BOX_MODE_NO_INPUT);
-
     }
-
 }
 
-void startGame(void) {
+void startGame(void)
+{
 
     setSpawnPoint(HOUSE_SPAWN_POINT_3);
 
     // set spawnable/foragable items
     func_800598E0();
+    func_8004DFF8();
 
     setDailyEventBit(EAT_BREAKFAST);
     setDailyEventBit(DEFAULT_MORNING);
 
-#if TESTING
-    gHour = 9;
-#else
-    gHour = 6;
-#endif
+    // gHour = 6;
 
     setMainLoopCallbackFunctionIndex(MAP_LOAD);
-
 }
 
-// unused function: probably for sandboxing during development or demos
-// not in JP version
-/*
-void func_8004DFF8(void) {
+u8 i;
+
+void func_8004DFF8(void)
+{
+
     setLifeEventBit(HAVE_HORSE);
     setLifeEventBit(HAVE_KITCHEN);
     setLifeEventBit(HAVE_BATHROOM);
@@ -87,44 +80,73 @@ void func_8004DFF8(void) {
     setLifeEventBit(HAVE_TABLECLOTH);
     setLifeEventBit(MAYOR_TOUR);
     setLifeEventBit(PAINTING_FROM_MARIA);
-    setLifeEventBit(BASIL_IN_TOWN);
-    setLifeEventBit(CLIFF_ARRIVED);
+    //     setLifeEventBit(BASIL_IN_TOWN);
+    //     setLifeEventBit(CLIFF_ARRIVED);
     setLifeEventBit(BRIDGE_COMPLETED);
-    setLifeEventBit(HAVE_TURTLE_FIGURINE);
-    setLifeEventBit(HAVE_INVINCILE_KATORI);
-    setLifeEventBit(HAVE_STUFFED_HORSE);
-    setLifeEventBit(HAVE_CUTE_CLOCK);
-    setLifeEventBit(HAVE_CUSHION);
-    setLifeEventBit(WON_CALENDAR_STICKERS_FROM_RAFFLE);
-    setLifeEventBit(HAVE_MUG);
-    setLifeEventBit(HAVE_LUNCHEON_MAT);
+    //     setLifeEventBit(0x46);
+    //     setLifeEventBit(0x47);
+    //     setLifeEventBit(0x58);
+    //     setLifeEventBit(0x59);
+    //     setLifeEventBit(0x5A);
+    //     setLifeEventBit(WON_CALENDAR_STICKERS_FROM_RAFFLE);
+    //     setLifeEventBit(0x5C);
+    //     setLifeEventBit(0x5D);
 
-    setSpecialDialogueBit(HARVEST_GODDESS_OFFERING_ADVICE_DIALOGUE);
+    //     setSpecialDialogueBit(0x25);
 
-    gPlayer.belongingsSlots[0] = TOMATO_HELD_ITEM;
+    gGold = 100000;
+
+    gPlayer.belongingsSlots[0] = EGG_HELD_ITEM;
+    gPlayer.belongingsSlots[1] = GOLDEN_EGG_HELD_ITEM;
+    gPlayer.belongingsSlots[2] = GOLDEN_MILK_HELD_ITEM;
+    gPlayer.belongingsSlots[3] = GOLDEN_EGG_HELD_ITEM;
+    gPlayer.belongingsSlots[4] = WEED_HELD_ITEM;
+
+    chickenFeedQuantity = 100;
+    fodderQuantity = 100;
+
+    for (i = 0; i < MAX_CHICKENS; i++)
+    {
+        if (!(gChickens[i].flags & CHICKEN_ACTIVE))
+        {
+            gChickens[i].flags = CHICKEN_ACTIVE | CHICKEN_ENTITY_LOADED;
+            gChickens[i].type = ADULT_CHICKEN;
+            gChickens[i].affection = 222;
+            gChickens[i].location = COOP;
+            gChickens[i].coordinates.x = 0.0f;
+            gChickens[i].coordinates.y = 0.0f;
+            gChickens[i].coordinates.z = 0.0f;
+            initializeChickenEntity(i);
+            if (i == 1)
+                break;
+        }
+    }
+
+    addRecipe(HERB_RICE_CAKE);
 
     initializeHorse();
 
     horseInfo.grown = TRUE;
+    npcAffection[ELLEN] = 100;
 
     setLifeEventBit(MARRIED);
     setLifeEventBit(WIFE_PREGNANT);
+    setLifeEventBit(HAVE_BABY);
 
-    gWife = POPURI;
+    gWife = KAREN;
 
-    npcAffection[POPURI] = MAX_AFFECTION;
+    npcAffection[KAREN] = MAX_AFFECTION;
 
     gSeason = WINTER;
-    gDayOfMonth = 18;
+    gDayOfMonth = 1;
 
     dogInfo.affection = MAX_AFFECTION;
 
-    gHour = 8;
+    gHour = 10;
 
-    // max recipes
+    //     // max recipes
     recipesBits[0] = -1;
 
-    // unused game variable
-    D_8016FB00 = 7;
+    //     // unused game variable
+    //     D_8016FB00 = 7;
 }
-*/

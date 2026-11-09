@@ -38,7 +38,6 @@ u8 gCurrentSeasonName[6];
 u8 gGlobalSeasonName[6];
 
 void handleTimeUpdates(void) {
-
     if ((getLevelFlags(gBaseMapIndex) & LEVEL_TIME_FLOWS) && !checkDailyEventBit(SUSPEND_TIME_DURING_ANIMATION)) {
         updateClock(TRUE);
     }
@@ -96,7 +95,7 @@ void handleTimeUpdates(void) {
 void updateClock(u8 incrementSeconds) {
 
     if (incrementSeconds == TRUE) {
-        gSeconds += 8;
+        gSeconds += 10;
     }
 
     if (gSeconds >= 60) {
@@ -216,7 +215,6 @@ void setClockNewDay(void) {
     updateClock(FALSE);
 
 }
-
 // unused
 // bool checkFestivalDay(void) {
 

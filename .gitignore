@@ -1,3 +1,4 @@
+.DS_Store
 *.z64
 *.n64
 *.v64
@@ -61,3 +62,9 @@ undefined_funcs_auto.txt
 !/config/jp/common_bss.ld
 !/tools/build
 /tools/build/mkldscript
+/docs/
+
+# Custom QoL / macOS scripts
+build.sh
+fixtmp.py
+tools/fixtmp.py

@@ -1,5 +1,3 @@
-// Texts
-
 beginseg
     name "text1Text"
     flags RAW
@@ -34,6 +32,18 @@ beginseg
     name "diaryTextIndex"
     flags RAW
     include "build/assets/text/diaryTextIndex.bin.o"
+endseg
+
+beginseg
+    name "recipesJapaneseText"
+    flags RAW
+    include "build/assets/text/recipesJapaneseText.bin.o"
+endseg
+
+beginseg
+    name "recipesJapaneseTextIndex"
+    flags RAW
+    include "build/assets/text/recipesJapaneseTextIndex.bin.o"
 endseg
 
 beginseg
@@ -94,6 +104,18 @@ beginseg
     name "tvTextIndex"
     flags RAW
     include "build/assets/text/tvTextIndex.bin.o"
+endseg
+
+beginseg
+    name "text10Text"
+    flags RAW
+    include "build/assets/text/text10Text.bin.o"
+endseg
+
+beginseg
+    name "text10TextIndex"
+    flags RAW
+    include "build/assets/text/text10TextIndex.bin.o"
 endseg
 
 beginseg
@@ -709,15 +731,15 @@ beginseg
 endseg
 
 beginseg
-    name "vineyardCutscenesText"
+    name "beachCutscenesText"
     flags RAW
-    include "build/assets/text/vineyardCutscenesText.bin.o"
+    include "build/assets/text/beachCutscenesText.bin.o"
 endseg
 
 beginseg
-    name "vineyardCutscenesTextIndex"
+    name "beachCutscenesTextIndex"
     flags RAW
-    include "build/assets/text/vineyardCutscenesTextIndex.bin.o"
+    include "build/assets/text/beachCutscenesTextIndex.bin.o"
 endseg
 
 beginseg
@@ -769,15 +791,15 @@ beginseg
 endseg
 
 beginseg
-    name "beachCutscenesText"
+    name "vineyardCutscenesText"
     flags RAW
-    include "build/assets/text/beachCutscenesText.bin.o"
+    include "build/assets/text/vineyardCutscenesText.bin.o"
 endseg
 
 beginseg
-    name "beachCutscenesTextIndex"
+    name "vineyardCutscenesTextIndex"
     flags RAW
-    include "build/assets/text/beachCutscenesTextIndex.bin.o"
+    include "build/assets/text/vineyardCutscenesTextIndex.bin.o"
 endseg
 
 beginseg
@@ -826,6 +848,18 @@ beginseg
     name "additionalNPCsTextIndex"
     flags RAW
     include "build/assets/text/additionalNPCsTextIndex.bin.o"
+endseg
+
+beginseg
+    name "npcBabyText"
+    flags RAW
+    include "build/assets/text/npcBabyText.bin.o"
+endseg
+
+beginseg
+    name "npcBabyTextIndex"
+    flags RAW
+    include "build/assets/text/npcBabyTextIndex.bin.o"
 endseg
 
 beginseg

@@ -91,10 +91,12 @@ u32 gTotalMilkShipped;
 
 u8 popuriGrayBabyAge;
 
+u32 raceMedalsCount;
+
 u8 numberOfSpiritFestivalAssistantsRecruited;
 u8 spiritFestivalAssistant1;
 u8 spiritFestivalAssistant2;
-u8 spiritFestivalAssistant3;  
+u8 spiritFestivalAssistant3;
 u8 elliJeffBabyAge;
 
 u8 mariaHarrisNewlywedCounter;
@@ -205,7 +207,7 @@ static const u16 lifeEventHouseConstructionBits[6];
 static const u8 animalLocationsHouseConstruction[6];
 static const u16 mailTextIndices[80];
 
-static const s16 houseExtensionPrices[6];     
+static const s16 houseExtensionPrices[6];
 static const s16 houseExtensionLumberCosts[6];
 
 // forward declarations
@@ -217,32 +219,32 @@ void updateFamilyStates(void) {
     if (!checkLifeEventBit(MARRIED)) goto not_married;
 
     gWifeConceptionCounter += adjustValue(gWifeConceptionCounter, 1, 120);
-    
+
     if (checkLifeEventBit(HAVE_BABY) && gBabyAge < 0xFF) {
         gBabyAge++;
     }
 
     if (!checkLifeEventBit(HAVE_BABY) && checkLifeEventBit(WIFE_PREGNANT) && gWifePregnancyCounter >= 60) {
-         
+
         clearLifeEventBit(WIFE_PREGNANT);
         setLifeEventBit(HAVE_BABY);
         setSpecialDialogueBit(HAVE_BABY_DIALOGUE);
-        
-         switch (gWife) {        
 
-            case MARIA:                              
+         switch (gWife) {
+
+            case MARIA:
                 setSpecialDialogueBit(HAVE_BABY_WIFE_MARIA_DIALOGUE);
                 break;
-            case POPURI:                             
+            case POPURI:
                 setSpecialDialogueBit(HAVE_BABY_WIFE_POPURI_DIALOGUE);
                 break;
-            case ELLI:                                
+            case ELLI:
                 setSpecialDialogueBit(HAVE_BABY_WIFE_ELLI_DIALOGUE);
                 break;
-            case ANN:                      
+            case ANN:
                 setSpecialDialogueBit(HAVE_BABY_WIFE_ANN_DIALOGUE);
                 break;
-            case KAREN:                    
+            case KAREN:
                 setSpecialDialogueBit(HAVE_BABY_WIFE_KAREN_DIALOGUE);
                 break;
             default:
@@ -257,25 +259,25 @@ void updateFamilyStates(void) {
     }
 
     if (!checkLifeEventBit(HAVE_BABY) && checkLifeEventBit(HAVE_BABY_BED) && !checkLifeEventBit(WIFE_PREGNANT) && npcAffection[gWife] >= 250 && gWifeConceptionCounter >= 30) {
-        
+
         setLifeEventBit(WIFE_PREGNANT);
-        
+
         gWifePregnancyCounter = 0;
-        
-         switch (gWife) {                        
-            case MARIA:                               
+
+         switch (gWife) {
+            case MARIA:
                 setSpecialDialogueBit(WIFE_PREGNANT_MARIA_DIALOGUE);
                 break;
-            case POPURI:                               
+            case POPURI:
                 setSpecialDialogueBit(WIFE_PREGNANT_POPURI_DIALOGUE);
                 break;
-            case ELLI:                                
+            case ELLI:
                 setSpecialDialogueBit(WIFE_PREGNANT_ELLI_DIALOGUE);
                 break;
-            case ANN:                             
+            case ANN:
                 setSpecialDialogueBit(WIFE_PREGNANT_ANN_DIALOGUE);
                 break;
-            case KAREN:                               
+            case KAREN:
                 setSpecialDialogueBit(WIFE_PREGNANT_KAREN_DIALOGUE);
                 break;
             default:
@@ -395,7 +397,7 @@ not_married:
     }
 
     if (checkLifeEventBit(KAREN_KAI_MARRIED)) {
-        
+
         karenKaiNewlywedCounter += adjustValue(karenKaiNewlywedCounter, 1, 120);
 
         if (checkLifeEventBit(KAREN_KAI_HAVE_BABY) && karenKaiBabyAge < 120) {
@@ -427,7 +429,7 @@ void decrementFamilyAndPetAffection(void) {
 
     if (!checkLifeEventBit(MARRIED)) goto handle_animals;
 
-    switch (gWife) {     
+    switch (gWife) {
         case MARIA:
             npcAffection[MARIA] += adjustValue(npcAffection[MARIA], -1, 0xFF);
             break;
@@ -446,7 +448,7 @@ void decrementFamilyAndPetAffection(void) {
         default:
             break;
         }
-    
+
     if (checkLifeEventBit(HAVE_BABY)) {
         npcAffection[BABY] += adjustValue(npcAffection[BABY], -1, 0xFF);
     }
@@ -607,17 +609,17 @@ void clearNPCAlternateLocationDialogueBits(void) {
     clearSpecialDialogueBit(KAI_AT_TAVERN_DIALOGUE);
     clearSpecialDialogueBit(MARIA_AT_MOUNTAIN_DIALOGUE);
     clearSpecialDialogueBit(KENT_AT_MOUNTAIN_DIALOGUE);
-    
+
 }
 
 void resetDailyBits(void) {
-    
+
     u16 i;
 
     for (i = 0; i < 32; i++) {
         dailyEventBits[i] = 0;
     }
-    
+
     // clear greeted NPC dialogues
     clearSpecialDialogueBit(GREETED_MARIA_DIALOGUE);
     clearSpecialDialogueBit(GREETED_POPURI_DIALOGUE);
@@ -708,62 +710,56 @@ void resetDailyBits(void) {
 
 // same as func_80046D50
 inline int adjustValue(int initial, int value, int max) {
-
     int temp;
     int adjusted;
-
     adjusted = value;
     temp = initial + adjusted;
-    
     if (max < temp) {
         adjusted -= temp - max;
         temp = max;
     }
-    
     if (temp < 0) {
         adjusted -= temp;
-    } 
-      
+    }
     return adjusted;
-    
 }
 
 inline void showTextBox(u16 messageBoxType, u16 textBankIndex, u16 textIndex, u32 flag, u16 flags) {
-  
+
     pauseGameplay();
-    
+
     switch (messageBoxType) {
-        
+
         case 0:
           setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
           setMessageBoxSpriteIndices(0, 0, 0, 0);
           break;
-        
+
         case 1:
           setMessageBoxViewSpacePosition(0, 0, -64.0f, 352.0f);
           setMessageBoxSpriteIndices(0, 1, 0, 0);
           break;
-        
+
         default:
           break;
     }
 
     setMessageBoxInterpolationWithFlags(0, -4, flags);
-  
+
     initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, textBankIndex, textIndex, flag);
-  
+
     setMainLoopCallbackFunctionIndex(MESSAGE_BOX);
-    
+
     controllers[CONTROLLER_1].buttonPressed = 0;
 
     setPlayerAction(CONTROLLER_INPUT, ANIM_DEFAULT);
-    
+
 }
 
 inline void showMessageBox(u16 arg0, u16 dialogueBytecodeAddressesIndex, u16 dialogueIndex, u32 flag, u16 messageBoxFlags) {
-    
+
     pauseGameplay();
-    
+
     switch (arg0) {
         case 0:
             setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
@@ -783,7 +779,7 @@ inline void showMessageBox(u16 arg0, u16 dialogueBytecodeAddressesIndex, u16 dia
     setMainLoopCallbackFunctionIndex(DIALOGUE);
 
     controllers[CONTROLLER_1].buttonPressed = 0;
-    
+
     setPlayerAction(CONTROLLER_INPUT, ANIM_DEFAULT);
 
 }
@@ -801,51 +797,51 @@ void showDialogueTextBox(u8 dialogueMenuIndex) {
         case DIALOGUE_MENU_DIARY_SAVE_PROMPT:
             showMessageBox(1, DIALOGUE_DIARY, 1, 0, 2);
             break;
-            
+
         // shop selection
         case DIALOGUE_MENU_BAKERY_FOOD:
             showMessageBox(0, DIALOGUE_SHOP, DIALOGUE_SHOP_BAKERY_DRINK_MENU, 0x40, 0);
-            break;         
+            break;
         case DIALOGUE_MENU_BAKERY_DRINK_MENU:
             showMessageBox(0, DIALOGUE_SHOP, DIALOGUE_SHOP_BAKERY_FOOD_MENU, 0x40, 0);
-            break;          
+            break;
         case DIALOGUE_MENU_TAVERN_MENU:
             showMessageBox(0, DIALOGUE_SHOP, DIALOGUE_SHOP_TAVERN_MENU, 0x40, 0);
-            break;       
+            break;
         case DIALOGUE_MENU_RANCH_STORE_ANIMALS_ROOT:
             showMessageBox(0, DIALOGUE_SHOP, DIALOGUE_SHOP_RANCH_STORE_MAIN_MENU, 0x40, 0);
-            break;        
+            break;
         case DIALOGUE_MENU_RANCH_STORE_ANIMAL_BUY:
             showMessageBox(0, DIALOGUE_SHOP, DIALOGUE_SHOP_RANCH_STORE_BUY_MENU, 0x40, 0);
-            break;      
+            break;
         case DIALOGUE_MENU_RANCH_STORE_ANIMAL_SELL_CONFIRM:
             showMessageBox(0, DIALOGUE_SHOP, DIALOGUE_SHOP_RANCH_STORE_SELL_CONFIRM, 0x40, 0);
-            break;      
+            break;
 
         // festivals
         case DIALOGUE_MENU_COW_FESTIVAL_ENTRY_CONFIRM:
             showMessageBox(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, DIALOGUE_FESTIVAL_OVERLAY_COW_ENTRY, 0x40, 0);
-            break;      
+            break;
         case DIALOGUE_MENU_FLOWER_FESTIVAL_VOTE:
             showMessageBox(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, DIALOGUE_FESTIVAL_OVERLAY_FLOWER_VOTE, 0x40, 0);
-            break;    
+            break;
         case DIALOGUE_MENU_SQUARE_STALL:
             showMessageBox(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, DIALOGUE_FESTIVAL_OVERLAY_SQUARE_STALL, 0x40, 0);
             break;
         case DIALOGUE_MENU_HORSE_RACE_STALL:
             showMessageBox(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, DIALOGUE_FESTIVAL_OVERLAY_HORSE_RACE_STALL, 0x40, 0);
-            break;   
+            break;
         case DIALOGUE_MENU_DOG_RACE_STALL:
             showMessageBox(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, DIALOGUE_FESTIVAL_OVERLAY_DOG_RACE_STALL, 0x40, 0);
             break;
-            
+
         // library
         case DIALOGUE_MENU_LIBRARY_BOOKSHELF_1:
             if (gSeason == SPRING || gSeason == WINTER) {
                 showMessageBox(1, DIALOGUE_LIBRARY, DIALOGUE_LIBRARY_BOOKSHELF_1_SPRING_WINTER, 0, 2);
             } else {
                 showMessageBox(1, DIALOGUE_LIBRARY, DIALOGUE_LIBRARY_BOOKSHELF_1_SUMMER_AUTUMN, 0, 2);
-            }            
+            }
             break;
         case DIALOGUE_MENU_LIBRARY_BOOKSHELF_2:
             if (gSeason == SPRING || gSeason == WINTER) {
@@ -860,7 +856,7 @@ void showDialogueTextBox(u8 dialogueMenuIndex) {
             } else {
                 showMessageBox(1, DIALOGUE_LIBRARY, DIALOGUE_LIBRARY_BOOKSHELF_3_SUMMER_AUTUMN, 0, 2);
             }
-            break; 
+            break;
         case DIALOGUE_MENU_LIBRARY_BOOKSHELF_4:
             if (gSeason == SPRING || gSeason == WINTER) {
                 showMessageBox(1, DIALOGUE_LIBRARY, DIALOGUE_LIBRARY_BOOKSHELF_4_SPRING_WINTER, 0x40, 2);
@@ -910,7 +906,7 @@ void showDialogueTextBox(u8 dialogueMenuIndex) {
                 showMessageBox(1, DIALOGUE_LIBRARY, DIALOGUE_LIBRARY_BOOKSHELF_10_SUMMER_AUTUMN, 0, 2);
             }
             break;
-        
+
         // continue after ending
         case DIALOGUE_MENU_EVALUATION_CONTINUE_PROMPT:
             showMessageBox(1, DIALOGUE_DIARY, 21, 0, 2);
@@ -923,17 +919,17 @@ void showDialogueTextBox(u8 dialogueMenuIndex) {
 }
 
 void setMapAudioAndLighting(void) {
-    
+
     if (gCutsceneCompletionFlags & CUTSCENE_COMPLETION_OWN_AUDIO_LIGHTING) {
         setMainLoopCallbackFunctionIndex(MAIN_GAME);
     } else {
-        
+
         if (!checkDailyEventBit(CUTSCENE_AUDIO_OVERRIDE)) {
             setLevelAudio(gBaseMapIndex, gSeason, gHour);
         }
-         
+
         setLevelLighting(12, 1);
-    
+
     }
 
 }
@@ -941,9 +937,9 @@ void setMapAudioAndLighting(void) {
 void setLevelLighting(s16 rate, u16 callbackFunctionIndex) {
 
     Vec4f vec;
-    
+
     if (getLevelFlags(gBaseMapIndex) & LEVEL_WEATHER_LIGHTING) {
-        
+
         vec = setWeatherLighting(gWeather);
 
         switch (gWeather) {
@@ -970,21 +966,21 @@ void setLevelLighting(s16 rate, u16 callbackFunctionIndex) {
             default:
                 break;
         }
-        
+
     } else {
         getDefaultLevelLighting(&globalLightingRGBA, gBaseMapIndex);
     }
-    
+
     if (rate == 0) {
-        
+
         setEntitiesRGBA(globalLightingRGBA.r, globalLightingRGBA.g, globalLightingRGBA.b, globalLightingRGBA.a);
         setMapControllerRGBA(MAIN_MAP_INDEX, globalLightingRGBA.r, globalLightingRGBA.g, globalLightingRGBA.b, globalLightingRGBA.a);
-        
+
     } else if (globalLightingRGBA.r != previousLightingRGBA.r || globalLightingRGBA.g != previousLightingRGBA.g || globalLightingRGBA.b != previousLightingRGBA.b || globalLightingRGBA.a != previousLightingRGBA.a) {
-        
+
         setEntitiesRGBAWithTransition(globalLightingRGBA.r, globalLightingRGBA.g, globalLightingRGBA.b, globalLightingRGBA.a, rate);
         setMapControllerRGBAWithTransition(0, globalLightingRGBA.r, globalLightingRGBA.g, globalLightingRGBA.b, globalLightingRGBA.a, rate);
-        
+
         if (!checkDailyEventBit(CUTSCENE_AUDIO_OVERRIDE)) {
             setAudioSequenceVolume(gCurrentAudioSequenceIndex, gAudioSequenceVolume);
         }
@@ -997,13 +993,13 @@ void setLevelLighting(s16 rate, u16 callbackFunctionIndex) {
     previousLightingRGBA.a = globalLightingRGBA.a;
 
     gameLoopContext.callbackIndex = callbackFunctionIndex;
-    
+
     if (callbackFunctionIndex) {
         setMainLoopCallbackFunctionIndex(LEVEL_LOAD);
         unpauseEntities();
         resumeCutsceneExecutors();
     }
-    
+
 }
 
 // arg0 = unused
@@ -1029,7 +1025,7 @@ inline void handleExitLevel(u16 arg0, u16 callbackIndex) {
     gameLoopContext.callbackIndex = callbackIndex;
 
     resetGlobalLighting();
-    
+
     if (gameLoopContext.callbackIndex) {
         setMainLoopCallbackFunctionIndex(EXIT_LEVEL);
         pauseGameplay();
@@ -1106,23 +1102,23 @@ void handleRotationCallback(void) {
 
 // main loop callback for finishing dialogue
 void handleDialogueCallback(void) {
-    
+
     if (checkAllDialoguesCompleted()) {
-        
+
         if (!(getItemFlags(gPlayer.heldItem) & (ITEM_SMALL_ANIMAL | ITEM_BABY | ITEM_CRIB_PLACEABLE | ITEM_TOOL))) {
             setItemState(gPlayer.itemInfoIndex, 1);
             gPlayer.heldItem = 0;
             gItemBeingHeld = 0xFF;
         }
-         
+
         setOverlayIconSprite(0, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0xFE, 106.0f, -15.0f, 0.0f);
         setOverlayIconSprite(1, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 13, 0xFE, 106.0f, -15.0f, 0.0f);
-       
-        // update stuff after closing dialogue 
+
+        // update stuff after closing dialogue
         func_8005CDCC();
-        
+
         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-        
+
         unpauseEntities();
         resumeCutsceneExecutors();
         setEntityMapSpaceIndependent(ENTITY_PLAYER, TRUE);
@@ -1133,20 +1129,20 @@ void handleDialogueCallback(void) {
 
 // update stuff after closing dialogue/overlay screen
 void func_8005CDCC(void) {
-    
+
     npcAffection[HARVEST_SPRITE_2] = npcAffection[HARVEST_SPRITE_1];
     npcAffection[HARVEST_SPRITE_3] = npcAffection[HARVEST_SPRITE_1];
-    
+
     clearSpecialDialogueBit(USED_BLUE_FEATHER_DIALOGUE);
 
     recruitSpiritFestivalAssistants();
 
     setRecipes();
-    
+
     if (checkSpecialDialogueBit(HAVE_DOOR_TO_HEAVEN_WINE_DIALOGUE) && !checkHaveKeyItem(DOOR_TO_HEAVEN)) {
         acquireKeyItem(DOOR_TO_HEAVEN);
     }
-    
+
     if (checkSpecialDialogueBit(FIXED_MUSIC_BOX_DIALOGUE)) {
         if (!checkHaveKeyItem(FIXED_MUSIC_BOX)) {
             removeKeyItem(BROKEN_MUSIC_BOX);
@@ -1155,19 +1151,19 @@ void func_8005CDCC(void) {
     } else {
         removeKeyItem(FIXED_MUSIC_BOX);
     }
-    
+
     if (!checkSpecialDialogueBit(HAVE_WEATHER_VANE_DIALOGUE)) {
         removeKeyItem(WEATHER_VANE);
     }
-    
+
     if (!checkSpecialDialogueBit(HAVE_GOLD_PENDANT_DIALOGUE)) {
         removeKeyItem(GOLD_PENDANT);
     }
-    
+
     if (checkSpecialDialogueBit(GAVE_PONTATA_ROOT_TO_POTION_SHOP_DEALER_DIALOGUE)) {
         setLifeEventBit(GAVE_PONTATA_ROOT_TO_POTION_SHOP_DEALER);
     }
-    
+
     if (checkSpecialDialogueBit(GAVE_BLUE_ROCK_TO_SAIBARA_DIALOGUE)) {
         setLifeEventBit(GAVE_BLUE_ROCK_TO_SAIBARA);
     }
@@ -1176,10 +1172,14 @@ void func_8005CDCC(void) {
         setLifeEventBit(GIVE_RICK_RARE_METAL);
     }
 
+    if (!checkLifeEventBit(ELLEN_SAVED_BY_EGG) && checkSpecialDialogueBit(SAVE_ELLEN)) {
+        setLifeEventBit(ELLEN_SAVED_BY_EGG);
+    }
+
 }
 
 void messageBoxCallback(void) {
-    
+
     // check if a message box has flag 4 set
     if (checkAnyMessageBoxTextFinished()) {
 
@@ -1190,7 +1190,7 @@ void messageBoxCallback(void) {
         setEntityMapSpaceIndependent(ENTITY_PLAYER, TRUE);
 
     }
-    
+
 }
 
 // ends cutscene
@@ -1244,9 +1244,9 @@ void loadNamingScreenCallback(void) {
         case NAMING_SCREEN_TYPE_CHICKEN:
             namePtr = gChickens[gSelectedAnimalIndex].name;
             break;
-            
+
     }
-    
+
     initializeNamingScreen(namePtr, gNamingScreenIndex);
 
 }
@@ -1262,20 +1262,20 @@ void mapLoadCallback(void) {
     setPlayerAction(CONTROLLER_INPUT, ANIM_DEFAULT);
 
     loadLevel(1);
-    
+
     set = FALSE;
-    
+
     // chicken born
     if (gBaseMapIndex == COOP && checkLifeEventBit(CHICKEN_BORN)) {
-        
+
         gNamingScreenIndex = NAMING_SCREEN_TYPE_CHICKEN;
         gSelectedAnimalIndex = bornChickenIndex;
         gChickens[bornChickenIndex].flags &= ~CHICKEN_NEWBORN;
-        
+
         setMainLoopCallbackFunctionIndex(NAMING_SCREEN_LOAD);
         clearLifeEventBit(CHICKEN_BORN);
         setLifeEventBit(CHICK_HATCHED);
-        
+
         set = TRUE;
 
         gHappiness += adjustValue(gHappiness, 2, MAX_HAPPINESS);
@@ -1284,27 +1284,27 @@ void mapLoadCallback(void) {
 
     // farm animal born
     if (gBaseMapIndex == BARN && checkLifeEventBit(ANIMAL_SOLD)) {
-        
+
         // TODO: this might be an inline function
 
         gNamingScreenIndex = NAMING_SCREEN_TYPE_COW;
         gSelectedAnimalIndex = bornAnimalIndex;
         gFarmAnimals[bornAnimalIndex].flags &= ~FARM_ANIMAL_NEWBORN;
-            
+
         setMainLoopCallbackFunctionIndex(NAMING_SCREEN_LOAD);
         clearLifeEventBit(ANIMAL_SOLD);
-            
+
         set = TRUE;
 
         gHappiness += adjustValue(gHappiness, 20, MAX_HAPPINESS);
 
     }
-    
+
     if (gHour >= 18) {
         setDailyEventBit(NIGHTTIME_AUDIO_STOPPED);
         setDailyEventBit(NIGHTTIME_AUDIO_STARTED);
     }
-    
+
     if (!set) {
         setMainLoopCallbackFunctionIndex(SET_AUDIO_AND_LIGHTING);
     }
@@ -1313,20 +1313,20 @@ void mapLoadCallback(void) {
 
 static inline void pickUpShopItem(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
 
-    switch (arg0) {                   
-        case 0:                                 
+    switch (arg0) {
+        case 0:
             handlePickUpShopItem(arg1);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
-        case 1:                                 
+        case 1:
             handlePickUpShopItem(arg2);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
-        case 2:                                 
+        case 2:
             handlePickUpShopItem(arg3);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
-        case 3:                                 
+        case 3:
             handlePickUpShopItem(arg4);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
@@ -1335,34 +1335,34 @@ static inline void pickUpShopItem(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
 }
 
 static inline void inline2(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
-    switch (arg0) {                    
-        case 0:                                 
+    switch (arg0) {
+        case 0:
             handlePickUpShopItem(arg1);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
-        case 1:                                 
+        case 1:
             handlePickUpShopItem(arg2);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
-        case 2:                                 
+        case 2:
             handlePickUpShopItem(arg3);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
-        case 3:                                 
+        case 3:
             handlePickUpShopItem(arg4);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
-        case 4:                                 
+        case 4:
             handlePickUpShopItem(arg5);
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
     }
 }
 
-static inline void inline3() {           
+static inline void inline3() {
 
     dialogues[0].sessionManager.flags &= ~0x40;
-    
+
     closeDialogueSession(0);
 
     setPlayerAction(CONTROLLER_INPUT, ANIM_DEFAULT);
@@ -1372,15 +1372,15 @@ static inline void inline3() {
 
 // from transition.c
 static inline void launchIntroCutscene_2(u16 cutsceneIndex, u16 spawnPoint, u8 arg2) {
-    
+
     deactivateSprites();
-    
+
     deactivateGlobalSprites();
-    
+
     initializeMessageBoxes();
     initializeCutsceneExecutors();
     initializeMainMessageBoxes();
-    
+
     resetGlobalLighting();
 
     setEntitiesRGBA(0, 0, 0, 0);
@@ -1396,7 +1396,7 @@ static inline void launchIntroCutscene_2(u16 cutsceneIndex, u16 spawnPoint, u8 a
     gCutsceneIndex = cutsceneIndex;
 
     loadCutscene(FALSE);
-    
+
     loadMapAtSpawnPoint(gSpawnPointIndex);
     setupPlayerEntity(gSpawnPointIndex, 0);
 
@@ -1413,7 +1413,7 @@ void dialogueMenuCallback() {
     u8 selectedMenuRow;
 
     if (dialogues[0].sessionManager.flags & 4) {
-        
+
         unpauseEntities();
         resumeCutsceneExecutors();
         setEntityMapSpaceIndependent(ENTITY_PLAYER, TRUE);
@@ -1422,41 +1422,41 @@ void dialogueMenuCallback() {
 
         switch (gameLoopContext.dialogueMenuIndex) {
 
-            case DIALOGUE_MENU_DIARY_ROOT:          
+            case DIALOGUE_MENU_DIARY_ROOT:
 
-                switch (selectedMenuRow) {                      
+                switch (selectedMenuRow) {
                     case 0:
                         showDialogueTextBox(DIALOGUE_MENU_DIARY_SAVE_PROMPT);
                         break;
-                    case 1:                                 
+                    case 1:
                         showMessageBox(1, DIALOGUE_DIARY, 2, 0x80, 2);
                         break;
-                    case 2:                                 
+                    case 2:
                         setMainLoopCallbackFunctionIndex(ESTIMATE_LOAD);
                         break;
-                    case 3:                                 
+                    case 3:
                         setMainLoopCallbackFunctionIndex(ALBUM_LOAD);
                         break;
-                    case 4:                                 
+                    case 4:
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         break;
                     }
-                
+
                 break;
-            
+
             case DIALOGUE_MENU_DIARY_SAVE_PROMPT:
 
                 switch (selectedMenuRow) {
-                     
+
                     // write in diary/save game
-                    case 0:                                 
+                    case 0:
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         setPlayerAction(GETTING_INTO_BED, ANIM_GET_INTO_BED);
                         setDailyEventBit(WROTE_IN_DIARY);
                         break;
-                        
+
                     // don't write
-                    case 1:                                 
+                    case 1:
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         setPlayerAction(GETTING_INTO_BED, ANIM_GET_INTO_BED);
                         break;
@@ -1466,10 +1466,10 @@ void dialogueMenuCallback() {
                         break;
 
                 }
-                
+
                 break;
 
-            case DIALOGUE_MENU_BAKERY_FOOD:                       
+            case DIALOGUE_MENU_BAKERY_FOOD:
                 pickUpShopItem(selectedMenuRow, 11, 12, 13, 18);
                 break;
 
@@ -1477,45 +1477,45 @@ void dialogueMenuCallback() {
                 pickUpShopItem(selectedMenuRow, 14, 15, 16, 17);
                 break;
 
-            case DIALOGUE_MENU_TAVERN_MENU:       
+            case DIALOGUE_MENU_TAVERN_MENU:
                 inline2(selectedMenuRow, 40, 41, 42, 43, 44);
                 break;
 
-            case DIALOGUE_MENU_RANCH_STORE_ANIMALS_ROOT:                                     
-                switch (selectedMenuRow) {                    
+            case DIALOGUE_MENU_RANCH_STORE_ANIMALS_ROOT:
+                switch (selectedMenuRow) {
                     case 0:
                         showDialogueTextBox(DIALOGUE_MENU_RANCH_STORE_ANIMAL_BUY);
                         break;
                     // sell animal
-                    case 1:                                
+                    case 1:
                         showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 85, 0, 0);
                         setDailyEventBit(ANIMAL_SALE_IN_PROGRESS);
                         setDailyEventBit(DAILY_ANIMAL_TRANSACTION);
                         break;
                     // "Not now"
-                    case 2:                                
+                    case 2:
                         handlePickUpShopItem(RANCH_STORE_SHOP_CANCEL);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         break;
                     }
-                
+
                 break;
 
-            case DIALOGUE_MENU_RANCH_STORE_ANIMAL_BUY:                                
+            case DIALOGUE_MENU_RANCH_STORE_ANIMAL_BUY:
                 pickUpShopItem(selectedMenuRow, 30, 31, 32, 33);
                 break;
 
-            case DIALOGUE_MENU_RANCH_STORE_ANIMAL_SELL_CONFIRM: 
+            case DIALOGUE_MENU_RANCH_STORE_ANIMAL_SELL_CONFIRM:
 
-                switch (selectedMenuRow) {                   
+                switch (selectedMenuRow) {
 
-                    case 0:                         
+                    case 0:
 
                         gGold += adjustValue(gGold, gAnimalSalePrice, MAX_GOLD);
-                        
-                        gAnimalSalePrice = 0;                        
+
+                        gAnimalSalePrice = 0;
                         dialogues[0].sessionManager.flags &= ~0x40;
-                        
+
                         closeDialogueSession(0);
                         setSpawnPoint(FARM_SPAWN_POINT_10);
 
@@ -1532,26 +1532,26 @@ void dialogueMenuCallback() {
                                 initializeFarmAnimal(gSelectedAnimalIndex);
                                 break;
                         }
-                        
+
                         break;
-                    
-                    case 1:                                 
+
+                    case 1:
                         dialogues[0].sessionManager.flags &= ~0x40;
                         closeDialogueSession(0);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        
+
                         break;
 
                     }
-                
+
                 break;
 
-            case DIALOGUE_MENU_COW_FESTIVAL_ENTRY_CONFIRM:                
+            case DIALOGUE_MENU_COW_FESTIVAL_ENTRY_CONFIRM:
 
-                switch (selectedMenuRow) {         
+                switch (selectedMenuRow) {
 
-                    case 0:                                 
-                        
+                    case 0:
+
                         dialogues[0].sessionManager.flags &= ~0x40;
                         closeDialogueSession(0);
                         setSpawnPoint(FARM_SPAWN_POINT_10);
@@ -1563,109 +1563,109 @@ void dialogueMenuCallback() {
                         setDailyEventBit(COW_FESTIVAL_COW_TAKEN);
                         gCowFestivalEnteredCowIndex = gSelectedAnimalIndex;
                         break;
-                        
-                    case 1:                                 
+
+                    case 1:
                         dialogues[0].sessionManager.flags &= ~0x40;
                         closeDialogueSession(0);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         break;
                     }
-                
+
                 break;
 
-            case DIALOGUE_MENU_FLOWER_FESTIVAL_VOTE:                
+            case DIALOGUE_MENU_FLOWER_FESTIVAL_VOTE:
 
                 if (selectedMenuRow >= 5) {
                     gVoteForFlowerFestivalGoddess = 0xFF;
                 } else {
                     gVoteForFlowerFestivalGoddess = selectedMenuRow;
                 }
-                
+
                 dialogues[0].sessionManager.flags &= ~0x40;
                 closeDialogueSession(0);
                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                 break;
-            
-            case DIALOGUE_MENU_SQUARE_STALL:                
 
-                switch (selectedMenuRow) {                   
-                    case 0:                                 
+            case DIALOGUE_MENU_SQUARE_STALL:
+
+                switch (selectedMenuRow) {
+                    case 0:
                         handlePickUpShopItem(50);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         break;
-                    case 1:                                 
+                    case 1:
                         handlePickUpShopItem(51);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
-                    case 2:                                 
+                        break;
+                    case 2:
                         handlePickUpShopItem(52);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
-                    case 3:                                 
+                        break;
+                    case 3:
                         showTextBox(0, FESTIVALS_TEXT_INDEX, 31, 0, 0);
-                        break; 
+                        break;
                     }
-                
+
                     break;
 
-            case DIALOGUE_MENU_HORSE_RACE_STALL:                 
+            case DIALOGUE_MENU_HORSE_RACE_STALL:
 
-                switch (selectedMenuRow) {                     
-                    case 0:                                 
+                switch (selectedMenuRow) {
+                    case 0:
                         handlePickUpShopItem(45);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
-                    case 1:                                 
+                        break;
+                    case 1:
                         handlePickUpShopItem(46);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
-                    case 2:                                 
+                        break;
+                    case 2:
                         handlePickUpShopItem(49);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
+                        break;
                     case 3:
                         showTextBox(0, FESTIVALS_TEXT_INDEX, 20, 0, 0);
                         break;
                     }
-                
+
                 break;
 
-            case DIALOGUE_MENU_DOG_RACE_STALL:                   
+            case DIALOGUE_MENU_DOG_RACE_STALL:
 
-                switch (selectedMenuRow) {                     
-                    case 0:                                 
+                switch (selectedMenuRow) {
+                    case 0:
                         handlePickUpShopItem(47);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
-                    case 1:                                 
+                        break;
+                    case 1:
                         handlePickUpShopItem(48);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
-                    case 2:                                 
+                        break;
+                    case 2:
                         handlePickUpShopItem(49);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
-                        break;    
+                        break;
                     case 3:
                         showTextBox(0, FESTIVALS_TEXT_INDEX, 20, 0, 0);
                         break;
                     }
-                
+
                 break;
 
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_1:                                    
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_1:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 0, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 1, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 2, 0, 0);
                                 break;
                             case 3:
@@ -1675,7 +1675,7 @@ void dialogueMenuCallback() {
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -1685,15 +1685,15 @@ void dialogueMenuCallback() {
                     }
 
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
-                    
-                    switch (selectedMenuRow) {                 
-                        case 0:                             
+
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 3, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 4, 0, 0);
-                            break;     
-                        case 2:                             
+                            break;
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 5, 0, 0);
                             break;
                         case 3:
@@ -1703,7 +1703,7 @@ void dialogueMenuCallback() {
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                    
+
                     setItemState(gPlayer.itemInfoIndex, 1);
                     gPlayer.heldItem = 0;
 
@@ -1714,20 +1714,20 @@ void dialogueMenuCallback() {
 
                 break;
 
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_2:                                   
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_2:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
 
-                        switch (selectedMenuRow) {            
-                            case 0:                        
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 9, 0, 0);
                                 break;
-                            case 1:                        
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 10, 0, 0);
                                 break;
-                            case 2:                        
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 11, 0, 0);
                                 break;
                             case 3:
@@ -1737,25 +1737,25 @@ void dialogueMenuCallback() {
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
-                        
+
                     } else {
                         setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                     }
-                    
+
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
 
-                    switch (selectedMenuRow) {                
-                        case 0:                             
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 6, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 7, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 8, 0, 0);
                             break;
                         case 3:
@@ -1765,10 +1765,10 @@ void dialogueMenuCallback() {
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                     }
-                
+
                     setItemState(gPlayer.itemInfoIndex, 1);
                     gPlayer.heldItem = 0;
-                    
+
                 } else {
                     setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                     setMainLoopCallbackFunctionIndex(MAIN_GAME);
@@ -1776,20 +1776,20 @@ void dialogueMenuCallback() {
 
                 break;
 
-case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:                 
+case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 12, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 13, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 14, 0, 0);
                                 break;
                             case 3:
@@ -1799,7 +1799,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -1807,17 +1807,17 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                         setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                     }
-                    
+
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
 
-                    switch (selectedMenuRow) {                         
-                        case 0:                             
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 15, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 16, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 17, 0, 0);
                             break;
                         case 3:
@@ -1827,7 +1827,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                    
+
                     setItemState(gPlayer.itemInfoIndex, 1);
                     gPlayer.heldItem = 0;
 
@@ -1838,22 +1838,22 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 break;
 
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_4:   
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_4:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 18, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 19, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 20, 0, 0);
-                                break;                        
+                                break;
                             case 3:
                                 dialogues[0].sessionManager.flags &= ~0x40;
                                 closeDialogueSession(0);
@@ -1861,7 +1861,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                             setItemState(gPlayer.itemInfoIndex, 1);
                             gPlayer.heldItem = 0;
 
@@ -1872,14 +1872,14 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 3) {
 
-                    switch (selectedMenuRow) {                 
-                        case 0:                             
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 21, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 22, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 23, 0, 0);
                             break;
                         case 3:
@@ -1889,7 +1889,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                    
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -1897,26 +1897,26 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                         setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                     }
-                
+
                 break;
 
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_5:   
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_5:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                        switch (selectedMenuRow) {            
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 25, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 26, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 27, 0, 0);
                                 break;
-                            case 3:                         
+                            case 3:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 24, 0, 0);
                                 break;
                             case 4:
@@ -1926,7 +1926,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -1934,30 +1934,30 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                         setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                     }
-                
+
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                    switch (selectedMenuRow) {                
-                        case 0:                             
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 28, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 29, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 30, 0, 0);
                             break;
-                        case 3:                             
+                        case 3:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 31, 0, 0);
-                            break;                       
-                        case 4:        
+                            break;
+                        case 4:
                             dialogues[0].sessionManager.flags &= ~0x40;
                             closeDialogueSession(0);
                             setPlayerAction(CONTROLLER_INPUT, ANIM_DEFAULT);
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -1965,23 +1965,23 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                         setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                     }
-        
+
                 break;
 
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_6:                             
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_6:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 32, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 33, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 34, 0, 0);
                                 break;
                             case 3:
@@ -1994,7 +1994,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -2002,17 +2002,17 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                         setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                     }
-                    
+
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                    switch (selectedMenuRow) {                 
-                        case 0:                             
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 36, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 37, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 38, 0, 0);
                             break;
                         case 3:
@@ -2025,31 +2025,31 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                    
+
                     setItemState(gPlayer.itemInfoIndex, 1);
                     gPlayer.heldItem = 0;
-                
+
                 } else {
                     setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                     setMainLoopCallbackFunctionIndex(MAIN_GAME);
                 }
 
                 break;
-            
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_7:            
+
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_7:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 40, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 41, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 42, 0, 0);
                                 break;
                             case 3:
@@ -2062,7 +2062,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -2073,14 +2073,14 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                    switch (selectedMenuRow) {                 
-                        case 0:                             
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 44, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 45, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 46, 0, 0);
                             break;
                         case 3:
@@ -2093,7 +2093,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                
+
                     setItemState(gPlayer.itemInfoIndex, 1);
                     gPlayer.heldItem = 0;
 
@@ -2103,21 +2103,21 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                 }
 
                 break;
-            
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_8:                                    
+
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_8:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 48, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 49, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 50, 0, 0);
                                 break;
                             case 3:
@@ -2130,7 +2130,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -2140,18 +2140,18 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                     }
 
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
-                    
-                    switch (selectedMenuRow) {                 
-                        case 0:                             
+
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 52, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 53, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 54, 0, 0);
                             break;
-                        case 3:   
+                        case 3:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 55, 0, 0);
                             break;
                         case 4:
@@ -2161,7 +2161,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                    
+
                     setItemState(gPlayer.itemInfoIndex, 1);
                     gPlayer.heldItem = 0;
 
@@ -2172,20 +2172,20 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 break;
 
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_9:                                   
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_9:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 56, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 57, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 58, 0, 0);
                                 break;
                             case 3:
@@ -2198,10 +2198,10 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                    
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
-                    
+
                     } else {
                         setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
@@ -2209,15 +2209,15 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                    switch (selectedMenuRow) {       
+                    switch (selectedMenuRow) {
 
-                        case 0:                             
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 60, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 61, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 62, 0, 0);
                             break;
                         case 3:
@@ -2231,7 +2231,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                             break;
 
                         }
-                    
+
                         setItemState(gPlayer.itemInfoIndex, 1);
                         gPlayer.heldItem = 0;
 
@@ -2242,20 +2242,20 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 break;
 
-            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_10:             
+            case DIALOGUE_MENU_LIBRARY_BOOKSHELF_10:
 
                 if (gSeason == SPRING || gSeason == WINTER) {
 
                     if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                        switch (selectedMenuRow) {             
-                            case 0:                         
+                        switch (selectedMenuRow) {
+                            case 0:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 64, 0, 0);
                                 break;
-                            case 1:                         
+                            case 1:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 65, 0, 0);
                                 break;
-                            case 2:                         
+                            case 2:
                                 showTextBox(1, LIBRARY_TEXT_INDEX, 66, 0, 0);
                                 break;
                             case 3:
@@ -2268,7 +2268,7 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                                 break;
                             }
-                        
+
                             setItemState(gPlayer.itemInfoIndex, 1);
                             gPlayer.heldItem = 0;
 
@@ -2279,14 +2279,14 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
 
                 } else if (gPlayer.actionHandler == READING_LIBRARY_BOOK || selectedMenuRow == 4) {
 
-                    switch (selectedMenuRow) {                 
-                        case 0:                             
+                    switch (selectedMenuRow) {
+                        case 0:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 68, 0, 0);
                             break;
-                        case 1:                             
+                        case 1:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 69, 0, 0);
                             break;
-                        case 2:                             
+                        case 2:
                             showTextBox(1, LIBRARY_TEXT_INDEX, 70, 0, 0);
                             break;
                         case 3:
@@ -2299,38 +2299,38 @@ case DIALOGUE_MENU_LIBRARY_BOOKSHELF_3:
                             setMainLoopCallbackFunctionIndex(MAIN_GAME);
                             break;
                         }
-                    
+
                     setItemState(gPlayer.itemInfoIndex, 1);
                     gPlayer.heldItem = 0;
-                    
+
                 } else {
                     setPlayerAction(READING_LIBRARY_BOOK, ANIM_READ_LIBRARY_BOOK);
                     setMainLoopCallbackFunctionIndex(MAIN_GAME);
                 }
-                
+
                 break;
 
-            case DIALOGUE_MENU_EVALUATION_CONTINUE_PROMPT:           
+            case DIALOGUE_MENU_EVALUATION_CONTINUE_PROMPT:
 
-                switch (selectedMenuRow) {                
+                switch (selectedMenuRow) {
 
-                    case 0:                 
-                    
+                    case 0:
+
                         // TODO: could move this condition to a macro
-                        if (calculateHouseExtensionScore() == 6 && checkLifeEventBit(MARRIED) && npcAffection[gWife] >= 250 && checkLifeEventBit(HAVE_BABY) && dogInfo.affection >= 200 && getSumNpcAffection() >= 2500 && getFarmGrassTilesSum() >= 384 && gMaximumStamina >= 190 && gHappiness >= 250 && getHealthyChickenCount() && D_801886D2 >= 10) {          
-                            albumBits |= PHOTO_PARTY;  
+                        if (calculateHouseExtensionScore() == 6 && checkLifeEventBit(MARRIED) && npcAffection[gWife] >= 250 && checkLifeEventBit(HAVE_BABY) && dogInfo.affection >= 200 && getSumNpcAffection() >= 2500 && getFarmGrassTilesSum() >= 384 && gMaximumStamina >= 190 && gHappiness >= 250 && getHealthyChickenCount() && D_801886D2 >= 10) {
+                            albumBits |= PHOTO_PARTY;
                         }
-                        
+
                         setMainLoopCallbackFunctionIndex(END_OF_DAY_1);
 
                         break;
-                    
-                    case 1:                      
+
+                    case 1:
                         launchIntroCutscene_2(CUTSCENE_FUNERAL, SQUARE_SPAWN_POINT_1, 1);
                         break;
 
                 }
-                
+
                 break;
 
         }
@@ -2347,20 +2347,20 @@ void waitForAudioFinishCallback(void) {
 
 void dreamCutscenesCallback(void) {
     handleCutsceneCompletion();
-} 
+}
 
-// show end of festival day dialogue box 
+// show end of festival day dialogue box
 void endOfFestivalDayCallback1(void) {
 
     if (checkMapRGBADone(MAIN_MAP_INDEX) || !(mainMap[MAIN_MAP_INDEX].mapState.flags & MAP_ACTIVE)) {
-        
+
         setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0, -64.0f, 352.0f);
         setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
         setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, 0);
-        
+
         switch (gCutsceneIndex) {
             case 129 ... 130:
-            case 139:              
+            case 139:
             case 405 ... 409:
                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 77, 0);
                 break;
@@ -2376,7 +2376,7 @@ void endOfFestivalDayCallback1(void) {
                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 75, 0);
                 break;
         }
-        
+
         setMainLoopCallbackFunctionIndex(END_OF_FESTIVAL_DAY_2);
 
     }
@@ -2392,63 +2392,63 @@ void endOfFestivalDayCallback2(void) {
 
 // first end of day callback
 void endOfDayCallback1(void) {
-    
+
     u8 tempTime;
 
     if (checkMapRGBADone(MAIN_MAP_INDEX) || !(mainMap[MAIN_MAP_INDEX].mapState.flags & MAP_ACTIVE)) {
-        
+
         clearHeldItemsAtEndOfDay();
-        
+
         if (checkEarthquakeShouldHappen()) {
             playSfx(RUMBLE_SFX);
             setMainLoopCallbackFunctionIndex(WAIT_AUDIO_FINISH);
             gameLoopContext.callbackIndex = END_OF_DAY_1;
             return;
         }
-        
+
         setSpawnPoint(HOUSE_SPAWN_POINT_3);
         loadLevel(2);
-        
+
         // dream cutscenes
         if (setDreamCutscenes()) {
             setMainLoopCallbackFunctionIndex(DREAM_CUTSCENES);
             return;
         }
-        
+
         if (!checkDailyEventBit(DAILY_SHIPMENT)) {
             handleDailyShipment();
         }
-        
+
         if (checkFatigueLevel() != 3) {
-            
+
             tempTime = gHour;
-            
+
             if (tempTime < 6) {
                 tempTime += 24;
             }
-            
+
             if (checkLifeEventBit(HAVE_CUSHION)) {
                 gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, -((30 - tempTime) * 3), 100);
             } else {
                 gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, -((30 - tempTime) * 2), 100);
             }
         }
-        
+
         if (17 < gHour && gHour < 23) {
             setLifeEventBit(WENT_TO_BED_EARLY);
         } else {
             clearLifeEventBit(WENT_TO_BED_EARLY);
         }
-         
-        setClockNewDay(); 
-        
+
+        setClockNewDay();
+
         gPlayer.currentStamina = gMaximumStamina;
-        
+
         startNewDay();
         setSpawnPoint(HOUSE_SPAWN_POINT_3);
-        
+
         setMainLoopCallbackFunctionIndex(MAP_LOAD);
-        
+
         setDailyEventBit(EAT_BREAKFAST);
         setDailyEventBit(DEFAULT_MORNING);
 
@@ -2457,7 +2457,7 @@ void endOfDayCallback1(void) {
 
 // second end of day callback
 void endOfDayCallback2(void) {
-    
+
     if (checkMapRGBADone(MAIN_MAP_INDEX) || !(mainMap[MAIN_MAP_INDEX].mapState.flags & MAP_ACTIVE)) {
 
         clearHeldItemsAtEndOfDay();
@@ -2471,9 +2471,9 @@ void endOfDayCallback2(void) {
 
         // earthquake
         if (checkEarthquakeShouldHappen()) {
-            
+
             playSfx(RUMBLE_SFX);
-            
+
             setMainLoopCallbackFunctionIndex(WAIT_AUDIO_FINISH);
             gameLoopContext.callbackIndex = END_OF_DAY_1;
 
@@ -2482,7 +2482,7 @@ void endOfDayCallback2(void) {
         }
 
         setSpawnPoint(HOUSE_SPAWN_POINT_3);
-        
+
         // setup/handle loading
         loadLevel(2);
 
@@ -2500,7 +2500,7 @@ void endOfDayCallback2(void) {
         startNewDay();
 
         setSpawnPoint(HOUSE_SPAWN_POINT_3);
-        
+
         setMainLoopCallbackFunctionIndex(MAP_LOAD);
 
         setDailyEventBit(EAT_BREAKFAST);
@@ -2518,7 +2518,7 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL);
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
-    
+
     // Planting Festival
     if (gSeason == SPRING && gDayOfMonth == 8) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
@@ -2526,7 +2526,7 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL);
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
-    
+
     // Horse race spring
     if (gSeason == SPRING && gDayOfMonth == 17) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
@@ -2542,7 +2542,7 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL);
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
-    
+
     // Flower Festival
     if (gSeason == SPRING && gDayOfMonth == 23) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
@@ -2556,7 +2556,7 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
-    
+
     // Vegetable Festival
     if (gSeason == SUMMER && gDayOfMonth == 9) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
@@ -2594,7 +2594,7 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL);
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
-    
+
     // Egg Festival
     if (gSeason == AUTUMN && gDayOfMonth == 20) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
@@ -2608,7 +2608,7 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
-    
+
     // Dog Race
     if (gSeason == WINTER && gDayOfMonth == 19) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
@@ -2622,7 +2622,7 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
-    
+
     // Spirit Festival
     if (gSeason == WINTER && gDayOfMonth == 27) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
@@ -2653,7 +2653,7 @@ bool checkEarthquakeShouldHappen(void) {
             result = TRUE;
         }
     }
-    
+
     return result;
 
 }
@@ -2668,25 +2668,25 @@ void handleDailyShipment(void) {
 }
 
 u8 calculateAnimalDirectionToPlayer(f32 animalX, f32 animalZ, f32 playerX, f32 playerZ) {
-   
+
     u8 direction;
-    
+
     s16 deltaX;
     s16 deltaZ;
 
     deltaX = getAbsoluteValue((s32)(s16)(playerX - animalX));
     deltaZ = getAbsoluteValue((s32)(s16)(playerZ - animalZ));
-    
+
     if (animalX <= playerX) {
-        
+
         if (animalZ <= playerZ) {
-            
+
             if (deltaX <= deltaZ) {
                 direction = (deltaZ / 2) < deltaX ? DIRECTION_SE : DIRECTION_S;
             } else {
                 direction = (deltaX / 2) < deltaZ ? DIRECTION_SE : DIRECTION_E;
             }
-            
+
         } else if (deltaX <= deltaZ) {
 
             direction = deltaX > (deltaZ / 2) ? DIRECTION_NE : DIRECTION_N;
@@ -2700,13 +2700,13 @@ u8 calculateAnimalDirectionToPlayer(f32 animalX, f32 animalZ, f32 playerX, f32 p
             }
 
         }
-        
+
     } else if (animalZ <= playerZ) {
-        
+
         if (deltaX <= deltaZ) {
 
             direction = (deltaZ / 2) < deltaX;
-            
+
         } else {
 
             if ((deltaX / 2) >= deltaZ) {
@@ -2715,27 +2715,27 @@ u8 calculateAnimalDirectionToPlayer(f32 animalX, f32 animalZ, f32 playerX, f32 p
                 direction = DIRECTION_SW;
             }
         }
-        
+
     } else if (deltaX <= deltaZ) {
-        
+
         if ((deltaZ / 2) >= deltaX) {
             direction = DIRECTION_N;
         } else {
             direction = DIRECTION_NW;
         }
-        
+
     } else {
         direction = (deltaZ > (deltaX / 2)) ? DIRECTION_NW : DIRECTION_W;
     }
-    
+
     return direction;
 
 }
 
 void clearHeldItemsAtEndOfDay(void) {
-    
+
     if (gPlayer.heldItem) {
-        
+
         clearHeldItemSlot(gPlayer.itemInfoIndex);
 
         switch (gPlayer.heldItem) {
@@ -2748,7 +2748,7 @@ void clearHeldItemsAtEndOfDay(void) {
             default:
                 break;
         }
-        
+
         gPlayer.heldItem = 0;
         gItemBeingHeld = 0xFF;
 
@@ -2757,15 +2757,15 @@ void clearHeldItemsAtEndOfDay(void) {
 }
 
 bool checkBacheloretteReadyForMarriage(void) {
-    
+
     bool result;
 
     result = npcAffection[MARIA] >= MARRIAGE_READY_AFFECTION_THRESHOLD;
-    
+
     if (npcAffection[POPURI] >= MARRIAGE_READY_AFFECTION_THRESHOLD) {
         result = TRUE;
     }
-    
+
     if (npcAffection[ELLI] >= MARRIAGE_READY_AFFECTION_THRESHOLD) {
         result = TRUE;
     }
@@ -2777,7 +2777,7 @@ bool checkBacheloretteReadyForMarriage(void) {
     if (npcAffection[KAREN] >= MARRIAGE_READY_AFFECTION_THRESHOLD) {
         result = TRUE;
     }
-    
+
     return result;
 
 }
@@ -2827,12 +2827,12 @@ void setWifeNameString(u8 wife) {
             break;
         default:
             return;
-            
+
     }
 }
 
 void setDefaultBabyName(u8 wife) {
-    
+
     switch (wife) {
         case MARIA:
             gBabyName[0] = char_L;
@@ -2864,7 +2864,7 @@ void setDefaultBabyName(u8 wife) {
             gBabyName[2] = char_n;
             gBabyName[3] = char_t;
             gBabyName[4] = 0xFF;
-            gBabyName[5] = 0xFF; 
+            gBabyName[5] = 0xFF;
             break;
         case KAREN:
             gBabyName[0] = char_K;
@@ -2954,30 +2954,30 @@ u8 handlePurchaseHouseExtension(u8 houseExtensionIndex) {
     memcpy(lumberCosts, houseExtensionLumberCosts, 12);
 
     if (adjustValue(gLumber, lumberCosts[houseExtensionIndex], MAX_LUMBER) == lumberCosts[houseExtensionIndex]) {
-        
+
         if (adjustValue(gGold, prices[houseExtensionIndex], MAX_GOLD) == prices[houseExtensionIndex]) {
 
             gLumber += adjustValue(gLumber, lumberCosts[houseExtensionIndex], MAX_LUMBER);
             gGold += adjustValue(gGold, prices[houseExtensionIndex], MAX_GOLD);
 
             houseExtensionConstructionCounter = 0;
-            
+
             setDailyEventBit(CARPENTER_ESTIMATE);
-            
+
             return 0;
 
         } else {
             return 1;
         }
-        
+
     }
 
     return 2;
-    
+
 }
 
 void setFlowerFestivalGoddess(void) {
-    
+
     u8 temp;
 
     if (gVoteForFlowerFestivalGoddess < 5 && !getRandomNumberInRange(0, 2)) {
@@ -2985,9 +2985,9 @@ void setFlowerFestivalGoddess(void) {
     } else {
         temp = getRandomNumberInRange(0, 4);
     }
-    
+
     gFlowerFestivalGoddess = temp;
-    
+
     if (checkLifeEventBit(KAREN_GONE) && gFlowerFestivalGoddess == KAREN) {
         gFlowerFestivalGoddess = MARIA;
     }
@@ -2995,7 +2995,7 @@ void setFlowerFestivalGoddess(void) {
 }
 
 u8 getBacholeretteWithHighestAffection(u8 affectionLevel) {
-    
+
     u8 girlIndex = 0;
 
     if (npcAffection[MARIA] >= affectionLevel && !checkLifeEventBit(MARIA_HARRIS_MARRIED)) {
@@ -3007,7 +3007,7 @@ u8 getBacholeretteWithHighestAffection(u8 affectionLevel) {
         affectionLevel = npcAffection[POPURI];
         girlIndex = 2;
     }
-    
+
     if (npcAffection[ELLI] >= affectionLevel && !checkLifeEventBit(ELLI_JEFF_MARRIED)) {
         affectionLevel = npcAffection[ELLI];
         girlIndex = 3;
@@ -3022,13 +3022,13 @@ u8 getBacholeretteWithHighestAffection(u8 affectionLevel) {
         affectionLevel = npcAffection[KAREN];
         girlIndex = 5;
     }
-    
+
     return girlIndex;
 
 }
 
 inline void setSpritiFestivalRecruits(u8 numberOfSpiritFestivalAssistants, u8 npcIndex) {
-    switch (numberOfSpiritFestivalAssistants) {                   
+    switch (numberOfSpiritFestivalAssistants) {
         case 1:
             spiritFestivalAssistant1 = npcIndex;
             break;
@@ -3047,12 +3047,12 @@ static inline void setSpiritFestivalAssistant(u8 npcIndex) {
 }
 
 void recruitSpiritFestivalAssistants(void) {
-    
+
     if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_MARIA_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_MARIA_DIALOGUE);
         setSpiritFestivalAssistant(MARIA+1);
     }
-    
+
     if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE);
         setSpiritFestivalAssistant(ELLI+1);
@@ -3062,16 +3062,16 @@ void recruitSpiritFestivalAssistants(void) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE);
         setSpiritFestivalAssistant(POPURI+1);
     }
-    
+
     if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ANN_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ANN_DIALOGUE);
         setSpiritFestivalAssistant(ANN+1);
     }
-    
+
    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_KAREN_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_KAREN_DIALOGUE);
         setSpiritFestivalAssistant(KAREN+1);
-    } 
+    }
 
    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_HARRIS_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_HARRIS_DIALOGUE);
@@ -3081,24 +3081,24 @@ void recruitSpiritFestivalAssistants(void) {
    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_GRAY_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_GRAY_DIALOGUE);
         setSpiritFestivalAssistant(GRAY);
-    } 
+    }
 
    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_JEFF_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_JEFF_DIALOGUE);
         setSpiritFestivalAssistant(JEFF);
-    } 
+    }
 
    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_CLIFF_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_CLIFF_DIALOGUE);
         setSpiritFestivalAssistant(CLIFF);
-    } 
+    }
 
    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_KAI_DIALOGUE)) {
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_KAI_DIALOGUE);
         setSpiritFestivalAssistant(KAI);
 
-    } 
-    
+    }
+
     if (numberOfSpiritFestivalAssistantsRecruited >= 3) {
         clearSpecialDialogueBit(PLAYER_HARVEST_KING_SPIRIT_FESTIVAL_ASSISTANTS_DIALOGUE);
     }
@@ -3218,7 +3218,7 @@ void setRecipes(void) {
 u8 handleHouseConstruction(u8 day) {
 
     u8 result;
-    
+
     u8 buffer1[6];
     u16 buffer2[8];
     u8 buffer3[6];
@@ -3244,9 +3244,9 @@ u8 handleHouseConstruction(u8 day) {
             setAnimalLocations(buffer3[day]);
 
             result = TRUE;
-            
+
         }
-        
+
     }
 
     return result;
@@ -3259,40 +3259,40 @@ u8 handleHouseConstruction(u8 day) {
 
     u8 *dayArrayPtr;
     u8 *animalLocationsArrayPtr;
-    
+
     u8 result;
-    
+
     Days dayArray;
     Bits lifeEventBitArray;
     AnimalLocations animalLocationsArray;
-    
+
     dayArray = *(Days*)houseConstructionDays;
     lifeEventBitArray = *(Bits*)lifeEventHouseConstructionBits;
     animalLocationsArray = *(AnimalLocations*)animalLocationsHouseConstruction;
-    
+
     dayArrayPtr = (u8*)&dayArray;
     animalLocationsArrayPtr = (u8*)&animalLocationsArray;
-    
+
     result = 0;
-    
+
     if (checkLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION)) {
 
         if (houseExtensionConstructionCounter >= dayArrayPtr[day]) {
-            
+
             clearLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION);
             setDailyEventBit(CARPENTER_FINISHED);
             setLifeEventBit(((u16*)(&lifeEventBitArray))[day]);
-            
+
             if (day == 3) {
                 clearLifeEventBit(GREENHOUSE_DESTROYED);
             }
-            
+
             setAnimalLocations(animalLocationsArrayPtr[day]);
             result = TRUE;
-            
+
         }
     }
-    
+
     return result;
 }
 */
@@ -3603,7 +3603,7 @@ void setLetters(void) {
 u16 getTextIndexFromLetterIndex(u8 index) {
 
     u16 arr[80];
-    
+
     memcpy(arr, mailTextIndices, 160);
 
     return arr[index];
@@ -3636,21 +3636,21 @@ static const u8 animalLocationsHouseConstruction[6] = { FARM, FARM, HOUSE, FARM,
 
 // INCLUDE_RODATA("asm/nonmatchings/game/game", mailTextIndices);
 
-static const u16 mailTextIndices[80] = { 
-     0, 1, 2, 3, 4, 5, 
-     6, 7, 8, 9, 10, 11, 
-     12, 13, 14, 15, 16, 
-     17, 18, 19, 20, 21, 
-     22, 23, 24, 25, 26, 
-     27, 28, 29, 30, 31, 
-     32, 33, 34, 35, 36, 
-     36, 36, 36, 36, 36, 
-     36, 36, 36, 36, 36, 
-     36, 36, 36, 36, 36, 
-     38, 39, 39, 39, 39, 
-     39, 40, 41, 42, 43, 
-     44, 45, 46, 47, 47, 
-     48, 49, 50, 51, 52, 
+static const u16 mailTextIndices[80] = {
+     0, 1, 2, 3, 4, 5,
+     6, 7, 8, 9, 10, 11,
+     12, 13, 14, 15, 16,
+     17, 18, 19, 20, 21,
+     22, 23, 24, 25, 26,
+     27, 28, 29, 30, 31,
+     32, 33, 34, 35, 36,
+     36, 36, 36, 36, 36,
+     36, 36, 36, 36, 36,
+     36, 36, 36, 36, 36,
+     38, 39, 39, 39, 39,
+     39, 40, 41, 42, 43,
+     44, 45, 46, 47, 47,
+     48, 49, 50, 51, 52,
      53, 54, 55, 56, 57,
      0, 0, 0, 0
 };

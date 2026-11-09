@@ -45,6 +45,11 @@ u8 gMaximumStamina;
 u8 gPlayerBirthdaySeason;
 u8 gToolboxSlots[8 * 4];
 
+// wheel status for tools and items
+bool heldToolChange;
+bool heldItemChange;
+
+
 // data
 // indexed by gSpawnPointIndex
 Vec3f spawnPointToPlayerCoordinates[] = {
@@ -166,121 +171,121 @@ Vec3f spawnPointToPlayerCoordinates[] = {
 
 // indexed by gSpawnPointIndex
 u8 playerDefaultStartingDirections[] = {
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_N, 
-    DIRECTION_W, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_N, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_E, 
-    DIRECTION_N, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_W, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_E, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_S, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_N, 
-    DIRECTION_N, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_N, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_E, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_N, 
-    DIRECTION_N, 
-    DIRECTION_N, 
-    DIRECTION_W, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_W, 
-    DIRECTION_E, 
-    DIRECTION_W, 
-    DIRECTION_N, 
-    DIRECTION_S, 
-    DIRECTION_N, 
-    DIRECTION_W, 
-    DIRECTION_S, 
-    DIRECTION_S, 
-    DIRECTION_W, 
-    DIRECTION_S, 
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_N,
+    DIRECTION_W,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_N,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_E,
+    DIRECTION_N,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_W,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_E,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_S,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_N,
+    DIRECTION_N,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_N,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_E,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_N,
+    DIRECTION_N,
+    DIRECTION_N,
+    DIRECTION_W,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_W,
+    DIRECTION_E,
+    DIRECTION_W,
+    DIRECTION_N,
+    DIRECTION_S,
+    DIRECTION_N,
+    DIRECTION_W,
+    DIRECTION_S,
+    DIRECTION_S,
+    DIRECTION_W,
+    DIRECTION_S,
     DIRECTION_S
 };
 
@@ -322,12 +327,12 @@ u8 toolToFatigueScore[MAX_TOOLS][3] = {
 // rodata
 // forward declaration
 static const s8 directionToTileDeltaX[12];
-static const s8 directionToTileDeltaZ[12]; 
+static const s8 directionToTileDeltaZ[12];
 static const u8 toolHeldItemIndices[5][3];
 
 // forward declarations
-void handleItemLevelInteraction(u8 arg0); 
-u8 checkAndTriggerStaminaExhaustion(u8);                 
+void handleItemLevelInteraction(u8 arg0);
+u8 checkAndTriggerStaminaExhaustion(u8);
 bool checkTooFatiguedToUseTool(void);
 void handleToolAction(void);
 void handleThrowItemAction(void);
@@ -352,7 +357,6 @@ void handleDrinkAction(void);
 void handleUnusedAction21(void);
 void handleFishingAction(void);
 void handleUnusedAction23(void);
-void handleUnusedAction24(void);
 void handleStaminaExhaustionAction(void);
 void handleUnusedAction25(void);
 void handleTreeClimbingAction(void);
@@ -390,46 +394,46 @@ void handleUnusedAnimation30(void);
 void handleWhistleForDogAnimation(void);
 void handleWhistleForHorseAnimation(void);
 void handleDrinkingAnimation(void);
-void handlePutItemInRucksackAnimation(void);
+void handleTakeItemFromRucksackAnimation(void);
 void handleFishingRodAnimation(void);
 void handleUnusedAnimation24(void);
 void handleUnusedAnimation25(void);
 void handleClimbTreeAnimation(void);
 void handleToolAcquisitionAnimation(void);
 void handleToolUseAnimation(u16, u16);
-void handleSickleAnimation();                                  
-void handleHoeAnimation();                                  
-void handleAxAnimation();                                  
-void handleHammerAnimation();                                  
-void handleWateringCanAnimation();                                  
-void handleMilkerAnimation();                                  
-void handleBellAnimation();                                  
-void handleBrushAnimation();                                  
-void handleClippersAnimation();                                  
-void handleTurnipSeedsAnimation();                                  
-void handlePotatoSeedsAnimation();                                  
-void handleCabbageSeedsAnimation();                                  
-void handleTomatoSeedsAnimation();                                  
-void handleCornSeedsAnimation();                                  
-void handleEggplantSeedsAnimation();                                  
-void handleStrawberrySeedsAnimation();                                  
-void handleMoonDropSeedsAnimation();                                  
-void handlePinkCatMintSeedsAnimation();                                  
-void handleBlueMistSeedsAnimation();                                  
-void handleChickenFeedAnimation();                                  
-void handleBallAnimation();                                  
-void handleFeedingBottleAnimation();                                  
-void handleUnusedTool23Animation();                                  
-void handleFishingPoleAnimation();                                  
-void handleMiraclePotionAnimation();                                  
-void handleCowMedicineAnimation();                                  
-void handleGrassSeedsAnimation();                                  
-void handleBlueFeatherAnimation();                                  
-void handleEmptyBottleAnimation();      
-void dismountHorse(void);    
-void handlePlayerInput(void);         
+void handleSickleAnimation();
+void handleHoeAnimation();
+void handleAxAnimation();
+void handleHammerAnimation();
+void handleWateringCanAnimation();
+void handleMilkerAnimation();
+void handleBellAnimation();
+void handleBrushAnimation();
+void handleClippersAnimation();
+void handleTurnipSeedsAnimation();
+void handlePotatoSeedsAnimation();
+void handleCabbageSeedsAnimation();
+void handleTomatoSeedsAnimation();
+void handleCornSeedsAnimation();
+void handleEggplantSeedsAnimation();
+void handleStrawberrySeedsAnimation();
+void handleMoonDropSeedsAnimation();
+void handlePinkCatMintSeedsAnimation();
+void handleBlueMistSeedsAnimation();
+void handleChickenFeedAnimation();
+void handleBallAnimation();
+void handleFeedingBottleAnimation();
+void handleUnusedTool23Animation();
+void handleFishingPoleAnimation();
+void handleMiraclePotionAnimation();
+void handleCowMedicineAnimation();
+void handleGrassSeedsAnimation();
+void handleBlueFeatherAnimation();
+void handleEmptyBottleAnimation();
+void dismountHorse(void);
+void handlePlayerInput(void);
 void handleOcarinaAction(void);
-void handleOcarinaAnimation(void);                        
+void handleOcarinaAnimation(void);
 
 static inline void resetAction() {
     gPlayer.actionPhaseFrameCounter = 0;
@@ -459,8 +463,8 @@ static inline void reset() {
 }
 
 void setupPlayerEntity(u16 spawnPoint, u8 resetPlayer) {
- 
-    loadEntity(ENTITY_PLAYER, 0, TRUE);
+
+    loadEntity(ENTITY_PLAYER, ENTITY_ASSET_PLAYER, TRUE);
 
     setEntityCollidable(ENTITY_PLAYER, TRUE);
     setEntityYMovement(ENTITY_PLAYER, TRUE);
@@ -492,7 +496,7 @@ void setupPlayerEntity(u16 spawnPoint, u8 resetPlayer) {
 void initializePlayerHeldItem(void) {
 
     if (gPlayer.heldItem) {
-        
+
         switch (gPlayer.heldItem) {
 
             case DOG_HELD_ITEM ... 0x6F:
@@ -503,16 +507,16 @@ void initializePlayerHeldItem(void) {
             default:
                 gPlayer.itemInfoIndex = initializeHeldItem(0, ITEM_STATE_HELD, gPlayer.heldItem, 0, ITEM_CONTEXT_USE_ATTACHMENT);
                 break;
-            
+
         }
-        
+
         setItemAttachmentOffset(0, 0, 14.0f, 20.0f);
-        
+
     } else {
         gItemBeingHeld = 0xFF;
         clearHeldItemSlot(gPlayer.itemInfoIndex);
     }
-    
+
 }
 
 inline u8 addItemToRucksack(u8 item) {
@@ -527,10 +531,42 @@ inline u8 addItemToRucksack(u8 item) {
         }
     }
 
-    return found;    
-    
+    return found;
+
 }
 
+inline u8 takeItemFromRucksack(void) {
+    u8 i;
+    u8 writeIdx = 0;
+    u8 nextItem = 0xFF;
+    u8 itemToStore = gPlayer.heldItem;
+    u8 found = 0xFF;
+
+    for (i = 0; i < MAX_RUCKSACK_SLOTS - 1 && found == 0xFF; i++) {
+        if (gPlayer.belongingsSlots[i] != 0) {
+            nextItem = gPlayer.belongingsSlots[i];
+            gPlayer.belongingsSlots[i] = 0;
+            found = 1;
+        }
+    }
+    if (found == 1) {
+        for (i = 0; i < MAX_RUCKSACK_SLOTS; i++) {
+            if (gPlayer.belongingsSlots[i] != 0) {
+                gPlayer.belongingsSlots[writeIdx] = gPlayer.belongingsSlots[i];
+                if (writeIdx != i) {
+                    gPlayer.belongingsSlots[i] = 0;
+                }
+                writeIdx++;
+            }
+        }
+        gPlayer.heldItem = nextItem;
+    }
+    return found;
+}
+
+//INCLUDE_ASM("asm/nonmatchings/game/player", storeTool);
+
+// store tool
 u8 storeTool(u8 tool) {
 
     u8 i;
@@ -567,7 +603,7 @@ u8 storeTool(u8 tool) {
             }
         }
     }
-    
+
     return found;
 
 }
@@ -597,6 +633,35 @@ u8 removeTool(u8 tool) {
 
 }
 
+inline u8 takeToolFromToolsack(void) {
+    u8 i;
+    u8 writeIdx = 0;
+    u8 nextTool = 0xFF;
+    u8 toolToStore = gPlayer.currentTool;
+    u8 found = 0xFF;
+
+    for (i = 0; i < MAX_TOOL_SLOTS_RUCKSACK && found == 0xFF; i++) {
+        if (gPlayer.toolSlots[i] != 0) {
+            nextTool = gPlayer.toolSlots[i];
+            gPlayer.toolSlots[i] = 0;
+            found = 1;
+        }
+    }
+    if(found == 1){
+        for (i = 0; i < MAX_TOOL_SLOTS_RUCKSACK; i++) {
+            if (gPlayer.toolSlots[i] != 0) {
+                gPlayer.toolSlots[writeIdx] = gPlayer.toolSlots[i];
+                if (writeIdx != i) gPlayer.toolSlots[i] = 0;
+                writeIdx++;
+            }
+        }
+        gPlayer.currentTool = nextTool;
+    }
+    return found;
+}
+
+//INCLUDE_ASM("asm/nonmatchings/game/player", acquireKeyItem);
+
 inline u8 acquireKeyItem(u8 item) {
 
     u8 i;
@@ -608,7 +673,7 @@ inline u8 acquireKeyItem(u8 item) {
             found = 1;
         }
     }
-    
+
     return found;
 
 }
@@ -624,7 +689,7 @@ u8 removeKeyItem(u8 item) {
             found = 1;
         }
     }
-    
+
     return found;
 
 }
@@ -635,11 +700,11 @@ bool checkHaveTool(u8 tool) {
     bool found = 0;
 
     for (i = 0; i < MAX_TOOL_SLOTS_RUCKSACK && !found; i++) {
-    
+
         if (gPlayer.toolSlots[i] == tool) {
             found = 1;
         }
-    
+
     }
 
     if (!found) {
@@ -660,13 +725,13 @@ inline bool checkHaveKeyItem(u8 item) {
 
     u8 i;
     bool found = FALSE;
-    
+
     for (i = 0; i < MAX_KEY_ITEMS && !found; i++) {
 
         if (gPlayer.keyItemSlots[i] == item) {
             found = TRUE;
         }
-        
+
     }
 
     return found;
@@ -683,7 +748,7 @@ static const s8 directionToTileDeltaX[12] = { 0, -1, -1, -1, 0, 1, 1, 1, 0, 0, 0
 static const s8 directionToTileDeltaZ[12] = { 1, 1, 0, -1, -1, -1, 0, 1, 0, 0, 0, 0 };
 
 Vec3f getOffsetTileCoordinates (f32 range, u8 directionalOffset) {
-    
+
     Vec3f tileCoordinates;
 
     tileCoordinates = getEntityTileCoordinates(ENTITY_PLAYER);
@@ -694,15 +759,15 @@ Vec3f getOffsetTileCoordinates (f32 range, u8 directionalOffset) {
         tileCoordinates.z += directionToTileDeltaZ[convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex)] * range;
 
         if (directionalOffset != 8) {
-            
+
             tileCoordinates.x += directionToTileDeltaX[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + directionalOffset) % 8)];
             tileCoordinates.z += directionToTileDeltaZ[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + directionalOffset) % 8)];
-            
+
         }
     }
 
     return tileCoordinates;
-    
+
 }
 
 /* Action handling */
@@ -718,7 +783,7 @@ void setPlayerAction(u16 action, u16 animationHandler) {
     if (animationHandler != 0xFF) {
         gPlayer.animationHandler = animationHandler;
     }
-    
+
 }
 
 void updatePlayerAction(void) {
@@ -727,7 +792,7 @@ void updatePlayerAction(void) {
         // handle button input
         handlePlayerInput();
     }
-    
+
     switch (gPlayer.actionHandler - 1) {
         case (TOOL_USE - 1):
             handleToolAction();
@@ -789,17 +854,17 @@ void updatePlayerAction(void) {
         case (DRINKING - 1):
             handleDrinkAction();
             break;
-        case (STORING_ITEM_IN_RUCKSACK - 1):
+        case (HANDLING_ITEM - 1):
             handleUnusedAction21();
             break;
         case (FISHING - 1):
             handleFishingAction();
             break;
-        case 22:
-            handleUnusedAction23();
+        case (CHANGE_TOOL - 1):
+            handleChangeToolAction();
             break;
-        case 23:
-            handleUnusedAction24();
+        case (23):
+            handleUnusedAction23();
             break;
         case (STAMINA_EXHAUSTION - 1):
             handleStaminaExhaustionAction();
@@ -835,7 +900,7 @@ void updatePlayerAction(void) {
             handleOcarinaAction();
             break;
     }
-    
+
     updateHeldItemState();
     processToolUseState();
 
@@ -845,13 +910,13 @@ void handlePlayerInput(void) {
 
     Vec3f vec;
     Vec3f vec3;
-    
+
     u8 temp;
     f32 tempAnalogStickMagnitude;
-    
+
     u8 horseResult;
     u8 npcResult;
-    
+
     u8 direction;
     u8 groundObjectIndex;
 
@@ -866,7 +931,7 @@ void handlePlayerInput(void) {
         controllers[CONTROLLER_1].button &= BUTTON_A;
         controllers[CONTROLLER_1].buttonPressed &= BUTTON_A;
     }
-    
+
     if (handleLevelInteraction(gBaseMapIndex)) {
         set = TRUE;
         temp = 0xFF;
@@ -905,35 +970,61 @@ void handlePlayerInput(void) {
             temp = 0xFF;
             setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
         }
-        
+
     }
 
     if (!set) {
-        
-        // jump over logs
-        if (gBaseMapIndex == FARM && gPlayer.groundObjectIndex == LOG) {
 
-            if ((getAnalogStickMagnitude(CONTROLLER_1) / 1.2f) > 4.6) {
-                
-                if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 52, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX))) {
+        // jump over logs, rocks and weeds in farm and greenhouse
+        bool jumpableObject = (gPlayer.groundObjectIndex == LOG || gPlayer.groundObjectIndex == SMALL_ROCK || gPlayer.groundObjectIndex == WEED);
+        bool jumpableMap = (gBaseMapIndex == FARM || gBaseMapIndex == GREENHOUSE);
 
-                    vec3 = projectEntityPosition(ENTITY_PLAYER, 52, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
+        if (jumpableMap && jumpableObject) {
+            u8 dir = entities[ENTITY_PLAYER].direction;
+            u8 rotation = mapControllers[MAIN_MAP_INDEX].rotation;
+            bool isRotating = mapControllers[MAIN_MAP_INDEX].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE);
+            bool isViewIsometric = !isRotating && (rotation % 2 != 0);
+            bool isDirCardinal = (dir % 2 != 0);
+            bool validDirection = (isViewIsometric == isDirCardinal);
 
+            if ((getAnalogStickMagnitude(CONTROLLER_1) > 5.52f) && validDirection) {
+                u8 spriteDir = convertScreenDirectionToWorldDirection(dir, MAIN_MAP_INDEX);
+                if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 52, spriteDir)) {
+                    vec3 = projectEntityPosition(ENTITY_PLAYER, 52, spriteDir);
                     groundObjectIndex = getGroundObjectIndexFromCoordinates(vec3.x, vec3.z);
+                    if (groundObjectIndex == 0xFF || (getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & 8)) {
 
-                    if (groundObjectIndex == 0xFF || getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & 8) {
-                        
                         setDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
                         set = TRUE;
                         temp = 0xFF;
                         startAction(JUMPING, ANIM_JUMPING);
-                        
+
                     }
-                    
-                } 
+                }
             }
         }
-        
+    }
+
+    if (!set && (heldItemChange || heldToolChange)) {
+        if (checkButtonReleased(CONTROLLER_1, BUTTON_Z) || !checkButtonHeld(CONTROLLER_1, BUTTON_Z)) {
+            heldItemChange = FALSE;
+            heldToolChange = FALSE;
+            set = TRUE;
+            temp = 0xFF;
+        }
+    }
+
+    if (!set) {
+        // show text for item being held
+        if (!(gPlayer.flags & PLAYER_RIDING_HORSE) && !checkDailyEventBit(BLOCK_BUTTON_USAGE)) {
+            if (checkButtonReleased(CONTROLLER_1, BUTTON_Z) && !heldItemChange) {
+                if (gPlayer.heldItem != 0) {
+                    set = TRUE;
+                    showHeldItemText(gPlayer.heldItem);
+                    temp = 0xFF;
+                }
+            }
+        }
     }
 
     if (!set) {
@@ -948,27 +1039,27 @@ void handlePlayerInput(void) {
     if (!checkDailyEventBit(EGG_FESTIVAL_HOLDING_EGG)) {
 
         if (!set) {
-        
+
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                
+
                 if (entities[ENTITY_PLAYER].collision == 0xFFFF || horseResult > 0) {
-                   
+
                     if (!(gPlayer.flags & PLAYER_RIDING_HORSE)) {
-                    
+
                         if (gPlayer.heldItem) {
-                            set = TRUE; 
+                            set = TRUE;
                             handleItemLevelInteraction(horseResult);
                             temp = 0xFF;
                         }
-                        
+
                     } else {
                         dismountHorse();
                         set = TRUE;
                         temp = 0xFF;
                     }
-                
+
                 }
-                
+
             }
 
         }
@@ -976,13 +1067,26 @@ void handlePlayerInput(void) {
     }
 
     if (!set) {
+        if (!(gPlayer.flags & PLAYER_RIDING_HORSE)) {
+            if (checkButtonHeld(CONTROLLER_1, BUTTON_Z) && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !gPlayer.heldItem) {
+                if (takeToolFromToolsack() != 0xFF) {
+                    set = TRUE;
+                    temp = 0xFF;
+                    heldToolChange = TRUE;
+                    startAction(CHANGE_TOOL, ANIM_TOOL_CHANGE);
+                }
+            }
+        }
+    }
+
+    if (!set) {
 
         if (!(gPlayer.flags & PLAYER_RIDING_HORSE) && !checkDailyEventBit(BLOCK_BUTTON_USAGE)) {
-        
-            if (checkButtonPressed(CONTROLLER_1, BUTTON_B)) {
-                
+
+            if (checkButtonPressed(CONTROLLER_1, BUTTON_B) && !heldToolChange) {
+
                 if (gPlayer.heldItem == 0 && gPlayer.currentTool) {
-                        
+
                     gPlayer.actionPhaseFrameCounter = 0;
                     gPlayer.actionPhase = 0;
                     gPlayer.toolHeldCounter = 0;
@@ -995,35 +1099,22 @@ void handlePlayerInput(void) {
                             startAction(TOOL_USE, ANIM_TOOL_USE);
                             set = TRUE;
                             temp = 0xFF;
-                            
+
                         } else {
                             temp = 0xFF;
                         }
-                        
+
                     }
-                    
+
                     set = TRUE;
                     temp = 0xFF;
-                    
+
                 }
-        
+
             }
-        
+
         }
 
-    }
-
-    if (!set) {
-        // show text for item being held
-        if (!(gPlayer.flags & PLAYER_RIDING_HORSE) && !checkDailyEventBit(BLOCK_BUTTON_USAGE)) {
-            if (checkButtonPressed(CONTROLLER_1, BUTTON_Z)) {
-                if (gPlayer.heldItem != 0) {
-                    set = TRUE;
-                    showHeldItemText(gPlayer.heldItem);
-                    temp = 0xFF;
-                }
-            }
-        }
     }
 
     if (!set) {
@@ -1048,6 +1139,19 @@ void handlePlayerInput(void) {
         }
     }
 
+    if(!set) {
+        if (!(gPlayer.flags & PLAYER_RIDING_HORSE) && !checkDailyEventBit(BLOCK_BUTTON_USAGE)) {
+            if (checkButtonHeld(CONTROLLER_1, BUTTON_Z) && checkButtonPressed(CONTROLLER_1, BUTTON_C_UP) && !heldToolChange) {
+                if (((gPlayer.heldItem == 0) || (getItemFlags(gPlayer.heldItem) & ITEM_RUCKSACK_STORABLE)) && takeItemFromRucksack() != 0xFF) {
+                    set = TRUE;
+                    temp = 0xFF;
+                    heldItemChange = TRUE;
+                    startAction(HANDLING_ITEM, ANIM_ITEM_CHANGE);
+                }
+            }
+        }
+    }
+
     if (!set) {
         if (!(gPlayer.flags & PLAYER_RIDING_HORSE)) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_D_UP) && checkHaveKeyItem(OCARINA)) {
@@ -1063,12 +1167,12 @@ void handlePlayerInput(void) {
 
     if (!set) {
         if (!(gPlayer.flags & PLAYER_RIDING_HORSE)) {
-            if (checkButtonPressed(CONTROLLER_1, BUTTON_C_UP)) {
+            if (checkButtonPressed(CONTROLLER_1, BUTTON_C_UP) && !heldItemChange) {
                 if (gPlayer.heldItem != 0 && getItemFlags(gPlayer.heldItem) & ITEM_RUCKSACK_STORABLE) {
                     if (addItemToRucksack(gPlayer.heldItem) != 0xFF) {
                         set = TRUE;
                         temp = 0xFF;
-                        startAction(STORING_ITEM_IN_RUCKSACK, ANIM_PUT_ITEM_IN_RUCKSACK);
+                        startAction(HANDLING_ITEM, ANIM_HANDLE_ITEM_RUCKSACK);
                     }
                 }
             }
@@ -1103,30 +1207,30 @@ void handlePlayerInput(void) {
 
                 set = TRUE;
                 temp = 0xFF;
-                
+
             }
 
             if (!set) {
-                
+
                 if (checkButtonPressed(CONTROLLER_1, BUTTON_L)) {
 
                     resetAction();
                     pauseGameplay();
                     startMapRotation(MAIN_MAP_INDEX, 1, 0xFF);
-    
+
                     setMainLoopCallbackFunctionIndex(ROTATING);
-    
+
                     gCameraRotationOffset = (gCameraRotationOffset + 1) % 8;
-    
+
                     set = TRUE;
                     temp = 0xFF;
-                    
+
                 }
-                
+
             }
-            
+
         }
-        
+
     }
 
     if (!set) {
@@ -1146,13 +1250,13 @@ void handlePlayerInput(void) {
 
             temp = getAnalogStickDirection(CONTROLLER_1);
             tempAnalogStickMagnitude = getAnalogStickMagnitude(CONTROLLER_1);
-            
+
         }
 
         if (temp != 0xFF) {
 
             temp = convertScreenDirectionToWorldDirection(temp, MAIN_MAP_INDEX);
-            
+
             // running
             if (tempAnalogStickMagnitude >= 4.0f) {
                 gPlayer.actionPhaseFrameCounter = 0;
@@ -1171,23 +1275,23 @@ void handlePlayerInput(void) {
             setEntityDirection(ENTITY_PLAYER, direction);
 
         } else {
-            
+
             tempAnalogStickMagnitude = 0.0f;
             resetAction();
-            
+
         }
-        
+
         tempAnalogStickMagnitude = (s8)tempAnalogStickMagnitude;
 
         vec = getMovementVectorFromDirection(tempAnalogStickMagnitude, temp, 0);
-        
+
         setEntityMovementVector(ENTITY_PLAYER, vec.x, vec.y, vec.z, tempAnalogStickMagnitude);
-        
+
     }
 
     gPlayer.direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
     gPlayer.velocity = tempAnalogStickMagnitude;
-    
+
 }
 
 inline void mountHorse(void) {
@@ -1199,9 +1303,9 @@ inline void mountHorse(void) {
     gPlayer.flags |= PLAYER_RIDING_HORSE;
 
     setDailyEventBit(RIDING_HORSE);
- 
+
     setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(horseInfo.direction, MAIN_MAP_INDEX));
-    
+
 }
 
 void dismountHorse(void) {
@@ -1211,17 +1315,17 @@ void dismountHorse(void) {
     u8 direction; // bug: not initialied
     bool set = FALSE;
     int groundObjectIndex;
-    
+
     while (direction < 8 && !set) {
-    
+
         if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 8, convertScreenDirectionToWorldDirection(direction, gMainMapIndex))) {
 
             if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(direction, gMainMapIndex))) {
 
                 vec1 = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(direction, MAIN_MAP_INDEX));
-                
+
                 groundObjectIndex = getGroundObjectIndexFromCoordinates(vec1.x, vec1.z);
-                
+
                 if (groundObjectIndex == 0xFF || (getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & 8)) {
                     set = TRUE;
                 }
@@ -1239,18 +1343,18 @@ void dismountHorse(void) {
     if (set) {
 
         vec2 = projectEntityPosition(ENTITY_PLAYER, 0, direction);
-        
+
         horseInfo.coordinates = vec2;
         horseInfo.direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
         horseInfo.location = gBaseMapIndex;
-        horseInfo.flags &= ~HORSE_BEING_RODE;     
+        horseInfo.flags &= ~HORSE_BEING_RODE;
 
         gPlayer.flags &= ~PLAYER_RIDING_HORSE;
-        
+
         clearDailyEventBit(RIDING_HORSE);
-        
+
         initializeHorseEntity();
-        
+
         entities[ENTITY_PLAYER].direction = direction;
 
         startAction(DISMOUNTING_HORSE, ANIM_DISMOUNT_HORSE);
@@ -1262,13 +1366,13 @@ void dismountHorse(void) {
 
 }
 
-// item <-> level interaction 
+// item <-> level interaction
 void handleItemLevelInteraction(u8 arg0) {
 
     bool set = FALSE;
     Vec3f vec;
     u8 groundObjectIndex;
-    
+
     if (arg0 == 0) {
 
         if ((getItemFlags(gPlayer.heldItem) & ITEM_INCUBATOR_PLACEABLE) && (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 17) && gBaseMapIndex == COOP && getIncubatingEggCount() == 0) {
@@ -1282,11 +1386,11 @@ void handleItemLevelInteraction(u8 arg0) {
         }
 
         if (checkFarmDogBowlInteraction(gBaseMapIndex) != 0xFF) {
-            
-            if ((getItemFlags(gPlayer.heldItem) & ITEM_EATABLE) && !set) {    
+
+            if ((getItemFlags(gPlayer.heldItem) & ITEM_EATABLE) && !set) {
                 startAction(PUTTING_FOOD_IN_DOG_BOWL, ANIM_PUT_FOOD_IN_DOG_BOWL);
             }
-            
+
             set = TRUE;
 
         }
@@ -1296,7 +1400,7 @@ void handleItemLevelInteraction(u8 arg0) {
             set = TRUE;
             startAction(DROPPING_ITEM_IN_WATER, ANIM_DROP_ITEM_IN_WATER);
         }
-        
+
     }
 
     if ((getItemFlags(gPlayer.heldItem) & ITEM_SHIPPABLE) && !set) {
@@ -1309,8 +1413,8 @@ void handleItemLevelInteraction(u8 arg0) {
         }
 
         set = TRUE;
-        
-    }    
+
+    }
 
     if (arg0 == 0) {
 
@@ -1323,7 +1427,7 @@ void handleItemLevelInteraction(u8 arg0) {
             }
 
             set = TRUE;
-            
+
         }
 
         if ((getItemFlags(gPlayer.heldItem) & ITEM_SMALL_ANIMAL) && !set) {
@@ -1333,35 +1437,35 @@ void handleItemLevelInteraction(u8 arg0) {
                 vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
 
                 groundObjectIndex = getGroundObjectIndexFromCoordinates(vec.x, vec.z);
-    
+
                 if (groundObjectIndex == 0xFF || getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & 8) {
                     startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
                 }
-            
+
             }
 
             set = TRUE;
-            
+
         }
 
         if ((getItemFlags(gPlayer.heldItem) & ITEM_BABY) && !set) {
             startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
             set = TRUE;
         }
-        
+
         if ((getItemFlags(gPlayer.heldItem) & ITEM_CRIB_PLACEABLE) && !set) {
-            
+
             if (gBaseMapIndex == HOUSE) {
 
                 // baby
                 if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 0x16) {
                     startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
                 }
-                
-            } 
-            
+
+            }
+
             set = TRUE;
-            
+
         }
 
         if ((getItemFlags(gPlayer.heldItem) & ITEM_TOOL) && !set) {
@@ -1369,17 +1473,17 @@ void handleItemLevelInteraction(u8 arg0) {
             if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex))) {
 
                 vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX));
-    
+
                 groundObjectIndex = getGroundObjectIndexFromCoordinates(vec.x, vec.z);
-    
+
                 if (groundObjectIndex == 0xFF || getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & 8) {
                     startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
                 }
-            
+
             }
 
             set = TRUE;
-            
+
         }
 
         if ((getItemFlags(gPlayer.heldItem) & ITEM_PLACEABLE_ON_GROUND) && !set) {
@@ -1388,18 +1492,18 @@ void handleItemLevelInteraction(u8 arg0) {
 
             if (groundObjectIndex && groundObjectIndex < 4 && groundObjectIndex != 0xFF) {
                 startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
-            }  
-            
+            }
+
             set = TRUE;
-            
+
         }
-    
-        if (!set) {    
+
+        if (!set) {
             startAction(DISCARDING_ITEM, ANIM_THROWING);
         }
-        
+
     }
-    
+
 }
 
 /* Stamina/fatigue helpers */
@@ -1412,13 +1516,13 @@ inline u8 checkStaminaExhaustionLevel(void) {
 
     result = 0;
     temp = gMaximumStamina;
-    
+
     temp2 = temp / 4;
 
     if (toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel] > gPlayer.currentStamina) {
         result = 4;
     } else {
-        
+
         if (temp2 >= gPlayer.currentStamina) {
             result = 3;
         } else if ((temp2 * 2) >= gPlayer.currentStamina) {
@@ -1428,23 +1532,23 @@ inline u8 checkStaminaExhaustionLevel(void) {
                 result = 1;
             }
         }
-        
+
     }
-    
+
     return result;
-    
+
 }
 
 inline u8 checkFatigueLevel(void) {
 
     u8 result;
-     
+
     if (gPlayer.fatigueCounter == MAX_FATIGUE_POINTS) {
         result = 3;
     } else if (gPlayer.fatigueCounter >= 75) {
         result = 2;
     }  else {
-        result = (gPlayer.fatigueCounter < 50) == 0;  
+        result = (gPlayer.fatigueCounter < 50) == 0;
     }
 
     return result;
@@ -1464,14 +1568,14 @@ bool checkAndTriggerStaminaExhaustion(u8 arg0) {
         gPlayer.staminaExhaustionLevel = staminaExhaustionLevel;
     }
 
-    return result; 
-    
+    return result;
+
 }
 
 bool checkTooFatiguedToUseTool(void) {
 
     bool tooFatigued = FALSE;
-    
+
     u32 fatigueThreshold = checkFatigueLevel();
 
     if (fatigueThreshold != 0 && fatigueThreshold != gPlayer.fatigueThreshold) {
@@ -1515,7 +1619,7 @@ void handleToolAction(void) {
                     }
 
                 }
-                
+
             } else if (gPlayer.toolHeldCounter >= 16 && gPlayer.currentToolLevel < getToolLevel(gPlayer.currentTool)) {
 
                 if (toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel] && !(toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel+1] > gPlayer.currentStamina)) {
@@ -1528,14 +1632,14 @@ void handleToolAction(void) {
             }
 
         } else {
-            
+
             gPlayer.actionHandler = 254;
             gPlayer.actionPhase++;
-            
+
         }
-        
+
     }
-    
+
 }
 
 void handleThrowItemAction(void) {
@@ -1565,7 +1669,7 @@ void handlePutItemInShippingBinAction(void) {
 void handlePickUpItemAction(void) {
 
     if (gPlayer.actionPhaseFrameCounter == 0 && gPlayer.actionPhase == 0) {
-        
+
         playSfx(PICKING_UP_SFX);
         startAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
 
@@ -1579,16 +1683,16 @@ void handlePickUpItemAction(void) {
             default:
                 gPlayer.itemInfoIndex = initializeHeldItem(0, ITEM_STATE_PICKUP, gPlayer.heldItem, 0, ITEM_CONTEXT_USE_ATTACHMENT);
                 break;
-        
+
             }
-            
+
     }
-    
+
     if (gPlayer.actionPhaseFrameCounter == 4) {
         setItemState(gPlayer.itemInfoIndex, ITEM_STATE_PICKUP_DONE);
         gPlayer.actionPhase++;
     }
-    
+
     gPlayer.actionPhaseFrameCounter++;
 
 }
@@ -1596,7 +1700,7 @@ void handlePickUpItemAction(void) {
 void handlePlaceItemAction(void) {
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER)) {
-     
+
         if (gPlayer.actionPhase == 0) {
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_PUT_DOWN);
             gPlayer.heldItem = 0;
@@ -1607,7 +1711,7 @@ void handlePlaceItemAction(void) {
             gPlayer.actionPhase++;
         }
 
-    }   
+    }
 
 }
 
@@ -1619,7 +1723,7 @@ void handleEatAction(void) {
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_CLEANUP);
             gPlayer.heldItem = 0;
             gPlayer.actionPhase++;
-            playSfx(PUTTING_DOWN_SFX); 
+            playSfx(PUTTING_DOWN_SFX);
         }
 
         gPlayer.actionPhaseFrameCounter++;
@@ -1646,16 +1750,16 @@ void handleEatAction(void) {
 void handleGetIntoBedAction(void) {
 
     if (gPlayer.actionPhase == 0) {
-    
+
         setEntityCoordinates(ENTITY_PLAYER, -140.0f, 0.0f, -152.0f);
         setEntityCollidable(ENTITY_PLAYER, FALSE);
         setEntityYMovement(ENTITY_PLAYER, FALSE);
         setCameraTrackingEntity(ENTITY_PLAYER, FALSE);
-    
+
         gPlayer.actionPhase++;
 
         setMapObjectAnimation(MAIN_MAP_INDEX, 0, 7);
-    
+
     }
 
     if (gPlayer.actionPhase == 3) {
@@ -1675,21 +1779,21 @@ void handleTurnOnTVAction(void) {
     if (gPlayer.actionPhase == 0) {
 
         gPlayer.actionPhaseFrameCounter++;
-        
+
         if (gPlayer.actionPhaseFrameCounter == 2) {
             gPlayer.actionPhase++;
         }
-        
+
     }
 
     if (gPlayer.actionPhase == 3) {
 
         gPlayer.actionPhaseFrameCounter++;
-        
+
         if (gPlayer.actionPhaseFrameCounter == 2) {
             gPlayer.actionPhase++;
         }
-        
+
     }
 
     if (gPlayer.actionPhase == 2) {
@@ -1697,7 +1801,7 @@ void handleTurnOnTVAction(void) {
         gPlayer.actionPhaseFrameCounter = 0;
         gPlayer.actionPhase++;
     }
-    
+
 }
 
 void handleShopItemAction(void) {
@@ -1711,7 +1815,7 @@ void handleShopItemAction(void) {
         }
         gPlayer.actionPhaseFrameCounter++;
     }
-    
+
     if (gPlayer.actionPhase == 2) {
         if (checkCanPickUpShopItem(gPlayer.shopItemIndex)) {
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_CLEANUP);
@@ -1719,7 +1823,7 @@ void handleShopItemAction(void) {
         loadShopItemSprite(gPlayer.shopItemIndex);
         gPlayer.actionPhase = 5;
     }
-    
+
     if (gPlayer.actionPhase == 3) {
         if (checkCanPickUpShopItem(gPlayer.shopItemIndex)) {
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_CLEANUP);
@@ -1734,7 +1838,7 @@ void handleJumpAction(void) {
 
     Vec3f vec;
     Vec3f vec2;
-    
+
     if (gPlayer.actionPhase) {
         if (checkEntityAnimationStateChanged(ENTITY_PLAYER)) {
             gPlayer.actionPhase++;
@@ -1746,50 +1850,50 @@ void handleJumpAction(void) {
         if (gPlayer.actionPhaseFrameCounter == 0) {
 
             playSfx(ITEM_PLUCK_SFX);
-            
+
             setEntityCollidable(ENTITY_PLAYER, FALSE);
             setEntityTracksCollisions(ENTITY_PLAYER, FALSE);
             enableEntityMovement(ENTITY_PLAYER, FALSE);
             setEntityYMovement(ENTITY_PLAYER, FALSE);
-            
+
             vec2 = getMovementVectorFromDirection(4.0f, gPlayer.direction, 0.0f);
-            
+
             gPlayer.movementVector = vec2;
-            
+
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
-            
+
         }
 
         if (gPlayer.actionPhaseFrameCounter < 15) {
 
             setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 4.0f);
-            
+
             // parabolic equation: y = initial_y - gravity * (time - peak_time)²
-            entities[ENTITY_PLAYER].coordinates.y = 
-                ((gPlayer.movementVector.y 
-                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -0.4f)) 
+            entities[ENTITY_PLAYER].coordinates.y =
+                ((gPlayer.movementVector.y
+                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -0.4f))
                      + 19.6);
-            
+
         } else {
-            
+
             setEntityMovementVector(ENTITY_PLAYER, 0.0f, 0.0f, 0.0f, 0.0f);
             gPlayer.actionPhase++;
             gPlayer.actionPhaseFrameCounter = 0;
             clearDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
-            
+
         }
 
         gPlayer.actionPhaseFrameCounter++;
-        
+
     }
-    
+
 }
 
 void handleJumpDownAction(void) {
 
     Vec3f vec;
     Vec3f vec2;
-    
+
     if (gPlayer.actionPhase) {
         if (checkEntityAnimationStateChanged(ENTITY_PLAYER)) {
             gPlayer.actionPhase++;
@@ -1801,43 +1905,43 @@ void handleJumpDownAction(void) {
         if (gPlayer.actionPhaseFrameCounter == 0) {
 
             playSfx(ITEM_PLUCK_SFX);
-            
+
             setEntityCollidable(ENTITY_PLAYER, FALSE);
             setEntityTracksCollisions(ENTITY_PLAYER, FALSE);
             enableEntityMovement(ENTITY_PLAYER, FALSE);
             setEntityYMovement(ENTITY_PLAYER, FALSE);
-            
+
             vec2 = getMovementVectorFromDirection(4.0f, gPlayer.direction, 0.0f);
-            
+
             gPlayer.movementVector = vec2;
-            
+
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
-            
+
         }
 
         if (gPlayer.actionPhaseFrameCounter < 27) {
 
             setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 4.0f);
-            
+
             // parabolic equation: y = initial_y - gravity * (time - peak_time)²
-            entities[ENTITY_PLAYER].coordinates.y = 
-                ((gPlayer.movementVector.y 
-                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -0.4f)) 
+            entities[ENTITY_PLAYER].coordinates.y =
+                ((gPlayer.movementVector.y
+                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -0.4f))
                      + 19.6);
-            
+
         } else {
-            
+
             setEntityMovementVector(ENTITY_PLAYER, 0.0f, 0.0f, 0.0f, 0.0f);
             gPlayer.actionPhase++;
             gPlayer.actionPhaseFrameCounter = 0;
             clearDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
-            
+
         }
 
         gPlayer.actionPhaseFrameCounter++;
-        
+
     }
-    
+
 }
 
 // empty function
@@ -1845,7 +1949,7 @@ void handleReadLibraryBookAction(void) {}
 
 // put food in dog bowl
 void handlePutFoodInDogBowlAction(void) {
- 
+
     if (gPlayer.actionPhaseFrameCounter == 3) {
         setItemState(gPlayer.itemInfoIndex, ITEM_STATE_FEED_DOG);
         gPlayer.heldItem = 0;
@@ -1853,7 +1957,7 @@ void handlePutFoodInDogBowlAction(void) {
     }
 
     gPlayer.actionPhaseFrameCounter++;
-    
+
 }
 
 void handleDropItemInWaterAction(void) {
@@ -1874,11 +1978,11 @@ void handleUnusedAction33(void) {}
 void handleAcquireMusicBoxAction(void) {
 
     if (gPlayer.actionPhase == 0) {
-        
+
         if (gPlayer.actionPhaseFrameCounter == 0) {
             gPlayer.itemInfoIndex = initializeHeldItem(0, ITEM_STATE_HELD, gPlayer.heldItem, 0, ITEM_CONTEXT_USE_ATTACHMENT);
         }
-        
+
         if (gPlayer.actionPhaseFrameCounter >= 30) {
             gPlayer.actionPhase = 1;
         } else {
@@ -1902,7 +2006,7 @@ void handleMountHorseAction(void) {
             vec = getMovementVectorFromDirection(4.0f, gPlayer.direction, 0.0f);
             gPlayer.movementVector = vec;
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
-            
+
         }
 
         if (gPlayer.actionPhaseFrameCounter < 6) {
@@ -1914,20 +2018,20 @@ void handleMountHorseAction(void) {
         }
 
         gPlayer.actionPhaseFrameCounter++;
-        
+
     }
 
     if (gPlayer.actionPhase) {
-        
+
         setEntityCollidable(ENTITY_PLAYER, TRUE);
         setEntityYMovement(ENTITY_PLAYER, TRUE);
-        
+
         resetAction();
 
         mountHorse();
-        
+
     }
-    
+
 }
 
 void handleDismountHorseAction(void) {
@@ -1944,7 +2048,7 @@ void handleDismountHorseAction(void) {
             vec = getMovementVectorFromDirection(4.0f, gPlayer.direction, 0.0f);
             gPlayer.movementVector = vec;
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
-             
+
         }
 
         if (gPlayer.actionPhaseFrameCounter < 8) {
@@ -1956,7 +2060,7 @@ void handleDismountHorseAction(void) {
         }
 
         gPlayer.actionPhaseFrameCounter++;
-        
+
     }
 
     if (gPlayer.actionPhase) {
@@ -1964,7 +2068,7 @@ void handleDismountHorseAction(void) {
         setEntityYMovement(ENTITY_PLAYER, TRUE);
         resetAction();
     }
-    
+
 }
 
 void handleWalkDownStairsAction(void) {
@@ -1972,14 +2076,14 @@ void handleWalkDownStairsAction(void) {
     Vec3f vec;
 
     switch (gPlayer.actionPhase) {
-        
+
         case 0:
 
             gPlayer.animationHandler = ANIM_DEFAULT;
             gPlayer.actionPhase++;
-            
+
             break;
-        
+
         case 1:
 
             gPlayer.animationHandler = ANIM_WALKING;
@@ -1992,15 +2096,15 @@ void handleWalkDownStairsAction(void) {
             gPlayer.movementVector = vec;
 
             gPlayer.actionPhase++;
-            
+
             break;
-        
+
         case 2:
-                
+
             if (gPlayer.actionTimer == 0) {
-                
+
                 gPlayer.actionPhase++;
-                
+
                 gPlayer.movementVector.x = 0.0f;
                 gPlayer.movementVector.y = 0.0f;
                 gPlayer.movementVector.z = 0.0f;
@@ -2008,16 +2112,16 @@ void handleWalkDownStairsAction(void) {
             } else {
                 gPlayer.actionTimer--;
             }
-            
+
             break;
-        
+
         case 3:
             resetAction();
             break;
     }
 
     setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 1.0f);
-   
+
 }
 
 void handleToiletAction(void) {
@@ -2031,19 +2135,19 @@ void handleToiletAction(void) {
 
             setEntityCollidable(ENTITY_PLAYER, FALSE);
             setEntityYMovement(ENTITY_PLAYER, FALSE);
-            
+
             activateMapAddition(MAIN_MAP_INDEX, 0, 0);
-            
+
             gPlayer.direction = DIRECTION_N;
             gPlayer.actionTimer = 16;
             gPlayer.actionPhase++;
-            
+
             vec = getMovementVectorFromDirection(4.0f, 4, 0.0f);
             gPlayer.movementVector = vec;
-            
+
             setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
             gPlayer.animationHandler = ANIM_RUNNING;
-            
+
             break;
 
 case 1:
@@ -2055,47 +2159,47 @@ case 1:
                 gPlayer.movementVector.z = 0.0f;
 
                 activateMapAddition(MAIN_MAP_INDEX, 2, 0);
-                             
+
                 gPlayer.actionPhaseFrameCounter = 0;
                 gPlayer.animationHandler = ANIM_DEFAULT;
                 gPlayer.actionPhase++;
-                
+
             } else {
                 gPlayer.actionTimer--;
             }
-            
+
             break;
 
 case 2:
 
             if (gPlayer.actionPhaseFrameCounter == 90) {
-                
+
                 activateMapAddition(MAIN_MAP_INDEX, 0, 0);
 
                 playSfx(DOOR_OPEN_SFX);
-                
+
                 gPlayer.direction = DIRECTION_S;
                 gPlayer.actionTimer = 16;
                 gPlayer.actionPhase++;
-                
+
                 vec2 = getMovementVectorFromDirection(4.0f, 0, 0.0f);
                 gPlayer.movementVector = vec2;
-                
+
                 setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
                 gPlayer.animationHandler = ANIM_RUNNING;
-                
+
             } else {
-                
+
                 gPlayer.actionPhaseFrameCounter++;
-                
+
                 if (gPlayer.actionPhaseFrameCounter == 10) {
                     playSfx(FLUSH_SFX);
                 }
-                
+
             }
 
             break;
-        
+
         case 3:
 
             if (gPlayer.actionTimer == 0) {
@@ -2103,32 +2207,32 @@ case 2:
                 gPlayer.movementVector.x = 0.0f;
                 gPlayer.movementVector.y = 0.0f;
                 gPlayer.movementVector.z = 0.0f;
-                
+
                 setEntityCollidable(ENTITY_PLAYER, TRUE);
                 setEntityYMovement(ENTITY_PLAYER, TRUE);
-    
+
                 activateMapAddition(MAIN_MAP_INDEX, 2, 0);
-    
+
                 resetAction();
-    
+
                 clearDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
-    
+
                 if (!checkDailyEventBit(USED_BATHROOM_DAILY)) {
                     gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, -10, MAX_FATIGUE_POINTS);
-                } 
-                
+                }
+
                 setDailyEventBit(USED_BATHROOM_DAILY);
-                
+
             } else {
                 gPlayer.actionTimer--;
             }
 
             break;
-        
+
     }
 
     setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 1.0f);
-    
+
 }
 
 // bathing
@@ -2147,51 +2251,51 @@ void handleBathingAction(void) {
             enableEntityMovement(ENTITY_PLAYER, FALSE);
             setEntityYMovement(ENTITY_PLAYER, FALSE);
             activateMapAddition(MAIN_MAP_INDEX, 1, 0);
-            
+
             gPlayer.direction = DIRECTION_W;
             gPlayer.actionTimer = 16;
             gPlayer.actionPhase++;
-            
+
             vec = getMovementVectorFromDirection(4.0f, 2, 0.0f);
             gPlayer.movementVector = vec;
-            
+
             setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
             gPlayer.animationHandler = ANIM_RUNNING;
-            
+
             break;
-        
+
         case 1:
 
             if (gPlayer.actionTimer == 0) {
-                
+
                 activateMapAddition(MAIN_MAP_INDEX, 3, 0);
-                
+
                 gPlayer.direction = DIRECTION_N;
                 gPlayer.actionTimer = 20;
-                
+
                 vec2 = getMovementVectorFromDirection(4.0f, 4, 0.0f);
                 gPlayer.movementVector = vec2;
-                
+
                 setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
                 gPlayer.actionPhase++;
-                
+
             } else {
                 gPlayer.actionTimer--;
             }
-            
+
             break;
-        
+
         case 2:
 
             if (gPlayer.actionTimer == 0) {
-                
+
                 gPlayer.direction = DIRECTION_W;
-                
+
                 resetMovement();
                 startAction(JUMPING, ANIM_JUMPING);
-                
+
                 gPlayer.flags |= PLAYER_BATH_POSE_1;
-            
+
             } else {
                 gPlayer.actionTimer--;
             }
@@ -2201,7 +2305,7 @@ void handleBathingAction(void) {
         case 3:
 
             if (gPlayer.actionPhaseFrameCounter == 60) {
-                
+
                 gPlayer.direction = DIRECTION_E;
                 startAction(JUMPING, ANIM_JUMPING);
                 gPlayer.flags |= PLAYER_BATH_POSE_3;
@@ -2215,16 +2319,16 @@ void handleBathingAction(void) {
         case 4:
 
             gPlayer.direction = DIRECTION_S;
-            
+
             gPlayer.actionTimer = 20;
             gPlayer.actionPhase++;
-            
+
             vec2 = getMovementVectorFromDirection(4.0f, 0, 0.0f);
             gPlayer.movementVector = vec2;
 
             setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
             gPlayer.animationHandler = ANIM_RUNNING;
-            
+
             break;
 
         case 5:
@@ -2238,53 +2342,53 @@ void handleBathingAction(void) {
                 vec3 = getMovementVectorFromDirection(4.0f, 6, 0.0f);
 
                 gPlayer.movementVector = vec3;
-                
+
                 setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
                 gPlayer.actionPhase++;
-                
+
             } else {
                 gPlayer.actionTimer--;
             }
 
             break;
-        
+
         case 6:
 
             if (gPlayer.actionTimer == 0) {
-    
+
                 gPlayer.movementVector.x = 0.0f;
                 gPlayer.movementVector.y = 0.0f;
                 gPlayer.movementVector.z = 0.0f;
-                
+
                 setEntityCollidable(ENTITY_PLAYER, TRUE);
                 setEntityTracksCollisions(ENTITY_PLAYER, TRUE);
                 enableEntityMovement(ENTITY_PLAYER, TRUE);
                 setEntityYMovement(ENTITY_PLAYER, TRUE);
-    
+
                 activateMapAddition(MAIN_MAP_INDEX, 3, 0);
-    
+
                 resetAction();
-    
+
                 clearDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
-    
+
                 if (!checkDailyEventBit(TAKEN_BATH_DAILY)) {
-    
+
                     if (checkHaveKeyItem(FLOWER_BATH_CRYSTALS)) {
                         gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, -20, MAX_FATIGUE_POINTS);
                     } else {
                         gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, -10, MAX_FATIGUE_POINTS);
                     }
-                    
-                } 
-                
+
+                }
+
                 setDailyEventBit(TAKEN_BATH_DAILY);
-                
+
             } else {
                 gPlayer.actionTimer--;
             }
-        
+
         break;
-        
+
     }
 
     setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 1.0f);
@@ -2306,17 +2410,17 @@ void handleHotSpringAction(void) {
             enableEntityMovement(ENTITY_PLAYER, FALSE);
             setEntityYMovement(ENTITY_PLAYER, FALSE);
             activateMapAddition(MAIN_MAP_INDEX, 1, 0);
-            
+
             gPlayer.direction = DIRECTION_N;
             gPlayer.actionTimer = 0x12;
             gPlayer.actionPhase++;
 
             vec = getMovementVectorFromDirection(4.0f, 4, 0.0f);
             gPlayer.movementVector = vec;
-            
+
             setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
             gPlayer.animationHandler = ANIM_RUNNING;
-            
+
             break;
 
         case 1:
@@ -2348,20 +2452,20 @@ void handleHotSpringAction(void) {
         case 3:
 
             if (gPlayer.actionTimer == 0) {
-                
+
                 activateMapAddition(MAIN_MAP_INDEX, 1, 0);
-                
+
                 playSfx(DOOR_OPEN_SFX);
-                
+
                 gPlayer.direction = DIRECTION_S;
                 gPlayer.actionTimer = 18;
-                
+
                 vec2 = getMovementVectorFromDirection(4.0f, 0, 0.0f);
-                
+
                 gPlayer.movementVector = vec2;
-                
+
                 setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
-                
+
                 gPlayer.animationHandler = ANIM_RUNNING;
                 gPlayer.actionPhase++;
 
@@ -2404,11 +2508,11 @@ void handleHotSpringAction(void) {
     }
 
     setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 1.0f);
-    
+
 }
 
 void handleWhistleForDogAction(void) {
-    
+
     if (checkEntityShouldPlaySoundEffect(ENTITY_PLAYER)) {
         playSfx(WHISTLE_SFX);
     }
@@ -2468,14 +2572,14 @@ void handleDrinkAction(void) {
             gPlayer.currentStamina += adjustValue(gPlayer.currentStamina, getItemStaminaIncreaseValue(gPlayer.heldItem), gMaximumStamina);
             gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, -getItemFatigueReductionValue(gPlayer.heldItem), MAX_FATIGUE_POINTS);
         }
-        
+
         if (gPlayer.actionPhaseFrameCounter == 30) {
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_CLEANUP);
             gPlayer.actionPhase++;
         }
-        
+
         gPlayer.actionPhaseFrameCounter++;
-        
+
     }
 }
 
@@ -2489,13 +2593,13 @@ void handleFishingAction(void) {
         if (!getRandomNumberInRange(0, 400)) {
             gPlayer.actionPhase = 3;
         }
-    
+
     }
-    
+
     if (gPlayer.actionPhase && checkButtonReleased(CONTROLLER_1, BUTTON_B)) {
 
         switch (gPlayer.actionPhase) {
-            
+
             case 3 ... 5:
                 gPlayer.actionPhase = 6;
                 break;
@@ -2506,17 +2610,14 @@ void handleFishingAction(void) {
         }
 
     }
-    
+
 }
 
 // empty function
 void handleUnusedAction23(void) {}
 
 // empty function
-void handleUnusedAction24(void) {}
-
-// empty function
-void handleStaminaExhaustionAction(void) {} 
+void handleStaminaExhaustionAction(void) {}
 
 // empty function
 void handleUnusedAction25(void) {}
@@ -2526,99 +2627,99 @@ void handleTreeClimbingAction(void) {
     Vec3f vec;
 
     if (gPlayer.actionPhase == 0) {
-        
+
         if (gPlayer.actionPhaseFrameCounter == 0) {
-            
+
             playSfx(ITEM_PLUCK_SFX);
 
             setEntityCollidable(ENTITY_PLAYER, FALSE);
             setEntityYMovement(ENTITY_PLAYER, FALSE);
             setEntityTracksCollisions(ENTITY_PLAYER, FALSE);
             enableEntityMovement(ENTITY_PLAYER, FALSE);
-            
+
             vec = getMovementVectorFromDirection(2.0f, gPlayer.direction, 0.0f);
-            
+
             gPlayer.movementVector = vec;
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
-            
+
         }
 
         if (gPlayer.actionPhaseFrameCounter < 6) {
-            
+
             setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 2.0f);
-            
+
             // parabolic equation: y = initial_y - gravity * (time - peak_time)²
-            entities->coordinates.y = 
-                ((gPlayer.movementVector.y 
-                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -0.8f)) 
+            entities->coordinates.y =
+                ((gPlayer.movementVector.y
+                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -0.8f))
                      + 39.2);
-            
+
         } else {
-            
+
             setEntityMovementVector(ENTITY_PLAYER, 0.0f, 0.0f, 0.0f, 0.0f);
             gPlayer.actionPhaseFrameCounter = 0;
             gPlayer.actionPhase++;
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
             setEntityShadow(ENTITY_PLAYER, 0xFF);
-            
+
         }
 
          gPlayer.actionPhaseFrameCounter++;
-        
-    } 
-    
+
+    }
+
     if (gPlayer.actionPhase == 1) {
-        
+
         if (gPlayer.actionPhaseFrameCounter < 0x80) {
-            
+
             gPlayer.movementVector.y += 1.0f;
             entities[ENTITY_PLAYER].coordinates.y = gPlayer.movementVector.y;
-            
+
         } else {
-            
+
             setEntityMovementVector(ENTITY_PLAYER, 0.0f, 0.0f, 0.0f, 0.0f);
-            
+
             gPlayer.actionPhaseFrameCounter = 0;
             gPlayer.actionPhase++;
-            
+
             vec = getMovementVectorFromDirection(10.0f, DIRECTION_N, 0.0f);
-            
+
             gPlayer.movementVector = vec;
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
 
             setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(DIRECTION_N, MAIN_MAP_INDEX));
-            
+
         }
 
         gPlayer.actionPhaseFrameCounter++;
-        
+
     }
 
     if (gPlayer.actionPhase == 2) {
-        
+
         if (gPlayer.actionPhaseFrameCounter < 15) {
-            
+
             setEntityMovementVector(ENTITY_PLAYER, gPlayer.movementVector.x, 0.0f, gPlayer.movementVector.z, 10.0f);
 
             // parabolic equation: y = initial_y - gravity * (time - peak_time)²
-            entities->coordinates.y = 
-                ((gPlayer.movementVector.y 
-                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -1.2f)) 
+            entities->coordinates.y =
+                ((gPlayer.movementVector.y
+                     + (((gPlayer.actionPhaseFrameCounter - 7) * (gPlayer.actionPhaseFrameCounter - 7)) * -1.2f))
                      + 58.5);
-            
+
         } else {
             setEntityMovementVector(ENTITY_PLAYER, 0.0f, 0.0f, 0.0f, 0.0f);
             gPlayer.actionPhaseFrameCounter = 0;
             gPlayer.actionPhase++;
             gPlayer.movementVector.y = entities[ENTITY_PLAYER].coordinates.y;
         }
-        
+
         gPlayer.actionPhaseFrameCounter++;
-        
+
     }
 
     if (gPlayer.actionPhase == 3) {
-        
+
         setEntityCollidable(ENTITY_PLAYER, TRUE);
         setEntityYMovement(ENTITY_PLAYER, TRUE);
         resetAction();
@@ -2626,13 +2727,13 @@ void handleTreeClimbingAction(void) {
         enableEntityMovement(ENTITY_PLAYER, TRUE);
         setEntityShadow(ENTITY_PLAYER, 0);
         clearDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
-        
+
     }
-    
+
 }
 
 // empty function
-void handleToolAcquisitionAction(void) {} 
+void handleToolAcquisitionAction(void) {}
 
 /* Animation handlers */
 
@@ -2756,8 +2857,8 @@ void handlePlayerAnimation(void) {
             handleDismountHorseAnimation();
             playerIdleCounter = 0;
             break;
-        case 17:
-            handleUnusedAnimation17();
+        case ANIM_TOOL_CHANGE:
+            handleToolChangeAnimation();
             playerIdleCounter = 0;
             break;
         case 18:
@@ -2780,7 +2881,7 @@ void handlePlayerAnimation(void) {
             handleDrinkingAnimation();
             playerIdleCounter = 0;
             break;
-        case ANIM_PUT_ITEM_IN_RUCKSACK:
+        case ANIM_HANDLE_ITEM_RUCKSACK:
             handlePutItemInRucksackAnimation();
             playerIdleCounter = 0;
             break;
@@ -2788,12 +2889,8 @@ void handlePlayerAnimation(void) {
             handleFishingRodAnimation();
             playerIdleCounter = 0;
             break;
-        case 24:
-            handleUnusedAnimation24();
-            playerIdleCounter = 0;
-            break;
-        case 25:
-            handleUnusedAnimation25();
+        case (ANIM_ITEM_CHANGE):
+            handleTakeItemFromRucksackAnimation();
             playerIdleCounter = 0;
             break;
         case ANIM_FATIGUE_THRESHOLD:
@@ -2837,7 +2934,7 @@ void handlePlayerAnimation(void) {
             playerIdleCounter = 0;
             break;
     }
-    
+
 }
 
 // probably not necessary
@@ -2847,14 +2944,14 @@ static inline void handleStopHolding() {
 }
 
 void handleThrowItemAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
-        
+
         if (gPlayer.actionPhase == 0) {
-        
+
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_THROWING_DIRECTIONAL);
             gPlayer.actionPhase++;
-        
+
         } else {
 
             handleStopHolding();
@@ -2864,7 +2961,7 @@ void handleThrowItemAnimation(void) {
 }
 
 void handleShippingAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
         if (gPlayer.actionPhase == 0) {
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_THROWING_DIRECTIONAL);
@@ -2877,9 +2974,9 @@ void handleShippingAnimation(void) {
 }
 
 void handlePickUpAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
-    
+
         if (gPlayer.actionPhase == 0) {
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_PICKING_UP_DIRECTIONAL);
         } else {
@@ -2890,10 +2987,10 @@ void handlePickUpAnimation(void) {
 }
 
 void handlePlaceItemAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
 
-        switch (gPlayer.actionPhase) {     
+        switch (gPlayer.actionPhase) {
 
             case 0:
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_CROUCHING_1_DIRECTIONAL);
@@ -2916,10 +3013,10 @@ void handlePlaceItemAnimation(void) {
 }
 
 void handleEatAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
 
-        switch (gPlayer.actionPhase) {       
+        switch (gPlayer.actionPhase) {
 
             case 0:
                 // holding
@@ -2946,10 +3043,10 @@ void handleEatAnimation(void) {
 void handleStaminaExhaustionAnimation(void) {
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
-        
+
         if (gPlayer.actionPhase == 0) {
-            
-            switch (gPlayer.staminaExhaustionLevel) {       
+
+            switch (gPlayer.staminaExhaustionLevel) {
                 case 1:
                     setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_FATIGUED_1_S);
                     break;
@@ -2963,7 +3060,7 @@ void handleStaminaExhaustionAnimation(void) {
                     setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_FATIGUED_4_SW);
                     break;
             }
-    
+
             gPlayer.actionPhase++;
 
         } else {
@@ -2978,10 +3075,10 @@ void handleStaminaExhaustionAnimation(void) {
 void handleFatigueThresholdAnimation(void) {
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
-        
+
         if (gPlayer.actionPhase == 0) {
 
-            switch (gPlayer.fatigueThreshold) {                   
+            switch (gPlayer.fatigueThreshold) {
                 case 1:
                     setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_FATIGUED_SW_4);
                     break;
@@ -2991,9 +3088,9 @@ void handleFatigueThresholdAnimation(void) {
                 case 3:
                     break;
                 }
-            
+
             gPlayer.actionPhase++;
-        
+
         } else {
             resetAction();
         }
@@ -3006,7 +3103,7 @@ void handleGetIntoBedAnimation(void) {
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
 
-        switch (gPlayer.actionPhase) {         
+        switch (gPlayer.actionPhase) {
 
             case 1:
 
@@ -3045,15 +3142,15 @@ void handleGetIntoBedAnimation(void) {
             case 3:
                 setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SLEEPING_2);
                 gPlayer.actionPhase++;
-                break;             
+                break;
 
             default:
                 if (gPlayer.actionPhase >= 10) {
-                    handleExitLevel(8, END_OF_DAY_1);    
+                    handleExitLevel(8, END_OF_DAY_1);
                 } else {
                     gPlayer.actionPhase++;
                 }
-                
+
                 break;
 
          }
@@ -3067,7 +3164,7 @@ void handleIdleNapAnimation(void) {
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
 
-        switch (gPlayer.actionPhase) { 
+        switch (gPlayer.actionPhase) {
 
             case 0:
                 setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_NAPPING_1);
@@ -3095,16 +3192,16 @@ void handleIdleNapAnimation(void) {
             case 3:
                 break;
 
-        } 
+        }
     }
 }
 
 // turn on TV
 void handleTurnOnTVAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
 
-        switch (gPlayer.actionPhase) { 
+        switch (gPlayer.actionPhase) {
             case 0:
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_CROUCHING_1_DIRECTIONAL);
                 break;
@@ -3114,11 +3211,11 @@ void handleTurnOnTVAnimation(void) {
                 break;
             case 3:
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_CROUCHING_2_DIRECTIONAL);
-                break;            
+                break;
             case 4:
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_CROUCHING_1_DIRECTIONAL);
                 gPlayer.actionPhase++;
-                break;           
+                break;
             default:
                 resetAction();
         }
@@ -3128,10 +3225,10 @@ void handleTurnOnTVAnimation(void) {
 }
 
 void handleShopAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
 
-        switch (gPlayer.actionPhase) {  
+        switch (gPlayer.actionPhase) {
             case 0:
                 if (!checkCanPickUpShopItem(gPlayer.shopItemIndex)) {
                     setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
@@ -3163,11 +3260,11 @@ void handleShopAnimation(void) {
 void handleJumpAnimation(void) {
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || (gPlayer.actionPhase == 0)) {
-        
-        switch (gPlayer.actionPhase) {                          
-        
+
+        switch (gPlayer.actionPhase) {
+
             case 0:
-                
+
                 if (gPlayer.heldItem != 0) {
                     setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_JUMPING_DIRECTIONAL);
                 } else if (gPlayer.flags & PLAYER_RIDING_HORSE) {
@@ -3183,11 +3280,11 @@ void handleJumpAnimation(void) {
                 } else {
                     setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_IN_AIR_DIRECTIONAL);
                 }
-                
+
                 break;
-                
+
             case 1:
-                
+
                 if (gPlayer.heldItem != 0) {
                     setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_JUMP_LANDING_DIRECTIONAL);
                 } else if (gPlayer.flags & PLAYER_RIDING_HORSE) {
@@ -3205,18 +3302,18 @@ void handleJumpAnimation(void) {
                 }
 
                 break;
-            
+
             default:
-                
+
                 if (gPlayer.flags & PLAYER_BATH_POSE_1) {
-                    
+
                     startAction(BATHING, ANIM_DEFAULT);
 
                     gPlayer.direction = DIRECTION_S;
-                    
-                    gPlayer.flags &= ~PLAYER_BATH_POSE_1; 
+
+                    gPlayer.flags &= ~PLAYER_BATH_POSE_1;
                     gPlayer.flags |= PLAYER_BATH_POSE_2;
-                    
+
                     gPlayer.movementVector.x = 0.0f;
                     gPlayer.movementVector.y = 0.0f;
                     gPlayer.movementVector.z = 0.0f;
@@ -3224,61 +3321,61 @@ void handleJumpAnimation(void) {
 
                     setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
                     playSfx(PLOP_SFX);
-                      
+
                 } else if (gPlayer.flags & PLAYER_BATH_POSE_3) {
-                    
+
                     startAction(BATHING, ANIM_DEFAULT);
-                    
+
                     gPlayer.flags &= ~(PLAYER_BATH_POSE_2 | PLAYER_BATH_POSE_3);
-                                        
+
                     gPlayer.movementVector.x = 0.0f;
                     gPlayer.movementVector.y = 0.0f;
                     gPlayer.movementVector.z = 0.0f;
                     gPlayer.actionPhase = 4;
-                    
+
                 } else if (gPlayer.flags & PLAYER_HOT_SPRING_POSE_1) {
-                    
+
                     startAction(USING_HOT_SPRINGS, ANIM_DEFAULT);
 
                     gPlayer.direction = DIRECTION_S;
-                    
+
                     gPlayer.flags &= ~PLAYER_HOT_SPRING_POSE_1;
                     gPlayer.flags |= PLAYER_HOT_SPRING_POSE_2;
-                    
+
                     gPlayer.movementVector.x = 0.0f;
                     gPlayer.movementVector.y = 0.0f;
                     gPlayer.movementVector.z = 0.0f;
                     gPlayer.actionPhase = 2;
-                    
+
                     setEntityDirection(ENTITY_PLAYER, convertWorldDirectionToScreenDirection(gPlayer.direction, MAIN_MAP_INDEX));
                     playSfx(PLOP_SFX);
-                                        
+
                 } else if (gPlayer.flags & PLAYER_HOT_SPRING_POSE_3) {
-                
+
                     startAction(USING_HOT_SPRINGS, ANIM_DEFAULT);
-                    
-                    gPlayer.flags &= ~(PLAYER_HOT_SPRING_POSE_2 | PLAYER_HOT_SPRING_POSE_3); 
-    
+
+                    gPlayer.flags &= ~(PLAYER_HOT_SPRING_POSE_2 | PLAYER_HOT_SPRING_POSE_3);
+
                     gPlayer.movementVector.x = 0.0f;
                     gPlayer.movementVector.y = 0.0f;
                     gPlayer.movementVector.z = 0.0f;
                     gPlayer.actionPhase = 3;
-                
+
             } else {
-                
+
                 setEntityCollidable(ENTITY_PLAYER, TRUE);
                 setEntityTracksCollisions(ENTITY_PLAYER, TRUE);
                 enableEntityMovement(ENTITY_PLAYER, TRUE);
                 setEntityYMovement(ENTITY_PLAYER, TRUE);
-                
+
                 resetAction();
-                
+
             }
 
         }
 
     }
-    
+
 }
 
 // empty function
@@ -3287,32 +3384,32 @@ void handleUnusedAnimation29(void) {}
 void handleLibraryBookReadAnimation(void) {
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || (gPlayer.actionPhase == 0)) {
-        
+
         if (gPlayer.actionPhase == 0) {
-            
+
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_HOLDING_NOD_SW);
-            
+
             gPlayer.actionPhase = 1;
             gPlayer.heldItem = LIBRARY_BOOK_HELD_ITEM;
             gPlayer.itemInfoIndex = initializeHeldItem(0, ITEM_STATE_DIALOGUE_SELECTION, LIBRARY_BOOK_HELD_ITEM, 0, ITEM_CONTEXT_USE_ATTACHMENT);
-            
+
         } else {
             setMainLoopCallbackFunctionIndex(DIALOGUE_SELECTION);
         }
 
-    }   
+    }
 
 }
 
 void handlePutFoodInDogBowlAnimation(void) {
-    
+
     if ((checkEntityAnimationStateChanged(ENTITY_PLAYER)) || (gPlayer.actionPhase == 0)) {
-        
+
         if (gPlayer.actionPhase == 0) {
-            
+
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_CROUCHING_1_DIRECTIONAL);
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_DOG_BOWL);
-            
+
         } else {
             resetAction();
             gItemBeingHeld = 0xFF;
@@ -3325,7 +3422,7 @@ void handlePutFoodInDogBowlAnimation(void) {
 void handleDropItemInWaterAnimation(void) {
 
     if ((checkEntityAnimationStateChanged(ENTITY_PLAYER)) || (gPlayer.actionPhase == 0)) {
-        
+
         if (gPlayer.actionPhase == 0) {
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_THROWING_DIRECTIONAL);
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_RAISED);
@@ -3354,7 +3451,7 @@ void handleDrinkAlcoholAnimation(void) {
         } else {
             resetAction();
         }
-        
+
     }
 }
 
@@ -3367,23 +3464,23 @@ void handleAcquireMusicBoxAnimation(void) {
             case 0:
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_HOLDING_DIRECTIONAL);
                 break;
-            
+
             case 1:
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_PUT_IN_RUCKSACK_DIRECTIONAL);
                 setItemState(gPlayer.itemInfoIndex, ITEM_STATE_CLEANUP);
                 gPlayer.actionPhase++;
                 break;
-            
+
             default:
                 if (gPlayer.heldItem == BROKEN_MUSIC_BOX_HELD_ITEM) {
                     acquireKeyItem(BROKEN_MUSIC_BOX);
                     setSpecialDialogueBit(HAVE_BROKEN_MUSIC_BOX_DIALOGUE);
                 }
-    
+
                 gPlayer.heldItem = 0;
                 resetAction();
                 gItemBeingHeld = 0xFF;
-    
+
         }
 
     }
@@ -3393,25 +3490,25 @@ void handleAcquireMusicBoxAnimation(void) {
 void handleMountHorseAnimation(void) {
 
     if ((checkEntityAnimationStateChanged(ENTITY_PLAYER)) || (gPlayer.actionPhase == 0)) {
-        
+
         if (gPlayer.actionPhase == 0) {
              setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_MOUNTING_HORSE_DIRECTIONAL);
         }
 
     }
-    
+
 }
 
 void handleDismountHorseAnimation(void) {
 
     if ((checkEntityAnimationStateChanged(ENTITY_PLAYER)) || (gPlayer.actionPhase == 0)) {
-        
+
         if (gPlayer.actionPhase == 0) {
              setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_DISMOUNTING_HORSE_DIRECTIONAL);
         }
 
     }
-    
+
 }
 
 // empty function
@@ -3424,7 +3521,7 @@ void handleUnusedAnimation18(void) {}
 void handleUnusedAnimation30(void) {}
 
 void handleWhistleForDogAnimation(void) {
-    
+
     if ((checkEntityAnimationStateChanged(ENTITY_PLAYER)) || (gPlayer.actionPhase == 0)) {
 
         if (gPlayer.actionPhase == 0) {
@@ -3475,7 +3572,7 @@ void handleOcarinaAnimation(void) {
 }
 
 void handleWhistleForHorseAnimation(void) {
-    
+
     if ((checkEntityAnimationStateChanged(ENTITY_PLAYER)) || (gPlayer.actionPhase == 0)) {
 
         if (gPlayer.actionPhase == 0) {
@@ -3499,7 +3596,7 @@ void handleDrinkingAnimation(void) {
                 // carrying
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_HOLDING_DIRECTIONAL);
                 break;
-            
+
             case 1:
 
                 if (getItemFlags(gPlayer.heldItem) & ITEM_HAS_ALCOHOL) {
@@ -3508,16 +3605,16 @@ void handleDrinkingAnimation(void) {
                 } else {
                     setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_DRINKING);
                 }
-                
+
                 gPlayer.heldItem = 0;
                 gPlayer.actionPhase++;
                 break;
-            
+
             default:
                 resetAction();
                 gItemBeingHeld = 0xFF;
                 break;
-            
+
         }
 
     }
@@ -3525,24 +3622,33 @@ void handleDrinkingAnimation(void) {
 }
 
 void handlePutItemInRucksackAnimation(void) {
-    
     if ((checkEntityAnimationStateChanged(ENTITY_PLAYER)) || (gPlayer.actionPhase == 0)) {
-        
         if (gPlayer.actionPhase == 0) {
-            
+
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_PUT_IN_RUCKSACK_DIRECTIONAL);
             setItemState(gPlayer.itemInfoIndex, ITEM_STATE_CLEANUP);
             gPlayer.heldItem = 0;
             gPlayer.actionPhase++;
             playSfx(PICKING_UP_SFX);
-            
         } else {
             resetAction();
             gItemBeingHeld = 0xFF;
         }
-        
     }
+}
 
+void handleTakeItemFromRucksackAnimation(void) {
+    if (checkEntityAnimationStateChanged(ENTITY_PLAYER)) {
+        if (gPlayer.actionPhase == 0) {
+            setEntityDirectionalAnimation(ENTITY_PLAYER, 618);
+            setItemState(gPlayer.itemInfoIndex, ITEM_STATE_CLEANUP);
+            gPlayer.actionPhase++;
+            playSfx(PICKING_UP_SFX);
+        } else {
+            initializePlayerHeldItem();
+            resetAction();
+        }
+    }
 }
 
 void handleFishingRodAnimation(void) {
@@ -3553,20 +3659,20 @@ void handleFishingRodAnimation(void) {
     int max;
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
-        
+
         switch (gPlayer.actionPhase) {
-            
+
             // cast
             case 0:
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_FISHING_CAST_DIRECTIONAL);
                 gPlayer.actionPhase++;
                 break;
-            
+
             // fishing
             case 1:
-                
+
                 if (checkFishingSpotInteraction(gBaseMapIndex)) {
-                
+
                     vec = getOffsetTileCoordinates (2.0f, 8);
                     vec = getGroundObjectWorldPosition(0, vec.x, vec.z);
 
@@ -3582,37 +3688,37 @@ void handleFishingRodAnimation(void) {
                             break;
                         case 3:
                             vec.y = 128.0f;
-                            break; 
-                    } 
+                            break;
+                    }
 
                     spawnFishingRodEntity(0, 157, vec.x, vec.y, vec.z);
                     playSfx(PLOP_SFX);
                     setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_FISHING_DIRECTIONAL);
                     gPlayer.actionPhase = 2;
-                
+
                 } else {
                     // end
                     gPlayer.actionPhase = 8;
                 }
-                
+
                 break;
-            
+
             // fish bite/reel in
             case 3:
                 setItemEntityAnimation(0, 158);
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_FISHING_CATCH_FISH_DIRECTIONAL);
                 gPlayer.actionPhase = 4;
                 break;
-            
+
             case 4:
                 gPlayer.actionPhase = 5;
                 break;
-            
+
             // reset to fishing
             case 5:
                 gPlayer.actionPhase = 1;
                 break;
-            
+
             // catch fish
             case 7:
 
@@ -3624,7 +3730,7 @@ void handleFishingRodAnimation(void) {
                         temp = 2;
                         break;
                 }
-                
+
                 // randomize fish type
                 switch (getRandomNumberInRange(0, temp)) {
                     case 0:
@@ -3635,22 +3741,22 @@ void handleFishingRodAnimation(void) {
                         break;
                     case 2:
                         gPlayer.heldItem = LARGE_FISH_HELD_ITEM;
-                        break;                    
+                        break;
                 }
 
                 gPlayer.actionPhase = 9;
 
                 gHappiness += adjustValue(gHappiness, 1, MAX_HAPPINESS);
 
-                // get power nut 
+                // get power nut
                 if (gPlayer.fishingSpotType == 3 && !(acquiredPowerNutBits & FISHING_POWER_NUT) && !getRandomNumberInRange(0, 50)) {
-                    
+
                     gPlayer.heldItem = POWER_NUT_HELD_ITEM;
 
                     startAction(EATING, ANIM_EATING);
-                    
+
                     acquiredPowerNutBits |= FISHING_POWER_NUT;
-                    
+
                     gMaximumStamina += adjustValue(gMaximumStamina, 15, MAX_STAMINA);
                     gHappiness += adjustValue(gHappiness, 4, MAX_HAPPINESS);
 
@@ -3659,9 +3765,9 @@ void handleFishingRodAnimation(void) {
                 totalFishCaught += adjustValue(totalFishCaught, 1, MAX_FISH_CAUGHT);
 
                 initializePlayerHeldItem();
-                
+
                 break;
-            
+
             case 6:
             case 8:
                 deactivateItemEntity(0);
@@ -3669,8 +3775,8 @@ void handleFishingRodAnimation(void) {
                 // catch fish if phase 6, otherwise end
                 gPlayer.actionPhase++;
                 break;
-              
-            default:            
+
+            default:
                 resetAction();
             case 2:
                 break;
@@ -3681,7 +3787,7 @@ void handleFishingRodAnimation(void) {
         // reuse sickle sfx
         playSfx(SICKLE_SFX);
     }
-    
+
 }
 
 // empty function
@@ -3703,7 +3809,7 @@ void handleClimbTreeAnimation(void) {
                 break;
         }
     }
-    
+
 }
 
 void handleToolAcquisitionAnimation(void) {
@@ -3721,11 +3827,11 @@ void handleToolAcquisitionAnimation(void) {
                 gPlayer.heldItem = temp;
                 gPlayer.itemInfoIndex = initializeHeldItem(0, ITEM_STATE_TOOL_ACQUIRED, temp, 0, ITEM_CONTEXT_USE_ATTACHMENT);
                 break;
-            
+
             case 1:
                 gPlayer.actionPhase = 2;
                 break;
-            
+
             case 2:
                 gPlayer.actionPhase = 3;
                 playSfx(FANFARE_SFX);
@@ -3738,11 +3844,11 @@ void handleToolAcquisitionAnimation(void) {
                 gPlayer.heldItem = 0;
                 resetAction();
                 break;
-            
+
         }
-        
+
     }
-    
+
 }
 
 //INCLUDE_RODATA("asm/nonmatchings/game/player", D_8011F5D4);
@@ -3757,103 +3863,103 @@ static const u8 toolHeldItemIndices[5][3] = {
 };
 
 void handleToolAnimation(void) {
-    
+
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || (gPlayer.actionPhase == 0)) {
-        
-        switch (gPlayer.currentTool) {                          
-            case SICKLE:                                     
+
+        switch (gPlayer.currentTool) {
+            case SICKLE:
                 handleSickleAnimation();
                 break;
-            case HOE:                                     
+            case HOE:
                 handleHoeAnimation();
                 break;
-            case AX:                                     
+            case AX:
                 handleAxAnimation();
                 break;
-            case HAMMER:                                     
+            case HAMMER:
                 handleHammerAnimation();
                 break;
-            case WATERING_CAN:                                     
+            case WATERING_CAN:
                 handleWateringCanAnimation();
                 break;
-            case MILKER:                                     
+            case MILKER:
                 handleMilkerAnimation();
                 break;
-            case BELL:                                     
+            case BELL:
                 handleBellAnimation();
                 break;
-            case BRUSH:                                     
+            case BRUSH:
                 handleBrushAnimation();
                 break;
-            case CLIPPERS:                                     
+            case CLIPPERS:
                 handleClippersAnimation();
                 break;
-            case TURNIP_SEEDS:                                    
+            case TURNIP_SEEDS:
                 handleTurnipSeedsAnimation();
                 break;
-            case POTATO_SEEDS:                                    
+            case POTATO_SEEDS:
                 handlePotatoSeedsAnimation();
                 break;
-            case CABBAGE_SEEDS:                                    
+            case CABBAGE_SEEDS:
                 handleCabbageSeedsAnimation();
                 break;
-            case TOMATO_SEEDS:                                    
+            case TOMATO_SEEDS:
                 handleTomatoSeedsAnimation();
                 break;
-            case CORN_SEEDS:                                    
+            case CORN_SEEDS:
                 handleCornSeedsAnimation();
                 break;
-            case EGGPLANT_SEEDS:                                    
+            case EGGPLANT_SEEDS:
                 handleEggplantSeedsAnimation();
                 break;
-            case STRAWBERRY_SEEDS:                                    
+            case STRAWBERRY_SEEDS:
                 handleStrawberrySeedsAnimation();
                 break;
-            case MOON_DROP_SEEDS:                                    
+            case MOON_DROP_SEEDS:
                 handleMoonDropSeedsAnimation();
                 break;
-            case PINK_CAT_MINT_SEEDS:                                    
+            case PINK_CAT_MINT_SEEDS:
                 handlePinkCatMintSeedsAnimation();
                 break;
-            case BLUE_MIST_SEEDS:                                    
+            case BLUE_MIST_SEEDS:
                 handleBlueMistSeedsAnimation();
                 break;
-            case CHICKEN_FEED:                                    
+            case CHICKEN_FEED:
                 handleChickenFeedAnimation();
                 break;
-            case BALL:                                    
+            case BALL:
                 handleBallAnimation();
                 break;
-            case FEEDING_BOTTLE:                                    
+            case FEEDING_BOTTLE:
                 handleFeedingBottleAnimation();
                 break;
-            case 23:                                    
+            case 23:
                 handleUnusedTool23Animation();
                 break;
-            case FISHING_POLE:                                    
+            case FISHING_ROD:
                 handleFishingPoleAnimation();
                 break;
-            case MIRACLE_POTION:                                    
+            case MIRACLE_POTION:
                 handleMiraclePotionAnimation();
                 break;
-            case COW_MEDICINE:                                    
+            case ANIMAL_MEDICINE:
                 handleCowMedicineAnimation();
                 break;
-            case GRASS_SEEDS:                                    
+            case GRASS_SEEDS:
                 handleGrassSeedsAnimation();
                 break;
-            case BLUE_FEATHER:                                    
+            case BLUE_FEATHER:
                 handleBlueFeatherAnimation();
                 break;
-            case EMPTY_BOTTLE:                                    
+            case EMPTY_BOTTLE:
                 handleEmptyBottleAnimation();
                 break;
         }
     }
-    
+
     if (checkEntityShouldPlaySoundEffect(ENTITY_PLAYER)) {
-        
-        switch (gPlayer.currentTool) {         
+
+        switch (gPlayer.currentTool) {
 
             case SICKLE:
             case HOE:
@@ -3861,24 +3967,24 @@ void handleToolAnimation(void) {
             case HAMMER:
             case WATERING_CAN:
                 break;
-            case MILKER:                                     
+            case MILKER:
                 playSfx(MILKER_SFX);
                 break;
-            case BELL:                                     
+            case BELL:
                 playSfx(BELL_SFX);
                 break;
-            case BRUSH:                                     
+            case BRUSH:
                 playSfx(BRUSH_SFX);
                 break;
-            case CLIPPERS:                                     
+            case CLIPPERS:
                 playSfx(CLIPPERS_SFX);
                 break;
-            case CHICKEN_FEED:                                    
+            case CHICKEN_FEED:
                 playSfx(SEEDS_SFX);
                 break;
-            case MIRACLE_POTION:                                    
-            case COW_MEDICINE:                                    
-            case BLUE_FEATHER:                                    
+            case MIRACLE_POTION:
+            case ANIMAL_MEDICINE:
+            case BLUE_FEATHER:
                 playSfx(SHIMMER_SFX);
                 break;
             case EMPTY_BOTTLE:
@@ -3886,9 +3992,9 @@ void handleToolAnimation(void) {
                 break;
 
         }
-        
+
     }
-    
+
 }
 
 void handleToolUseAnimation(u16 chargedAnimationIndex, u16 useToolAnimationIndex) {
@@ -3917,9 +4023,9 @@ void handleToolUseAnimation(u16 chargedAnimationIndex, u16 useToolAnimationIndex
             }
 
             break;
-        
+
         // use tool
-        case 1:                                         
+        case 1:
             setEntityDirectionalAnimation(ENTITY_PLAYER, useToolAnimationIndex);
             resetToolUseState();
             break;
@@ -3928,7 +4034,7 @@ void handleToolUseAnimation(u16 chargedAnimationIndex, u16 useToolAnimationIndex
         case 2:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -3936,174 +4042,174 @@ void handleToolUseAnimation(u16 chargedAnimationIndex, u16 useToolAnimationIndex
                 switch (gPlayer.currentTool) {
 
                     case SICKLE:
-                        
+
                         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
-                            
+
                             if (gPlayer.toolUseCounters[0] != 400) {
-                                
+
                                 gPlayer.toolUseCounters[0]++;
-                                
+
                                 if (gPlayer.toolUseCounters[0] == 200) {
-                                    
+
                                     gPlayer.toolLevels[0] = 1;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 1;
                                     upgradedToolLevelIndex = 1;
-                                    
+
                                 }
-                                
+
                                 if (gPlayer.toolUseCounters[0] == 400) {
-                                    
+
                                     gPlayer.toolLevels[0] = 2;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 1;
                                     upgradedToolLevelIndex = 2;
-                                    
+
                                 }
-                                
+
                             }
-                            
+
                         }
-                        
+
                         break;
 
                     case HOE:
-                        
+
                         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
 
                             if (gPlayer.toolUseCounters[1] != 500) {
-                                
+
                                 gPlayer.toolUseCounters[1]++;
 
                                 if (gPlayer.toolUseCounters[1] == 250) {
-                                    
+
                                     gPlayer.toolLevels[1] = 1;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 2;
                                     upgradedToolLevelIndex = 1;
-                                    
+
                                 }
-                                
+
                                 if (gPlayer.toolUseCounters[1] == 500) {
-                                    
+
                                     gPlayer.toolLevels[1] = 2;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 2;
                                     upgradedToolLevelIndex = 2;
-                                    
+
                                 }
 
-                            } 
-                            
+                            }
+
                             if (toolUse.musicBoxTileDigCounter == 10) {
 
                                 if (checkHaveKeyItem(TREASURE_MAP) && !checkHaveKeyItem(BROKEN_MUSIC_BOX)) {
                                     gPlayer.heldItem = BROKEN_MUSIC_BOX_HELD_ITEM;
                                     startAction(ACQUIRING_MUSIC_BOX, ANIM_ACQUIRE_MUSIC_BOX);
                                 }
-                                
+
                                 toolUse.musicBoxTileDigCounter = 0;
 
                             } else if (checkDailyEventBit(POWER_NUT_ELIGIBLE_TOOL_USE ) && !(acquiredPowerNutBits & FARM_POWER_NUT) && !(getRandomNumberInRange(0, 479))) {
-                            
+
                                 gPlayer.heldItem = POWER_NUT_HELD_ITEM;
                                 startAction(EATING, ANIM_EATING);
                                 initializePlayerHeldItem();
                                 acquiredPowerNutBits |= FARM_POWER_NUT;
                                 gMaximumStamina += adjustValue(gMaximumStamina, 15, MAX_STAMINA);
-                                
+
                             }
 
                         }
-    
+
                         clearDailyEventBit(POWER_NUT_ELIGIBLE_TOOL_USE );
                         break;
 
                     case AX:
 
                         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
-                            
+
                             if (gPlayer.toolUseCounters[2] != 900) {
 
                                 gPlayer.toolUseCounters[2]++;
-                                
+
                                 if (gPlayer.toolUseCounters[2] == 450) {
-                                
+
                                     gPlayer.toolLevels[2] = 1;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 3;
                                     upgradedToolLevelIndex = 1;
-                                
+
                                 }
-                                
+
                                 if (gPlayer.toolUseCounters[2] == 900) {
-                                    
+
                                     gPlayer.toolLevels[2] = 2;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 3;
                                     upgradedToolLevelIndex = 2;
-                                    
+
                                 }
-                                
+
                             }
-                       
+
                         }
-                        
+
                         break;
 
                     case HAMMER:
 
                         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
-                            
+
                             if (gPlayer.toolUseCounters[3] != 200) {
 
                                 gPlayer.toolUseCounters[3]++;
-                                
+
                                 if (gPlayer.toolUseCounters[3] == 100) {
-                                
+
                                     gPlayer.toolLevels[3] = 1;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 4;
                                     upgradedToolLevelIndex = 1;
-                                
+
                                 }
-                                
+
                                 if (gPlayer.toolUseCounters[3] == 200) {
-                                    
+
                                     gPlayer.toolLevels[3] = 2;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 4;
                                     upgradedToolLevelIndex = 2;
-                                    
+
                                 }
-                            
+
                             }
-                            
+
                             if (checkDailyEventBit(POWER_NUT_ELIGIBLE_TOOL_USE) && !(acquiredPowerNutBits & MOUNTAIN_BOULDER_POWER_NUT)) {
-                                
+
                                 gPlayer.heldItem = POWER_NUT_HELD_ITEM;
                                 startAction(EATING, ANIM_EATING);
                                 initializePlayerHeldItem();
                                 acquiredPowerNutBits |= MOUNTAIN_BOULDER_POWER_NUT;
-                                
+
                                 gMaximumStamina += adjustValue(gMaximumStamina, 15, 250);
                                 setLifeEventBit(SMASHED_MOUNTAIN_BOULDER);
-                                
+
                             }
-                        
+
                         }
-                        
+
                         clearDailyEventBit(POWER_NUT_ELIGIBLE_TOOL_USE);
                         break;
-                    
+
                     case WATERING_CAN:
 
                         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
@@ -4111,47 +4217,47 @@ void handleToolUseAnimation(u16 chargedAnimationIndex, u16 useToolAnimationIndex
                             if (gPlayer.toolUseCounters[4] != 1200) {
 
                                 gPlayer.toolUseCounters[4]++;
-                                
+
                                 if (gPlayer.toolUseCounters[4] == 600) {
-                                
+
                                     gPlayer.toolLevels[4] = 1;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 5;
                                     upgradedToolLevelIndex = 1;
-                                
+
                                 }
-                                
+
                                 if (gPlayer.toolUseCounters[4] == 1200) {
-                                    
+
                                     gPlayer.toolLevels[4] = 2;
                                     // tool acquisition
                                     startAction(ACQUIRING_TOOL, ANIM_TOOL_ACQUISITION);
                                     upgradedToolIndex = 5;
                                     upgradedToolLevelIndex = 2;
-                                    
+
                                 }
-                                
+
                             }
-                       
+
                         }
 
                         break;
-                    
+
                 }
-                
+
             }
-            
+
         break;
-        
+
     }
-    
+
 }
 
 // tool animations
 
 void handleSickleAnimation(void) {
-    
+
     switch(gPlayer.currentToolLevel) {
 
         case 0:
@@ -4163,13 +4269,13 @@ void handleSickleAnimation(void) {
         case 2:
             handleToolUseAnimation(96, 120);
             break;
-        
+
     }
-    
+
 }
 
 void handleHoeAnimation(void) {
-    
+
     switch(gPlayer.currentToolLevel) {
 
         case 0:
@@ -4181,7 +4287,7 @@ void handleHoeAnimation(void) {
         case 2:
             handleToolUseAnimation(144, 168);
             break;
-        
+
     }
 
 }
@@ -4199,40 +4305,40 @@ void handleAxAnimation(void) {
         case 2:
             handleToolUseAnimation(192, 216);
             break;
-        
+
     }
-    
+
 }
 
 void handleHammerAnimation(void) {
 
     switch (gPlayer.currentToolLevel) {
-        
+
         case 0:
             handleToolUseAnimation(224, 248);
-            break;      
+            break;
         case 1:
             handleToolUseAnimation(232, 256);
             break;
         case 2:
             handleToolUseAnimation(240, 264);
-            break;        
+            break;
         default:
             break;
     }
-    
+
 }
 
 static inline void handleSuccessfulWateringCanAction() {
 
     u8 temp;
-    
+
     switch (gPlayer.actionPhase) {
-                    
+
         case 0:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_WATERING_CAN_FILL_DIRECTIONAL);
             break;
-        
+
         case 1:
 
             if (toolUse.toolUseState == 0) {
@@ -4240,22 +4346,22 @@ static inline void handleSuccessfulWateringCanAction() {
                 temp = gPlayer.toolLevels[4];
 
                 if (temp != 1) {
-                    
+
                     switch (temp) {
 
                         case 0:
                             wateringCanUses = 30;
                             break;
-                        
+
                         case 1:
                             break;
-                        
+
                         case 2:
                             wateringCanUses = 80;
                             break;
 
                     }
-                    
+
                 } else {
                     wateringCanUses = 50;
                 }
@@ -4263,21 +4369,21 @@ static inline void handleSuccessfulWateringCanAction() {
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
-                
+
             }
-            
+
             break;
-    
+
     }
-    
+
 }
 
 void handleWateringCanAnimation(void) {
 
     u8 temp;
-    
-    switch (gPlayer.currentToolLevel) {                              
-        
+
+    switch (gPlayer.currentToolLevel) {
+
         case 0:
 
             if (checkWaterableSoilInteraction(gBaseMapIndex)) {
@@ -4286,9 +4392,9 @@ void handleWateringCanAnimation(void) {
                 handleToolUseAnimation(272, 296);
                 break;
             }
-            
+
             break;
-        
+
         case 1:
             handleToolUseAnimation(280, 304);
             break;
@@ -4296,35 +4402,35 @@ void handleWateringCanAnimation(void) {
         case 2:
             handleToolUseAnimation(288, 312);
             break;
-        
+
         default:
             break;
-        
+
     }
-    
+
 }
 
 void handleMilkerAnimation(void) {
 
-    switch (gPlayer.actionPhase) {                              
-        
+    switch (gPlayer.actionPhase) {
+
         case 0:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
             handleFarmAnimalPlayerCollision();
             break;
-        
+
         case 1:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_MILKER_DIRECTIONAL);
             break;
-        
+
         case 2:
             // reset tool use struct
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
-            
+
             if (toolUse.toolUseState == 0) {
 
                 if (gPlayer.heldItem == 0) {
@@ -4332,7 +4438,7 @@ void handleMilkerAnimation(void) {
                     if (!(checkAndTriggerStaminaExhaustion(0))) {
                         resetAction();
                     }
-                    
+
                 } else {
 
                     if (!(checkAndTriggerStaminaExhaustion(0))) {
@@ -4340,81 +4446,81 @@ void handleMilkerAnimation(void) {
                     } else {
                         gPlayer.itemInfoIndex = initializeHeldItem(0, ITEM_STATE_PICKUP, gPlayer.heldItem, 0, ITEM_CONTEXT_USE_ATTACHMENT);
                     }
-                    
+
                 }
-                
+
             }
-        
+
             break;
-        
+
     }
-    
+
 }
 
 void handleBellAnimation(void) {
-    
-    switch (gPlayer.actionPhase) {                              
-        
+
+    switch (gPlayer.actionPhase) {
+
         case 0:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
             break;
-        
+
         case 1:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_COW_BELL_DIRECTIONAL);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
-            
+
             if ((toolUse.toolUseState == 0) && !(checkAndTriggerStaminaExhaustion(0))) {
                 resetAction();
             }
-        
+
             break;
-        
+
     }
-    
+
 }
 
 void handleBrushAnimation(void) {
 
-    switch (gPlayer.actionPhase) {                              
-        
+    switch (gPlayer.actionPhase) {
+
         case 0:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
             handleFarmAnimalPlayerCollision();
             handleHorsePlayerInteraction();
             break;
-        
+
         case 1:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_BRUSH_DIRECTIONAL);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
-            
+
             if ((toolUse.toolUseState == 0) && !(checkAndTriggerStaminaExhaustion(0))) {
                 resetAction();
             }
-        
+
             break;
-        
+
     }
-    
+
 }
 
 void handleClippersAnimation(void) {
 
-    switch (gPlayer.actionPhase) {                              
-        
+    switch (gPlayer.actionPhase) {
+
         case 0:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
             handleFarmAnimalPlayerCollision();
@@ -4423,24 +4529,24 @@ void handleClippersAnimation(void) {
         case 1:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_CLIPPERS_DIRECTIONAL);
             break;
-    
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
-            
+
             if (toolUse.toolUseState == 0) {
-                
+
                 if (gPlayer.heldItem == 0) {
-                    
+
                     if (!(checkAndTriggerStaminaExhaustion(0))) {
                         resetAction();
                     }
-                    
+
                 } else {
-                    
+
                     if (!(checkAndTriggerStaminaExhaustion(0))) {
                         startAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
                     } else {
@@ -4448,36 +4554,36 @@ void handleClippersAnimation(void) {
                     }
 
 }
-                
-            } 
-            
+
+            }
+
             break;
-        
+
     }
-    
+
 }
 
 void handleTurnipSeedsAnimation(void) {
-    
+
     switch (gPlayer.actionPhase) {
 
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4487,36 +4593,36 @@ void handleTurnipSeedsAnimation(void) {
                 if (!turnipSeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handlePotatoSeedsAnimation(void) {
-    
+
     switch (gPlayer.actionPhase) {
 
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4526,36 +4632,36 @@ void handlePotatoSeedsAnimation(void) {
                 if (!potatoSeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleCabbageSeedsAnimation(void) {
-    
+
     switch (gPlayer.actionPhase) {
 
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4567,34 +4673,34 @@ void handleCabbageSeedsAnimation(void) {
                 }
 
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleTomatoSeedsAnimation(void) {
-    
+
     switch (gPlayer.actionPhase) {
 
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4605,34 +4711,34 @@ void handleTomatoSeedsAnimation(void) {
                     gPlayer.currentTool = 0;
                 }
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleCornSeedsAnimation(void) {
-    
+
     switch (gPlayer.actionPhase) {
 
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4642,36 +4748,36 @@ void handleCornSeedsAnimation(void) {
                 if (!cornSeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleEggplantSeedsAnimation(void) {
-    
+
     switch (gPlayer.actionPhase) {
 
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4681,36 +4787,36 @@ void handleEggplantSeedsAnimation(void) {
                 if (!eggplantSeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleStrawberrySeedsAnimation(void) {
-    
+
     switch (gPlayer.actionPhase) {
 
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4720,13 +4826,13 @@ void handleStrawberrySeedsAnimation(void) {
                 if (!strawberrySeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleMoonDropSeedsAnimation(void) {
@@ -4736,20 +4842,20 @@ void handleMoonDropSeedsAnimation(void) {
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        
+
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4759,13 +4865,13 @@ void handleMoonDropSeedsAnimation(void) {
                 if (!moondropSeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handlePinkCatMintSeedsAnimation(void) {
@@ -4775,11 +4881,11 @@ void handlePinkCatMintSeedsAnimation(void) {
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
@@ -4788,7 +4894,7 @@ void handlePinkCatMintSeedsAnimation(void) {
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4798,11 +4904,11 @@ void handlePinkCatMintSeedsAnimation(void) {
                 if (!pinkCatMintSeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
 
 }
@@ -4820,7 +4926,7 @@ void handleBlueMistSeedsAnimation(void) {
             resetToolUseState();
             gPlayer.actionPhase++;
             break;
-        case 3:            
+        case 3:
             if (toolUse.toolUseState == 0) {
                 if (!checkAndTriggerStaminaExhaustion(0)) {
                     resetAction();
@@ -4864,7 +4970,7 @@ void handleChickenFeedAnimation(void) {
                 }
 
                 chickenFeedQuantity += adjustValue(chickenFeedQuantity, -1, 999);
-                
+
                 if (!chickenFeedQuantity) {
                     gPlayer.currentTool = 0;
                 }
@@ -4893,7 +4999,7 @@ void handleFishingPoleAnimation(void) {
 
 void handleMiraclePotionAnimation(void) {
 
-    switch (gPlayer.actionPhase) {                           
+    switch (gPlayer.actionPhase) {
         case 0:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
             handleFarmAnimalPlayerCollision();
@@ -4929,11 +5035,11 @@ void handleCowMedicineAnimation(void) {
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
             handleFarmAnimalPlayerCollision();
             break;
-        
+
         case 1:
             setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_BLUE_FEATHER_DIRECTIONAL);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
@@ -4942,7 +5048,7 @@ void handleCowMedicineAnimation(void) {
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4950,13 +5056,13 @@ void handleCowMedicineAnimation(void) {
                 if (checkDailyEventBit(SUCCESSFULLY_USED_CONSUMABLE_TOOL)) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleGrassSeedsAnimation(void) {
@@ -4966,11 +5072,11 @@ void handleGrassSeedsAnimation(void) {
         case 0:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_S);
             break;
-        
+
         case 1:
             setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_SEEDS);
             break;
-        
+
         case 2:
             resetToolUseState();
             gPlayer.actionPhase++;
@@ -4979,7 +5085,7 @@ void handleGrassSeedsAnimation(void) {
         case 3:
 
             if (toolUse.toolUseState == 0) {
-                
+
                 if (!(checkAndTriggerStaminaExhaustion(0))) {
                     resetAction();
                 }
@@ -4989,13 +5095,13 @@ void handleGrassSeedsAnimation(void) {
                 if (!grassSeedsQuantity) {
                     gPlayer.currentTool = 0;
                 }
-                
+
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void handleBlueFeatherAnimation(void) {
@@ -5021,7 +5127,7 @@ void handleBlueFeatherAnimation(void) {
         default:
             break;
     }
-    
+
 }
 
 void handleEmptyBottleAnimation(void) {
@@ -5032,17 +5138,17 @@ void handleEmptyBottleAnimation(void) {
         case 0:
 
             if (gPlayer.bottleContents == 0) {
-                
+
                 setEntityDirectionalAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_STANDING_DIRECTIONAL);
                 handleFarmAnimalPlayerCollision();
-                
+
             } else {
 
                 // drink
                 startAction(DRINKING, ANIM_DRINKING);
-                
+
                 switch (gPlayer.bottleContents) {
-                    
+
                     case 1:
                         gPlayer.heldItem = BOTTLE_WITH_WATER_HELD_ITEM;
                         break;
@@ -5067,15 +5173,15 @@ void handleEmptyBottleAnimation(void) {
                     case 0:
                     default:
                         break;
-                    
+
                 }
-                
+
                 initializePlayerHeldItem();
 
-                gPlayer.bottleContents = BOTTLE_CONTENTS_EMPTY;       
+                gPlayer.bottleContents = BOTTLE_CONTENTS_EMPTY;
 
             }
-            
+
             break;
 
         // fill up bottle
@@ -5091,12 +5197,79 @@ void handleEmptyBottleAnimation(void) {
         case 3:
             if (toolUse.toolUseState == 0 && !checkAndTriggerStaminaExhaustion(0)) {
                 resetAction();
-            }    
+            }
             break;
 
         default:
             break;
-    
+
     }
 
+}
+
+int handleChangeToolAction(void) {
+    if (gPlayer.actionPhase == 0) {
+        if (gPlayer.actionPhaseFrameCounter >= 10) {
+            gPlayer.actionPhase = 1;
+            resetAction();
+            return;
+        }
+        gPlayer.actionPhaseFrameCounter++;
+    }
+}
+
+int handleToolChangeAnimation(void) {
+    u16 animationIndex = 0;
+    bool isToolItem = FALSE;
+    u8 toolItem = 0;
+    switch (gPlayer.currentTool) {
+        case SICKLE:
+            animationIndex = 80;
+            break;
+        case HOE:
+            animationIndex = 128;
+            break;
+        case AX:
+            animationIndex = 176;
+            break;
+        case HAMMER:
+            animationIndex = 224;
+            break;
+        case WATERING_CAN:
+            animationIndex = 272;
+            break;
+        case MILKER:
+            animationIndex = 329;
+            break;
+        case BELL:
+            animationIndex = 337;
+            break;
+        case BRUSH:
+            animationIndex = 345;
+            break;
+        case CLIPPERS:
+            animationIndex = 353;
+            break;
+        case CHICKEN_FEED:
+            animationIndex = 361;
+            break;
+        case FISHING_ROD:
+            animationIndex = 378;
+            break;
+        case MIRACLE_POTION:
+        case ANIMAL_MEDICINE:
+        case BLUE_FEATHER:
+            animationIndex = 564;
+            break;
+        case EMPTY_BOTTLE:
+            animationIndex = 626;
+            break;
+        default:
+            break;
+    }
+    if (gPlayer.currentTool == WATERING_CAN) {
+        setEntityAnimation(ENTITY_PLAYER, animationIndex);
+    } else {
+        setEntityDirectionalAnimation(ENTITY_PLAYER, animationIndex);
+    }
 }

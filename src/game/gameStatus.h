@@ -320,6 +320,7 @@
 #define GREENHOUSE_DESTROYED 215
 #define BABY_FEVER_CUTSCENE 216
 #define WIFE_LEFT 217
+#define ELLEN_SAVED_BY_EGG 218
 
 /* special dialogue bits */
 #define MARIA_INTRODUCTION_DIALOGUE 0
@@ -643,6 +644,7 @@
 #define HAVE_BABY_WIFE_ELLI_DIALOGUE 339
 #define HAVE_BABY_WIFE_ANN_DIALOGUE 340
 #define HAVE_BABY_WIFE_KAREN_DIALOGUE 341
+#define SAVE_ELLEN 337
 /* end special dialogue bits */
 
 #define MAX_LETTERS 80
@@ -836,7 +838,7 @@ extern void func_800657C4();
 extern u32 dailyEventBits[16];
 extern u32 lifeEventBits[16];
 extern u32 specialDialogueBits[0x10];
-extern u32 recipesBits[1];
+extern u32 recipesBits[2];
 extern u32 readMailBits[];
 extern u32 mailboxBits[];
 extern u32 albumBits;

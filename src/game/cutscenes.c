@@ -1922,7 +1922,7 @@ u16 setMountain1Cutscenes(void) {
     }
 
     if (!set) {
-        if (!checkHaveTool(FISHING_POLE)) {
+        if (!checkHaveTool(FISHING_ROD)) {
             setDailyEventBit(MOUNTAIN_1_CUTSCENE_DAILY);
             gCutsceneIndex = CUTSCENE_MOUNTAIN_GREG_FISHING_POLE;
             loadCutscene(FALSE);
@@ -2729,6 +2729,7 @@ u16 setVineyardCellarCutscenes(void) {
 u16 setVillage1Cutscenes(void) {
 
     u16 bytecodeSegmentIndex = 0xFFFF;
+    u8 yearElenDies;
     bool set = FALSE;
 
     if (!checkLifeEventBit(BLUE_MIST_CYCLE_ACTIVE) && checkLifeEventBit(BOUGHT_BLUE_MIST_SEEDS) && checkHaveTool(BLUE_MIST_SEEDS)) {
@@ -2798,7 +2799,13 @@ u16 setVillage1Cutscenes(void) {
         set = TRUE;
     } 
 
-    if (!set && !checkLifeEventBit(ELLEN_DIED) && npcAffection[ELLEN] >= 30 && gWeather == SUNNY && gYear == 2 && gSeason == SPRING && 5 < gHour && gHour < 18) {
+    yearElenDies = (gYear == 2);
+
+    if (checkLifeEventBit(ELLEN_SAVED_BY_EGG)) {
+        yearElenDies = (gYear == 3);
+    }
+
+    if (!set && !checkLifeEventBit(ELLEN_DIED) && yearElenDies && npcAffection[ELLEN] >= 30 && gWeather == SUNNY && gSeason == SPRING && 5 < gHour && gHour < 18) {
         gCutsceneIndex = CUTSCENE_VILLAGE1_ELLEN_DIES;
         gCutsceneFlags |= (CUTSCENE_SUPPRESS_NPC_SETUP | CUTSCENE_SUPPRESS_FARM_ANIMALS);
         loadCutscene(FALSE);
@@ -4101,7 +4108,7 @@ void handleCutsceneCompletion(void) {
                         case CHICKEN_TYPE:                             
                             setLifeEventBit(ACQUIRED_CHICKEN);
                             gNamingScreenIndex = NAMING_SCREEN_TYPE_CHICKEN;
-                            gSelectedAnimalIndex = initializeNewChicken(2, 0xFF);
+                            gSelectedAnimalIndex = initializeNewChicken(ADULT_CHICKEN, 0xFF);
                             break;
 
                         default:
@@ -4254,7 +4261,7 @@ void handleCutsceneCompletion(void) {
                             break;
 
                         case CUTSCENE_MOUNTAIN_GREG_FISHING_POLE:                         
-                            storeTool(FISHING_POLE);
+                            storeTool(FISHING_ROD);
                             break;
                         
                         case CUTSCENE_MOUNTAIN_MASTER_CARPENTER_BRIDGE_RECRUIT:

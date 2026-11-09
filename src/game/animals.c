@@ -56,7 +56,6 @@ u8 gMilkTypeString[2];
 u8 D_801886D4[6];
 u8 gDeadAnimalName[6];
 
-u8 bornChickenIndex;
 // newest animal index (generic)?
 u8 gSelectedAnimalIndex;
 // dead animal count
@@ -95,44 +94,61 @@ Vec3f farmAnimalStartingCoordinates[] = {
 
 Vec3f pregnantCowStartingCoordinates = { 208.0f, 0.0f, -208.0f };
 
-u16 smallMilkInfo[4] = { SMALL_MILK_HELD_ITEM, 100, 6500, 10 };
-u16 mediumMilkInfo[4] = { MEDIUM_MILK_HELD_ITEM, 150, 7000, 20 };
-u16 largeMilkInfo[4] = { LARGE_MILK_HELD_ITEM, 300,  7500, 30 };
-u16 goldenMilkInfo[4] = { GOLDEN_MILK_HELD_ITEM, 500, 8500, 50 };
+SheepProductInfo sheepWoolInfo = {
+    {
+        /* Product,                    Shipping, Sell Price, Stamina */
+        { WOOL_HELD_ITEM,              900,      4200,       0 },
+        { WOOL_HELD_ITEM,              900,      4600,       0 },
+        { HIGH_QUALITY_WOOL_HELD_ITEM, 1800,     5000,       0 }
+    }
+};
 
-SheepItemInfo sheepWoolInfo = {
-    { WOOL_HELD_ITEM, 900, 4200 },
-    { WOOL_HELD_ITEM, 900, 4600 },
-    { HIGH_QUALITY_WOOL_HELD_ITEM, 1800, 5000}
+CowProductInfo cowMilkInfo = {
+    {
+        /* Product,                    Shipping, Sell Price, Stamina */
+        { SMALL_MILK_HELD_ITEM,        100,      6500,       10 },
+        { MEDIUM_MILK_HELD_ITEM,       150,      7000,       20 },
+        { LARGE_MILK_HELD_ITEM,        300,      7500,       30 },
+        { GOLDEN_MILK_HELD_ITEM,       500,      8500,       50 }
+    }
+};
+
+ChickenProductInfo chickenEggInfo = {
+    {
+        /* Product,                    Shipping, Sell Price, Stamina */
+        { EGG_HELD_ITEM,               50,       500,        10 },
+        { EGG_HELD_ITEM,               50,       1500,       10 },
+        { GOLDEN_EGG_HELD_ITEM,        100,      2000,       30 }
+    }
 };
 
 // forward declarations
-void setAnimalState(u8, u8, u8, u8, u8);               
-void adjustFarmAnimalAffection(u8, s8); 
-void setFarmAnimalLocation(u8); 
+void setAnimalState(u8, u8, u8, u8, u8);
+void adjustFarmAnimalAffection(u8, s8);
+void setFarmAnimalLocation(u8);
 void resetFarmAnimalLocation(u8 mapIndex, u8 animalIndex);
-void updateDog();                                  
-void updateHorse();                                  
-void updateHorseGrown();                                 
-void updateHorseNotGrown();       
+void updateDog();
+void updateHorse();
+void updateHorseGrown();
+void updateHorseNotGrown();
 void updateHorseAge(void);
 void updateFarmAnimalStartOfDay(u8 index);
 void updateChickenStartOfDay(u8 index);
 void updateDogAffectionIfFed(void);
-u8 spawnMiscAnimal(u8 index, u8 direction, f32 x, f32 y, f32 z);          
-void initializeDogEntity();                                  
-void initializeChickenEntity(u8);                               
-void initializeFarmAnimalEntity(u8);                               
-void initializeHorseEntity();                                  
-void initializeMiscAnimalEntity(u8, u8); 
-void updateChicken(u8);                               
-void updateFarmAnimal(u8);                               
-void updateMiscAnimal(u8);     
-void updateAdultCowNormal(u8 index);      
+u8 spawnMiscAnimal(u8 index, u8 direction, f32 x, f32 y, f32 z);
+void initializeDogEntity();
+void initializeChickenEntity(u8);
+void initializeFarmAnimalEntity(u8);
+void initializeHorseEntity();
+void initializeMiscAnimalEntity(u8, u8);
+void updateChicken(u8);
+void updateFarmAnimal(u8);
+void updateMiscAnimal(u8);
+void updateAdultCowNormal(u8 index);
 void updateAdultCowHappy(u8 index);
 void updateAdultCowMad(u8 index);
-void updateAdultCowSick(u8 index);          
-void updateBabyCow(u8 index); 
+void updateAdultCowSick(u8 index);
+void updateBabyCow(u8 index);
 void updatePregnantCow(u8 index);
 void updateAdultChickenNormal(u8 index);
 void updateAdultChickenStarved(u8 index);
@@ -140,7 +156,7 @@ void updateChick(u8 index);
 void updateChickenEgg(u8 index);
 void updateAdultChickenStarved(u8 index);
 void updateCalf(u8 index);
-void updateMiscDog(u8 index);    
+void updateMiscDog(u8 index);
 void updateBabySheep(u8 index);
 void updateAdultSheepNormal(u8 index);
 void updateAdultSheepSick(u8 index);
@@ -167,8 +183,8 @@ void updateHornedBeetle(u8);
 void updateStagBeetle(u8);
 void setgAnimalSalePrice(void);
 void updateDragonfly(u8);
-void updateCricket(u8);                
-void updateDogActionState(void);         
+void updateCricket(u8);
+void updateDogActionState(void);
 void showAnimalExpressionBubble(u8, u8, u8);
 
 void deactivateAnimalEntities(void) {
@@ -197,7 +213,7 @@ void deactivateAnimalEntities(void) {
         chicken->actionState = 0;
         chicken->stateTimer = 0;
         chicken->flags &= ~CHICKEN_ENTITY_LOADED;
-        
+
     }
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
@@ -211,7 +227,7 @@ void deactivateAnimalEntities(void) {
         farmAnimal->actionState = 0;
         farmAnimal->stateTimer = 0;
         farmAnimal->flags &= ~FARM_ANIMAL_ENTITY_LOADED;
-        
+
     }
 
     if (horse->flags & HORSE_ENTITY_LOADED) {
@@ -225,17 +241,17 @@ void deactivateAnimalEntities(void) {
     for (i = 0; i < MAX_MISC_ANIMALS; i++) {
         MiscAnimal *miscAnimal = &gMiscAnimals[i];
 
-        
+
         if (miscAnimal->flags & MISC_ANIMAL_ENTITY_LOADED) {
             deactivateEntity(miscAnimal->entityIndex);
         }
-        
+
         miscAnimal->flags = 0;
         miscAnimal->actionState = 0;
         miscAnimal->timer = 0;
-        
+
     }
-    
+
 }
 
 void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 actionState) {
@@ -243,23 +259,23 @@ void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 actionSta
     FarmAnimal *farmAnimal = &gFarmAnimals[index];
 
 
-    switch (animalType) {       
-        
+    switch (animalType) {
+
         case 0:
             break;
-        
-        case 1:
-            
+
+        case COOP_ANIMALS:
+
             if (type != 0xFF) {
                 chicken->type = type;
                 chicken->typeCounter = 0;
             }
-            
+
             if (condition != 0xFF) {
                 chicken->condition = condition;
                 chicken->conditionCounter = 0;
             }
-            
+
             if (actionState != 0xFF) {
                 chicken->actionState = actionState;
             }
@@ -267,21 +283,21 @@ void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 actionSta
             chicken->speed = 0;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
-        
+
             break;
-        
-        case 2:
-            
+
+        case BARN_ANIMALS:
+
             if (type != 0xFF) {
                 farmAnimal->type = type;
                 farmAnimal->typeCounter = 0;
             }
-            
+
             if (condition != 0xFF) {
                 farmAnimal->condition = condition;
                 farmAnimal->conditionCounter = 0;
             }
-            
+
             if (actionState != 0xFF) {
                 farmAnimal->actionState = actionState;
             }
@@ -289,14 +305,14 @@ void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 actionSta
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-        
+
             break;
-        
+
         default:
             break;
-        
+
     }
-    
+
 }
 
 void adjustAllAnimalAffection(s8 amount) {
@@ -309,7 +325,7 @@ void adjustAllAnimalAffection(s8 amount) {
     for (i = 0; i < 8; i++) {
         adjustFarmAnimalAffection(i, amount);
     }
-    
+
 }
 
 inline void adjustDogAffection(s8 amount) {
@@ -324,14 +340,27 @@ inline void adjustHorseAffection(s8 amount) {
     }
 }
 
-void adjustFarmAnimalAffection(u8 animalIndex, s8 amount) {
-    FarmAnimal *farmAnimal = &gFarmAnimals[animalIndex];
+inline void adjustChickenAffection(u8 chickenIndex, s8 amount) {
+    if (gChickens[chickenIndex].flags & CHICKEN_ACTIVE) {
+        switch (gChickens[chickenIndex].type) {
+            case CHICK:
+                break;
+            case ADULT_CHICKEN:
+                gChickens[chickenIndex].affection += adjustValue(gChickens[chickenIndex].affection, amount, MAX_AFFECTION);
+                break;
+            default:
+                break;
+        }
+    }
+}
 
-    
+void adjustFarmAnimalAffection(u8 animalIndex, s8 amount) {
+
+    FarmAnimal *farmAnimal = &gFarmAnimals[animalIndex];
     s8 adjusted;
-    
+
     if (farmAnimal->flags & FARM_ANIMAL_ACTIVE) {
-    
+
         switch (farmAnimal->type) {
 
             case BABY_COW:
@@ -342,131 +371,71 @@ void adjustFarmAnimalAffection(u8 animalIndex, s8 amount) {
                 break;
 
             case ADULT_COW:
-
                 switch (farmAnimal->condition) {
-                    
                     case COW_NORMAL:
                         adjusted = amount;
                         break;
-
                     case COW_MAD:
                         adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
                         break;
-                    
                     case COW_HAPPY:
                         adjusted = (amount >= 0) ? (amount * 2) : -(amount / 2);
                         break;
-
                     case COW_SICK:
                         adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
                         break;
-                    
                 }
-
                 break;
 
             case SHEARED_SHEEP:
-                
                 switch (farmAnimal->condition) {
-
                     case SHEEP_NORMAL:
                         adjusted = amount;
                         break;
-                
                     case SHEEP_SICK:
                         adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
                         break;
-                
                 }
-                
                 break;
 
             case ADULT_SHEEP:
-                
                 switch (farmAnimal->condition) {
-                    
                     case SHEEP_NORMAL:
                         adjusted = amount;
                         break;
-                        
                     case SHEEP_SICK:
                         adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
                         break;
-            
                 }
-
                 break;
-
         }
 
         farmAnimal->affection += adjustValue(farmAnimal->affection, adjusted, MAX_AFFECTION);
-    
+
     }
-    
 }
 
-inline u16 getMilkHeldItemIndex(u8 animalIndex, u8 arg1) {
-    FarmAnimal *farmAnimal = &gFarmAnimals[animalIndex];
-
-
-    u16 res;
-    
-    if (farmAnimal->milkType == 0) {
-
-        res = goldenMilkInfo[arg1];
-        
-    } else {
-
-        if (farmAnimal->affection <= 150) {
-            res = smallMilkInfo[arg1];
-        }
-
-        if (150 < farmAnimal->affection && farmAnimal->affection < 221) {
-            res = mediumMilkInfo[arg1];
-        }
-
-        if (farmAnimal->affection >= 221) {
-            res = largeMilkInfo[arg1];
-        }
-        
-    }
-
-    return res;
-
+inline u16 getMilkHeldItemIndex(u8 animalIndex) {
+    return cowMilkInfo.cowProductInfo[GET_MILK_INDEX(GET_COW_PRODUCT_ID(animalIndex))].product;
 }
 
-inline u16 getWoolHeldItemIndex(u8 animalIndex, u8 arg1) {
-    FarmAnimal *farmAnimal = &gFarmAnimals[animalIndex];
+inline u16 getWoolHeldItemIndex(u8 animalIndex) {
+    return sheepWoolInfo.sheepProductInfo[GET_SHEEP_INDEX(gFarmAnimals[animalIndex].affection)].product;
+}
 
-
-    u16 res;
-
-    if (farmAnimal->affection < 100) {
-        res = sheepWoolInfo.arr[arg1];
-    }
-
-    if (99 < farmAnimal->affection && farmAnimal->affection < 200) {
-        res = sheepWoolInfo.arr2[arg1];
-    }
-
-    if (farmAnimal->affection >= 200) {
-        res = sheepWoolInfo.arr3[arg1];
-    }
-    
-    return res;
-    
+inline u16 getEggHeldItemIndex(u8 animalIndex) {
+    return chickenEggInfo.chickenProductInfo[GET_CHICKEN_INDEX(gChickens[animalIndex].affection)].product;
 }
 
 bool handlePlayerAnimalInteraction(void) {
     Dog *dog = &dogInfo;
     Horse *horse = &horseInfo;
 
-
     Vec3f vec;
-    
+
     bool set = FALSE;
     u8 i;
-    
+
     u16 textIndex;
     u16 tempFlags;
     u8 groundObjectIndex;
@@ -475,15 +444,15 @@ bool handlePlayerAnimalInteraction(void) {
 
         if (gPlayer.heldItem == 0) {
 
+            // Handle dog interaction
             if ((dog->flags & DOG_ENTITY_LOADED) && entities[dog->entityIndex].entityCollidedWithIndex == ENTITY_PLAYER && entities[dog->entityIndex].buttonPressed == BUTTON_A) {
 
-                // ???
                 if (!i) {
                     gPlayer.heldItem = DOG_HELD_ITEM;
                 } else {
                     gPlayer.heldItem = PUPPY_1_HELD_ITEM;
                 }
-                
+
                 deactivateEntity(dog->entityIndex);
                 setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
 
@@ -491,162 +460,145 @@ bool handlePlayerAnimalInteraction(void) {
                 dog->flags |= DOG_HELD;
 
                 if (!(dog->flags & DOG_HELD_DAILY)) {
-
                     adjustDogAffection(1);
-
                     dog->flags |= DOG_HELD_DAILY;
-                    
                 }
-                
+
                 set = TRUE;
-                
             }
 
+            // Handle chicken interactions
             for (i = 0; i < MAX_CHICKENS && !set; i++) {
-        Chicken *chicken = &gChickens[i];
-
+                Chicken *chicken = &gChickens[i];
 
                 if ((chicken->flags & CHICKEN_ENTITY_LOADED) && entities[chicken->entityIndex].entityCollidedWithIndex == ENTITY_PLAYER && entities[chicken->entityIndex].buttonPressed == BUTTON_A) {
 
+                    // Selling chicken at ranch store
                     if (checkDailyEventBit(ANIMAL_SALE_IN_PROGRESS) && getLevelFlags(chicken->location) & LEVEL_FARM) {
 
                         if (chicken->type == ADULT_CHICKEN) {
 
                             setGameVariableString(13, chicken->name, 6);
                             showDialogueTextBox(DIALOGUE_MENU_RANCH_STORE_ANIMAL_SELL_CONFIRM);
-                            
+
                             selectedAnimalType = CHICKEN_TYPE;
                             gSelectedAnimalIndex = i;
-                            
                             setgAnimalSalePrice();
 
-} else {
+                        } else {
                             showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 92, 0, 2);
                         }
-                        
+
                         set = TRUE;
-                        
+
                     } else {
 
                         switch (chicken->type) {
 
                             case ADULT_CHICKEN:
+                                if (!(chicken->flags & CHICKEN_HELD) && (chicken->flags & CHICKEN_FED)) {
+                                    adjustChickenAffection(i, 10);
+                                }
                                 gPlayer.heldItem = CHICKEN_HELD_ITEM;
                                 chicken->flags |= CHICKEN_HELD;
                                 set = TRUE;
                                 break;
-                            
+
                             case CHICK:
                                 gPlayer.heldItem = CHICK_HELD_ITEM;
                                 chicken->flags |= CHICKEN_HELD;
                                 set = TRUE;
                                 break;
-                            
-                            case CHICKEN_EGG:
 
+                            case CHICKEN_EGG:
+                            case CHICKEN_GOLDEN_EGG:
                                 if (!(chicken->flags & CHICKEN_EGG_INCUBATING)) {
                                     set = TRUE;
-                                    gPlayer.heldItem = EGG_HELD_ITEM;
+                                    gPlayer.heldItem = getEggHeldItemIndex(i);
                                     chicken->flags = 0;
                                 }
-                                
                                 break;
-                            
                         }
 
                         if (set) {
-                            
                             deactivateEntity(chicken->entityIndex);
-                            
                             setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
                             gPlayer.heldAnimalIndex = i;
-                            
                             chicken->flags &= ~CHICKEN_ENTITY_LOADED;
-                            
                         }
-                        
                     }
-                    
                 }
-
             }
 
+            // Handle farm animal interactions (cows and sheep)
             for (i = 0; i < MAX_FARM_ANIMALS && !set; i++) {
-        FarmAnimal *farmAnimal = &gFarmAnimals[i];
-
+                FarmAnimal *farmAnimal = &gFarmAnimals[i];
 
                 if ((farmAnimal->flags & FARM_ANIMAL_ENTITY_LOADED) && entities[farmAnimal->entityIndex].entityCollidedWithIndex == ENTITY_PLAYER) {
 
                     if (entities[farmAnimal->entityIndex].buttonPressed == BUTTON_A) {
-                        
+
+                        // Selling farm animal
                         if (checkDailyEventBit(ANIMAL_SALE_IN_PROGRESS) && getLevelFlags(farmAnimal->location) & LEVEL_FARM) {
 
                             if ((farmAnimal->type == ADULT_COW || farmAnimal->type == ADULT_SHEEP) && (!(COW_HAPPY < farmAnimal->condition && farmAnimal->condition < COW_DEAD))) {
-                                
+
                                 setGameVariableString(13, farmAnimal->name, 6);
                                 showDialogueTextBox(DIALOGUE_MENU_RANCH_STORE_ANIMAL_SELL_CONFIRM);
-                                
+
                                 if (farmAnimal->type == ADULT_COW) {
                                     selectedAnimalType = COW_TYPE;
                                 } else {
                                     selectedAnimalType = SHEEP_TYPE;
                                 }
-                                
+
                                 gSelectedAnimalIndex = i;
-                                
                                 setgAnimalSalePrice();
-                                
-                            }  else {
+
+                            } else {
                                 showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 92, 0, 2);
                             }
-                        
+
                         } else if (checkDailyEventBit(COW_FESTIVAL_ENTRY_DAILY)) {
-    
+
                             if (farmAnimal->type == ADULT_COW && !(COW_HAPPY < farmAnimal->condition && farmAnimal->condition < COW_DEAD)) {
-                                
+
                                 showDialogueTextBox(DIALOGUE_MENU_COW_FESTIVAL_ENTRY_CONFIRM);
-                                
                                 setGameVariableString(13, farmAnimal->name, 6);
                                 gSelectedAnimalIndex = i;
-                                
-                            }  else {
+
+                            } else {
                                 showTextBox(0, FESTIVALS_TEXT_INDEX, 53, 0, 0);
                             }
-                            
+
                         } else {
-    
+
                             setMessageBoxInterpolationWithFlags(0, -4, 2);
                             setMessageBoxViewSpacePosition(0, 0.0f, -64.0f, 352.0f);
                             setMessageBoxSpriteIndices(0, 1, 0, 0);
-                            
+
                             setGameVariableString(0xD, farmAnimal->name, 6);
-    
+
                             switch (farmAnimal->condition) {
-    
                                 case 0:
                                     textIndex = 0;
                                     break;
-                                
                                 case 1:
                                     textIndex = 2;
                                     break;
-    
                                 case 2:
                                     textIndex = 1;
                                     break;
-                                
                                 case 3:
                                     textIndex = 3;
                                     break;
-                                
                             }
-    
+
                             if (farmAnimal->type == PREGNANT_COW) {
-    
+
                                 convertNumberToGameVariableString(21, 21 - farmAnimal->typeCounter, 1);
-    
+
                                 switch (farmAnimal->typeCounter) {
-                                    
                                     case 0:
                                         textIndex = 4;
                                         break;
@@ -656,55 +608,49 @@ bool handlePlayerAnimalInteraction(void) {
                                     default:
                                         textIndex = 5;
                                         break;
-                                    
                                 }
-    
                             }
-    
+
                             showTextBox(1, ANIMAL_INTERACTIONS_TEXT_INDEX, textIndex, 0, 2);
-    
-                            farmAnimal->flags |= (FARM_ANIMAL_APPROACHING  | FARM_ANIMAL_FOLLOWING);
-                            
+
+                            farmAnimal->flags |= (FARM_ANIMAL_APPROACHING | FARM_ANIMAL_FOLLOWING);
+
                             if (!(farmAnimal->flags & FARM_ANIMAL_TALKED_TO)) {
-                                
+
                                 adjustFarmAnimalAffection(i, 1);
-                                setAnimalState(2, i, 0xFF, 0xFF, 17);
-    
+                                setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 17);
+
                                 farmAnimal->flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
-                                
                                 showAnimalExpressionBubble(COW_TYPE, i, 3);
-    
                                 farmAnimal->flags |= FARM_ANIMAL_TALKED_TO;
-                                
+
                             }
-                            
+
                         }
-    
+
                         farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-    
                     }
 
                     set = TRUE;
-                    
                 }
-                
             }
-            
+
+            // Handle horse mounting / talking
             if (horse->flags & HORSE_ENTITY_LOADED && entities[horse->entityIndex].entityCollidedWithIndex == ENTITY_PLAYER && entities[horse->entityIndex].buttonPressed == BUTTON_A) {
 
                 if (gPlayer.heldItem == 0) {
 
                     if (horse->grown == TRUE) {
 
-                        if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 24, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex)) 
+                        if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 24, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex))
                             && !checkTerrainCollisionInDirection(ENTITY_PLAYER, 16, convertScreenDirectionToWorldDirection(gPlayer.direction, gMainMapIndex))) {
-                            
+
                             vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(gPlayer.direction, MAIN_MAP_INDEX));
-                             
+
                             groundObjectIndex = getGroundObjectIndexFromCoordinates(vec.x, vec.z);
 
                             if (groundObjectIndex == 0xFF || (getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & 8)) {
-                                
+
                                 setPlayerAction(MOUNTING_HORSE, ANIM_MOUNT_HORSE);
 
                                 horse->flags &= ~(HORSE_ENTITY_LOADED | HORSE_FOLLOWING);
@@ -713,20 +659,18 @@ bool handlePlayerAnimalInteraction(void) {
                                     adjustHorseAffection(1);
                                     horse->flags |= HORSE_RODE_DAILY;
                                 }
-                                
+
                                 set = TRUE;
-                                
                             }
-                            
                         }
-                        
+
                     } else {
 
                         setMessageBoxInterpolationWithFlags(0, -4, 2);
                         setMessageBoxViewSpacePosition(0, 0.0f, -64.0f, 352.0f);
                         setMessageBoxSpriteIndices(0, 1, 0, 0);
                         setGameVariableString(3, horse->name, 6);
-                        
+
                         if (horse->age == 0) {
                             showTextBox(1, ANIMAL_INTERACTIONS_TEXT_INDEX, 7, 0, 2);
                         } else {
@@ -734,7 +678,7 @@ bool handlePlayerAnimalInteraction(void) {
                         }
 
                         horse->flags |= HORSE_FOLLOWING;
-                            
+
                         if (!(horse->flags & HORSE_TALKED_TO_DAILY)) {
 
                             horse->actionState = 17;
@@ -746,22 +690,17 @@ bool handlePlayerAnimalInteraction(void) {
                             }
 
                             horse->flags |= (HORSE_COLLISION_WITH_PLAYER | HORSE_TALKED_TO_DAILY);
-                            
                             showAnimalExpressionBubble(HORSE_TYPE, 0, 3);
-                            
                         }
-                    
+
                         set = TRUE;
-    
                     }
-                    
                 }
-                
             }
 
+            // Handle miscellaneous animals
             for (i = 0; i < MAX_MISC_ANIMALS && !set; i++) {
-        MiscAnimal *miscAnimal = &gMiscAnimals[i];
-
+                MiscAnimal *miscAnimal = &gMiscAnimals[i];
 
                 if (miscAnimal->flags & MISC_ANIMAL_ENTITY_LOADED) {
 
@@ -773,176 +712,131 @@ bool handlePlayerAnimalInteraction(void) {
                                 gPlayer.heldItem = DOG_2_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
+
                             case 1:
                                 gPlayer.heldItem = PUPPY_1_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
+
                             case 2:
                                 gPlayer.heldItem = CAT_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
+
                             case 7:
                                 gPlayer.heldItem = FOX_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
+
                             case 8:
                                 gPlayer.heldItem = RABBIT_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
-                            case 9:
 
+                            case 9:
                                 if (!(15 < miscAnimal->actionState && miscAnimal->actionState < 18)) {
                                     gPlayer.heldItem = SQUIRREL_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
+
                             case 10:
-                                
                                 if (!(15 < miscAnimal->actionState && miscAnimal->actionState < 18)) {
                                     gPlayer.heldItem = MONKEY_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
 
                             case 16:
-
                                 if (miscAnimal->actionState != 1) {
                                     gPlayer.heldItem = LADYBUG_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
+
                             case 17:
-                                                                
                                 if (miscAnimal->actionState != 1) {
                                     gPlayer.heldItem = CICADA_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
+
                             case 18:
-                                                                
                                 if (miscAnimal->actionState != 1) {
                                     gPlayer.heldItem = HORNED_BEETLE_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
+
                             case 19:
-                                                                
                                 if (miscAnimal->actionState != 1) {
                                     gPlayer.heldItem = STAG_BEETLE_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
+
                             case 21:
-                                                                
                                 if (miscAnimal->actionState != 1) {
                                     gPlayer.heldItem = CRICKET_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
+
                             case 15:
-                                                                
                                 if (miscAnimal->actionState != 1) {
                                     gPlayer.heldItem = BUTTERFLY_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
-                            case 20:
 
+                            case 20:
                                 if (miscAnimal->actionState != 1) {
                                     gPlayer.heldItem = RED_DRAGONFLY_HELD_ITEM;
                                     set = TRUE;
                                 }
-                                
                                 break;
-                            
                         }
 
                         if (set) {
-
                             deactivateEntity(miscAnimal->entityIndex);
-                            
                             setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
                             gPlayer.heldAnimalIndex = i;
-
                             miscAnimal->flags = 0;
-                            
                         }
 
                         if (!checkDailyEventBit(HELD_ANIMAL)) {
-
                             gHappiness += adjustValue(gHappiness, 1, MAX_HAPPINESS);
                             setDailyEventBit(HELD_ANIMAL);
-                            
                         }
-                            
+
                     } else {
 
                         if (entities[miscAnimal->entityIndex].unk_5E == 0) {
-                            
+
                             switch (miscAnimal->animalType) {
 
                                 case 9:
-
-                                    if (15 < miscAnimal->actionState && miscAnimal->actionState < 18) {
-                                        miscAnimal->actionState = 0x11;    
-                                    } else {
-                                        miscAnimal->actionState = 0x20;
-                                        miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
-                                    }
-                                    
-                                    break;
-
-                                case 10:
-
                                     if (15 < miscAnimal->actionState && miscAnimal->actionState < 18) {
                                         miscAnimal->actionState = 0x11;
                                     } else {
                                         miscAnimal->actionState = 0x20;
                                         miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     }
-                                    
+                                    break;
+
+                                case 10:
+                                    if (15 < miscAnimal->actionState && miscAnimal->actionState < 18) {
+                                        miscAnimal->actionState = 0x11;
+                                    } else {
+                                        miscAnimal->actionState = 0x20;
+                                        miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
+                                    }
                                     break;
 
                                 case 7:
-                                    miscAnimal->actionState = 0x20;
-                                    miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
-                                    break;
-
                                 case 8:
-                                    miscAnimal->actionState = 0x20;
-                                    miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
-                                    break;
-
                                 case 11:
-                                    miscAnimal->actionState = 0x20;
-                                    miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
-                                    break;
-
                                 case 12:
-                                    miscAnimal->actionState = 0x20;
-                                    miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
-                                    break;
-
                                 case 13:
                                     miscAnimal->actionState = 0x20;
                                     miscAnimal->flags |= MISC_ANIMAL_RUNNING_AWAY;
@@ -950,30 +844,20 @@ bool handlePlayerAnimalInteraction(void) {
 
                                 case 14:
                                     break;
-                                
                             }
-                        
-                            if (!checkDailyEventBit(HELD_ANIMAL)) {
 
+                            if (!checkDailyEventBit(HELD_ANIMAL)) {
                                 gHappiness += adjustValue(gHappiness, 1, MAX_HAPPINESS);
                                 setDailyEventBit(HELD_ANIMAL);
-                                
                             }
-                            
                         }
-                        
                     }
-                    
                 }
-                
             }
-            
         }
-        
     }
-    
+
     return set;
-    
 }
 
 void initializeAnimalEntities(void) {
@@ -1000,7 +884,7 @@ void initializeAnimalEntities(void) {
     for (i = 0; i < 7; i++) {
         initializeMiscAnimalEntity(i, 0);
     }
-    
+
 }
 
 void deactivateAnimalsAfterCutscene(void) {
@@ -1045,7 +929,7 @@ void deactivateAnimalsAfterCutscene(void) {
             }
         }
     }
-    
+
 }
 
 void updateAnimalCoordinates(void) {
@@ -1056,7 +940,7 @@ void updateAnimalCoordinates(void) {
     u8 i = 0;
 
     if ((dog->flags & DOG_ENTITY_LOADED) && (dog->location == gBaseMapIndex)) {
-        dog->coordinates.x = entities[dog->entityIndex].coordinates.x; 
+        dog->coordinates.x = entities[dog->entityIndex].coordinates.x;
         dog->coordinates.y = entities[dog->entityIndex].coordinates.y;
         dog->coordinates.z = entities[dog->entityIndex].coordinates.z;
     }
@@ -1067,12 +951,12 @@ void updateAnimalCoordinates(void) {
 
         if ((chicken->flags & CHICKEN_ENTITY_LOADED) && (chicken->location == gBaseMapIndex)) {
 
-            chicken->coordinates.x = entities[chicken->entityIndex].coordinates.x; 
+            chicken->coordinates.x = entities[chicken->entityIndex].coordinates.x;
             chicken->coordinates.y = entities[chicken->entityIndex].coordinates.y;
             chicken->coordinates.z = entities[chicken->entityIndex].coordinates.z;
-            
+
         }
-        
+
     }
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
@@ -1081,26 +965,26 @@ void updateAnimalCoordinates(void) {
 
         if ((farmAnimal->flags & FARM_ANIMAL_ENTITY_LOADED) && (farmAnimal->location == gBaseMapIndex)) {
 
-            farmAnimal->coordinates.x = entities[farmAnimal->entityIndex].coordinates.x; 
+            farmAnimal->coordinates.x = entities[farmAnimal->entityIndex].coordinates.x;
             farmAnimal->coordinates.y = entities[farmAnimal->entityIndex].coordinates.y;
             farmAnimal->coordinates.z = entities[farmAnimal->entityIndex].coordinates.z;
-            
+
         }
-        
+
     }
 
     if ((horse->flags & HORSE_ENTITY_LOADED) && (horse->location == gBaseMapIndex)) {
-        horse->coordinates.x = entities[horse->entityIndex].coordinates.x; 
+        horse->coordinates.x = entities[horse->entityIndex].coordinates.x;
         horse->coordinates.y = entities[horse->entityIndex].coordinates.y;
         horse->coordinates.z = entities[horse->entityIndex].coordinates.z;
     }
-    
+
 }
 
 void updateAnimals(void) {
 
     u8 i;
-    
+
     updateDog();
 
     for (i = 0; i < MAX_CHICKENS; i++) {
@@ -1112,11 +996,11 @@ void updateAnimals(void) {
     }
 
     updateHorse();
-    
+
     for (i = 0; i < 7; i++) {
         updateMiscAnimal(i);
     }
-    
+
 }
 
 void feedAllAnimals(void) {
@@ -1130,99 +1014,81 @@ void feedAllAnimals(void) {
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         gFarmAnimals[i].flags |= (FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
     }
-    
+
 }
 
 void resetAnimalStatuses(void) {
-
     u8 i;
-    
     updateDogAffectionIfFed();
-
     dogInfo.flags &= ~(DOG_HELD_DAILY | DOG_WHISTLED_FOR_DAILY);
-
     for (i = 6; i < MAX_CHICKENS; i++) {
         if (!(gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
             gChickens[i].flags = 0;
         }
     }
-
     for (i = 0; i < MAX_CHICKENS; i++) {
         updateChickenStartOfDay(i);
         gChickens[i].flags &= ~(CHICKEN_FED| 0x80);
     }
-
-    for (i = 0; i < MAX_FARM_ANIMALS; i++) { 
+    for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         updateFarmAnimalStartOfDay(i);
         gFarmAnimals[i].flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS | FARM_ANIMAL_BRUSHED | FARM_ANIMAL_MILKED | FARM_ANIMAL_PREGNANT | FARM_ANIMAL_SHEARED | FARM_ANIMAL_TALKED_TO | 0x4000);
     }
-
     updateHorseAge();
-
     horseInfo.flags &= ~(HORSE_BRUSHED_DAILY | HORSE_WHISTLED_DAILY | HORSE_RODE_DAILY | HORSE_TALKED_TO_DAILY);
 }
 
 u8 initializeNewChicken(u8 animalType, u8 arg1) {
-    Chicken *chicken = &gChickens[arg1];
 
-
-    u8 found;
+    u8 found = 0xFF;
     u8 i;
-    u8 temp;
+    u8 temp = (animalType != CHICKEN_EGG && animalType != CHICKEN_GOLDEN_EGG) ? 0 : 6;
 
-    found = 0xFF;
-    temp = animalType != 0 ? 0 : 6;
-    
     for (i = 0; i < 6 && found == 0xFF; i++) {
-
         if (!(gChickens[i + temp].flags & CHICKEN_ACTIVE)) {
             found = i + temp;
         }
-        
     }
 
     if (found != 0xFF) {
-
-        if (arg1 == 0xFF) {
-
+        if (arg1 == CHICKEN_EGG_HATCHED) {
+            // New chick born from egg incubation
             gChickens[found].location = COOP;
-
             gChickens[found].coordinates.x = chickenStartingCoordinates[found].x;
             gChickens[found].coordinates.y = chickenStartingCoordinates[found].y;
             gChickens[found].coordinates.z = chickenStartingCoordinates[found].z;
-            
+            gChickens[found].affection = 0;
         } else {
+            // Egg laid by an adult chicken (inherits mother's location and stats)
+            Chicken *mother = &gChickens[arg1];
 
-            gChickens[found].location = chicken->location;
-
-            gChickens[found].coordinates.x = chicken->coordinates.x;
-            gChickens[found].coordinates.y = chicken->coordinates.y;
-            gChickens[found].coordinates.z = chicken->coordinates.z;
-            
+            gChickens[found].location = mother->location;
+            gChickens[found].coordinates.x = mother->coordinates.x;
+            gChickens[found].coordinates.y = mother->coordinates.y;
+            gChickens[found].coordinates.z = mother->coordinates.z;
+            gChickens[found].affection = mother->affection;
         }
 
-        setAnimalState(1, found, animalType, 0, 0);
-
+        setAnimalState(COOP_ANIMALS, found, animalType, 0, 0);
         gChickens[found].direction = 2;
         gChickens[found].flags = CHICKEN_ACTIVE;
-        
     }
 
     return found;
-    
 }
 
 void initializeChicken(u8 chickenIndex) {
+
     Chicken *chicken = &gChickens[chickenIndex];
 
-
     chicken->location = 0;
-    
+
     chicken->actionState = 0;
     chicken->direction = 0;
     chicken->speed = 0;
     chicken->stateTimer = 0;
     chicken->unk_1B = 0;
+    chicken->affection = 0;
 
     chicken->type = 0;
     chicken->condition = 0;
@@ -1232,21 +1098,20 @@ void initializeChicken(u8 chickenIndex) {
     chicken->coordinates.x = 0;
     chicken->coordinates.y = 0;
     chicken->coordinates.z = 0;
-    
+
     chicken->flags = 0;
-    
+
     chicken->name[0] = 0;
     chicken->name[1] = 0;
     chicken->name[2] = 0;
     chicken->name[3] = 0;
     chicken->name[4] = 0;
     chicken->name[5] = 0;
-    
+
 }
 
 u8 initializeNewFarmAnimal(u8 animalType, u8 arg1) {
     FarmAnimal *farmAnimal = &gFarmAnimals[arg1];
-
 
     u8 index = 0xFF;
     u8 i = 0;
@@ -1259,12 +1124,12 @@ u8 initializeNewFarmAnimal(u8 animalType, u8 arg1) {
         }
 
         i++;
-        
+
     } while (i < MAX_FARM_ANIMALS && index == 0xFF);
 
     if (index != 0xFF) {
-        
-        setAnimalState(2, index, animalType, 0, 0);
+
+        setAnimalState(BARN_ANIMALS, index, animalType, 0, 0);
         setFarmAnimalLocation(index);
 
         gFarmAnimals[index].birthdaySeason = gSeason;
@@ -1281,7 +1146,7 @@ u8 initializeNewFarmAnimal(u8 animalType, u8 arg1) {
             gFarmAnimals[index].motherName[3] = farmAnimal->name[3];
             gFarmAnimals[index].motherName[4] = farmAnimal->name[4];
             gFarmAnimals[index].motherName[5] = farmAnimal->name[5];
-            
+
         } else {
 
             gFarmAnimals[index].motherName[0] = 0xF6;
@@ -1290,13 +1155,13 @@ u8 initializeNewFarmAnimal(u8 animalType, u8 arg1) {
             gFarmAnimals[index].motherName[3] = 0xF6;
             gFarmAnimals[index].motherName[4] = 0xF6;
             gFarmAnimals[index].motherName[5] = 0xF6;
-            
+
         }
-        
+
     }
 
     return index;
-    
+
 }
 
 void setMrsManaCowsNames(void) {
@@ -1327,7 +1192,7 @@ void setMrsManaCowsNames(void) {
     gFarmAnimals[mrsManaCow3Index].name[4] = 0xFF;
     gFarmAnimals[mrsManaCow3Index].name[5] = 0xFF;
 
-    
+
 }
 
 // initialize watched cows from Doug
@@ -1344,7 +1209,7 @@ void setFarmAnimalLocation(u8 animalIndex) {
     farmAnimal->location = BARN;
 
     if (farmAnimal->type == PREGNANT_COW) {
-        
+
         farmAnimal->coordinates.x = pregnantCowStartingCoordinates.x;
         farmAnimal->coordinates.y = pregnantCowStartingCoordinates.y;
         farmAnimal->coordinates.z = pregnantCowStartingCoordinates.z;
@@ -1355,7 +1220,7 @@ void setFarmAnimalLocation(u8 animalIndex) {
         farmAnimal->coordinates.x = farmAnimalStartingCoordinates[animalIndex].x;
         farmAnimal->coordinates.y = farmAnimalStartingCoordinates[animalIndex].y;
         farmAnimal->coordinates.z = farmAnimalStartingCoordinates[animalIndex].z;
-        
+
         if (animalIndex >= 4) {
             farmAnimal->direction = DIRECTION_E;
         } else {
@@ -1370,13 +1235,13 @@ void initializeFarmAnimal(u8 animalIndex) {
 
 
     farmAnimal->location = 0;
-    
+
     farmAnimal->actionState = 0;
     farmAnimal->direction = 0;
     farmAnimal->speed = 0;
     farmAnimal->stateTimer = 0;
     farmAnimal->unk_1E = 0;
-    
+
     farmAnimal->type = 0;
     farmAnimal->condition = 0;
     farmAnimal->typeCounter = 0;
@@ -1387,14 +1252,14 @@ void initializeFarmAnimal(u8 animalIndex) {
     farmAnimal->coordinates.z = 0;
 
     farmAnimal->flags = 0;
-    
+
     farmAnimal->name[0] = 0;
     farmAnimal->name[1] = 0;
     farmAnimal->name[2] = 0;
     farmAnimal->name[3] = 0;
     farmAnimal->name[4] = 0;
     farmAnimal->name[5] = 0;
-    
+
 }
 
 void initializeDog(void) {
@@ -1405,20 +1270,20 @@ void initializeDog(void) {
     dog->coordinates.y = 0.0f;
     dog->actionState = 0;
     dog->direction = DIRECTION_S;
-    dog->affection = 0; 
+    dog->affection = 0;
     dog->speed = 0;
     dog->stateTimer = 0;
     dog->unk_1B = 0;
     dog->flags = DOG_ACTIVE;
     dog->coordinates.x = -432.0f;
     dog->coordinates.z = 96.0f;
-    
+
 }
 
 void initializeHorse(void) {
     Horse *horse = &horseInfo;
 
-    
+
     horse->location = FARM;
     horse->coordinates.y = 0.0f;
     horse->actionState = 0;
@@ -1438,7 +1303,7 @@ void initializeHorse(void) {
 void setAnimalLocations(u8 mapIndex) {
 
     u8 i;
-    
+
     setDogLocation(mapIndex);
     setHorseLocation(mapIndex);
 
@@ -1486,7 +1351,7 @@ void resetFarmAnimalLocation(u8 mapIndex, u8 animalIndex) {
     if ((gFarmAnimals[animalIndex].flags & FARM_ANIMAL_ACTIVE) && (mapIndex == 0xFF ||  gFarmAnimals[animalIndex].location == mapIndex)) {
         setFarmAnimalLocation(animalIndex);
     }
-    
+
 }
 
 void resetChickenLocation(u8 mapIndex, u8 chickenIndex) {
@@ -1502,25 +1367,25 @@ void resetChickenLocation(u8 mapIndex, u8 chickenIndex) {
             chicken->coordinates.x = 96.0f;
             chicken->coordinates.y = 0;
             chicken->coordinates.z = -144.0f;
-            
+
         } else {
 
             chicken->coordinates.x = chickenStartingCoordinates[chickenIndex].x;
             chicken->coordinates.y = chickenStartingCoordinates[chickenIndex].y;
             chicken->coordinates.z = chickenStartingCoordinates[chickenIndex].z;
-            
+
         }
 
         chicken->flags &= ~CHICKEN_HELD;
-        
+
     }
-    
+
 }
 
 void spawnMiscAnimals(void) {
 
     switch (gBaseMapIndex) {
-        
+
         case FARM:
 
             if (gSeason != WINTER && gWeather == SUNNY && 5 < gHour && gHour < 9) {
@@ -1534,11 +1399,11 @@ void spawnMiscAnimals(void) {
                     spawnMiscAnimal(MISC_ANIMAL_SPARROW, DIRECTION_S, 320.0f, 0.0f, -352.0f);
                     spawnMiscAnimal(MISC_ANIMAL_SPARROW, DIRECTION_S, 288.0f, 0.0f, -352.0f);
                 }
-                
+
             }
-            
+
             break;
-        
+
         case POND:
 
             if (gSeason == AUTUMN && 12 < gHour && gHour < 22 && gMiscAnimals[0].spawnVariant >= 2 && (u8)(gPlayer.heldItem + 0x75) >= 8) {
@@ -1548,7 +1413,7 @@ void spawnMiscAnimals(void) {
             if (gSeason == WINTER && 12 < gHour && gHour < 22 && gMiscAnimals[0].spawnVariant == 1 && (u8)(gPlayer.heldItem + 0x75) >= 8) {
                 spawnMiscAnimal(MISC_ANIMAL_FOX, 6, -192.0f, 0.0f, -64.0f);
             }
-            
+
             if (gSeason == SPRING && 8 < gHour && gHour < 15 && gMiscAnimals[1].spawnVariant == 1 && (u8)(gPlayer.heldItem + 0x65) >= 8) {
                 spawnMiscAnimal(MISC_ANIMAL_BUNNY, 4, -192.0f, 0.0f, -160.0f);
             }
@@ -1580,7 +1445,7 @@ void spawnMiscAnimals(void) {
             if (gSeason == SPRING && 6 < gHour && gHour < 16 && !(gMiscAnimals[2].spawnVariant < 2) && (u8)(gPlayer.heldItem + 0x6D) >= 8) {
                 spawnMiscAnimal(MISC_ANIMAL_SQUIRREL, DIRECTION_S, 256.0f, 0.0f, -416.0f);
             }
-            
+
             if (gSeason == SUMMER && 10 < gHour && gHour < 17 && gMiscAnimals[2].spawnVariant < 1 && (u8)(gPlayer.heldItem + 0x6D) >= 8) {
                 spawnMiscAnimal(MISC_ANIMAL_SQUIRREL, DIRECTION_S, 160.0f, 0.0f, 128.0f);
             }
@@ -1600,7 +1465,7 @@ void spawnMiscAnimals(void) {
             if (gSeason == AUTUMN && gWeather != RAIN && 8 < gHour && gHour < 16 && gMiscAnimals[4].spawnVariant < 2 && gPlayer.heldItem != CRICKET_HELD_ITEM) {
                 spawnMiscAnimal(MISC_ANIMAL_CRICKET, DIRECTION_S, 128.0f, 0.0f, 64.0f);
             }
-            
+
             break;
 
         case MOUNTAIN_2:
@@ -1612,7 +1477,7 @@ void spawnMiscAnimals(void) {
             if (gSeason == WINTER && 12 < gHour && gHour < 22 && gMiscAnimals[0].spawnVariant == 0 && (u8)(gPlayer.heldItem + 0x75) >= 8) {
                 spawnMiscAnimal(MISC_ANIMAL_FOX, 6, -128.0f, 0.0f, 224.0f);
             }
-            
+
             if (gSeason == SPRING && 8 < gHour && gHour < 15 && gMiscAnimals[1].spawnVariant < 1 && (u8)(gPlayer.heldItem + 0x65) >= 8) {
                 spawnMiscAnimal(MISC_ANIMAL_BUNNY, DIRECTION_N, -192.0f, 0.0f, -192.0f);
             }
@@ -1645,9 +1510,9 @@ void spawnMiscAnimals(void) {
             if (gSeason == SUMMER && gWeather != RAIN && 8 < gHour && gHour < 16 && gMiscAnimals[3].spawnVariant < 2 && gPlayer.heldItem != CICADA_HELD_ITEM) {
                 spawnMiscAnimal(MISC_ANIMAL_CICADA, DIRECTION_S, -112.0f, 0.0f, -160.0f);
             }
-            
+
             break;
-        
+
         case TOP_OF_MOUNTAIN_1:
 
             if (gSeason == SUMMER && gWeather != RAIN && 8 < gHour && gHour < 16 && gMiscAnimals[0].spawnVariant < 2 && gPlayer.heldItem != HORNED_BEETLE_HELD_ITEM) {
@@ -1659,7 +1524,7 @@ void spawnMiscAnimals(void) {
             }
 
             break;
-        
+
         case MOON_MOUNTAIN:
 
             if (gSeason != WINTER && gWeather != RAIN && 7 < gHour && gHour < 16 && !(gMiscAnimals[4].spawnVariant < 2)) {
@@ -1672,7 +1537,7 @@ void spawnMiscAnimals(void) {
             }
 
             break;
-        
+
         case SQUARE:
 
             if (gSeason != WINTER && gWeather == SUNNY && 5 < gHour && gHour < 9 && gMiscAnimals[4].spawnVariant == 3) {
@@ -1681,7 +1546,7 @@ void spawnMiscAnimals(void) {
             }
 
             break;
-        
+
         case BEACH:
 
             if (gSeason == SUMMER && gWeather != RAIN && 7 < gHour && gHour < 16) {
@@ -1691,7 +1556,7 @@ void spawnMiscAnimals(void) {
             break;
 
         case VILLAGE_1:
-                
+
             if (gSeason < AUTUMN && gWeather != RAIN && 8 < gHour && gHour < 16 && gMiscAnimals[0].spawnVariant == 0 && gPlayer.heldItem != BUTTERFLY_HELD_ITEM) {
                 spawnMiscAnimal(MISC_ANIMAL_WHITE_BUTTERFLY, DIRECTION_S, 64.0f, 0.0f, -352.0f);
             }
@@ -1703,7 +1568,7 @@ void spawnMiscAnimals(void) {
             if (gSeason < AUTUMN && gWeather != RAIN && 8 < gHour && gHour < 16 && gMiscAnimals[5].spawnVariant == 1 && gPlayer.heldItem < LADYBUG_HELD_ITEM) {
                 spawnMiscAnimal(MISC_ANIMAL_LADYBUG, DIRECTION_S, -448.0f, 0.0f, 64.0f);
             }
-        
+
             break;
 
         case VILLAGE_2:
@@ -1711,27 +1576,27 @@ void spawnMiscAnimals(void) {
             if (8 < gHour && gHour < 18) {
 
                 if (gWeather != RAIN && gSeason != WINTER) {
-                    
+
                     if ((u8)(gPlayer.heldItem + 0x55) >= 8) {
                         spawnMiscAnimal(0, DIRECTION_S, 400.0f, 0.0f, -160.0f);
                     }
-    
+
                     if (checkLifeEventBit(PUPPIES) && (u8)(gPlayer.heldItem - 0x7B) >= 8) {
                         spawnMiscAnimal(1, DIRECTION_S, 432.0f, 0.0f, -160.0f);
                     }
-                    
+
                 }
 
                 if (8 < gHour && gHour < 18 && !(SUNNY < gWeather && gWeather < 4)) {
-                    
+
                     if ((u8)(gPlayer.heldItem + 0x7D) >= 8) {
                         spawnMiscAnimal(2, DIRECTION_S, 32.0f, 0.0f, -96.0f);
                     }
-                
+
                     spawnMiscAnimal(2, DIRECTION_S, 0.0f, 0.0f, -64.0f);
-                
+
                 }
-                
+
             }
 
             break;
@@ -1747,11 +1612,11 @@ void spawnMiscAnimals(void) {
                 if (checkLifeEventBit(PUPPIES) && (u8)(gPlayer.heldItem - 0x7B) >= 8) {
                     spawnMiscAnimal(1, DIRECTION_S, -96.0f, 0.0f, -64.0f);
                 }
-                
+
             }
-            
+
             break;
-        
+
         case RANCH:
 
             if (gMiscAnimals[0].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
@@ -1761,21 +1626,21 @@ void spawnMiscAnimals(void) {
             if (gMiscAnimals[1].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
                 spawnMiscAnimal(3, DIRECTION_E, -320.0f, 0.0f, 0.0f);
             }
-   
+
             if (gMiscAnimals[2].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
                 spawnMiscAnimal(3, DIRECTION_S, -288.0f, 0.0f, 96.0f);
-            }         
-   
+            }
+
             if (gMiscAnimals[3].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
                 spawnMiscAnimal(6, DIRECTION_N, -288.0f, 0.0f, 128.0f);
-            }         
-   
+            }
+
             if (gMiscAnimals[4].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
                 spawnMiscAnimal(5, DIRECTION_E, -352.0f, 0.0f, 80.0f);
-            }         
+            }
 
             break;
-        
+
         case RANCH_BARN:
 
             if (gMiscAnimals[0].spawnVariant >= 2 || gWeather == RAIN || gSeason == WINTER) {
@@ -1797,11 +1662,11 @@ void spawnMiscAnimals(void) {
             if (gMiscAnimals[4].spawnVariant >= 2 || gWeather == RAIN || gSeason == WINTER) {
                 spawnMiscAnimal(5, DIRECTION_E, 0.0f, 0.0f, 128.0f);
             }
-            
+
             break;
-        
+
     }
-    
+
 }
 
 u8 spawnMiscAnimal(u8 animalType, u8 direction, f32 x, f32 y, f32 z) {
@@ -1819,11 +1684,11 @@ u8 spawnMiscAnimal(u8 animalType, u8 direction, f32 x, f32 y, f32 z) {
         if (!(gMiscAnimals[i].flags & MISC_ANIMAL_ACTIVE)) {
             found = i;
         }
-        
+
         i++;
-        
+
     }
-        
+
     if (found != 0xFF) {
 
         gMiscAnimals[found].animalType = animalType;
@@ -1836,414 +1701,397 @@ u8 spawnMiscAnimal(u8 animalType, u8 direction, f32 x, f32 y, f32 z) {
         gMiscAnimals[found].coordinates.z = z;
         gMiscAnimals[found].entityIndex = ENTITY_MISC_ANIMAL_BASE_INDEX + found;
         gMiscAnimals[found].mapIndex = gBaseMapIndex;
-        
+
     }
 
     return found;
-    
+
 }
 
 void updateDogAffectionIfFed(void) {
-    
+
     if (checkDailyEventBit(FED_DOG) && (dogInfo.flags & DOG_ACTIVE)) {
         dogInfo.affection += adjustValue(dogInfo.affection, 2, MAX_AFFECTION);
     }
-    
+
 }
 
 void updateChickenStartOfDay(u8 index) {
+
     Chicken *chicken = &gChickens[index];
 
-    
     if ((chicken->flags & CHICKEN_ACTIVE) && !(chicken->flags & CHICKEN_NEWBORN)) {
-        
+
+        // Check if chicken was left outside in the rain
         if (chicken->flags & 0x80) {
-            
             chicken->flags &= ~CHICKEN_FED;
-
         } else {
-
             if (chicken->location != COOP) {
                 chicken->flags &= ~CHICKEN_FED;
+                adjustChickenAffection(index, -2);
             }
-
             if (chicken->location == FARM) {
-                
-                if (gSeason != WINTER) {
+                if (gSeason != WINTER && gWeather == SUNNY) {
                     chicken->flags |= CHICKEN_FED;
-                } 
-
-            } 
-
+                    adjustChickenAffection(index, 5);
+                } else if (gWeather != SUNNY && gWeather != TYPHOON) {
+                    adjustChickenAffection(index, -10);
+                }
+            }
         }
 
         switch (chicken->type) {
-        
-            case CHICKEN_EGG:
-                
-                if (chicken->flags & CHICKEN_EGG_INCUBATING) {
-                    
-                    chicken->typeCounter++;
-                    
-                    if (chicken->typeCounter == CHICKEN_EGG_INCUBATION_DURATION) {
-                        
-                        bornChickenIndex = initializeNewChicken(1, 0xFF);
-                        
-                        if (bornChickenIndex != 0xFF) {
 
+            case CHICKEN_EGG:
+            case CHICKEN_GOLDEN_EGG:
+                if (chicken->flags & CHICKEN_EGG_INCUBATING) {
+                    chicken->typeCounter++;
+                    if (chicken->typeCounter == CHICKEN_EGG_INCUBATION_DURATION) {
+
+                        bornChickenIndex = initializeNewChicken(CHICK, CHICKEN_EGG_HATCHED);
+
+                        if (bornChickenIndex != 0xFF) {
+                            // Directly assign starting affection for chicks born from golden eggs
+                            gChickens[bornChickenIndex].affection = (chicken->type == CHICKEN_GOLDEN_EGG) ? 75 : 0;
                             gChickens[bornChickenIndex].flags |= CHICKEN_NEWBORN;
                             chicken->flags &= ~CHICKEN_ACTIVE;
-
                             setLifeEventBit(CHICKEN_BORN);
-                            
-                        } else {                        
+                        } else {
                             chicken->typeCounter--;
                         }
-                        
                     }
-                    
                 }
-                
                 break;
-            
+
             case CHICK:
-                
                 chicken->typeCounter++;
-                
                 if (chicken->typeCounter == CHICK_DURATION) {
-                    setAnimalState(1, index, ADULT_CHICKEN, 0, 0);
+                    setAnimalState(COOP_ANIMALS, index, ADULT_CHICKEN, 0, 0);
                 }
-                
                 break;
-            
+
             case ADULT_CHICKEN:
-                
                 switch (chicken->condition) {
-                    
+
                     case CHICKEN_NORMAL:
-                        
-                        if ((chicken->flags & CHICKEN_FED)) {
-                            initializeNewChicken(0, index);
-                        } else {
-                            setAnimalState(1, index, 0xFF, CHICKEN_STARVED, 0);
-                        }
-                        
-                        break;
-                    
-                    case CHICKEN_STARVED:
-                        
                         if (chicken->flags & CHICKEN_FED) {
-                            setAnimalState(1, index, 0xFF, CHICKEN_NORMAL, 0);
+                            // Lay golden egg if affection threshold is met, otherwise standard egg
+                            initializeNewChicken((chicken->affection < 221) ? CHICKEN_EGG : CHICKEN_GOLDEN_EGG, index);
                         } else {
-                            
-                            chicken->conditionCounter++;
-                            
-                            if (chicken->conditionCounter == 3) {
-                                
-                                setAnimalState(1, index, 0xFF, CHICKEN_DEAD, 0xFF);
-                                
-                                chicken->flags = 0;
-
-                                setLifeEventBit(ANIMAL_DIED);
-                                
-                                gDeadAnimalName[0] = chicken->name[0];
-                                gDeadAnimalName[1] = chicken->name[1];
-                                gDeadAnimalName[2] = chicken->name[2];
-                                gDeadAnimalName[3] = chicken->name[3];
-                                gDeadAnimalName[4] = chicken->name[4];
-                                gDeadAnimalName[5] = chicken->name[5];
-
-                            }
-                            
+                            setAnimalState(COOP_ANIMALS, index, 0xFF, CHICKEN_STARVED, 0);
                         }
-                        
                         break;
-                    
-                }
 
-            break;
-            
+                    case CHICKEN_STARVED:
+                        if (chicken->flags & CHICKEN_FED) {
+                            setAnimalState(COOP_ANIMALS, index, 0xFF, CHICKEN_NORMAL, 0);
+                        } else {
+                            chicken->conditionCounter++;
+
+                            switch (chicken->conditionCounter) {
+                                case 1:
+                                    adjustChickenAffection(index, -20);
+                                    break;
+                                case 2:
+                                    adjustChickenAffection(index, -40);
+                                    break;
+                                case 3:
+                                    setAnimalState(COOP_ANIMALS, index, 0xFF, CHICKEN_DEAD, 0xFF);
+                                    chicken->flags = 0;
+                                    setLifeEventBit(ANIMAL_DIED);
+
+                                    gDeadAnimalName[0] = chicken->name[0];
+                                    gDeadAnimalName[1] = chicken->name[1];
+                                    gDeadAnimalName[2] = chicken->name[2];
+                                    gDeadAnimalName[3] = chicken->name[3];
+                                    gDeadAnimalName[4] = chicken->name[4];
+                                    gDeadAnimalName[5] = chicken->name[5];
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
+                        break;
+                }
+                break;
         }
-        
     }
-    
 }
 
 void updateFarmAnimalStartOfDay(u8 index) {
+
     FarmAnimal *farmAnimal = &gFarmAnimals[index];
 
-    
     if ((farmAnimal->flags & FARM_ANIMAL_ACTIVE) && !(farmAnimal->flags & FARM_ANIMAL_NEWBORN)) {
-        
+
+        // Check if animal was left outside in the rain (flag 0x4000)
         if (farmAnimal->flags & 0x4000) {
-            
+
             farmAnimal->flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
 
         } else if (farmAnimal->location == FARM) {
-            
+
             farmAnimal->flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
-            
+
             if (checkAnimalCanEatGrass()) {
                 farmAnimal->flags |= (FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
             }
-            
+
         } else {
             adjustFarmAnimalAffection(index, -1);
         }
 
-        if (gCowFestivalEnteredCowIndex!= 0xFF) {
-            
-            if (gCowFestivalEnteredCowIndex== index) {
+        // Cow festival entered cow auto-feed
+        if (gCowFestivalEnteredCowIndex != 0xFF) {
+
+            if (gCowFestivalEnteredCowIndex == index) {
                 gFarmAnimals[gCowFestivalEnteredCowIndex].flags |= (FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
             }
-            
+
         }
 
         switch (farmAnimal->type) {
-            
+
             case BABY_COW:
                 farmAnimal->typeCounter++;
-                
+
                 if (farmAnimal->typeCounter == COW_INFANCY_DURATION) {
-                    setAnimalState(2, index, CALF, 0xFF, 0);
+                    setAnimalState(BARN_ANIMALS, index, CALF, 0xFF, 0);
                 }
-                
+
                 break;
-            
+
             case CALF:
                 farmAnimal->typeCounter++;
-                
+
                 if (farmAnimal->typeCounter == COW_YOUTH_DURATION) {
-                    setAnimalState(2, index, ADULT_COW, 0xFF, 0);
+                    setAnimalState(BARN_ANIMALS, index, ADULT_COW, 0xFF, 0);
                 }
-                
+
                 break;
-            
+
             case ADULT_COW:
-                
+
                 switch (farmAnimal->condition) {
-                    
+
                     case COW_NORMAL:
-                        
+
                         if (!(farmAnimal->flags & FARM_ANIMAL_FED)) {
-                            
+
                             adjustFarmAnimalAffection(index, -8);
-                            
+
                             if (!(getRandomNumberInRange(0, 1))) {
-                                setAnimalState(2, index, 0xFF, COW_SICK, 0);
+                                setAnimalState(BARN_ANIMALS, index, 0xFF, COW_SICK, 0);
                                 adjustFarmAnimalAffection(index, -30);
-                                gHappiness += adjustValue(gHappiness, -10, 0xFF);
+                                gHappiness += adjustValue(gHappiness, -10, MAX_HAPPINESS);
                             }
-        
+
                         } else if (farmAnimal->location == FARM) {
-                            
+
                             if (!(getRandomNumberInRange(0, 3))) {
-                                setAnimalState(2, index, 0xFF, COW_HAPPY, 0);
+                                setAnimalState(BARN_ANIMALS, index, 0xFF, COW_HAPPY, 0);
                                 adjustFarmAnimalAffection(index, 30);
-                                gHappiness += adjustValue(gHappiness, 5, 0xFF);
+                                gHappiness += adjustValue(gHappiness, 5, MAX_HAPPINESS);
                             }
-                            
+
                         }
-                        
+
                         if (farmAnimal->flags & FARM_ANIMAL_PREGNANT) {
-                            setAnimalState(2, index, PREGNANT_COW, 0xFF, 0);
+                            setAnimalState(BARN_ANIMALS, index, PREGNANT_COW, 0xFF, 0);
                         }
-                        
+
                         break;
 
                     case COW_HAPPY:
 
                         farmAnimal->conditionCounter++;
-                            
+
                         if (farmAnimal->conditionCounter == 3) {
-                            setAnimalState(2, index, 0xFF, COW_NORMAL, 0);
+                            setAnimalState(BARN_ANIMALS, index, 0xFF, COW_NORMAL, 0);
                         }
-                        
+
                         break;
-                    
+
                     case COW_MAD:
-                        
+
                         if (farmAnimal->flags & FARM_ANIMAL_FED) {
-                            
+
                             adjustFarmAnimalAffection(index, -8);
-                            
                             farmAnimal->conditionCounter++;
-                            
+
                             if (farmAnimal->conditionCounter == 3) {
-                                setAnimalState(2, index, 0xFF, COW_NORMAL, 0);
+                                setAnimalState(BARN_ANIMALS, index, 0xFF, COW_NORMAL, 0);
                             }
-                            
+
                         }
-                        
+
                         break;
 
                     case COW_SICK:
-                        
+
                         farmAnimal->conditionCounter++;
-                        
+
                         if (farmAnimal->conditionCounter == ANIMAL_DEATH_COUNT) {
-                            
-                            setAnimalState(2, index, 0xFF, COW_DEAD, 0xFF);
+
+                            setAnimalState(BARN_ANIMALS, index, 0xFF, COW_DEAD, 0xFF);
 
                             farmAnimal->flags = 0;
-                            
                             setLifeEventBit(ANIMAL_DIED);
-                            
+
                             gDeadAnimalName[0] = farmAnimal->name[0];
                             gDeadAnimalName[1] = farmAnimal->name[1];
                             gDeadAnimalName[2] = farmAnimal->name[2];
                             gDeadAnimalName[3] = farmAnimal->name[3];
                             gDeadAnimalName[4] = farmAnimal->name[4];
                             gDeadAnimalName[5] = farmAnimal->name[5];
-                            
+
                         }
-                        
+
                         break;
-                    
+
                 }
-            
+
                 break;
-            
+
             case PREGNANT_COW:
-                
+
                 farmAnimal->typeCounter++;
-                
+
                 if (farmAnimal->typeCounter == COW_PREGNANCY_DURATION) {
-                    
+
                     bornAnimalIndex = initializeNewFarmAnimal(0, index);
-                    
+
                     if (bornAnimalIndex != 0xFF) {
-    
+
                         gFarmAnimals[bornAnimalIndex].flags |= FARM_ANIMAL_NEWBORN;
                         gFarmAnimals[bornAnimalIndex].affection = farmAnimal->affection / 2;
-                        
-                        setAnimalState(2, index, ADULT_COW, 0xFF, 0);
+
+                        setAnimalState(BARN_ANIMALS, index, ADULT_COW, 0xFF, 0);
                         setLifeEventBit(FARM_ANIMAL_BORN);
-                    
+
                     } else {
                         farmAnimal->typeCounter--;
                     }
-                    
+
                 }
-                
+
                 break;
-            
+
             case BABY_SHEEP:
-                
+
                 farmAnimal->typeCounter++;
-                
+
                 if (farmAnimal->typeCounter == SHEEP_YOUTH_DURATION) {
-                    setAnimalState(2, index, ADULT_SHEEP, 0xFF, 0);
+                    setAnimalState(BARN_ANIMALS, index, ADULT_SHEEP, 0xFF, 0);
                 }
-    
+
                 break;
-            
+
             case SHEARED_SHEEP:
-                
+
                 farmAnimal->typeCounter++;
-                
+
                 if (farmAnimal->typeCounter == WOOL_REGROW_DURATION) {
-                    setAnimalState(2, index, ADULT_SHEEP, 0xFF, 0);
+                    setAnimalState(BARN_ANIMALS, index, ADULT_SHEEP, 0xFF, 0);
                 }
-                
+
                 switch (farmAnimal->condition) {
-                    
-                    case SHEEP_NORMAL:
-                        
-                        if (!(farmAnimal->flags & FARM_ANIMAL_FED)) {
-                            
-                            adjustFarmAnimalAffection(index, -8);
-                            
-                            if (!(getRandomNumberInRange(0, 1))) {
-                                
-                                setAnimalState(2, index, 0xFF, SHEEP_SICK, 0);
-                                adjustFarmAnimalAffection(index, -30);
-                                
-                                gHappiness += adjustValue(gHappiness, -10, 0xFF);
-                                
-                            }
-                            
-                        }
-                        
-                        break;
-                    
-                    case SHEEP_SICK:
-                        
-                        farmAnimal->conditionCounter++;
-                        
-                        if (farmAnimal->conditionCounter == ANIMAL_DEATH_COUNT) {
-                            
-                            setAnimalState(2, index, 0xFF, SHEEP_DEAD, 0xFF);
-                            farmAnimal->flags = 0;
-                            
-                            setLifeEventBit(ANIMAL_DIED);
-                            
-                            gDeadAnimalName[0] = farmAnimal->name[0];
-                            gDeadAnimalName[1] = farmAnimal->name[1];
-                            gDeadAnimalName[2] = farmAnimal->name[2];
-                            gDeadAnimalName[3] = farmAnimal->name[3];
-                            gDeadAnimalName[4] = farmAnimal->name[4];
-                            gDeadAnimalName[5] = farmAnimal->name[5];
-                            
-                        }
-                        
-                        break;
-                    
-                }
-                
-                break;
-            
-            case ADULT_SHEEP:
-                
-                switch (farmAnimal->condition) {
-                    
+
                     case SHEEP_NORMAL:
 
                         if (!(farmAnimal->flags & FARM_ANIMAL_FED)) {
-                            
+
                             adjustFarmAnimalAffection(index, -8);
-                            
+
                             if (!(getRandomNumberInRange(0, 1))) {
-                                
-                                setAnimalState(2, index, 0xFF, SHEEP_SICK, 0);
+
+                                setAnimalState(BARN_ANIMALS, index, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(index, -30);
-                                gHappiness += adjustValue(gHappiness, -10, 0xFF);
-                                
+                                gHappiness += adjustValue(gHappiness, -10, MAX_HAPPINESS);
+
                             }
+
                         }
-                        
+
                         break;
-    
+
                     case SHEEP_SICK:
-                        
+
                         farmAnimal->conditionCounter++;
-                        
+
                         if (farmAnimal->conditionCounter == ANIMAL_DEATH_COUNT) {
-                            
-                            setAnimalState(2, index, 0xFF, SHEEP_DEAD, 0xFF);
+
+                            setAnimalState(BARN_ANIMALS, index, 0xFF, SHEEP_DEAD, 0xFF);
                             farmAnimal->flags = 0;
-                            
+
                             setLifeEventBit(ANIMAL_DIED);
-                            
+
                             gDeadAnimalName[0] = farmAnimal->name[0];
                             gDeadAnimalName[1] = farmAnimal->name[1];
                             gDeadAnimalName[2] = farmAnimal->name[2];
                             gDeadAnimalName[3] = farmAnimal->name[3];
                             gDeadAnimalName[4] = farmAnimal->name[4];
                             gDeadAnimalName[5] = farmAnimal->name[5];
-                            
+
                         }
-                        
+
                         break;
-                    
+
                 }
-    
+
                 break;
-            
+
+            case ADULT_SHEEP:
+
+                switch (farmAnimal->condition) {
+
+                    case SHEEP_NORMAL:
+
+                        if (!(farmAnimal->flags & FARM_ANIMAL_FED)) {
+
+                            adjustFarmAnimalAffection(index, -8);
+
+                            if (!(getRandomNumberInRange(0, 1))) {
+
+                                setAnimalState(BARN_ANIMALS, index, 0xFF, SHEEP_SICK, 0);
+                                adjustFarmAnimalAffection(index, -30);
+                                gHappiness += adjustValue(gHappiness, -10, MAX_HAPPINESS);
+
+                            }
+                        }
+
+                        break;
+
+                    case SHEEP_SICK:
+
+                        farmAnimal->conditionCounter++;
+
+                        if (farmAnimal->conditionCounter == ANIMAL_DEATH_COUNT) {
+
+                            setAnimalState(BARN_ANIMALS, index, 0xFF, SHEEP_DEAD, 0xFF);
+                            farmAnimal->flags = 0;
+
+                            setLifeEventBit(ANIMAL_DIED);
+
+                            gDeadAnimalName[0] = farmAnimal->name[0];
+                            gDeadAnimalName[1] = farmAnimal->name[1];
+                            gDeadAnimalName[2] = farmAnimal->name[2];
+                            gDeadAnimalName[3] = farmAnimal->name[3];
+                            gDeadAnimalName[4] = farmAnimal->name[4];
+                            gDeadAnimalName[5] = farmAnimal->name[5];
+
+                        }
+
+                        break;
+
+                }
+
+                break;
+
         }
-        
+
     }
-    
+
 }
 
 void updateHorseAge(void) {
@@ -2251,120 +2099,125 @@ void updateHorseAge(void) {
 
 
     if ((horse->flags & HORSE_ACTIVE) && horse->grown == FALSE) {
-        
+
         horse->age++;
-    
+
         if (horse->age == 20) {
             horse->grown = TRUE;
             setLifeEventBit(HORSE_GROWN);
         }
-    
+
     }
-    
+
 }
 
 void initializeDogEntity(void) {
     Dog *dog = &dogInfo;
 
-    
+
     if ((dog->flags & DOG_ACTIVE) && (dog->location == gBaseMapIndex) && !(dog->flags & DOG_HELD)) {
-        
+
         dog->entityIndex = 1;
-        
+
         loadEntity(1, ENTITY_ASSET_PLAYER_DOG, TRUE);
         setEntityCollidable(dog->entityIndex, TRUE);
         setEntityYMovement(dog->entityIndex, TRUE);
         setCameraTrackingEntity(dog->entityIndex, FALSE);
-        
+
         setEntityDirection(dog->entityIndex, convertWorldDirectionToScreenDirection(dog->direction, MAIN_MAP_INDEX));
         setEntityCoordinates(dog->entityIndex, dog->coordinates.x, dog->coordinates.y, dog->coordinates.z);
-        
+
         dog->actionState = 0;
         dog->stateTimer = 0;
         dog->flags |= DOG_ENTITY_LOADED;
-        
+
     }
-    
+
     updateDog();
-    
+
 }
 
 void initializeChickenEntity(u8 chickenIndex) {
+
     Chicken *chicken = &gChickens[chickenIndex];
 
-
     if ((chicken->flags & CHICKEN_ACTIVE) && (chicken->location == gBaseMapIndex) && !(chicken->flags & CHICKEN_HELD)) {
-    
+
         chicken->entityIndex = chickenIndex + 2;
-        
+
         switch (chicken->type) {
 
             case ADULT_CHICKEN:
                 initializeAnimalEntity(chickenIndex + 2, (u16*)ENTITY_SLOTS_2_7_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_2_7_ANIM_METADATA, (u32*)ENTITY_SLOTS_2_7_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_2_7_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(chicken->entityIndex, 0x44, TRUE);
-                break;         
-            
+                loadEntity(chicken->entityIndex, ENTITY_ASSET_CHICKEN, TRUE);
+                break;
+
             case CHICK:
                 initializeAnimalEntity(chickenIndex + 2, (u16*)ENTITY_CHICK_PALETTE, (AnimationFrameMetadata*)ENTITY_CHICK_ANIM_METADATA, (u32*)ENTITY_CHICK_SPRITESHEET_INDEX, (u32*)ENTITY_CHICK_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(chicken->entityIndex, 0x43, TRUE);
+                loadEntity(chicken->entityIndex, ENTITY_ASSET_CHICK, TRUE);
                 break;
-            
+
             case CHICKEN_EGG:
+            case CHICKEN_GOLDEN_EGG:
                 initializeAnimalEntity(chickenIndex + 2, (u16*)ENTITY_SLOTS_8_13_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_8_13_ANIM_METADATA, (u32*)ENTITY_SLOTS_8_13_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(chicken->entityIndex, 0x5D, TRUE);
+                loadEntity(chicken->entityIndex, 93, TRUE);
                 break;
-            
+
             default:
                 break;
-            
         }
 
         setEntityCollidable(chicken->entityIndex, TRUE);
         setEntityYMovement(chicken->entityIndex, TRUE);
         setCameraTrackingEntity(chicken->entityIndex, FALSE);
 
-        setEntityDirection(chicken->entityIndex, convertWorldDirectionToScreenDirection(chicken->direction, MAIN_MAP_INDEX));        
+        setEntityDirection(chicken->entityIndex, convertWorldDirectionToScreenDirection(chicken->direction, MAIN_MAP_INDEX));
         setEntityCoordinates(chicken->entityIndex, chicken->coordinates.x, chicken->coordinates.y, chicken->coordinates.z);
-        
+
         chicken->actionState = 0;
         chicken->flags |= CHICKEN_ENTITY_LOADED;
-        
+
     }
-    
+
     updateChicken(chickenIndex);
-    
+
 }
 
 void initializeFarmAnimalEntity(u8 index) {
+
     FarmAnimal *farmAnimal = &gFarmAnimals[index];
 
+    if ((farmAnimal->flags & FARM_ANIMAL_ACTIVE) && (gCowFestivalEnteredCowIndex != index) && (farmAnimal->location == gBaseMapIndex)) {
 
-    if ((farmAnimal->flags & FARM_ANIMAL_ACTIVE) && (gCowFestivalEnteredCowIndex!= index) && (farmAnimal->location == gBaseMapIndex)) {
-        
         farmAnimal->entityIndex = index + 21;
-        
+
         switch (farmAnimal->type) {
 
             case BABY_COW:
                 initializeAnimalEntity(farmAnimal->entityIndex, (u16*)ENTITY_BABY_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_COW_ANIM_METADATA, (u32*)ENTITY_BABY_COW_SPRITESHEET_INDEX, (u32*)ENTITY_BABY_COW_TEXTURE_TO_PALETTE_LOOKUP);
                 loadEntity(farmAnimal->entityIndex, 0x45, TRUE);
                 break;
+
             case CALF:
                 initializeAnimalEntity(farmAnimal->entityIndex, (u16*)ENTITY_CALF_PALETTE, (AnimationFrameMetadata*)ENTITY_CALF_ANIM_METADATA, (u32*)ENTITY_CALF_SPRITESHEET_INDEX, (u32*)ENTITY_CALF_TEXTURE_TO_PALETTE_LOOKUP);
                 loadEntity(farmAnimal->entityIndex, 0x46, TRUE);
                 break;
+
             case ADULT_COW:
                 initializeAnimalEntity(farmAnimal->entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP);
                 loadEntity(farmAnimal->entityIndex, 0x47, TRUE);
                 break;
+
             case PREGNANT_COW:
                 initializeAnimalEntity(farmAnimal->entityIndex, (u16*)ENTITY_PREGNANT_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_PREGNANT_COW_ANIM_METADATA, (u32*)ENTITY_PREGNANT_COW_SPRITESHEET_INDEX, (u32*)ENTITY_PREGNANT_COW_TEXTURE_TO_PALETTE_LOOKUP);
                 loadEntity(farmAnimal->entityIndex, 0x57, TRUE);
                 break;
+
             case BABY_SHEEP:
                 initializeAnimalEntity(farmAnimal->entityIndex, (u16*)ENTITY_BABY_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_SHEEP_ANIM_METADATA, (u32*)ENTITY_BABY_SHEEP_SPRITESHEET_INDEX, (u32*)ENTITY_BABY_SHEEP_TEXTURE_TO_PALETTE_LOOKUP);
                 loadEntity(farmAnimal->entityIndex, 0x48, TRUE);
                 break;
+
             case ADULT_SHEEP:
             case SHEARED_SHEEP:
                 initializeAnimalEntity(farmAnimal->entityIndex, (u16*)ENTITY_ADULT_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_ADULT_SHEEP_ANIM_METADATA, (u32*)ENTITY_ADULT_SHEEP_SPRITESHEET_INDEX, (u32*)ENTITY_ADULT_SHEEP_TEXTURE_TO_PALETTE_LOOKUP);
@@ -2376,27 +2229,27 @@ void initializeFarmAnimalEntity(u8 index) {
         if (farmAnimal->location == BARN) {
             setFarmAnimalLocation(index);
         }
-        
+
         setEntityCollidable(farmAnimal->entityIndex, TRUE);
         setEntityYMovement(farmAnimal->entityIndex, TRUE);
         setCameraTrackingEntity(farmAnimal->entityIndex, FALSE);
 
         setEntityDirection(farmAnimal->entityIndex, convertWorldDirectionToScreenDirection(farmAnimal->direction, MAIN_MAP_INDEX));
         setEntityCoordinates(farmAnimal->entityIndex, farmAnimal->coordinates.x, farmAnimal->coordinates.y, farmAnimal->coordinates.z);
-    
+
         setEntityHandlesMultipleCollisions(farmAnimal->entityIndex, FALSE);
-    
+
         farmAnimal->flags |= FARM_ANIMAL_ENTITY_LOADED;
         farmAnimal->flags &= ~(FARM_ANIMAL_APPROACHING | FARM_ANIMAL_LINGERING);
-        
+
         if ((gWeather == SUNNY) || !(getLevelFlags(farmAnimal->location) & LEVEL_OUTDOORS)) {
             farmAnimal->actionState = 0;
         } else {
             farmAnimal->actionState = 19;
         }
-    
+
     }
-    
+
     updateFarmAnimal(index);
 
 }
@@ -2406,10 +2259,10 @@ void initializeHorseEntity(void) {
 
 
     if ((horse->flags & HORSE_ACTIVE) && (horse->location == gBaseMapIndex) && !(horse->flags & 8)) {
-        
+
         horse->entityIndex = 38;
-        
-        switch (horse->grown) {                      
+
+        switch (horse->grown) {
             case FALSE:
                 loadEntity(38, ENTITY_ASSET_HORSE_PONY, TRUE);
                 break;
@@ -2417,19 +2270,19 @@ void initializeHorseEntity(void) {
                 loadEntity(38, ENTITY_ASSET_HORSE_GROWN, TRUE);
                 break;
         }
-        
+
         setEntityCollidable(horse->entityIndex, TRUE);
         setEntityYMovement(horse->entityIndex, TRUE);
         setCameraTrackingEntity(horse->entityIndex, FALSE);
-        
+
         setEntityDirection(horse->entityIndex, convertWorldDirectionToScreenDirection(horse->direction, MAIN_MAP_INDEX));
         setEntityCoordinates(horse->entityIndex, horse->coordinates.x, horse->coordinates.y, horse->coordinates.z);
-        
+
         horse->actionState = 0;
         horse->flags |= HORSE_ENTITY_LOADED;
 
     }
-    
+
     updateHorse();
 
 }
@@ -2439,7 +2292,7 @@ void initializeMiscAnimalEntity(u8 index, u8 arg1) {
 
 
     if ((miscAnimal->flags & MISC_ANIMAL_ACTIVE) && (index < 7)) {
-        
+
         // initialize entity objects if needed
         switch (miscAnimal->animalType) {
 
@@ -2482,7 +2335,7 @@ void initializeMiscAnimalEntity(u8 index, u8 arg1) {
                 break;
 
         }
-        
+
         switch (miscAnimal->animalType) {
 
             case MISC_ANIMAL_PLAYER_DOG:
@@ -2555,18 +2408,18 @@ void initializeMiscAnimalEntity(u8 index, u8 arg1) {
         setEntityCollidable(miscAnimal->entityIndex, TRUE);
         setEntityYMovement(miscAnimal->entityIndex, TRUE);
         setCameraTrackingEntity(miscAnimal->entityIndex, FALSE);
-        
+
         setEntityDirection(miscAnimal->entityIndex, convertWorldDirectionToScreenDirection(miscAnimal->direction, MAIN_MAP_INDEX));
         setEntityCoordinates(miscAnimal->entityIndex, miscAnimal->coordinates.x, miscAnimal->coordinates.y, miscAnimal->coordinates.z);
         setEntityHandlesMultipleCollisions(miscAnimal->entityIndex, FALSE);
-        
+
         miscAnimal->actionState = arg1;
         miscAnimal->flags |= MISC_ANIMAL_ENTITY_LOADED;
-    
+
     }
-    
+
     updateMiscAnimal(index);
-    
+
 }
 
 void updateDog(void) {
@@ -2576,7 +2429,7 @@ void updateDog(void) {
     Vec3f vec;
 
     if ((dog->flags & DOG_ACTIVE) && (dog->flags & DOG_ENTITY_LOADED)) {
-        
+
         if (checkEntityAnimationStateChanged(dog->entityIndex) || dog->flags & DOG_COLLISION_WITH_PLAYER) {
 
             if (dog->stateTimer == 0) {
@@ -2584,17 +2437,17 @@ void updateDog(void) {
             } else {
                 dog->stateTimer--;
             }
-            
+
             dog->flags &= ~DOG_COLLISION_WITH_PLAYER;
-            
+
         }
-        
+
         setEntityDirection(dog->entityIndex, convertWorldDirectionToScreenDirection(dog->direction, MAIN_MAP_INDEX));
         vec = getMovementVectorFromDirection(dog->speed, dog->direction, 0.0f);
         setEntityMovementVector(dog->entityIndex, vec.x, vec.y, vec.z, dog->speed);
 
-    } 
-    
+    }
+
 }
 
 void updateDogActionState(void) {
@@ -2602,36 +2455,36 @@ void updateDogActionState(void) {
 
 
     u16 temp;
-    
+
     switch (dog->actionState) {
 
         case 0:
-            
+
             dog->speed = 0;
             dog->stateTimer = 10;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0);
-            
+
             if (dog->flags & DOG_FOLLOWING) {
-                
+
                 dog->direction = calculateAnimalDirectionToPlayer(entities[dog->entityIndex].coordinates.x, entities[dog->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
                 dog->actionState = 4;
-                
+
             } else {
 
                 if (getRandomNumberInRange(0, 60) < 40) {
                     dog->actionState = 0;
                 } else {
-    
+
                     temp = getRandomNumberInRange(0, 20);
-                    
+
                     if (temp < 7) {
                         dog->direction = temp;
                     }
-                    
+
                     temp = getRandomNumberInRange(0, 10);
-    
+
                     if (temp == 0) {
                         dog->actionState = 1;
                     }
@@ -2665,25 +2518,25 @@ void updateDogActionState(void) {
                     if (temp == 10) {
                         dog->actionState = 25;
                     }
-                    
+
                 }
-                    
-            } 
+
+            }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         case 1:
-    
+
             dog->speed = 1;
             dog->stateTimer = 10;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 8);
-            
+
             temp = getRandomNumberInRange(0, 19);
-            
+
             if (temp < 10) {
                 dog->actionState = 1;
             } else if (temp >= 15) {
@@ -2693,7 +2546,7 @@ void updateDogActionState(void) {
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         case 2:
@@ -2701,12 +2554,12 @@ void updateDogActionState(void) {
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 48);
             dog->actionState = 16;
-            
+
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         case 3:
@@ -2716,13 +2569,13 @@ void updateDogActionState(void) {
             dog->unk_1B = 0;
 
             setEntityDirectionalAnimation(dog->entityIndex, 32);
-    
+
             temp = getRandomNumberInRange(0, 20);
-            
+
             if (temp < 10) {
-                
+
                 dog->actionState = 3;
-                
+
             } else {
 
                 if (9 < temp && temp < 12) {
@@ -2736,81 +2589,81 @@ void updateDogActionState(void) {
                 if (13 < temp && temp < 16) {
                     dog->actionState = 12;
                 }
-                
+
                 if (15 < temp && temp < 18) {
                     dog->actionState = 13;
                 }
-                
+
                 if (17 < temp && temp < 20) {
                     dog->actionState = 14;
                 }
-               
+
             }
-            
+
             dog->flags |= DOG_STATE_CHANGED;
 
             break;
-        
+
         case 4:
-            
+
             dog->speed = 2;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x10);
-            
+
             if (dog->flags & DOG_FOLLOWING) {
-                
+
                 dog->direction = calculateAnimalDirectionToPlayer(entities[dog->entityIndex].coordinates.x, entities[dog->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                
+
                 if (!(getRandomNumberInRange(0, 20))) {
                     dog->flags &= ~DOG_FOLLOWING;
                 }
-                
+
             } else {
 
                 temp = getRandomNumberInRange(0, 19);
 
                 if (temp < 10) {
-                    
+
                     dog->actionState = 4;
-                    
+
                 } else {
-    
+
                     if (9 < temp && temp < 13) {
                         dog->actionState = 0;
                     }
-    
+
                     if (12 < temp && temp < 16) {
                         dog->actionState = 1;
                     }
-    
+
                     if (15 < temp && temp < 19) {
                         dog->actionState = 21;
                     }
-                   
+
                 }
-            
+
             }
-            
+
             dog->flags |= DOG_STATE_CHANGED;
 
             break;
 
         case 5:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x90);
-            
+
             if (!getRandomNumberInRange(0, 2)) {
                 dog->actionState = 5;
             } else {
                 dog->actionState = 3;
             }
-    
+
             dog->flags |= DOG_STATE_CHANGED;
 
             break;
@@ -2820,17 +2673,17 @@ case 6:
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0xA0);
-            
+
             if (!getRandomNumberInRange(0, 2)) {
                 dog->actionState = 6;
             } else {
                 dog->actionState = 0;
             }
-    
+
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         case 7:
@@ -2838,56 +2691,56 @@ case 6:
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0xA8);
-            
+
             if (!getRandomNumberInRange(0, 2)) {
                 dog->actionState = 7;
             } else {
                 dog->actionState = 0;
             }
-    
+
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-        
+
         case 8:
 
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0xB0);
-            
+
             if (getRandomNumberInRange(0, 2)) {
                 dog->actionState = 0;
             } else {
                 dog->actionState = 8;
             }
-    
+
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-        
+
         // unimplemented/cut
         case 9:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0xB8);
-            
+
             dog->actionState = 26;
-            
+
             break;
-        
+
         case 10:
-            
+
             dog->speed = 0;
             dog->stateTimer = 10;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0xC8);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -2897,15 +2750,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-                
+
         case 11:
-            
+
             dog->speed = 0;
             dog->stateTimer = 10;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x28);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -2915,15 +2768,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-                        
+
         case 12:
-            
+
             dog->speed = 0;
             dog->stateTimer = 10;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x50);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -2933,15 +2786,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-                        
+
         case 13:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x58);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -2951,15 +2804,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-                        
+
         case 14:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x60);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -2969,15 +2822,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         case 16:
-            
+
             dog->speed = 0;
             dog->stateTimer = 10;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x28);
 
             temp = getRandomNumberInRange(0, 14);
@@ -3002,15 +2855,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-                        
+
         case 17:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x68);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -3020,15 +2873,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-                        
+
         case 18:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x70);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -3038,15 +2891,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         case 19:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x78);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -3056,15 +2909,15 @@ case 6:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
 case 20:
-            
+
             dog->speed = 0;
             dog->stateTimer = 10;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x80);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -3074,54 +2927,54 @@ case 20:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         case 21:
-            
+
             dog->speed = 1;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x38);
-            
+
             dog->actionState = 22;
             dog->flags |= DOG_STATE_CHANGED;
-            
-            break;        
-        
+
+            break;
+
         case 22:
-            
+
             dog->speed = 2;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x40);
-            
+
             dog->actionState = 23;
             dog->flags |= DOG_STATE_CHANGED;
-            
-            break;     
-        
+
+            break;
+
         case 23:
-            
+
             dog->speed = 1;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x48);
-            
+
             dog->actionState = 0;
             dog->flags |= DOG_STATE_CHANGED;
-            
-            break;     
-                                
+
+            break;
+
         case 24:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x88);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -3131,15 +2984,15 @@ case 20:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
-                                
+
         case 25:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x98);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -3149,80 +3002,80 @@ case 20:
             }
 
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             break;
 
         // unimplemented/cut
         case 26:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0xC0);
-            
+
             dog->actionState = 0;
             dog->flags |= DOG_STATE_CHANGED;
-            
-            break;     
-        
+
+            break;
+
         case 27:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 48);
-            
+
             dog->actionState = 0;
             dog->flags |= DOG_STATE_CHANGED;
-            
-            break;     
-        
+
+            break;
+
         case 32:
-            
+
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0);
-            
+
             dog->flags |= DOG_STATE_CHANGED;
-            
-            break;     
+
+            break;
 
         case 34:
             dog->speed = 0;
             dog->stateTimer = 0;
             dog->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(dog->entityIndex, 0x98);
-            
+
             dog->actionState = 0;
             dog->flags |= DOG_STATE_CHANGED;
-            
+
             playSfx(60);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateChicken(u8 index) {
     Chicken *chicken = &gChickens[index];
 
-    
+
     Vec3f vec;
 
     if (chicken->flags & CHICKEN_ACTIVE && chicken->flags & CHICKEN_ENTITY_LOADED) {
-    
+
         if ((checkEntityAnimationStateChanged(chicken->entityIndex) || chicken->flags & CHICKEN_COLLISION_WITH_PLAYER)) {
-    
+
             switch(chicken->type) {
-    
+
                 case ADULT_CHICKEN:
-    
+
                     switch(chicken->condition) {
                         case CHICKEN_NORMAL:
                             updateAdultChickenNormal(index);
@@ -3231,28 +3084,30 @@ void updateChicken(u8 index) {
                             updateAdultChickenStarved(index);
                             break;
                     }
-        
+
                     break;
-    
+
                 case CHICK:
                     updateChick(index);
                     break;
-        
+
                 case CHICKEN_EGG:
+                case CHICKEN_GOLDEN_EGG:
+                    // seems in here we can inherit affection and change to golden egg
                     updateChickenEgg(index);
                     break;
-    
+
                 }
 
             chicken->flags &= ~CHICKEN_COLLISION_WITH_PLAYER;
-    
+
         }
 
         setEntityDirection(chicken->entityIndex, convertWorldDirectionToScreenDirection(chicken->direction, MAIN_MAP_INDEX));
-        
+
         vec = getMovementVectorFromDirection(chicken->speed, chicken->direction, 0);
         setEntityMovementVector(chicken->entityIndex, vec.x, vec.y, vec.z, chicken->speed);
-    
+
     }
 
 }
@@ -3264,9 +3119,9 @@ void updateAdultChickenNormal(u8 index) {
     u16 temp;
 
     switch (chicken->actionState) {
-        
+
         case 0:
-            
+
             chicken->speed = 0;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
@@ -3278,13 +3133,13 @@ void updateAdultChickenNormal(u8 index) {
             } else {
 
                 temp = getRandomNumberInRange(0, 10);
-                
+
                 if (temp < 7) {
                     chicken->direction = temp;
                 }
-                
+
                 temp = getRandomNumberInRange(0, 60);
-                
+
                 if (temp < 20) {
                     chicken->actionState = 1;
                 }
@@ -3294,41 +3149,41 @@ void updateAdultChickenNormal(u8 index) {
                 if (39 < temp && temp < 60) {
                     chicken->actionState = 3;
                 }
-            
+
             }
 
             chicken->flags |= CHICKEN_STATE_CHANGED;
-            
+
             break;
-            
+
         case 1:
             chicken->speed  = 1;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(chicken->entityIndex, 8);
-            
+
             if (getRandomNumberInRange(0, 20) < 10) {
                 chicken->actionState = 1;
             } else {
                 chicken->actionState = 0;
             }
-            
+
             chicken->flags |= CHICKEN_STATE_CHANGED;
             playSfx(0x40);
-            
+
             break;
 
         case 2:
             chicken->speed = 0;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(chicken->entityIndex, 0x10);
 
             chicken->actionState = 0;
             chicken->flags |= CHICKEN_STATE_CHANGED;
-            
+
             break;
 
         case 3:
@@ -3338,15 +3193,15 @@ void updateAdultChickenNormal(u8 index) {
             chicken->unk_1B = 0;
 
             setEntityDirectionalAnimation(chicken->entityIndex, 0x20);
-        
+
             if (getRandomNumberInRange(0,19) < 10) {
-                chicken->actionState = 0;      
+                chicken->actionState = 0;
             } else {
                 chicken->actionState = 4;
             }
 
             chicken->flags |= CHICKEN_STATE_CHANGED;
-            
+
             break;
 
         case 4:
@@ -3355,24 +3210,24 @@ void updateAdultChickenNormal(u8 index) {
             chicken->unk_1B = 0;
 
             setEntityDirectionalAnimation(chicken->entityIndex, 0x18);
-            
+
             if (getRandomNumberInRange(0, 19) < 10) {
                 chicken->actionState = 4;
             } else {
                 chicken->actionState = 3;
             }
-        
+
             chicken->flags |= CHICKEN_STATE_CHANGED;
-            
+
             break;
-        
+
         case 16:
             chicken->speed = 0;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
 
             setEntityDirectionalAnimation(chicken->entityIndex, 0);
-            
+
             chicken->flags |= CHICKEN_STATE_CHANGED;
 
             break;
@@ -3383,14 +3238,14 @@ void updateAdultChickenNormal(u8 index) {
             chicken->unk_1B = 0;
 
             setEntityDirectionalAnimation(chicken->entityIndex, 48);
-            
+
             chicken->actionState = 0;
             chicken->flags |= CHICKEN_STATE_CHANGED;
-            
+
             playSfx(65);
-            
+
             break;
-        
+
     }
 
 }
@@ -3400,7 +3255,7 @@ void updateAdultChickenStarved(u8 chickenIndex) {
 
 
     u16 temp;
-    
+
     chicken->speed = 0;
     chicken->stateTimer = 0;
     chicken->unk_1B = 0;
@@ -3408,14 +3263,14 @@ void updateAdultChickenStarved(u8 chickenIndex) {
     setEntityDirectionalAnimation(chicken->entityIndex, 0x28);
 
     temp = getRandomNumberInRange(0, 1000);
-    
+
     if (temp < 7) {
         chicken->direction = temp;
     }
-    
+
     chicken->actionState = 0;
     chicken->flags |= CHICKEN_STATE_CHANGED;
-    
+
 }
 
 void updateChick(u8 index) {
@@ -3436,13 +3291,13 @@ void updateChick(u8 index) {
             if (getRandomNumberInRange(0, 100) < 40) {
                 chicken->actionState = 0;
             } else {
-                
+
                 temp = getRandomNumberInRange(0, 10);
-                
+
                 if (temp  < 7) {
                     chicken->direction = temp;
                 }
-                
+
                 temp = getRandomNumberInRange(0, 40);
 
                 if (temp  < 20) {
@@ -3452,7 +3307,7 @@ void updateChick(u8 index) {
                     chicken->actionState = 2;
                 }
             }
-            
+
             chicken->flags |= CHICKEN_STATE_CHANGED;
 
             break;
@@ -3461,51 +3316,52 @@ void updateChick(u8 index) {
             chicken->speed = 1;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(chicken->entityIndex, 8);
-            
+
             if (getRandomNumberInRange(0, 20) < 10) {
                 chicken->actionState = 1;
             } else {
                 chicken->actionState = 0;
             }
-            
+
             chicken->flags |= CHICKEN_STATE_CHANGED;
-            
+
             playSfx(66);
-            
+
             break;
 
         case 2:
             chicken->speed = 0;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
-        
+
             setEntityDirectionalAnimation(chicken->entityIndex, 16);
-        
+
             chicken->actionState = 0;
             chicken->flags |= CHICKEN_STATE_CHANGED;
-        
+
             break;
 
         case 16:
             chicken->speed = 0;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(chicken->entityIndex, 0);
 
             chicken->flags |= CHICKEN_STATE_CHANGED;
-        
+
             break;
-        
+
     }
 
 }
 
 void updateChickenEgg(u8 chickenIndex) {
-    Chicken *chicken = &gChickens[chickenIndex];
 
+    Chicken *chicken = &gChickens[chickenIndex];
+    u16 eggType;
 
     switch (chicken->actionState) {
 
@@ -3514,11 +3370,14 @@ void updateChickenEgg(u8 chickenIndex) {
             chicken->speed = 0;
             chicken->stateTimer = 0;
             chicken->unk_1B = 0;
-            setEntityAnimation(chicken->entityIndex, 0x13);
+            // Select golden egg animation (0xFC) or standard egg animation (0x13)
+            eggType = (chicken->type == CHICKEN_GOLDEN_EGG) ? 0xFC : 0x13;
+            setEntityAnimation(chicken->entityIndex, eggType);
             chicken->flags |= CHICKEN_STATE_CHANGED;
-            
+            break;
+
     }
-    
+
 }
 
 void updateFarmAnimal(u8 index) {
@@ -3531,7 +3390,7 @@ void updateFarmAnimal(u8 index) {
     if ((farmAnimal->flags & FARM_ANIMAL_ACTIVE) && (farmAnimal->flags & FARM_ANIMAL_ENTITY_LOADED)) {
 
         if ((checkEntityAnimationStateChanged(farmAnimal->entityIndex)) || (farmAnimal->flags & FARM_ANIMAL_COLLISION_WITH_PLAYER)) {
-            
+
             if (entities[farmAnimal->entityIndex].unk_5E == 0) {
 
                 if (!(farmAnimal->flags & FARM_ANIMAL_FOLLOWING)) {
@@ -3545,7 +3404,7 @@ void updateFarmAnimal(u8 index) {
                 }
 
             }
-            
+
             switch (farmAnimal->type) {
 
                 case BABY_COW:
@@ -3577,7 +3436,7 @@ void updateFarmAnimal(u8 index) {
                             break;
 
                     }
-                    
+
                     break;
 
                 case PREGNANT_COW:
@@ -3601,7 +3460,7 @@ void updateFarmAnimal(u8 index) {
                             break;
 
                     }
-    
+
                     break;
 
                 case SHEARED_SHEEP:
@@ -3617,7 +3476,7 @@ void updateFarmAnimal(u8 index) {
                             break;
 
                     }
-    
+
                     break;
 
                 }
@@ -3625,14 +3484,14 @@ void updateFarmAnimal(u8 index) {
             farmAnimal->flags &= ~(FARM_ANIMAL_FOLLOWING | FARM_ANIMAL_COLLISION_WITH_PLAYER);
 
         }
-       
+
         setEntityDirection(farmAnimal->entityIndex, convertWorldDirectionToScreenDirection(farmAnimal->direction, MAIN_MAP_INDEX));
-        
+
         vec = getMovementVectorFromDirection(farmAnimal->speed, farmAnimal->direction, 0.0f);
         setEntityMovementVector(farmAnimal->entityIndex, vec.x, vec.y, vec.z, farmAnimal->speed);
-       
+
         levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(farmAnimal->entityIndex, 0, 32);
-        
+
         switch(farmAnimal->location) {
 
             case FARM_SPRING:
@@ -3643,10 +3502,10 @@ void updateFarmAnimal(u8 index) {
                     deactivateEntity(farmAnimal->entityIndex);
 
                     farmAnimal->flags &= ~FARM_ANIMAL_ENTITY_LOADED;
-                    activateMapAddition(MAIN_MAP_INDEX, 0x1B, 0);  
+                    activateMapAddition(MAIN_MAP_INDEX, 0x1B, 0);
 
                 }
-                
+
                 break;
 
             case BARN:
@@ -3662,7 +3521,7 @@ void updateFarmAnimal(u8 index) {
                     farmAnimal->coordinates.z = -288.0f;
 
                 }
-                
+
                 break;
 
         }
@@ -3674,195 +3533,195 @@ void updateFarmAnimal(u8 index) {
 void updateAdultCowNormal(u8 index) {
     FarmAnimal *farmAnimal = &gFarmAnimals[index];
 
-    
+
     u16 temp;
 
     switch (farmAnimal->actionState) {
-        
+
         case 0:
-        
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0);
-            
+
             if ((farmAnimal->flags & FARM_ANIMAL_APPROACHING) || (farmAnimal->flags & FARM_ANIMAL_LINGERING)) {
-                
+
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(entities[farmAnimal->entityIndex].coordinates.x, entities[farmAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
                 farmAnimal->actionState = 1;
-                
+
             } else {
-                
+
                 if (getRandomNumberInRange(0, 60) < 40) {
                     farmAnimal->actionState = 0;
                 } else {
-                    
+
                     temp = getRandomNumberInRange(0, 20);
-                    
+
                     if (temp < 7) {
                         farmAnimal->direction = temp;
                     }
-        
+
                     temp = getRandomNumberInRange(0, 5);
-                    
+
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
-                    
+
                     if (temp == 2) {
                         farmAnimal->actionState = 3;
                     }
-                    
+
                     if (temp == 3) {
                         farmAnimal->actionState = 4;
                     }
-                    
+
                     if (temp == 4) {
                         farmAnimal->actionState = 5;
                     }
-                    
+
                     if (temp == 5) {
                         farmAnimal->actionState = 6;
                     }
-                    
+
                 }
-                    
+
             }
-                
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-                
+
             break;
-            
+
         case 1:
-            
+
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
             farmAnimal->speed = 1.0f;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 8);
-            
+
             if (farmAnimal->flags & FARM_ANIMAL_APPROACHING) {
-            
+
                 farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(entities[farmAnimal->entityIndex].coordinates.x, entities[farmAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                
+
                 if (!(getRandomNumberInRange(0, 20))) {
                     farmAnimal->flags &= ~(FARM_ANIMAL_APPROACHING);
                 }
-                
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
-                
+
                 if (!(getRandomNumberInRange(0, 40))) {
                     farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
                 }
-                
+
             } else {
-                
+
                 if (getRandomNumberInRange(0, 20) < 10) {
                     farmAnimal->actionState = 1;
                 } else {
                     farmAnimal->actionState = 0;
                 }
-            
+
             }
-            
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 2:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 32);
-            
+
             temp = getRandomNumberInRange(0, 2);
-            
+
             if (temp == 0) {
                 farmAnimal->actionState = 2;
             }
-            
+
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
-            
+
             if (temp == 2) {
                 farmAnimal->actionState = 9;
             }
-            
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 3:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x10);
-            
+
             farmAnimal->actionState = 7;
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 4:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x38);
-            
+
             farmAnimal->actionState = 0;
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 5:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x40);
-            
+
             farmAnimal->actionState = 0;
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 6:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x48);
-            
+
             farmAnimal->actionState = 0;
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 7:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x18);
-            
+
             temp = getRandomNumberInRange(0, 11);
-            
+
             if (temp < 10) {
                 farmAnimal->actionState = 7;
             }
@@ -3872,117 +3731,117 @@ void updateAdultCowNormal(u8 index) {
             if (temp == 11) {
                 farmAnimal->actionState = 10;
             }
-            
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 8:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x28);
-            
+
             if (getRandomNumberInRange(0, 4) < 4) {
                 farmAnimal->actionState = 8;
             } else {
                 farmAnimal->actionState = 7;
             }
-            
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 9:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 48);
-            
+
             farmAnimal->actionState = 2;
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 10:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x10);
-            
+
             farmAnimal->actionState = 0;
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-            
+
         case 16:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0);
-            
+
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
-        
+
         case 17:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x50);
-            
+
             farmAnimal->actionState = 0;
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             playSfx(54);
-            
+
             break;
-            
+
         case 18:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x58);
-            
+
             farmAnimal->actionState = 0;
-            
+
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             playSfx(55);
-            
+
             break;
-            
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-            
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x60);
-            
+
             farmAnimal->actionState = 19;
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateAdultCowHappy(u8 index) {
@@ -3991,7 +3850,7 @@ void updateAdultCowHappy(u8 index) {
 
     u16 temp;
     u16 tempDirection;
-    
+
     switch (farmAnimal->actionState) {
 
         case 0:
@@ -4007,15 +3866,15 @@ void updateAdultCowHappy(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else {
-        
+
                 if (getRandomNumberInRange(0, 60) < 40) {
-                
+
                     farmAnimal->actionState = 0;
 
                 } else {
@@ -4031,7 +3890,7 @@ void updateAdultCowHappy(u8 index) {
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
@@ -4053,12 +3912,12 @@ void updateAdultCowHappy(u8 index) {
                     }
 
                 }
-                
+
             }
-        
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 1:
 
             farmAnimal->speed = 1.0f;
@@ -4074,19 +3933,19 @@ void updateAdultCowHappy(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 if (getRandomNumberInRange(0, 20) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
-                } 
-                
+                }
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                  if (getRandomNumberInRange(0, 40) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-                } 
-                
+                }
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -4094,10 +3953,10 @@ void updateAdultCowHappy(u8 index) {
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 2:
@@ -4108,11 +3967,11 @@ void updateAdultCowHappy(u8 index) {
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0xD0);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 2;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
@@ -4120,7 +3979,7 @@ void updateAdultCowHappy(u8 index) {
                 farmAnimal->actionState = 9;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
@@ -4130,10 +3989,10 @@ void updateAdultCowHappy(u8 index) {
             farmAnimal->unk_1E = 0;
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0xC0);
-            
+
             farmAnimal->actionState = 7;
-            
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 4:
@@ -4146,7 +4005,7 @@ void updateAdultCowHappy(u8 index) {
 
             farmAnimal->actionState = 0;
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 5:
@@ -4215,7 +4074,7 @@ void updateAdultCowHappy(u8 index) {
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 9:
@@ -4232,7 +4091,7 @@ void updateAdultCowHappy(u8 index) {
             break;
 
         case 10:
-                    
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -4243,7 +4102,7 @@ void updateAdultCowHappy(u8 index) {
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 16:
 
             farmAnimal->speed = 0;
@@ -4254,9 +4113,9 @@ void updateAdultCowHappy(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -4271,9 +4130,9 @@ void updateAdultCowHappy(u8 index) {
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(54);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -4290,9 +4149,9 @@ void updateAdultCowHappy(u8 index) {
             playSfx(55);
 
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -4303,11 +4162,11 @@ void updateAdultCowHappy(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateAdultCowMad(u8 index) {
@@ -4316,7 +4175,7 @@ void updateAdultCowMad(u8 index) {
 
     u16 temp;
     u16 tempDirection;
-    
+
     switch (farmAnimal->actionState) {
 
         case 0:
@@ -4334,15 +4193,15 @@ void updateAdultCowMad(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else {
-        
+
                 if (temp < 40) {
-                
+
                     farmAnimal->actionState = 0;
 
                 } else {
@@ -4358,7 +4217,7 @@ void updateAdultCowMad(u8 index) {
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
@@ -4372,9 +4231,9 @@ void updateAdultCowMad(u8 index) {
                     }
 
                 }
-                
+
             }
-        
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
@@ -4393,19 +4252,19 @@ case 1:
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 if (getRandomNumberInRange(0, 20) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
-                } 
-                
+                }
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                  if (getRandomNumberInRange(0, 40) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-                } 
-                
+                }
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -4413,10 +4272,10 @@ case 1:
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 2:
@@ -4427,11 +4286,11 @@ case 1:
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x88);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 2;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
@@ -4439,7 +4298,7 @@ case 1:
                 farmAnimal->actionState = 7;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
@@ -4449,10 +4308,10 @@ case 1:
             farmAnimal->unk_1E = 0;
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x78);
-            
+
             farmAnimal->actionState = 5;
-            
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 4:
@@ -4465,7 +4324,7 @@ case 1:
 
             farmAnimal->actionState = 0;
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 5:
@@ -4534,7 +4393,7 @@ case 1:
             farmAnimal->actionState = 0;
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 16:
@@ -4547,9 +4406,9 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -4564,9 +4423,9 @@ case 1:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(54);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -4583,9 +4442,9 @@ case 1:
             playSfx(55);
 
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -4596,11 +4455,11 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateAdultCowSick(u8 index) {
@@ -4609,7 +4468,7 @@ void updateAdultCowSick(u8 index) {
 
     u16 temp;
     u16 tempDirection;
-    
+
     switch (farmAnimal->actionState) {
 
         case 0:
@@ -4625,15 +4484,15 @@ void updateAdultCowSick(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else {
-        
+
                 if (getRandomNumberInRange(0, 60) < 40) {
-                
+
                     farmAnimal->actionState = 0;
 
                 } else {
@@ -4649,7 +4508,7 @@ void updateAdultCowSick(u8 index) {
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
@@ -4663,9 +4522,9 @@ void updateAdultCowSick(u8 index) {
                     }
 
                 }
-                
+
             }
-        
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
@@ -4684,19 +4543,19 @@ case 1:
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 if (getRandomNumberInRange(0, 20) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
-                } 
-                
+                }
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                  if (getRandomNumberInRange(0, 40) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-                } 
-                
+                }
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -4704,10 +4563,10 @@ case 1:
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 2:
@@ -4718,11 +4577,11 @@ case 1:
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x128);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 2;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
@@ -4730,7 +4589,7 @@ case 1:
                 farmAnimal->actionState = 6;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
@@ -4740,11 +4599,11 @@ case 1:
             farmAnimal->unk_1E = 0;
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x118);
-            
+
             farmAnimal->actionState = 5;
-            
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
-            
+
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
+
             break;
 
         case 4:
@@ -4757,7 +4616,7 @@ case 1:
 
             farmAnimal->actionState = 0;
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 5:
@@ -4821,9 +4680,9 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -4838,9 +4697,9 @@ case 1:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(54);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -4855,9 +4714,9 @@ case 1:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -4868,22 +4727,22 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateCalf(u8 index) {
     FarmAnimal *farmAnimal = &gFarmAnimals[index];
 
-    
+
     u16 temp;
     u16 tempDirection;
-    
+
     switch (farmAnimal->actionState) {
-        
+
         case 0:
 
             farmAnimal->speed = 0;
@@ -4897,13 +4756,13 @@ void updateCalf(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else {
-        
+
                 if (getRandomNumberInRange(0, 60) < 40) {
                     farmAnimal->actionState = 0;
                 } else {
@@ -4919,7 +4778,7 @@ void updateCalf(u8 index) {
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
@@ -4931,7 +4790,7 @@ void updateCalf(u8 index) {
                     if (temp == 3) {
                         farmAnimal->actionState = 4;
                     }
-                    
+
                     if (temp == 4) {
                         farmAnimal->actionState = 5;
                     }
@@ -4941,9 +4800,9 @@ void updateCalf(u8 index) {
                     }
 
                 }
-                
+
             }
-        
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
@@ -4962,19 +4821,19 @@ case 1:
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 if (getRandomNumberInRange(0, 20) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
-                } 
-                
+                }
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                  if (getRandomNumberInRange(0, 40) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-                } 
-                
+                }
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -4982,10 +4841,10 @@ case 1:
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 2:
@@ -4996,11 +4855,11 @@ case 1:
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x10);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 2;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
@@ -5008,7 +4867,7 @@ case 1:
                 farmAnimal->actionState = 8;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
@@ -5019,20 +4878,20 @@ case 1:
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x18);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 3;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
             if (temp == 2) {
                 farmAnimal->actionState = 7;
             }
-            
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
-            
+
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
+
             break;
 
         case 4:
@@ -5045,7 +4904,7 @@ case 1:
 
             farmAnimal->actionState = 0;
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 5:
@@ -5103,7 +4962,7 @@ case 1:
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
+
         case 16:
 
             farmAnimal->speed = 0;
@@ -5114,9 +4973,9 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -5131,9 +4990,9 @@ case 1:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(54);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -5148,11 +5007,11 @@ case 1:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(55);
-            
+
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -5163,11 +5022,11 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateBabyCow(u8 index) {
@@ -5176,9 +5035,9 @@ void updateBabyCow(u8 index) {
 
     u16 temp;
     u16 tempDirection;
-    
+
     switch (farmAnimal->actionState) {
-        
+
         case 0:
 
             farmAnimal->speed = 0;
@@ -5192,13 +5051,13 @@ void updateBabyCow(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else {
-        
+
                 if (getRandomNumberInRange(0, 60) < 40) {
                     farmAnimal->actionState = 0;
                 } else {
@@ -5214,7 +5073,7 @@ void updateBabyCow(u8 index) {
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
@@ -5226,7 +5085,7 @@ void updateBabyCow(u8 index) {
                     if (temp == 3) {
                         farmAnimal->actionState = 4;
                     }
-                    
+
                     if (temp == 4) {
                         farmAnimal->actionState = 5;
                     }
@@ -5236,9 +5095,9 @@ void updateBabyCow(u8 index) {
                     }
 
                 }
-                
+
             }
-        
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
@@ -5257,19 +5116,19 @@ case 1:
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 if (getRandomNumberInRange(0, 20) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
-                } 
-                
+                }
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                  if (getRandomNumberInRange(0, 40) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-                } 
-                
+                }
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -5277,10 +5136,10 @@ case 1:
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 2:
@@ -5291,11 +5150,11 @@ case 1:
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x10);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 2;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
@@ -5303,7 +5162,7 @@ case 1:
                 farmAnimal->actionState = 8;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
@@ -5314,20 +5173,20 @@ case 1:
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x18);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 3;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
             if (temp == 2) {
                 farmAnimal->actionState = 7;
             }
-            
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
-            
+
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
+
             break;
 
         case 4:
@@ -5340,7 +5199,7 @@ case 1:
 
             farmAnimal->actionState = 0;
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 5:
@@ -5398,7 +5257,7 @@ case 1:
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
+
         case 16:
 
             farmAnimal->speed = 0;
@@ -5409,9 +5268,9 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -5426,9 +5285,9 @@ case 1:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(54);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -5443,11 +5302,11 @@ case 1:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(55);
-            
+
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -5458,11 +5317,11 @@ case 1:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updatePregnantCow(u8 index) {
@@ -5471,9 +5330,9 @@ void updatePregnantCow(u8 index) {
 
     u16 temp;
     u16 tempDirection;
-    
+
     switch (farmAnimal->actionState) {
-        
+
         case 0:
 
             farmAnimal->speed = 0;
@@ -5487,13 +5346,13 @@ void updatePregnantCow(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else {
-        
+
                 if (getRandomNumberInRange(0, 60) < 40) {
                     farmAnimal->actionState = 0;
                 } else {
@@ -5509,7 +5368,7 @@ void updatePregnantCow(u8 index) {
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
@@ -5521,7 +5380,7 @@ void updatePregnantCow(u8 index) {
                     if (temp == 3) {
                         farmAnimal->actionState = 4;
                     }
-                    
+
                     if (temp == 4) {
                         farmAnimal->actionState = 5;
                     }
@@ -5531,12 +5390,12 @@ void updatePregnantCow(u8 index) {
                     }
 
                 }
-                
+
             }
-        
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 1:
 
             farmAnimal->speed = 0.5f;
@@ -5552,19 +5411,19 @@ void updatePregnantCow(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 if (getRandomNumberInRange(0, 20) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
-                } 
-                
+                }
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                  if (getRandomNumberInRange(0, 40) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-                } 
-                
+                }
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -5572,10 +5431,10 @@ void updatePregnantCow(u8 index) {
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 2:
@@ -5586,11 +5445,11 @@ void updatePregnantCow(u8 index) {
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x20);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 2;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 0;
             }
@@ -5598,7 +5457,7 @@ void updatePregnantCow(u8 index) {
                 farmAnimal->actionState = 8;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
@@ -5610,8 +5469,8 @@ void updatePregnantCow(u8 index) {
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x10);
 
             farmAnimal->actionState = 9;
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
-            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
+
             break;
 
         case 4:
@@ -5624,7 +5483,7 @@ void updatePregnantCow(u8 index) {
 
             farmAnimal->actionState = 0;
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 5:
@@ -5682,7 +5541,7 @@ void updatePregnantCow(u8 index) {
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 9:
 
             farmAnimal->speed = 0;
@@ -5691,21 +5550,21 @@ void updatePregnantCow(u8 index) {
 
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x18);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
+            temp = getRandomNumberInRange(0, 2);
+
             if (temp == 0) {
                 farmAnimal->actionState = 9;
-            } 
+            }
             if (temp == 1) {
                 farmAnimal->actionState = 3;
             }
             if (temp == 2) {
                 farmAnimal->actionState = 7;
             }
-            
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
+
         case 16:
 
             farmAnimal->speed = 0;
@@ -5716,9 +5575,9 @@ void updatePregnantCow(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -5733,9 +5592,9 @@ void updatePregnantCow(u8 index) {
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(54);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -5750,11 +5609,11 @@ void updatePregnantCow(u8 index) {
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(55);
-            
+
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -5765,11 +5624,11 @@ void updatePregnantCow(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateAdultSheepNormal(u8 index) {
@@ -5778,9 +5637,9 @@ void updateAdultSheepNormal(u8 index) {
 
     u16 temp;
     u16 tempDirection;
-    
+
     switch (farmAnimal->actionState) {
-        
+
         case 0:
 
             farmAnimal->speed = 0;
@@ -5794,13 +5653,13 @@ void updateAdultSheepNormal(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else {
-        
+
                 if (getRandomNumberInRange(0, 60) < 40) {
                     farmAnimal->actionState = 0;
                 } else {
@@ -5816,7 +5675,7 @@ void updateAdultSheepNormal(u8 index) {
                     if (temp == 0) {
                         farmAnimal->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         farmAnimal->actionState = 2;
                     }
@@ -5826,9 +5685,9 @@ void updateAdultSheepNormal(u8 index) {
                     }
 
                 }
-                
+
             }
-        
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
@@ -5847,19 +5706,19 @@ void updateAdultSheepNormal(u8 index) {
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(
                     entities[farmAnimal->entityIndex].coordinates.x,
                     entities[farmAnimal->entityIndex].coordinates.z,
-                    entities[ENTITY_PLAYER].coordinates.x, 
+                    entities[ENTITY_PLAYER].coordinates.x,
                     entities[ENTITY_PLAYER].coordinates.z);
 
                 if (getRandomNumberInRange(0, 20) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
-                } 
-                
+                }
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                  if (getRandomNumberInRange(0, 40) == 0) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-                } 
-                
+                }
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -5867,10 +5726,10 @@ void updateAdultSheepNormal(u8 index) {
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 2:
@@ -5887,7 +5746,7 @@ void updateAdultSheepNormal(u8 index) {
                 farmAnimal->actionState = 0;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
 
             break;
 
@@ -5901,8 +5760,8 @@ void updateAdultSheepNormal(u8 index) {
 
             farmAnimal->actionState = 4;
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
-            
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
+
             break;
 
 case 4:
@@ -5927,7 +5786,7 @@ case 4:
                 farmAnimal->actionState = 6;
             }
 
-            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;  
+            farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
         case 5:
@@ -5956,10 +5815,10 @@ case 4:
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x18);
 
             farmAnimal->actionState = 0;
-            
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
+
         case 16:
 
             farmAnimal->speed = 0;
@@ -5970,9 +5829,9 @@ case 4:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -5987,9 +5846,9 @@ case 4:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(58);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -6004,11 +5863,11 @@ case 4:
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
 
             playSfx(58);
-            
+
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -6019,11 +5878,11 @@ case 4:
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
     }
-    
+
 }
 
 void updateAdultSheepSick(u8 index) {
@@ -6031,7 +5890,7 @@ void updateAdultSheepSick(u8 index) {
 
 
     switch (farmAnimal->actionState) {
-        
+
         case 0:
 
             farmAnimal->speed = 0;
@@ -6041,9 +5900,9 @@ void updateAdultSheepSick(u8 index) {
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x28);
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-    
+
         case 16:
 
             farmAnimal->speed = 0;
@@ -6054,9 +5913,9 @@ void updateAdultSheepSick(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 17:
 
             farmAnimal->speed = 0;
@@ -6069,9 +5928,9 @@ void updateAdultSheepSick(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 18:
 
             farmAnimal->speed = 0;
@@ -6084,11 +5943,11 @@ void updateAdultSheepSick(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-        
+
         case 19:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
@@ -6099,11 +5958,11 @@ void updateAdultSheepSick(u8 index) {
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~(FARM_ANIMAL_LINGERING);
-            
+
             break;
-    
+
     }
-    
+
 }
 
 void updateShearedSheepNormal(u8 index) {
@@ -6113,27 +5972,27 @@ void updateShearedSheepNormal(u8 index) {
     u16 temp;
 
     switch(farmAnimal->actionState) {
-        
+
         case 0:
-            
+
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x38);
 
             if (farmAnimal->flags & FARM_ANIMAL_APPROACHING || farmAnimal->flags & FARM_ANIMAL_LINGERING) {
-                
+
                 farmAnimal->direction = calculateAnimalDirectionToPlayer(entities[farmAnimal->entityIndex].coordinates.x, entities[farmAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
                 farmAnimal->actionState = 1;
-            
+
             } else if (getRandomNumberInRange(0, 60) < 40) {
-            
+
                 farmAnimal->actionState = 0;
-                    
+
             } else {
-                
+
                 temp = getRandomNumberInRange(0, 20);
-                
+
                 if (temp < 7) {
                     farmAnimal->direction = temp;
                 }
@@ -6142,24 +6001,24 @@ void updateShearedSheepNormal(u8 index) {
 
                 if (temp == 0) {
                     farmAnimal->actionState = 1;
-                } 
-                
+                }
+
                 if (temp == 1) {
                     farmAnimal->actionState = 2;
-                } 
-                
+                }
+
                 if (temp == 2) {
                     farmAnimal->actionState = 3;
                 }
-                
+
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 1:
-            
+
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
             farmAnimal->speed = 1.0f;
@@ -6173,13 +6032,13 @@ void updateShearedSheepNormal(u8 index) {
                 if (!getRandomNumberInRange(0, 20)) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
                 }
-                
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                 if (!getRandomNumberInRange(0, 40)) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
                 }
-                
+
             } else {
                 if (getRandomNumberInRange(0, 20) < 10) {
                     farmAnimal->actionState = 1;
@@ -6189,7 +6048,7 @@ void updateShearedSheepNormal(u8 index) {
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 2:
@@ -6197,15 +6056,15 @@ void updateShearedSheepNormal(u8 index) {
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x48);
-            
+
             if (!getRandomNumberInRange(0, 2)) {
                 farmAnimal->actionState = 2;
             } else {
                 farmAnimal->actionState = 0;
             }
-            
+
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 3:
@@ -6228,18 +6087,18 @@ void updateShearedSheepNormal(u8 index) {
 
             if (temp < 10) {
                 farmAnimal->actionState = 4;
-            } 
-            
+            }
+
             if (temp == 10) {
                 farmAnimal->actionState = 4;
-            } 
-            
+            }
+
             if (temp == 11) {
                 farmAnimal->actionState = 6;
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 5:
@@ -6267,7 +6126,7 @@ void updateShearedSheepNormal(u8 index) {
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x50);
             farmAnimal->actionState = 0;
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 16:
@@ -6290,7 +6149,7 @@ void updateShearedSheepNormal(u8 index) {
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
             playSfx(0x3A);
-        
+
             break;
 
         case 18:
@@ -6315,7 +6174,7 @@ void updateShearedSheepNormal(u8 index) {
             break;
 
     }
-    
+
 }
 
 void updateShearedSheepSick(u8 farmAnimalIndex) {
@@ -6323,9 +6182,9 @@ void updateShearedSheepSick(u8 farmAnimalIndex) {
 
 
     u16 temp;
-    
+
     switch (farmAnimal->actionState) {
-        
+
         case 0:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
@@ -6337,62 +6196,62 @@ void updateShearedSheepSick(u8 farmAnimalIndex) {
 
             break;
 
-        case 16:    
+        case 16:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x60);
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
 
         case 17:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x60);
 
             farmAnimal->actionState = 0;
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
-        
+
         case 18:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x68);
 
             farmAnimal->actionState = 0;
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
 
-        case 19:    
+        case 19:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x68);
 
             farmAnimal->actionState = 19;
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
 
     }
-    
+
 }
 
 void updateBabySheep(u8 farmAnimalIndex) {
@@ -6400,9 +6259,9 @@ void updateBabySheep(u8 farmAnimalIndex) {
 
 
     u16 temp;
-    
+
     switch (farmAnimal->actionState) {
-        
+
         case 0:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
@@ -6412,15 +6271,15 @@ void updateBabySheep(u8 farmAnimalIndex) {
 
             if (farmAnimal->flags & FARM_ANIMAL_APPROACHING || farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
-                farmAnimal->direction = calculateAnimalDirectionToPlayer(entities[farmAnimal->entityIndex].coordinates.x, 
+                farmAnimal->direction = calculateAnimalDirectionToPlayer(entities[farmAnimal->entityIndex].coordinates.x,
                                    entities[farmAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
                 farmAnimal->actionState = 1;
-                
+
             } else if (getRandomNumberInRange(0, 60) < 40) {
 
                 farmAnimal->actionState = 0;
-                
+
             } else {
 
                 temp = getRandomNumberInRange(0, 20);
@@ -6442,7 +6301,7 @@ void updateBabySheep(u8 farmAnimalIndex) {
                 if (temp == 2) {
                     farmAnimal->actionState = 3;
                 }
-                
+
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
@@ -6460,19 +6319,19 @@ void updateBabySheep(u8 farmAnimalIndex) {
 
                 farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
 
-                farmAnimal->direction = calculateAnimalDirectionToPlayer(entities[farmAnimal->entityIndex].coordinates.x, 
+                farmAnimal->direction = calculateAnimalDirectionToPlayer(entities[farmAnimal->entityIndex].coordinates.x,
                                    entities[farmAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
                 if (!getRandomNumberInRange(0, 20)) {
                     farmAnimal->flags &= ~FARM_ANIMAL_APPROACHING;
                 }
-                
+
             } else if (farmAnimal->flags & FARM_ANIMAL_LINGERING) {
 
                 if (!getRandomNumberInRange(0, 40)) {
                     farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
                 }
-                
+
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
@@ -6480,18 +6339,18 @@ void updateBabySheep(u8 farmAnimalIndex) {
                 } else {
                     farmAnimal->actionState = 0;
                 }
-                
+
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
 
             break;
 
-        case 2:    
+        case 2:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x10);
 
             if (!getRandomNumberInRange(0, 2)) {
@@ -6501,52 +6360,52 @@ void updateBabySheep(u8 farmAnimalIndex) {
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-        
-        case 3:    
+
+        case 3:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x20);
 
             farmAnimal->actionState = 4;
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-        
-        case 4:    
+
+        case 4:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x28);
 
-            temp = getRandomNumberInRange(0, 11); 
+            temp = getRandomNumberInRange(0, 11);
 
             if (temp < 10) {
                 farmAnimal->actionState = 4;
-            } 
-            
+            }
+
             if (temp == 10) {
                 farmAnimal->actionState = 4;
-            } 
-            
+            }
+
             if (temp == 11) {
                 farmAnimal->actionState = 6;
-            } 
+            }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
-    
-        case 5:    
+
+        case 5:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x18);
 
             if (getRandomNumberInRange(0, 4) < 4) {
@@ -6556,32 +6415,32 @@ void updateBabySheep(u8 farmAnimalIndex) {
             }
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
-        case 6:    
+        case 6:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0x20);
 
             farmAnimal->actionState = 0;
 
             farmAnimal->flags |= FARM_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
-        case 16:    
+        case 16:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0);
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
 
         case 17:
@@ -6589,7 +6448,7 @@ void updateBabySheep(u8 farmAnimalIndex) {
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0);
 
             farmAnimal->actionState = 0;
@@ -6597,25 +6456,25 @@ void updateBabySheep(u8 farmAnimalIndex) {
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
             playSfx(0x3A);
-            
+
             break;
 
-        case 19:    
+        case 19:
             farmAnimal->speed = 0;
             farmAnimal->stateTimer = 0;
             farmAnimal->unk_1E = 0;
-    
+
             setEntityDirectionalAnimation(farmAnimal->entityIndex, 0);
 
             farmAnimal->actionState = 19;
 
             farmAnimal->flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             farmAnimal->flags &= ~FARM_ANIMAL_LINGERING;
-            
+
             break;
 
     }
-    
+
 }
 
 void updateHorse(void) {
@@ -6627,25 +6486,25 @@ void updateHorse(void) {
     if ((horse->flags & HORSE_ACTIVE) && (horse->flags & HORSE_ENTITY_LOADED)) {
 
         if (checkEntityAnimationStateChanged(horse->entityIndex) || horse->flags & HORSE_COLLISION_WITH_PLAYER) {
-            
+
             switch (horse->grown) {
                 case FALSE:
                     updateHorseNotGrown();
-                    break;                    
+                    break;
                 case TRUE:
                     updateHorseGrown();
                     break;
             }
-            
+
             horse->flags &= ~(HORSE_COLLISION_WITH_PLAYER  | 0x80);
-            
+
         }
-        
+
         setEntityDirection(horse->entityIndex, convertWorldDirectionToScreenDirection(horse->direction, MAIN_MAP_INDEX));
         vec = getMovementVectorFromDirection(horse->speed, horse->direction, 0.0f);
         setEntityMovementVector(horse->entityIndex, vec.x, vec.y, vec.z, horse->speed);
 
-    } 
+    }
 }
 
 void updateHorseGrown(void) {
@@ -6654,30 +6513,30 @@ void updateHorseGrown(void) {
 
     u16 tempDirection;
     u16 temp;
-    
+
     switch (horse->actionState) {
 
         case 0:
-            
+
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0);
-            
+
             if (horse->flags & HORSE_FOLLOWING) {
 
                 horse->direction = calculateAnimalDirectionToPlayer(entities[horse->entityIndex].coordinates.x, entities[horse->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
                 horse->actionState = 4;
-                
+
             } else {
 
                 if (getRandomNumberInRange(0, 60) < 40)  {
-                    
+
                     horse->actionState = 0;
-                    
+
                 } else {
-                        
+
                     tempDirection = getRandomNumberInRange(0, 20);
 
                     if (tempDirection < 7) {
@@ -6689,7 +6548,7 @@ void updateHorseGrown(void) {
                     if (temp == 0) {
                         horse->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         horse->actionState = 2;
                     }
@@ -6709,11 +6568,11 @@ void updateHorseGrown(void) {
                     if (temp == 5) {
                         horse->actionState = 6;
                     }
-                    
+
                 }
 
-            } 
-            
+            }
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -6722,9 +6581,9 @@ void updateHorseGrown(void) {
             horse->speed = 1;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 8);
-            
+
             if (getRandomNumberInRange(0, 20) < 10) {
                 horse->actionState = 1;
             } else {
@@ -6739,15 +6598,15 @@ void updateHorseGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x20);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 2;
-            } else {   
-                horse->actionState = 0;    
-            }       
-            
+            } else {
+                horse->actionState = 0;
+            }
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -6756,12 +6615,12 @@ void updateHorseGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x18);
-            
+
             horse->actionState = 7;
             horse->flags |= HORSE_STATE_CHANGED;
-            
+
             break;
 
         case 4:
@@ -6769,27 +6628,27 @@ void updateHorseGrown(void) {
             horse->speed = 2;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x10);
 
             if (horse->flags & HORSE_FOLLOWING) {
-                
+
                 horse->direction = calculateAnimalDirectionToPlayer(entities[horse->entityIndex].coordinates.x, entities[horse->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                
+
                 if (getRandomNumberInRange(0, 20) == 0) {
                     horse->flags &= ~(HORSE_FOLLOWING);
                 }
-                
+
             } else {
-                
+
                 if (getRandomNumberInRange(0, 19) < 10) {
                     horse->actionState = 4;
-                } else {                
-                    horse->actionState = 0;    
+                } else {
+                    horse->actionState = 0;
                 }
-                
+
             }
-        
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -6798,15 +6657,15 @@ void updateHorseGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x48);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 5;
-            } else {   
-                horse->actionState = 0;    
+            } else {
+                horse->actionState = 0;
             }
-           
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -6815,15 +6674,15 @@ void updateHorseGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x50);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 6;
             } else {
-                horse->actionState = 0;    
+                horse->actionState = 0;
             }
-           
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -6832,47 +6691,47 @@ void updateHorseGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x28);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 7;
             } else {
-                horse->actionState = 0;    
+                horse->actionState = 0;
             }
-           
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
         // unimplemented/cut
         case 8:
-            
+
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 48);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 8;
             } else {
-                horse->actionState = 0;    
+                horse->actionState = 0;
             }
-           
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
 case 16:
-            
+
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0);
-            
-            horse->flags |= (HORSE_STATE_CHANGED | 0x80); 
+
+            horse->flags |= (HORSE_STATE_CHANGED | 0x80);
             horse->flags &= ~(0x40);
-            
+
             break;
 
         case 17:
@@ -6880,15 +6739,15 @@ case 16:
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x48);
-            
+
             horse->actionState = 0;
-            horse->flags |= (HORSE_STATE_CHANGED | 0x80); 
+            horse->flags |= (HORSE_STATE_CHANGED | 0x80);
             horse->flags &= ~(0x40);
-            
+
             playSfx(57);
-            
+
             break;
 
         case 18:
@@ -6896,22 +6755,22 @@ case 16:
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0);
-            
+
             horse->actionState = 0;
-            horse->flags |= (HORSE_STATE_CHANGED | 0x80); 
+            horse->flags |= (HORSE_STATE_CHANGED | 0x80);
             horse->flags &= ~(0x40);
-            
+
             playSfx(56);
-            
+
             break;
 
         default:
             break;
-        
+
     }
-    
+
 }
 
 void updateHorseNotGrown(void) {
@@ -6920,30 +6779,30 @@ void updateHorseNotGrown(void) {
 
     u16 tempDirection;
     u16 temp;
-    
+
     switch (horse->actionState) {
 
         case 0:
-            
+
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0);
-            
+
             if (horse->flags & HORSE_FOLLOWING) {
 
                 horse->direction = calculateAnimalDirectionToPlayer(entities[horse->entityIndex].coordinates.x, entities[horse->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
                 horse->actionState = 4;
-                
+
             } else {
 
                 if (getRandomNumberInRange(0, 60) < 40)  {
-                    
+
                     horse->actionState = 0;
-                    
+
                 } else {
-                        
+
                     tempDirection = getRandomNumberInRange(0, 20);
 
                     if (tempDirection < 7) {
@@ -6955,7 +6814,7 @@ void updateHorseNotGrown(void) {
                     if (temp == 0) {
                         horse->actionState = 1;
                     }
-                    
+
                     if (temp == 1) {
                         horse->actionState = 2;
                     }
@@ -6971,11 +6830,11 @@ void updateHorseNotGrown(void) {
                     if (temp == 4) {
                         horse->actionState = 5;
                     }
-                    
+
                 }
 
-            } 
-            
+            }
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -6984,9 +6843,9 @@ void updateHorseNotGrown(void) {
             horse->speed = 1;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 8);
-            
+
             if (getRandomNumberInRange(0, 20) < 10) {
                 horse->actionState = 1;
             } else {
@@ -7001,15 +6860,15 @@ void updateHorseNotGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x20U);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 2;
-            } else {   
-                horse->actionState = 0;    
-            }       
-            
+            } else {
+                horse->actionState = 0;
+            }
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -7018,12 +6877,12 @@ void updateHorseNotGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x18);
-            
+
             horse->actionState = 6;
             horse->flags |= HORSE_STATE_CHANGED;
-            
+
             break;
 
         case 4:
@@ -7031,27 +6890,27 @@ void updateHorseNotGrown(void) {
             horse->speed = 2;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x10);
 
             if (horse->flags & HORSE_FOLLOWING) {
-                
+
                 horse->direction = calculateAnimalDirectionToPlayer(entities[horse->entityIndex].coordinates.x, entities[horse->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                
+
                 if (getRandomNumberInRange(0, 20) == 0) {
                     horse->flags &= ~HORSE_FOLLOWING;
                 }
-                
+
             } else {
-                
+
                 if (getRandomNumberInRange(0, 2) == 0) {
                     horse->actionState = 4;
-                } else {                
-                    horse->actionState = 0;    
+                } else {
+                    horse->actionState = 0;
                 }
-                
+
             }
-        
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -7060,15 +6919,15 @@ void updateHorseNotGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 48);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 5;
-            } else {   
-                horse->actionState = 0;    
+            } else {
+                horse->actionState = 0;
             }
-           
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
 
@@ -7077,29 +6936,29 @@ void updateHorseNotGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0x28);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horse->actionState = 6;
             } else {
-                horse->actionState = 0;    
+                horse->actionState = 0;
             }
-           
+
             horse->flags |= HORSE_STATE_CHANGED;
             break;
-        
+
         case 16:
-            
+
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0);
-            
-            horse->flags |= (HORSE_STATE_CHANGED | 0x80); 
+
+            horse->flags |= (HORSE_STATE_CHANGED | 0x80);
             horse->flags &= ~(0x40);
-            
+
             break;
 
         case 17:
@@ -7107,15 +6966,15 @@ void updateHorseNotGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 48);
-            
+
             horse->actionState = 0;
-            horse->flags |= (HORSE_STATE_CHANGED | 0x80); 
+            horse->flags |= (HORSE_STATE_CHANGED | 0x80);
             horse->flags &= ~(0x40);
-            
+
             playSfx(57);
-            
+
             break;
 
         case 18:
@@ -7123,22 +6982,22 @@ void updateHorseNotGrown(void) {
             horse->speed = 0;
             horse->stateTimer = 0;
             horse->unk_1B = 0;
-            
+
             setEntityDirectionalAnimation(horse->entityIndex, 0);
-            
+
             horse->actionState = 0;
-            horse->flags |= (HORSE_STATE_CHANGED | 0x80); 
+            horse->flags |= (HORSE_STATE_CHANGED | 0x80);
             horse->flags &= ~(0x40);
-            
+
             playSfx(56);
-            
+
             break;
 
         default:
             break;
-        
+
     }
-    
+
 }
 
 void updateMiscAnimal(u8 index) {
@@ -7226,24 +7085,24 @@ void updateMiscAnimal(u8 index) {
             }
 
         }
-         
+
         setEntityDirection(miscAnimal->entityIndex, convertWorldDirectionToScreenDirection(miscAnimal->direction, MAIN_MAP_INDEX));
-        
+
         vec = getMovementVectorFromDirection(miscAnimal->zDisplacement, miscAnimal->direction, 0.0f);
         vec.y = miscAnimal->yDisplacement;
-        
+
         setEntityMovementVector(miscAnimal->entityIndex, vec.x, vec.y, vec.z, miscAnimal->zDisplacement);
-        
+
     }
-    
+
 }
 
 void updateMiscDog(u8 index) {
     MiscAnimal *miscAnimal = &gMiscAnimals[index];
 
-    
+
     u16 temp;
-    
+
     switch (miscAnimal->actionState) {
 
          case 0:
@@ -7257,7 +7116,7 @@ void updateMiscDog(u8 index) {
              if (getRandomNumberInRange(0, 60) < 40) {
                 miscAnimal->actionState = 0;
             } else {
-                 
+
                 temp = getRandomNumberInRange(0, 20);
 
                 if (temp < 7) {
@@ -7269,11 +7128,11 @@ void updateMiscDog(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
@@ -7281,15 +7140,15 @@ void updateMiscDog(u8 index) {
                 if (temp == 3) {
                     miscAnimal->actionState = 4;
                 }
-                 
+
                 if (temp == 4) {
                     miscAnimal->actionState = 5;
                 }
-                
+
                 if (temp == 5) {
                     miscAnimal->actionState = 6;
                 }
-                
+
                 if (temp == 6) {
                     miscAnimal->actionState = 7;
                 }
@@ -7297,19 +7156,19 @@ void updateMiscDog(u8 index) {
                 if (temp == 9) {
                     miscAnimal->actionState = 10;
                 }
-                 
+
                 if (temp == 10) {
                     miscAnimal->actionState = 24;
                 }
-                 
+
                 if (temp == 11) {
                     miscAnimal->actionState = 25;
-                }             
-                 
+                }
+
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -7319,7 +7178,7 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
 
             temp = getRandomNumberInRange(0, 19);
-            
+
             if (temp < 10) {
                 miscAnimal->actionState = 1;
             } else if (temp < 15) {
@@ -7327,21 +7186,21 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 4;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
+
         case 2:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 48);
-            
+
             miscAnimal->actionState = 16;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 3:
@@ -7351,7 +7210,7 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x20);
 
             temp = getRandomNumberInRange(0, 20);
-            
+
             if (temp < 10) {
 
                 miscAnimal->actionState = 3;
@@ -7360,22 +7219,22 @@ void updateMiscDog(u8 index) {
 
                 if (9 < temp && temp < 12) {
                     miscAnimal->actionState = 0;
-                } 
+                }
                 if (11 < temp && temp < 14) {
                     miscAnimal->actionState = 11;
                 }
                 if (13 < temp && temp < 16) {
-                    miscAnimal->actionState = 12;   
+                    miscAnimal->actionState = 12;
                 }
                 if (15 < temp && temp < 18) {
-                    miscAnimal->actionState = 13;   
+                    miscAnimal->actionState = 13;
                 }
                 if (17 < temp && temp < 20) {
-                    miscAnimal->actionState = 14;   
+                    miscAnimal->actionState = 14;
                 }
 
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7386,23 +7245,23 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x10);
 
             temp = getRandomNumberInRange(0, 19);
-            
+
             if (temp >= 10) {
 
                 if (9 < temp && temp < 13) {
                     miscAnimal->actionState = 0;
-                } 
+                }
                 if (12 < temp && temp < 16) {
                     miscAnimal->actionState = 1;
                 }
                 if (15 < temp && temp < 19) {
-                    miscAnimal->actionState = 21;   
+                    miscAnimal->actionState = 21;
                 }
 
             } else {
                 miscAnimal->actionState = 4;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -7419,7 +7278,7 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7435,10 +7294,10 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 6;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 7:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -7451,7 +7310,7 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 7;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7467,7 +7326,7 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 8;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7479,7 +7338,7 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0xB8);
 
             miscAnimal->actionState = 26;
-            
+
             break;
 
         case 10:
@@ -7494,7 +7353,7 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7510,7 +7369,7 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7525,11 +7384,11 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-     
+
         case 13:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -7542,10 +7401,10 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 14:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -7558,7 +7417,7 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7570,16 +7429,16 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x28);
 
             temp = getRandomNumberInRange(0, 14);
-            
+
             if (temp < 10) {
                 miscAnimal->actionState = 16;
-            } 
+            }
             if (temp == 10) {
                 miscAnimal->actionState = 27;
-            } 
+            }
             if (temp == 11) {
                 miscAnimal->actionState = 17;
-            }  
+            }
             if (temp == 12) {
                 miscAnimal->actionState = 18;
             }
@@ -7589,10 +7448,10 @@ void updateMiscDog(u8 index) {
             if (temp == 14) {
                 miscAnimal->actionState = 20;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 17:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -7605,10 +7464,10 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 16;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-                
+
         case 18:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -7621,10 +7480,10 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 16;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-                
+
         case 19:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -7637,10 +7496,10 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 16;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-                
+
         case 20:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 10;
@@ -7653,10 +7512,10 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 16;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-                 
+
         case 21:
             miscAnimal->zDisplacement = 1;
             miscAnimal->timer = 0;
@@ -7665,10 +7524,10 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x38);
 
             miscAnimal->actionState = 22;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;       
-                 
+            break;
+
         case 22:
             miscAnimal->zDisplacement = 2;
             miscAnimal->timer = 0;
@@ -7677,9 +7536,9 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x40);
 
             miscAnimal->actionState = 23;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;       
+            break;
 
         case 23:
             miscAnimal->zDisplacement = 1;
@@ -7689,9 +7548,9 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x48);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
+            break;
 
         case 24:
             miscAnimal->zDisplacement = 0;
@@ -7705,9 +7564,9 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
+            break;
 
         case 25:
             miscAnimal->zDisplacement = 0;
@@ -7721,9 +7580,9 @@ void updateMiscDog(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
+            break;
 
         case 26:
             miscAnimal->zDisplacement = 0;
@@ -7733,9 +7592,9 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0xC0);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
+            break;
 
         case 27:
             miscAnimal->zDisplacement = 0;
@@ -7745,12 +7604,12 @@ void updateMiscDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 48);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
-        
+            break;
+
      }
-    
+
 }
 
 void updateVillageDog(u8 index) {
@@ -7758,7 +7617,7 @@ void updateVillageDog(u8 index) {
 
 
     u16 temp;
-    
+
     switch (miscAnimal->actionState) {
 
          case 0:
@@ -7771,7 +7630,7 @@ void updateVillageDog(u8 index) {
              if (getRandomNumberInRange(0, 60) < 40) {
                 miscAnimal->actionState = 0;
             } else {
-                 
+
                 temp = getRandomNumberInRange(0, 20);
 
                 if (temp < 7) {
@@ -7783,11 +7642,11 @@ void updateVillageDog(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
@@ -7795,15 +7654,15 @@ void updateVillageDog(u8 index) {
                 if (temp == 3) {
                     miscAnimal->actionState = 4;
                 }
-                 
+
                 if (temp == 4) {
                     miscAnimal->actionState = 5;
                 }
-                
+
                 if (temp == 5) {
                     miscAnimal->actionState = 6;
                 }
-                
+
                 if (temp == 6) {
                     miscAnimal->actionState = 7;
                 }
@@ -7811,15 +7670,15 @@ void updateVillageDog(u8 index) {
                 if (temp == 7) {
                     miscAnimal->actionState = 8;
                 }
-                 
+
                 if (temp == 8) {
                     miscAnimal->actionState = 9;
                 }
-                 
+
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -7829,7 +7688,7 @@ void updateVillageDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
 
             temp = getRandomNumberInRange(0, 19);
-            
+
             if (temp < 10) {
                 miscAnimal->actionState = 1;
             } else if (temp < 15) {
@@ -7837,21 +7696,21 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 4;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
+
         case 2:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 48);
-            
+
             miscAnimal->actionState = 12;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 3:
@@ -7861,23 +7720,23 @@ void updateVillageDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x20);
 
             temp = getRandomNumberInRange(0, 20);
-            
+
             if (temp >= 10) {
 
                 if (9 < temp && temp < 13) {
                     miscAnimal->actionState = 0;
-                } 
+                }
                 if (13 < temp && temp < 17) {
                     miscAnimal->actionState = 10;
                 }
                 if (16 < temp && temp < 20) {
-                    miscAnimal->actionState = 11;   
+                    miscAnimal->actionState = 11;
                 }
-                
+
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7888,7 +7747,7 @@ void updateVillageDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x10);
 
             temp = getRandomNumberInRange(0, 19);
-            
+
             if (temp < 10) {
                 miscAnimal->actionState = 4;
             } else if (temp < 15) {
@@ -7896,7 +7755,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 1;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -7913,7 +7772,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7929,10 +7788,10 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 7:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -7945,7 +7804,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7961,7 +7820,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7977,7 +7836,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -7993,7 +7852,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8009,7 +7868,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8020,24 +7879,24 @@ void updateVillageDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x28);
 
             temp = getRandomNumberInRange(0, 12);
-            
+
             if (temp < 10) {
                 miscAnimal->actionState = 12;
-            } 
+            }
             if (temp == 10) {
                 miscAnimal->actionState = 15;
-            } 
+            }
             if (temp == 11) {
                 miscAnimal->actionState = 13;
-            }  
+            }
             if (temp == 12) {
                 miscAnimal->actionState = 14;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-     
+
         case 13:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8050,10 +7909,10 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 14;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 14:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8066,7 +7925,7 @@ void updateVillageDog(u8 index) {
             } else {
                 miscAnimal->actionState = 14;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8078,23 +7937,23 @@ void updateVillageDog(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 48);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
      }
-    
+
 }
 
 void updateCat(u8 index) {
     MiscAnimal *miscAnimal = &gMiscAnimals[index];
 
-    
+
     u32 temp;
     u16 temp2;
     u16 temp3;
     u8 tempDirection;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -8120,11 +7979,11 @@ void updateCat(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
@@ -8136,7 +7995,7 @@ void updateCat(u8 index) {
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -8146,7 +8005,7 @@ void updateCat(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
 
             temp2 = getRandomNumberInRange(0, 19);
-            
+
             if (temp2 < 10) {
                 miscAnimal->actionState = 1;
             } else if (temp2 < 15) {
@@ -8154,7 +8013,7 @@ void updateCat(u8 index) {
             } else {
                 miscAnimal->actionState = 5;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             playSfx(67);
@@ -8167,23 +8026,23 @@ void updateCat(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x20);
 
             temp3 = getRandomNumberInRange(0, 20);
-            
+
             if (temp3 >= 10) {
 
                 if (9 < temp3 && temp3 < 13) {
                     miscAnimal->actionState = 0;
-                } 
+                }
                 if (13 < temp3 && temp3 < 17) {
                     miscAnimal->actionState = 6;
                 }
                 if (16 < temp3 && temp3 < 20) {
-                    miscAnimal->actionState = 7;   
+                    miscAnimal->actionState = 7;
                 }
-                
+
             } else {
                 miscAnimal->actionState = 2;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8203,14 +8062,14 @@ void updateCat(u8 index) {
                 } else {
                     miscAnimal->actionState = 0;
                 }
-                
+
             } else {
                 miscAnimal->actionState = 3;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 4:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8223,10 +8082,10 @@ void updateCat(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 5:
             miscAnimal->zDisplacement = 1;
             miscAnimal->timer = 0;
@@ -8239,10 +8098,10 @@ void updateCat(u8 index) {
             } else {
                 miscAnimal->actionState = 1;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
        case 6:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8255,9 +8114,9 @@ void updateCat(u8 index) {
             } else {
                 miscAnimal->actionState = 2;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;     
+            break;
 
         case 7:
             miscAnimal->zDisplacement = 0;
@@ -8276,7 +8135,7 @@ void updateCat(u8 index) {
             break;
 
     }
-    
+
 }
 
 void updateRanchHorse(u8 index) {
@@ -8284,7 +8143,7 @@ void updateRanchHorse(u8 index) {
 
 
     u16 temp;
-    
+
     switch (miscAnimal->actionState) {
 
          case 0:
@@ -8297,7 +8156,7 @@ void updateRanchHorse(u8 index) {
              if (getRandomNumberInRange(0, 60) < 56) {
                 miscAnimal->actionState = 0;
             } else {
-                 
+
                 temp = getRandomNumberInRange(0, 8);
 
                 if (temp < 7) {
@@ -8305,11 +8164,11 @@ void updateRanchHorse(u8 index) {
                 }
 
                  miscAnimal->actionState = 1;
-                 
+
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -8317,19 +8176,19 @@ void updateRanchHorse(u8 index) {
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
-            
+
             if (getRandomNumberInRange(0, 19) < 4) {
                 miscAnimal->actionState = 1;
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
      }
-    
+
 }
 
 void updateRanchSheep(u8 index) {
@@ -8338,7 +8197,7 @@ void updateRanchSheep(u8 index) {
 
     u16 temp;
     u8 tempDirection;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -8362,11 +8221,11 @@ void updateRanchSheep(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
@@ -8374,7 +8233,7 @@ void updateRanchSheep(u8 index) {
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -8388,9 +8247,9 @@ void updateRanchSheep(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 2:
@@ -8404,7 +8263,7 @@ void updateRanchSheep(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8416,10 +8275,10 @@ void updateRanchSheep(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x18);
 
             miscAnimal->actionState = 4;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 4:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8428,22 +8287,22 @@ void updateRanchSheep(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x20);
 
             temp = getRandomNumberInRange(0, 11);
-            
+
             if (temp < 10) {
                 miscAnimal->actionState = 4;
             }
-            
+
             if (temp == 10) {
                 miscAnimal->actionState = 4;
             }
-            
+
             if (temp == 11) {
                 miscAnimal->actionState = 6;
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 5:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8456,10 +8315,10 @@ void updateRanchSheep(u8 index) {
             } else {
                 miscAnimal->actionState = 4;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
        case 6:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8468,12 +8327,12 @@ void updateRanchSheep(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x18);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;     
+            break;
 
     }
-    
+
 }
 
 void updateRanchCow(u8 index) {
@@ -8482,7 +8341,7 @@ void updateRanchCow(u8 index) {
 
     u16 temp;
     u8 tempDirection;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -8506,15 +8365,15 @@ void updateRanchCow(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
-                
+
                 if (temp == 3) {
                     miscAnimal->actionState = 4;
                 }
@@ -8522,14 +8381,14 @@ void updateRanchCow(u8 index) {
                 if (temp == 4) {
                     miscAnimal->actionState = 5;
                 }
-                
+
                 if (temp == 5) {
                     miscAnimal->actionState = 6;
                 }
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -8543,9 +8402,9 @@ void updateRanchCow(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 2:
@@ -8555,19 +8414,19 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x20);
 
             temp = getRandomNumberInRange(0, 2);
-            
+
             if (temp == 0) {
                 miscAnimal->actionState = 2;
             }
-            
+
             if (temp == 1) {
                 miscAnimal->actionState = 0;
             }
-            
+
             if (temp == 2) {
                 miscAnimal->actionState = 9;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8579,10 +8438,10 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x10);
 
             miscAnimal->actionState = 7;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 4:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8591,10 +8450,10 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x38);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
         case 5:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8603,10 +8462,10 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x40);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
+
        case 6:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8615,9 +8474,9 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x48);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;     
+            break;
 
         case 7:
             miscAnimal->zDisplacement = 0;
@@ -8627,21 +8486,21 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x18);
 
             temp = getRandomNumberInRange(0, 11);
-            
+
             if (temp < 10) {
                 miscAnimal->actionState = 7;
             }
-            
+
             if (temp == 10) {
                 miscAnimal->actionState = 8;
             }
-            
+
             if (temp == 11) {
                 miscAnimal->actionState = 10;
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 8:
@@ -8656,10 +8515,10 @@ void updateRanchCow(u8 index) {
             } else {
                  miscAnimal->actionState = 7;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-       
+
         case 9:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8668,7 +8527,7 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 48);
 
             miscAnimal->actionState = 2;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8680,21 +8539,21 @@ void updateRanchCow(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x10);
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
 }
-    
+
 }
 
 void updateFox(u8 index) {
     MiscAnimal *miscAnimal = &gMiscAnimals[index];
 
-    
+
     u16 temp;
     u8 tempDirection;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -8704,9 +8563,9 @@ void updateFox(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                
+
                 miscAnimal->actionState = 0;
-                
+
             } else {
                 temp = getRandomNumberInRange(0, 10);
 
@@ -8719,19 +8578,19 @@ void updateFox(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
-                
+
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -8745,9 +8604,9 @@ void updateFox(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 2:
@@ -8761,7 +8620,7 @@ void updateFox(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8771,7 +8630,7 @@ void updateFox(u8 index) {
             miscAnimal->unk_14 = 0;
 
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0x18);
-            
+
             if (getRandomNumberInRange(0, 19) < 10) {
                 miscAnimal->actionState = 3;
             } else {
@@ -8791,17 +8650,17 @@ void updateFox(u8 index) {
             tempDirection = calculateAnimalDirectionToPlayer(entities[miscAnimal->entityIndex].coordinates.x, entities[miscAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
             miscAnimal->direction = (tempDirection + 4) % 8;
-            
+
             if (!getRandomNumberInRange(0, 30)) {
                 miscAnimal->flags &= ~MISC_ANIMAL_RUNNING_AWAY;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
     }
-    
+
 }
 
 void updateBunny(u8 index) {
@@ -8810,7 +8669,7 @@ void updateBunny(u8 index) {
 
     u16 temp;
     u8 tempDirection;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -8834,19 +8693,19 @@ void updateBunny(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
-                
+
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 1:
@@ -8860,9 +8719,9 @@ void updateBunny(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
         case 2:
@@ -8876,7 +8735,7 @@ void updateBunny(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8892,7 +8751,7 @@ void updateBunny(u8 index) {
             }
 
             miscAnimal->actionState = 0;
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8906,17 +8765,17 @@ void updateBunny(u8 index) {
             tempDirection = calculateAnimalDirectionToPlayer(entities[miscAnimal->entityIndex].coordinates.x, entities[miscAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
             miscAnimal->direction = (tempDirection + 4) % 8;
-            
+
             if (!getRandomNumberInRange(0, 30)) {
                 miscAnimal->flags &= ~MISC_ANIMAL_RUNNING_AWAY;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
     }
-    
+
 }
 
 void updateSquirrel(u8 index) {
@@ -8925,7 +8784,7 @@ void updateSquirrel(u8 index) {
 
     u16 temp;
     u8 tempDirection;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -8935,11 +8794,11 @@ void updateSquirrel(u8 index) {
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                
+
                 miscAnimal->actionState = 0;
-                
+
             } else {
-                
+
                 temp = getRandomNumberInRange(0, 10);
 
                 if (temp < 7) {
@@ -8951,15 +8810,15 @@ void updateSquirrel(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
-            } 
-            
+
+            }
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
 case 1:
@@ -8973,11 +8832,11 @@ case 1:
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
+
             break;
-        
+
         case 2:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -8989,7 +8848,7 @@ case 1:
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -9001,7 +8860,7 @@ case 16:
 
             miscAnimal->actionState = 0x10;
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 17:
@@ -9021,28 +8880,28 @@ case 16:
                 deactivateEntity(miscAnimal->entityIndex);
                 miscAnimal->flags = 0;
             }
-            
+
             break;
-        
+
        case 32:
             miscAnimal->zDisplacement = 4;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
-            
+
             tempDirection = calculateAnimalDirectionToPlayer(entities[miscAnimal->entityIndex].coordinates.x, entities[miscAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
             miscAnimal->direction = (tempDirection + 4) % 8;
-            
+
             if (!getRandomNumberInRange(0, 30)) {
                 miscAnimal->flags &= ~MISC_ANIMAL_RUNNING_AWAY;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
     }
-    
+
 }
 
 void updateMonkey(u8 index) {
@@ -9051,7 +8910,7 @@ void updateMonkey(u8 index) {
 
     u16 temp;
     u8 tempDirection;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -9073,21 +8932,21 @@ void updateMonkey(u8 index) {
                 if (temp == 0) {
                     miscAnimal->actionState = 1;
                 }
-                
+
                 if (temp == 1) {
                     miscAnimal->actionState = 2;
                 }
-                
+
                 if (temp == 2) {
                     miscAnimal->actionState = 3;
                 }
-                
+
             } else {
                 miscAnimal->actionState = 0;
             }
 
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
 case 1:
@@ -9101,7 +8960,7 @@ case 1:
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -9116,10 +8975,10 @@ case 2:
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             playSfx(0x4D);
-            
+
             break;
 
 case 3:
@@ -9131,7 +8990,7 @@ case 3:
             miscAnimal->actionState = 0;
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-    
+
         case 16:
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
@@ -9140,7 +8999,7 @@ case 3:
 
             miscAnimal->actionState = 0x10;
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
+
             break;
 
         case 17:
@@ -9161,28 +9020,28 @@ case 3:
                 deactivateEntity(miscAnimal->entityIndex);
                 miscAnimal->flags = 0;
             }
-            
+
             break;
-        
+
        case 32:
             miscAnimal->zDisplacement = 4;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
-            
+
             tempDirection = calculateAnimalDirectionToPlayer(entities[miscAnimal->entityIndex].coordinates.x, entities[miscAnimal->entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
             miscAnimal->direction = (tempDirection + 4) % 8;
-            
+
             if (!getRandomNumberInRange(0, 30)) {
                 miscAnimal->flags &= ~MISC_ANIMAL_RUNNING_AWAY;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
 }
-    
+
 }
 
 void updateSparrow(u8 index) {
@@ -9190,7 +9049,7 @@ void updateSparrow(u8 index) {
 
 
     u16 temp;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -9198,17 +9057,17 @@ void updateSparrow(u8 index) {
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0);
-            
+
             if (getRandomNumberInRange(0, 60) < 40) {
 
                 miscAnimal->actionState = 0;
-            
+
             } else {
-                
+
                 temp = getRandomNumberInRange(0, 10);
-                
+
                 if (temp < 7) {
                     miscAnimal->direction = temp;
                 }
@@ -9218,9 +9077,9 @@ void updateSparrow(u8 index) {
                 } else {
                     miscAnimal->actionState = 1;
                 }
-                
+
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -9231,7 +9090,7 @@ void updateSparrow(u8 index) {
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
 
-            temp = getRandomNumberInRange(0, 3); 
+            temp = getRandomNumberInRange(0, 3);
 
             switch (temp) {
 
@@ -9244,22 +9103,22 @@ void updateSparrow(u8 index) {
                 case 2:
                     setEntityAnimation(miscAnimal->entityIndex, 0x12);
                     break;
-                
+
                 case 3:
                     setEntityAnimation(miscAnimal->entityIndex, 0x13);
                     break;
-            } 
-                
+            }
+
             if (getRandomNumberInRange(0, 60) < 40) {
                 miscAnimal->actionState = 1;
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             playSfx(70);
-            
+
             break;
 
         case 32:
@@ -9269,11 +9128,11 @@ void updateSparrow(u8 index) {
             enableEntityMovement(miscAnimal->entityIndex, FALSE);
             setEntityYMovement(miscAnimal->entityIndex, FALSE);
             setEntityShadow(miscAnimal->entityIndex, 0xFF);
-            
+
             entities[miscAnimal->entityIndex].yOffset = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (miscAnimal->timer < 129) {
@@ -9284,17 +9143,17 @@ void updateSparrow(u8 index) {
                 deactivateEntity(miscAnimal->entityIndex);
                 miscAnimal->flags = 0;
             }
-            
+
     }
-    
+
 }
 
 void updateBird(u8 index) {
     MiscAnimal *miscAnimal = &gMiscAnimals[index];
 
-    
+
     u16 temp;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -9302,17 +9161,17 @@ void updateBird(u8 index) {
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0);
-            
+
             if (getRandomNumberInRange(0, 60) < 40) {
 
                 miscAnimal->actionState = 0;
-            
+
             } else {
-                
+
                 temp = getRandomNumberInRange(0, 10);
-                
+
                 if (temp < 7) {
                     miscAnimal->direction = temp;
                 }
@@ -9322,9 +9181,9 @@ void updateBird(u8 index) {
                 } else {
                     miscAnimal->actionState = 1;
                 }
-                
+
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -9335,7 +9194,7 @@ void updateBird(u8 index) {
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
 
-            temp = getRandomNumberInRange(0, 3); 
+            temp = getRandomNumberInRange(0, 3);
 
             switch (temp) {
 
@@ -9348,18 +9207,18 @@ void updateBird(u8 index) {
                 case 2:
                     setEntityAnimation(miscAnimal->entityIndex, 0x12);
                     break;
-                
+
                 case 3:
                     setEntityAnimation(miscAnimal->entityIndex, 0x13);
                     break;
-            } 
-                
+            }
+
             if (getRandomNumberInRange(0, 60) < 40) {
                 miscAnimal->actionState = 1;
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (!getRandomNumberInRange(0, 1)) {
@@ -9367,7 +9226,7 @@ void updateBird(u8 index) {
             } else {
                 playSfx(73);
             }
-            
+
             break;
 
         case 32:
@@ -9378,27 +9237,27 @@ void updateBird(u8 index) {
             setEntityYMovement(miscAnimal->entityIndex, FALSE);
             setEntityShadow(miscAnimal->entityIndex, 0xFF);
             entities[miscAnimal->entityIndex].yOffset = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
 
             miscAnimal->zDisplacement = 4;
             miscAnimal->yDisplacement = 2;
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
             miscAnimal->timer++;
-                    
+
             break;
 
     }
-    
+
 }
 
 void updateCrab(u8 index) {
     MiscAnimal *miscAnimal = &gMiscAnimals[index];
 
-    
+
     u32 temp;
     u16 temp2;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -9406,9 +9265,9 @@ void updateCrab(u8 index) {
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0);
-            
+
             if (getRandomNumberInRange(0, 60) >= 40) {
 
                 temp = getRandomNumberInRange(0, 10);
@@ -9418,14 +9277,14 @@ void updateCrab(u8 index) {
                     temp &= ~3;
                     temp2 = temp;
                     miscAnimal->direction = temp2;
-                } 
-                
+                }
+
                 miscAnimal->actionState = 1;
-            
+
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -9435,7 +9294,7 @@ void updateCrab(u8 index) {
             miscAnimal->zDisplacement = 1;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
 
             if (getRandomNumberInRange(0, 19) < 10) {
@@ -9443,7 +9302,7 @@ void updateCrab(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -9454,7 +9313,7 @@ void updateCrab(u8 index) {
             setEntityYMovement(miscAnimal->entityIndex, 0);
             miscAnimal->direction = DIRECTION_E;
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (miscAnimal->timer < 17) {
@@ -9465,9 +9324,9 @@ void updateCrab(u8 index) {
                 deactivateEntity(miscAnimal->entityIndex);
                 miscAnimal->flags = 0;
             }
-                    
+
             break;
-            
+
     }
 }
 
@@ -9476,7 +9335,7 @@ void updateSnake(u8 index) {
 
 
     u16 temp;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -9484,23 +9343,23 @@ void updateSnake(u8 index) {
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 0);
-            
+
             if (getRandomNumberInRange(0, 60) >= 40) {
-                
+
                 temp = getRandomNumberInRange(0, 10);
-                
+
                 if (temp < 7) {
                     miscAnimal->direction = temp;
                 }
-                
+
                 miscAnimal->actionState = 1;
-            
+
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -9510,7 +9369,7 @@ void updateSnake(u8 index) {
             miscAnimal->zDisplacement = 1;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-            
+
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
 
             if (getRandomNumberInRange(0, 19) < 10) {
@@ -9518,7 +9377,7 @@ void updateSnake(u8 index) {
             } else {
                 miscAnimal->actionState = 0;
             }
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -9526,7 +9385,7 @@ void updateSnake(u8 index) {
         case 32:
 
             setEntityDirectionalAnimation(miscAnimal->entityIndex, 8);
-            
+
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (miscAnimal->timer < 33) {
@@ -9537,11 +9396,11 @@ void updateSnake(u8 index) {
                 deactivateEntity(miscAnimal->entityIndex);
                 miscAnimal->flags = 0;
             }
-                    
+
             break;
-            
+
     }
-    
+
 }
 
 void updateWhiteButterfly(u8 index) {
@@ -9555,26 +9414,26 @@ void updateWhiteButterfly(u8 index) {
 
             setEntityCollidable(miscAnimal->entityIndex, FALSE);
             setEntityTracksCollisions(miscAnimal->entityIndex, FALSE);
-    
+
             entities[miscAnimal->entityIndex].yOffset = 0x20;
-    
+
             miscAnimal->zDisplacement = 1;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-    
+
             setEntityAnimation(miscAnimal->entityIndex, 2);
-    
+
             miscAnimal->direction = getRandomNumberInRange(0, 7);
             miscAnimal->actionState = 0;
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
+
             break;
-        
+
         default:
             break;
-        
+
     }
-    
+
 }
 
 void updateLadybug(u8 index) {
@@ -9589,19 +9448,19 @@ void updateLadybug(u8 index) {
             miscAnimal->zDisplacement = 0;
             miscAnimal->timer = 0;
             miscAnimal->unk_14 = 0;
-    
+
             setEntityAnimation(miscAnimal->entityIndex, 0);
 
             miscAnimal->actionState = 0;
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
+
         default:
             break;
-    
+
     }
-    
+
 }
 
 void updateCicada(u8 index) {
@@ -9627,9 +9486,9 @@ void updateCicada(u8 index) {
             } else {
                 playSfx(78);
             }
-            
+
             break;
-        
+
         case 1:
 
             setEntityCollidable(miscAnimal->entityIndex, FALSE);
@@ -9648,11 +9507,11 @@ void updateCicada(u8 index) {
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             miscAnimal->timer++;
-            
-            break;    
-        
+
+            break;
+
     }
-    
+
 }
 
 void updateHornedBeetle(u8 index) {
@@ -9672,7 +9531,7 @@ void updateHornedBeetle(u8 index) {
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
+
         case 1:
 
             setEntityCollidable(miscAnimal->entityIndex, FALSE);
@@ -9691,11 +9550,11 @@ void updateHornedBeetle(u8 index) {
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             miscAnimal->timer++;
-            
-            break;    
-        
+
+            break;
+
     }
-    
+
 }
 
 void updateStagBeetle(u8 index) {
@@ -9715,7 +9574,7 @@ void updateStagBeetle(u8 index) {
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
+
         case 1:
 
             setEntityCollidable(miscAnimal->entityIndex, FALSE);
@@ -9734,11 +9593,11 @@ void updateStagBeetle(u8 index) {
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             miscAnimal->timer++;
-            
-            break;    
-        
+
+            break;
+
     }
-    
+
 }
 
 void updateDragonfly(u8 index) {
@@ -9746,7 +9605,7 @@ void updateDragonfly(u8 index) {
 
 
     u16 temp;
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -9754,7 +9613,7 @@ void updateDragonfly(u8 index) {
 
             setEntityCollidable(miscAnimal->entityIndex, FALSE);
             setEntityTracksCollisions(miscAnimal->entityIndex, FALSE);
-                        
+
             entities[miscAnimal->entityIndex].yOffset = 0x20;
 
             miscAnimal->zDisplacement = 1;
@@ -9768,20 +9627,20 @@ void updateDragonfly(u8 index) {
             if (temp < 7) {
                 miscAnimal->direction = temp;
             }
-            
+
             miscAnimal->actionState = 0;
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
-            
-            break;    
-        
+
+            break;
+
     }
-    
+
 }
 
 void updateCricket(u8 index) {
     MiscAnimal *miscAnimal = &gMiscAnimals[index];
 
-    
+
     switch (miscAnimal->actionState) {
 
         case 0:
@@ -9795,7 +9654,7 @@ void updateCricket(u8 index) {
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
+
         case 1:
 
             setEntityAnimation(miscAnimal->entityIndex, 2);
@@ -9809,32 +9668,32 @@ void updateCricket(u8 index) {
                 deactivateEntity(miscAnimal->entityIndex);
                 miscAnimal->flags = 0;
             }
-            
-            break;    
-        
+
+            break;
+
     }
-    
+
 }
 
 void handleFarmAnimalPlayerCollision(void) {
-    
+
     u8 i = 0;
     bool set = FALSE;
 
     checkEntityProximity(ENTITY_PLAYER, 0.0f, 8.0f, 0);
-    
+
     while (i < MAX_FARM_ANIMALS && !set) {
-        
+
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && (entities[gFarmAnimals[i].entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
-            setAnimalState(2, i, 0xFF, 0xFF, 16);
+            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 16);
             set = TRUE;
-            gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER; 
+            gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
         }
-        
+
         i++;
-        
-    } 
-        
+
+    }
+
 }
 
 void handleChickenPlayerCollision(void) {
@@ -9848,14 +9707,14 @@ void handleChickenPlayerCollision(void) {
 
         if ((gChickens[i].flags & CHICKEN_ENTITY_LOADED) && entities[gChickens[i].entityIndex].entityCollidedWithIndex == ENTITY_PLAYER) {
 
-            setAnimalState(1, i, 0xFF, 0xFF, 16);
+            setAnimalState(COOP_ANIMALS, i, 0xFF, 0xFF, 16);
             set = TRUE;
             gChickens[i].flags |= CHICKEN_COLLISION_WITH_PLAYER;
 
         }
 
         i++;
-        
+
     }
 
 }
@@ -9865,22 +9724,22 @@ void handleDogPlayerCollision(void) {
 
 
     checkEntityProximity(ENTITY_PLAYER, 0.0f, 8.0f, 0);
-    
+
     if ((dog->flags & DOG_ENTITY_LOADED) && (entities[dog->entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
         dog->actionState = 0x20;
         dog->flags |= DOG_COLLISION_WITH_PLAYER;
     }
-    
+
 }
 
 bool handleHorsePlayerInteraction(void) {
     Horse *horse = &horseInfo;
 
-    
+
     bool result;
 
     checkEntityProximity(ENTITY_PLAYER, 0.0f, 8.0f, 0);
-    
+
     result = FALSE;
 
     if ((horse->flags & HORSE_ENTITY_LOADED) && (entities[horse->entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
@@ -9888,15 +9747,15 @@ bool handleHorsePlayerInteraction(void) {
         horse->actionState = 16;
         horse->flags |= HORSE_COLLISION_WITH_PLAYER;
     }
-    
+
     return result;
-    
+
 }
 
 bool handleHorseGrownPlayerInteraction(void) {
     Horse *horse = &horseInfo;
 
-    
+
     bool result = FALSE;
 
     if ((horse->flags & HORSE_ENTITY_LOADED) && (horse->grown == TRUE) && (entities[horse->entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
@@ -9904,7 +9763,7 @@ bool handleHorseGrownPlayerInteraction(void) {
         horse->flags |=  HORSE_COLLISION_WITH_PLAYER;
         result = TRUE;
     }
-    
+
     return result;
 
 }
@@ -9918,7 +9777,7 @@ bool handleBrushFarmAnimal(void) {
 
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0);
 
             if (!(gFarmAnimals[i].flags & FARM_ANIMAL_BRUSHED)) {
 
@@ -9926,7 +9785,7 @@ bool handleBrushFarmAnimal(void) {
 
                     case BABY_COW ... PREGNANT_COW:
                         adjustFarmAnimalAffection(i, 2);
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 17);
                         gFarmAnimals[i].flags |= (FARM_ANIMAL_BRUSHED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
                         showAnimalExpressionBubble(COW_TYPE, i, 3);
                         set = TRUE;
@@ -9934,27 +9793,27 @@ bool handleBrushFarmAnimal(void) {
 
                     case BABY_SHEEP ... SHEARED_SHEEP:
                         adjustFarmAnimalAffection(i, 2);
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 17);
                         gFarmAnimals[i].flags |= (FARM_ANIMAL_BRUSHED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
                         showAnimalExpressionBubble(COW_TYPE, i, 3);
                         set = TRUE;
                         break;
-                    
+
                     default:
                         break;
-                    
+
                 }
-                
+
             }
-            
+
         }
-        
+
         i++;
-        
-    } 
+
+    }
 
     return set;
-    
+
 }
 
 bool handleBrushHorse(void) {
@@ -9962,30 +9821,30 @@ bool handleBrushHorse(void) {
 
 
     bool result = FALSE;
-    
+
     if (horse->flags & HORSE_ENTITY_LOADED) {
 
         if (horse->actionState == 16) {
-            
+
             horse->actionState = 0;
-            
+
             if (!(horse->flags & HORSE_BRUSHED_DAILY)) {
-                
+
                 horse->actionState = 17;
-                
+
                 adjustHorseAffection(2);
-            
+
                 horse->flags |= (HORSE_COLLISION_WITH_PLAYER | HORSE_BRUSHED_DAILY);
                 showAnimalExpressionBubble(HORSE_TYPE, 0, 3);
                 result = TRUE;
-            
+
             }
-                    
+
         }
     }
-    
+
     return result;
-    
+
 }
 
 bool handleHorseShippingItem(void) {
@@ -9993,19 +9852,19 @@ bool handleHorseShippingItem(void) {
 
 
     bool result = FALSE;
-    
+
     if ((horse->flags & HORSE_ENTITY_LOADED) && (horse->actionState == 16)) {
-        
+
         horse->actionState = 0;
         horse->flags |= HORSE_COLLISION_WITH_PLAYER;
         showAnimalExpressionBubble(HORSE_TYPE, 0, 1);
-        
+
         result = TRUE;
-    
+
     }
 
     return result;
-    
+
 }
 
 bool handleAnimalMedicineUse(void) {
@@ -10017,28 +9876,28 @@ bool handleAnimalMedicineUse(void) {
 
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0);
 
             switch (gFarmAnimals[i].type) {
 
                 case ADULT_COW:
                 case ADULT_SHEEP ... SHEARED_SHEEP:
                     if (gFarmAnimals[i].condition == 3) {
-                        setAnimalState(2, i, 0xFF, 0, 0);
+                        setAnimalState(BARN_ANIMALS, i, 0xFF, 0, 0);
                         set = TRUE;
-                    } 
+                    }
                     break;
-                
+
             }
-            
+
         }
 
         i++;
-        
-    } 
+
+    }
 
     return set;
-    
+
 }
 
 bool handleMilkCow(void) {
@@ -10050,31 +9909,31 @@ bool handleMilkCow(void) {
 
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0);
 
             if (!(gFarmAnimals[i].flags & FARM_ANIMAL_MILKED)) {
 
                 switch (gFarmAnimals[i].type) {
 
                     case ADULT_COW:
-                        
+
                         if (gFarmAnimals[i].condition < COW_MAD) {
                             adjustFarmAnimalAffection(i, 1);
-                            setAnimalState(2, i, 0xFF, 0xFF, 17);
-                            gPlayer.heldItem = getMilkHeldItemIndex(i, 0);
+                            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 17);
+                            gPlayer.heldItem = getMilkHeldItemIndex(i);
                             gFarmAnimals[i].flags |= (FARM_ANIMAL_MILKED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
                             showAnimalExpressionBubble(COW_TYPE, i, 3);
                             set = TRUE;
                         }
-                        
+
                         break;
-                    
+
                     case PREGNANT_COW:
 
                         adjustFarmAnimalAffection(i, 1);
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 17);
 
-                        gPlayer.heldItem = getMilkHeldItemIndex(i, 0);
+                        gPlayer.heldItem = getMilkHeldItemIndex(i);
 
                         if (gPlayer.heldItem != SMALL_MILK_HELD_ITEM) {
                             gPlayer.heldItem--;
@@ -10083,21 +9942,21 @@ bool handleMilkCow(void) {
                         gFarmAnimals[i].flags |= (FARM_ANIMAL_MILKED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
                         showAnimalExpressionBubble(COW_TYPE, i, 3);
                         set = TRUE;
-                        
+
                         break;
 
-}
-                
-            } 
-            
+                }
+
+            }
+
         }
-        
+
         i++;
-        
+
     }
 
     return set;
-    
+
 }
 
 u8 handleUseMiraclePotion(void) {
@@ -10106,29 +9965,29 @@ u8 handleUseMiraclePotion(void) {
     bool set = FALSE;
 
     if (getTotalFarmAnimalsCount() < 8) {
-        
+
         while (i < MAX_FARM_ANIMALS && !set) {
-    
+
             if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
-    
-                setAnimalState(2, i, 0xFF, 0xFF, 0);
-                
+
+                setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0);
+
                 if (!(gFarmAnimals[i].flags & FARM_ANIMAL_PREGNANT) && gFarmAnimals[i].type == ADULT_COW) {
-                
+
                     adjustFarmAnimalAffection(i, 10);
-                    setAnimalState(2, i, 0xFF, COW_NORMAL, 17);
-                    
+                    setAnimalState(BARN_ANIMALS, i, 0xFF, COW_NORMAL, 17);
+
                     gFarmAnimals[i].flags |= (FARM_ANIMAL_PREGNANT | FARM_ANIMAL_COLLISION_WITH_PLAYER);
-                    
+
                     showAnimalExpressionBubble(COW_TYPE, i, 3);
                     set = TRUE;
-                    
+
                 }
 
             }
-    
+
             i++;
-            
+
         }
 
     }
@@ -10146,14 +10005,14 @@ bool handleGetMilkWithBottle(void) {
 
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0);
 
             switch (gFarmAnimals[i].type) {
 
                 case ADULT_COW:
-                    
+
                     if (gFarmAnimals[i].condition < COW_MAD) {
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 17);
                         set = TRUE;
                         gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
                         gPlayer.bottleContents = BOTTLE_CONTENTS_MILK;
@@ -10163,7 +10022,7 @@ bool handleGetMilkWithBottle(void) {
 
                 case PREGNANT_COW:
 
-                    setAnimalState(2, i, 0xFF, 0xFF, 17);
+                    setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 17);
                     set = TRUE;
                     gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
                     gPlayer.bottleContents = BOTTLE_CONTENTS_MILK;
@@ -10175,11 +10034,11 @@ bool handleGetMilkWithBottle(void) {
         }
 
         i++;
-        
+
     }
 
     return set;
-    
+
 }
 
 void handleShearSheep(void) {
@@ -10191,26 +10050,26 @@ void handleShearSheep(void) {
 
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0);
 
             if (!(gFarmAnimals[i].flags & FARM_ANIMAL_SHEARED) && gFarmAnimals[i].type == ADULT_SHEEP) {
-                
+
                 adjustFarmAnimalAffection(i, 2);
-                setAnimalState(2, i, SHEARED_SHEEP, 0xFF, 17);
-                
-                gPlayer.heldItem = getWoolHeldItemIndex(i, 0);
+                setAnimalState(BARN_ANIMALS, i, SHEARED_SHEEP, 0xFF, 17);
+
+                gPlayer.heldItem = getWoolHeldItemIndex(i);
                 gFarmAnimals[i].flags |= FARM_ANIMAL_SHEARED;
-                
+
                 showAnimalExpressionBubble(COW_TYPE, i, 3);
                 set = TRUE;
-                
+
             }
 
         }
 
         i++;
-        
-    } 
+
+    }
 
 }
 
@@ -10223,56 +10082,56 @@ bool handleHitFarmAnimalWithTool(void) {
 
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0);
 
             switch (gFarmAnimals[i].type) {
 
                 case BABY_COW ... PREGNANT_COW:
-                    
+
                     adjustFarmAnimalAffection(i, -10);
-                    setAnimalState(2, i, 0xFF, 0xFF, 0x12);
-                    
+                    setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0x12);
+
                     gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
-                    
+
                     showAnimalExpressionBubble(COW_TYPE, i, 0);
 
                     if (gFarmAnimals[i].type == ADULT_COW) {
-                        
+
                         if (!(getRandomNumberInRange(0, 7))) {
-                            setAnimalState(2, i, 0xFF, 2, 0xFFU);
+                            setAnimalState(BARN_ANIMALS, i, 0xFF, 2, 0xFF);
                             adjustFarmAnimalAffection(i, -20);
-                            gHappiness += adjustValue(gHappiness, -5, 0xFF);
+                            gHappiness += adjustValue(gHappiness, -5, MAX_HAPPINESS);
                         }
-                        
+
                     }
-                    
+
                     result = TRUE;
-                    
+
                     break;
 
                 case BABY_SHEEP ... SHEARED_SHEEP:
-                    
+
                     adjustFarmAnimalAffection(i, -10);
-                    setAnimalState(2, i, 0xFF, 0xFF, 0x12);
-                    
+                    setAnimalState(BARN_ANIMALS, i, 0xFF, 0xFF, 0x12);
+
                     gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
-                    
+
                     showAnimalExpressionBubble(COW_TYPE, i, 0);
-                    
+
                     result = TRUE;
-                    
-                    break;                    
-                
+
+                    break;
+
             }
-            
+
         }
 
         i++;
-        
+
     } while (i < MAX_FARM_ANIMALS && result == FALSE);
 
     return result;
-    
+
 }
 
 bool handleHitChickenWithTool(void) {
@@ -10284,17 +10143,17 @@ bool handleHitChickenWithTool(void) {
 
         if ((gChickens[i].flags & CHICKEN_ENTITY_LOADED) && gChickens[i].actionState == 16) {
 
-            setAnimalState(1, i, 0xFF, 0xFF, 0);
+            setAnimalState(COOP_ANIMALS, i, 0xFF, 0xFF, 0);
 
-             switch (gChickens[i].type) { 
+            switch (gChickens[i].type) {
 
-                 case ADULT_CHICKEN:
-                    setAnimalState(1, i, 0xFF, 0xFF, 17);
-                    gChickens[i].flags |= CHICKEN_COLLISION_WITH_PLAYER;
-                    showAnimalExpressionBubble(CHICKEN_TYPE, i, 0);
-                    set = TRUE;
-                    break;
-                 
+                case ADULT_CHICKEN:
+                   setAnimalState(COOP_ANIMALS, i, 0xFF, 0xFF, 17);
+                   gChickens[i].flags |= CHICKEN_COLLISION_WITH_PLAYER;
+                   showAnimalExpressionBubble(CHICKEN_TYPE, i, 0);
+                   set = TRUE;
+                   break;
+
                  case CHICK:
                     gChickens[i].flags |= CHICKEN_COLLISION_WITH_PLAYER;
                     showAnimalExpressionBubble(CHICKEN_TYPE, i, 0);
@@ -10303,13 +10162,13 @@ bool handleHitChickenWithTool(void) {
 
                 default:
                     break;
-                 
+
              }
-            
+
         }
 
         i++;
-        
+
     }
 
     return set;
@@ -10321,7 +10180,7 @@ bool handleHitDogWithTool(void) {
 
 
     bool result = FALSE;
-    
+
     if (dog->flags & DOG_ENTITY_LOADED) {
 
         if (dog->actionState == 0x20) {
@@ -10333,21 +10192,21 @@ bool handleHitDogWithTool(void) {
             dog->flags |= DOG_COLLISION_WITH_PLAYER;
             showAnimalExpressionBubble(DOG_TYPE, 0, 0);
             result = TRUE;
-            
+
         }
-        
+
     }
 
     return result;
-    
+
 }
 
 bool handleHitHorseWithTool(void) {
     Horse *horse = &horseInfo;
 
-    
+
     bool result = FALSE;
-    
+
     if (horse->flags & HORSE_ENTITY_LOADED) {
 
         if (horse->actionState == 16) {
@@ -10359,13 +10218,13 @@ bool handleHitHorseWithTool(void) {
             horse->flags |= HORSE_COLLISION_WITH_PLAYER;
             showAnimalExpressionBubble(HORSE_TYPE, 0, 0);
             result = TRUE;
-            
+
         }
-        
+
     }
 
     return result;
-    
+
 }
 
 void handleWhistleForDog(void) {
@@ -10382,24 +10241,24 @@ void handleWhistleForDog(void) {
         adjustDogAffection(1);
         dog->flags |= DOG_WHISTLED_FOR_DAILY;
     }
-    
+
 }
 
 void handleWhistleForHorse(void) {
     Horse *horse = &horseInfo;
 
-    
+
     if (horse->flags & HORSE_ENTITY_LOADED) {
         horse->flags |= HORSE_FOLLOWING;
         horse->actionState = 0;
         playSfx(HORSE_NEIGH);
     }
-    
+
     if (!(horse->flags & HORSE_WHISTLED_DAILY)) {
         adjustHorseAffection(1);
         horse->flags |= HORSE_WHISTLED_DAILY;
     }
-    
+
 }
 
 void handleCallFarmAnimalsWithCowBell(void) {
@@ -10412,9 +10271,9 @@ void handleCallFarmAnimalsWithCowBell(void) {
             gFarmAnimals[i].flags |= (FARM_ANIMAL_APPROACHING | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[i].actionState = 0;
         }
-        
+
     }
-    
+
 }
 
 u8 getTotalFarmAnimalsByType(u8 type) {
@@ -10423,15 +10282,15 @@ u8 getTotalFarmAnimalsByType(u8 type) {
     u8 count = 0;
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
-        
+
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE && gFarmAnimals[i].type == type) {
             count++;
         }
-        
+
     }
-    
+
     return count;
-    
+
 }
 
 u8 getTotalPregnantFamAnimals(void) {
@@ -10440,13 +10299,13 @@ u8 getTotalPregnantFamAnimals(void) {
     u8 count = 0;
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
-        
+
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) && (gFarmAnimals[i].flags & FARM_ANIMAL_PREGNANT)) {
             count++;
         }
-        
+
     }
-    
+
     return count;
 
 }
@@ -10458,21 +10317,21 @@ u8 getTotalFarmAnimalsCount(void) {
     u8 count = 0;
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
-        
+
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
-            
+
             if (gFarmAnimals[i].type == PREGNANT_COW) {
                 count++;
             }
 
             count++;
-        
+
         }
-        
+
     }
-    
+
     return count;
-    
+
 }
 
 u8 getTotalCowsCount(void) {
@@ -10481,7 +10340,7 @@ u8 getTotalCowsCount(void) {
     u8 count = 0;
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
-        
+
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
 
             switch (gFarmAnimals[i].type) {
@@ -10509,19 +10368,19 @@ u8 getCowWithHighestAffection(void) {
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         FarmAnimal *farmAnimal = &gFarmAnimals[i];
 
-        
+
         if ((farmAnimal->flags & FARM_ANIMAL_ACTIVE) && farmAnimal->type == ADULT_COW) {
 
             if (farmAnimal->affection >= temp) {
                 found = i;
                 temp = farmAnimal->affection;
             }
-    
+
         }
     }
-    
+
     return found;
-    
+
 }
 
 u8 getTotalSheepCount(void) {
@@ -10532,18 +10391,18 @@ u8 getTotalSheepCount(void) {
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         FarmAnimal *farmAnimal = &gFarmAnimals[i];
 
-        
+
         if (farmAnimal->flags & FARM_ANIMAL_ACTIVE) {
-            
+
             if (PREGNANT_COW < farmAnimal->type && farmAnimal->type < SHEARED_SHEEP || farmAnimal->type == SHEARED_SHEEP) {
                 count++;
             }
-    
+
         }
     }
-    
+
     return count;
-    
+
 }
 
 u8 getTotalChickenCount(void) {
@@ -10554,23 +10413,23 @@ u8 getTotalChickenCount(void) {
     for (i = 0; i < MAX_CHICKENS; i++) {
         Chicken *chicken = &gChickens[i];
 
-
         if (chicken->flags & CHICKEN_ACTIVE) {
-            
+
             if (0 < chicken->type && chicken->type < 3) {
                 count++;
             }
 
-            if (chicken->type == CHICKEN_EGG && (chicken->flags & CHICKEN_EGG_INCUBATING)) {
+            // Count incubating standard and golden eggs
+            if ((chicken->type == CHICKEN_EGG || chicken->type == CHICKEN_GOLDEN_EGG) && (chicken->flags & CHICKEN_EGG_INCUBATING)) {
                 count++;
             }
-            
-        }  
+
+        }
 
     }
-    
+
     return count;
-    
+
 }
 
 u8 getHealthyChickenCount(void) {
@@ -10585,9 +10444,9 @@ u8 getHealthyChickenCount(void) {
         }
 
     }
-    
+
     return count;
-    
+
 }
 
 u8 getChickenEggCount(void) {
@@ -10597,14 +10456,14 @@ u8 getChickenEggCount(void) {
 
     for (i = 0; i < MAX_CHICKENS; i++) {
 
-        if ((gChickens[i].flags & CHICKEN_ACTIVE) && gChickens[i].type == CHICKEN_EGG) {
+        if ((gChickens[i].flags & CHICKEN_ACTIVE) && (gChickens[i].type == CHICKEN_EGG || gChickens[i].type == CHICKEN_GOLDEN_EGG)) {
             count++;
         }
 
     }
-    
+
     return count;
-    
+
 }
 
 void handleHatchChicken() {
@@ -10613,27 +10472,27 @@ void handleHatchChicken() {
     bool found = FALSE;
 
     i = 0;
-    
+
     while (i < MAX_CHICKENS && !found) {
 
         if (!(gChickens[i].flags & CHICKEN_ACTIVE)) {
 
             i++;
 
-        } else if (gChickens[i].type == CHICKEN_EGG) {
-          
+        } else if (gChickens[i].type == CHICKEN_EGG || gChickens[i].type == CHICKEN_GOLDEN_EGG) {
+
             if (!(gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
                 found++;
             }
-            
+
         } else {
             i++;
         }
-        
+
     }
 
     if (found) {
-        
+
         if (gChickens[i].flags & CHICKEN_ENTITY_LOADED) {
             if (entities[gChickens[i].entityIndex].flags & ENTITY_IS_CURRENTLY_ANIMATED) {
                 deactivateEntity(gChickens[i].entityIndex);
@@ -10641,9 +10500,9 @@ void handleHatchChicken() {
         }
 
         initializeChicken(i);
-    
+
     }
-    
+
 }
 
 u8 getIncubatingEggCount(void) {
@@ -10653,24 +10512,23 @@ u8 getIncubatingEggCount(void) {
 
     for (i = 0; i < MAX_CHICKENS; i++) {
 
-        if ((gChickens[i].flags & CHICKEN_ACTIVE) && (gChickens[i].type == CHICKEN_EGG) && (gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
+        if ((gChickens[i].flags & CHICKEN_ACTIVE) && (gChickens[i].type == CHICKEN_EGG || gChickens[i].type == CHICKEN_GOLDEN_EGG) && (gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
             sum++;
         }
-        
+
     }
-    
+
     return sum;
-    
+
 }
 
 u8 func_8009B828(u8 arg0) {
 
     u8 i;
     u8 count = 0;
-    
+
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         FarmAnimal *farmAnimal = &gFarmAnimals[i];
-
 
         if (farmAnimal->flags & FARM_ANIMAL_ACTIVE) {
 
@@ -10694,129 +10552,42 @@ u8 func_8009B828(u8 arg0) {
     }
 
     return count;
-    
+
 }
 
 void setgAnimalSalePrice() {
 
     u8 temp;
     u16 temp2;
-    u16 temp3;
-    
+    u16 milkID;
+
     switch (selectedAnimalType) {
 
         case 2:
-            
-            if (gFarmAnimals[gSelectedAnimalIndex].milkType == 0) {
-                
-                temp2 = goldenMilkInfo[2];
-                
-            } else {
-
-                temp = gFarmAnimals[gSelectedAnimalIndex].affection; 
-
-                if (temp < 151) {
-                    temp2 = smallMilkInfo[2];
-                }
-                
-                if (150 < temp && temp < 221) {
-                    temp2 = mediumMilkInfo[2];
-                }
-    
-                if (temp >= 221) {
-                    temp2 = largeMilkInfo[2];
-                }
-                    
-            }
-
-            gAnimalSalePrice = temp2;
-            
+            gAnimalSalePrice = cowMilkInfo.cowProductInfo[GET_MILK_INDEX(GET_COW_PRODUCT_ID(gSelectedAnimalIndex))].sellAnimalPrice;
             break;
-
         case 3:
-
-            temp = gFarmAnimals[gSelectedAnimalIndex].affection; 
-            
-            if (temp < 100) {
-                temp3 = sheepWoolInfo.arr[2];
-            }
-            
-            if (99 < temp && temp < 200) {
-                temp3 = sheepWoolInfo.arr2[2];
-            }
-
-            if (temp >= 200) {
-                temp3 = sheepWoolInfo.arr3[2];
-            }
-
-            gAnimalSalePrice = temp3;
-            
+            gAnimalSalePrice = sheepWoolInfo.sheepProductInfo[GET_SHEEP_INDEX(gFarmAnimals[gSelectedAnimalIndex].affection)].sellAnimalPrice;
             break;
-        
         case 4:
-            gAnimalSalePrice = 500;
+            gAnimalSalePrice = chickenEggInfo.chickenProductInfo[GET_CHICKEN_INDEX(gChickens[gSelectedAnimalIndex].affection)].sellAnimalPrice;
             break;
-
         default:
             break;
-
     }
 
     convertNumberToGameVariableString(18, gAnimalSalePrice, 0);
-    
+
 }
 
 void generateMilkTypeString(u8 index) {
-    FarmAnimal *farmAnimal = &gFarmAnimals[index];
-
-
-    u16 temp;
-
-    if (CALF < farmAnimal->type && farmAnimal->type < BABY_SHEEP) {
-
-        if (farmAnimal->milkType == 0) {
-            
-            temp = goldenMilkInfo[0];
-            
-        } else {
-
-            if (farmAnimal->affection < 151) {
-                temp = smallMilkInfo[0];
-            }
-            
-            if (150 < farmAnimal->affection && farmAnimal->affection < 221) {
-                temp = mediumMilkInfo[0];
-            }
-
-            if (farmAnimal->affection >= 221) {
-                temp = largeMilkInfo[0];
-            }
-            
-        }
-
-        switch (temp) {
-
-            case 0x15:
-                gMilkTypeString[0] = char_S;
-                break;
-            case 0x16:
-                gMilkTypeString[0] = char_M;
-                break;
-            case 0x17:
-                gMilkTypeString[0] = char_L;
-                break;
-            case 0x18:
-                gMilkTypeString[0] = char_G;
-                break;
-            default:
-                break;
-            
-        }
-        
+    if (IS_ADULT_COW(gFarmAnimals[index].type)) {
+        // Map milk quality index (0-3) to dialogue font characters (S, M, L, G)
+        static const u8 milkChars[] = { char_S, char_M, char_L, char_G };
+        gMilkTypeString[0] = milkChars[GET_MILK_INDEX(GET_COW_PRODUCT_ID(index))];
     } else {
         gMilkTypeString[0] = 0xF6;
     }
-
 }
 
 // same as func_80061690
@@ -10854,11 +10625,11 @@ u8 getBestCowMilkType(void) {
             }
 
         }
-        
+
     }
 
     return found;
-    
+
 }
 
 u8 getDogBestRacePlacement(void) {
@@ -10876,7 +10647,7 @@ void randomizeMiscAnimalSpawnVariants(void) {
     for (i = 0; i < MAX_MISC_ANIMALS; i++) {
         gMiscAnimals[i].spawnVariant = getRandomNumberInRange(0, 3);
     }
-    
+
 }
 
 void showAnimalExpressionBubble(u8 animalType, u8 animalIndex, u8 arg2) {
@@ -10898,7 +10669,7 @@ void showAnimalExpressionBubble(u8 animalType, u8 animalIndex, u8 arg2) {
         case COW_TYPE:
             setEntityTrackingTarget(48, gFarmAnimals[animalIndex].entityIndex, 0xFF);
             break;
-        
+
         case SHEEP_TYPE:
             setEntityTrackingTarget(48, gFarmAnimals[animalIndex].entityIndex, 0xFF);
             break;
@@ -10909,7 +10680,7 @@ void showAnimalExpressionBubble(u8 animalType, u8 animalIndex, u8 arg2) {
 
         default:
             break;
-        
+
     }
 
     setEntityCollidable(48, FALSE);
@@ -10920,5 +10691,5 @@ void showAnimalExpressionBubble(u8 animalType, u8 animalIndex, u8 arg2) {
     setEntityColor(48, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.r, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.g, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.b, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.a);
     setEntityAttachmentOffset(48, 0, 48, 0);
     setEntityAnimation(48, arg2);
-    
+
 }
