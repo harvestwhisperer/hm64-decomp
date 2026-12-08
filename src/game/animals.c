@@ -1439,8 +1439,8 @@ void setAnimalLocations(u8 mapIndex) {
 
     u8 i;
     
-    setDogLocation(mapIndex);
-    setHorseLocation(mapIndex);
+    resetDogLocation(mapIndex);
+    resetHorseLocation(mapIndex);
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         resetFarmAnimalLocation(mapIndex, i);
@@ -1452,7 +1452,7 @@ void setAnimalLocations(u8 mapIndex) {
 
 }
 
-void setDogLocation(u8 mapIndex) {
+void resetDogLocation(u8 mapIndex) {
     Dog *dog = &dogInfo;
 
 
@@ -1467,7 +1467,7 @@ void setDogLocation(u8 mapIndex) {
 
 }
 
-void setHorseLocation(u8 mapIndex) {
+void resetHorseLocation(u8 mapIndex) {
     Horse *horse = &horseInfo;
 
 
