@@ -7,7 +7,7 @@
 #include "system/message.h"
 
 #define MAX_DIALOGUES 1
-#define MAX_DIALOGUE_VARIABLES 46
+#define MAX_DIALOGUE_VARIABLES 80
 #define MAX_DIALOGUE_BYTECODE_BANKS 69
 #define MAX_BYTECODE_ADDRESSES 70
 

@@ -18,8 +18,8 @@ from splat.segtypes.common.codesubsegment import CommonSegCodeSubsegment
 class N64SegCharacterAvatarData(CommonSegCodeSubsegment):
     """Flat u8 character-avatar table, written as a .inc.c."""
 
-    def __init__(self, rom_start, rom_end, type, name, vram_start, args, yaml):
-        super().__init__(rom_start, rom_end, type, name, vram_start, args=args, yaml=yaml)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         # Included by the parent, not compiled/linked on its own.
         self.has_linker_entry = False

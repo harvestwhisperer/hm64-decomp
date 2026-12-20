@@ -2743,7 +2743,7 @@ void setFestivalDailyBits(void) {
     }
 }
 
-//INCLUDE_ASM("resetDogLocations/game/game", checkEarthquakeShouldHappen);
+//INCLUDE_ASM("asm/nonmatchings/game/game", checkEarthquakeShouldHappen);
 
 bool checkEarthquakeShouldHappen(void) {
 
