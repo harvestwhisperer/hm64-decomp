@@ -24,8 +24,8 @@ class N64SegAnimationScripts(CommonSegGroup):
     This segment appears in the linker script.
     """
 
-    def __init__(self, rom_start, rom_end, type, name, vram_start, args, yaml):
-        super().__init__(rom_start, rom_end, type, name, vram_start, args=args, yaml=yaml)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def out_path(self) -> Optional[Path]:
         """
