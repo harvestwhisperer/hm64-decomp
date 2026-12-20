@@ -88,7 +88,7 @@ u16 npcToEntityAssetIndex[] = {
     ENTITY_ASSET_ENTOMOLOGIST 
 };
 
-u16 npcToDialogueBytecodeIndex[] = {
+u16 npcToDialogueBytecodeIndex[MAX_NPCS] = {
     DIALOGUE_MARIA, 
     DIALOGUE_POPURI, 
     DIALOGUE_ELLI, 

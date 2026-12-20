@@ -323,6 +323,23 @@ GAMEVAR_MACROS: Dict[int, str] = {
 
 GAMEVAR_MACRO_TO_INDEX = {v: k for k, v in GAMEVAR_MACROS.items()}
 
+# Most characters each variable prints: the longest length setGameVariableString() gives its slot.
+# Used for automatic line breaks. Names are 6.
+GAMEVAR_WIDTHS: Dict[str, int] = {name: 6 for name in GAMEVAR_MACROS.values()}
+GAMEVAR_WIDTHS.update({
+    'TOOL_USE_COUNTER': 3,
+    'PRICE': 8,
+    'DATE_NUMBER': 2,
+    'FODDER_AMOUNT': 3,
+    'LUMBER_AMOUNT': 3,
+    'HORSE_RACE_MEDALS': 4,
+    'NUMBER_21': 2,
+    'MILK_TYPE': 1,
+    'FLOWER_CARD_POINTS': 3,
+    'BAKERY_CARD_POINTS': 3,
+    **{f'AFFECTION_DISPLAY_{i}': 3 for i in range(1, 12)},
+})
+
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 CHARACTER_AVATARS_H_PATH = _REPO_ROOT / "src" / "data" / "animation" / "characterAvatars" / "characterAvatars.h"
 
