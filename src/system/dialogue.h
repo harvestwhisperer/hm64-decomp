@@ -6,9 +6,11 @@
 #include "system/globalSprites.h"
 #include "system/message.h"
 
+#include "assetIndices/dialogues.h"
+
 #define MAX_DIALOGUES 1
 #define MAX_DIALOGUE_VARIABLES 80
-#define MAX_DIALOGUE_BYTECODE_BANKS 69
+#define MAX_DIALOGUE_BYTECODE_BANKS TOTAL_DIALOGUES
 #define MAX_BYTECODE_ADDRESSES 70
 
 #define DIALOGUE_SFX_VOLUME 128

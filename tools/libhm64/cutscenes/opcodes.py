@@ -185,7 +185,7 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     58: ("CMD_DEACTIVATE_SPRITES", 4, [('pad', 'pad16')]),
     59: ("CMD_DEACTIVATE_MAP_CONTROLLERS", 4, [('pad', 'pad16')]),
     60: ("CMD_WAIT_RGBA_FINISHED", 4, [('pad', 'pad16')]),
-    61: ("CMD_CHECK_ENTITY_COLLISION", 8, [('entity', 'u16'), ('target', 'rel16'), ('pad', 'pad16')]),
+    61: ("CMD_CHECK_ENTITY_COLLISION", 12, [('entity', 'u16'), ('width', 'u16'), ('height', 'u16'), ('target', 'rel16'), ('pad', 'pad16')]),
     62: ("CMD_INIT_DIALOGUE_SESSION", 8, [('box', 'u16'), ('bank', 'u16'), ('index', 'u16')]),
     63: ("CMD_WAIT_FOR_DIALOGUE_INPUT", 4, [('box', 'u16')]),
     64: ("CMD_BRANCH_ON_DIALOGUE", 12, [('dialogue_index', 'u16'), ('unk_17', 'u16'), ('pad', 'pad16'), ('target', 'rel16'), ('pad2', 'pad16')]),
@@ -221,7 +221,7 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     94: ("CMD_SET_SPRITE_BILINEAR", 4, [('flag', 'u16')]),
     95: ("CMD_SET_MAP_ADDITION", 8, [('a', 'u16'), ('b', 'u8'), ('c', 'u8'), ('pad', 'pad16')]),
     96: ("CMD_SET_MAP_GROUND_OBJECT", 8, [('a', 'u16'), ('b', 'u16'), ('c', 'u16')]),
-    97: ("CMD_SET_MESSAGE_INTERPOLATION", 8, [('rate', 's16'), ('message_box_index', 's16'), ('flag', 'u8'), ('pad', 'pad8')]),
+    97: ("CMD_SET_MESSAGE_INTERPOLATION", 8, [('rate', 's16'), ('message_box_index', 'u8'), ('flag', 'u8'), ('pad', 'pad16')]),
 }
 
 

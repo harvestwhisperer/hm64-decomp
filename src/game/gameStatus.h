@@ -833,8 +833,8 @@ extern void func_80064CF0(void);
 
 extern void func_800657C4();
 
-extern u32 dailyEventBits[16];
-extern u32 lifeEventBits[16];
+extern u32 dailyEventBits[32];
+extern u32 lifeEventBits[32];
 extern u32 specialDialogueBits[0x10];
 extern u32 recipesBits[1];
 extern u32 readMailBits[];
