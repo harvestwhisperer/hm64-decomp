@@ -22,6 +22,7 @@ from .charmap import (
     CHAR_MAP,
     CONTROL_CODES,
     GAMEVAR_MACRO_TO_INDEX,
+    GAMEVAR_WIDTHS,
     get_character_avatar_macro_to_index,
     CharacterAvatarMacrosError,
 )
@@ -71,6 +72,11 @@ class TextEncoder:
             Encoded bytes ready to be written to ROM
         """
 
+        # Reset per message: the encoder is reused for a whole bank
+        self.line_width = 16
+        self.auto_linebreak = self.modding
+        auto_textend = self.auto_textend
+
         # Apply metadata settings if provided
         if metadata:
             # MESSAGE_BOX_TYPE takes precedence over LINE_WIDTH
@@ -89,7 +95,7 @@ class TextEncoder:
             if 'AUTO_LINEBREAK' in metadata:
                 self.auto_linebreak = metadata['AUTO_LINEBREAK'].lower() in ['true', 'yes', '1']
             if 'AUTO_TEXTEND' in metadata:
-                self.auto_textend = metadata['AUTO_TEXTEND'].lower() in ['true', 'yes', '1']
+                auto_textend = metadata['AUTO_TEXTEND'].lower() in ['true', 'yes', '1']
 
         if not text.strip():
             return b'\x00\x00\x00\x00'
@@ -135,7 +141,7 @@ class TextEncoder:
                 if self.verbose:
                     print(f"Extracted BLOCK_END bytes: {block_end_bytes.hex()}")
 
-        if self.auto_textend and text.strip() and not text.endswith('[TEXTEND]'):
+        if auto_textend and text.strip() and not text.endswith('[TEXTEND]'):
             # Don't use rstrip() - it would remove meaningful trailing spaces from the text
             text = text + '[TEXTEND]'
 
@@ -300,7 +306,9 @@ class TextEncoder:
         Automatically add line breaks to text based on line width.
         Uses word wrapping to avoid breaking words unnecessarily.
 
-        Preserves existing control codes.
+        Preserves existing control codes. A game variable ([PLAYER_NAME], [PRICE], ...)
+        counts at the most characters its slot prints (GAMEVAR_WIDTHS) and belongs to the
+        word it touches, so "[PLAYER_NAME]!" is never split across two lines.
         """
 
         if self.verbose:
@@ -310,7 +318,8 @@ class TextEncoder:
         current_line = []
         current_length = 0
 
-        # Split into tokens (words and control codes)
+        # Split into tokens (words, spaces and control codes). A word is a list of
+        # (text, width) units: one per character, or a game variable at its width.
         tokens = []
         i = 0
         current_word = []
@@ -319,10 +328,14 @@ class TextEncoder:
             # Check for control code
             match = CONTROL_CODE_PATTERN.match(text, i)
 
-            if match:
+            if match and match.group(1) in GAMEVAR_WIDTHS and match.group(2) is None:
+                current_word.append((match.group(0), GAMEVAR_WIDTHS[match.group(1)]))
+                i = match.end()
+
+            elif match:
                 # Save current word if any
                 if current_word:
-                    tokens.append(('word', ''.join(current_word)))
+                    tokens.append(('word', current_word))
                     current_word = []
 
                 # Save control code
@@ -332,7 +345,7 @@ class TextEncoder:
             elif text[i] in ' \t':
                 # Whitespace - save current word
                 if current_word:
-                    tokens.append(('word', ''.join(current_word)))
+                    tokens.append(('word', current_word))
                     current_word = []
                 tokens.append(('space', text[i]))
                 i += 1
@@ -341,19 +354,19 @@ class TextEncoder:
                 # Treat newlines as whitespace (for readability in source files)
                 # Actual linebreaks are auto-generated based on line width
                 if current_word:
-                    tokens.append(('word', ''.join(current_word)))
+                    tokens.append(('word', current_word))
                     current_word = []
                 tokens.append(('space', ' '))
                 i += 1
 
             else:
                 # Regular character - add to current word
-                current_word.append(text[i])
+                current_word.append((text[i], 1))
                 i += 1
 
         # Save last word
         if current_word:
-            tokens.append(('word', ''.join(current_word)))
+            tokens.append(('word', current_word))
 
         # Now process tokens into lines
         for token_type, token_value in tokens:
@@ -377,40 +390,33 @@ class TextEncoder:
                 # Otherwise skip it (will naturally happen at line break)
 
             elif token_type == 'word':
-                word_length = len(token_value)
+                word_text = ''.join(unit for unit, _ in token_value)
+                word_length = sum(width for _, width in token_value)
 
-                # If adding this word would exceed line width
-                if current_length + word_length > self.line_width:
-                    # If the word itself is too long, we have to break it
-                    if word_length > self.line_width:
-                        # Add what we can
-                        remaining = self.line_width - current_length
-                        if remaining > 0:
-                            current_line.append(token_value[:remaining])
-                            lines.append(''.join(current_line))
-                            token_value = token_value[remaining:]
-                            current_line = []
-                            current_length = 0
+                if current_length + word_length <= self.line_width:
+                    # Word fits on current line
+                    current_line.append(word_text)
+                    current_length += word_length
 
-                        # Break the rest into chunks
-                        while len(token_value) > self.line_width:
-                            lines.append(token_value[:self.line_width] + '[LINEBREAK]')
-                            token_value = token_value[self.line_width:]
+                elif word_length <= self.line_width:
+                    # Start new line for this word
+                    if current_line:
+                        current_line.append('[LINEBREAK]')
+                        lines.append(''.join(current_line))
+                    current_line = [word_text]
+                    current_length = word_length
 
-                        if token_value:
-                            current_line = [token_value]
-                            current_length = len(token_value)
-                    else:
-                        # Start new line for this word
-                        if current_line:
+                else:
+                    # The word is longer than a line: fill the current line, then break
+                    # it between units (never inside a game variable)
+                    for unit, width in token_value:
+                        if current_length > 0 and current_length + width > self.line_width:
                             current_line.append('[LINEBREAK]')
                             lines.append(''.join(current_line))
-                        current_line = [token_value]
-                        current_length = word_length
-                else:
-                    # Word fits on current line
-                    current_line.append(token_value)
-                    current_length += word_length
+                            current_line = []
+                            current_length = 0
+                        current_line.append(unit)
+                        current_length += width
 
         # Add last line
         if current_line:
