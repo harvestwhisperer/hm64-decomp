@@ -106,7 +106,7 @@ bool setDialogueVariable(u16 index, void *value, u8 type, s32 max) {
 
     bool result = FALSE;
 
-    if (index < TOTAL_GAME_VARIABLES) {
+    if (index < MAX_DIALOGUE_VARIABLES) {
 
         if (type < 5) {
 

@@ -16,9 +16,9 @@ class N64SegAnimationScriptData(CommonSegCodeSubsegment):
     Generates .inc.c files that are included by the parent segment.
     """
 
-    def __init__(self, rom_start, rom_end, type, name, vram_start, args, yaml):
+    def __init__(self, *args, **kwargs):
         
-        super().__init__(rom_start, rom_end, type, name, vram_start, args=args, yaml=yaml)
+        super().__init__(*args, **kwargs)
 
         # Force no linker entry - these files are included, not compiled separately
         self.has_linker_entry = False
