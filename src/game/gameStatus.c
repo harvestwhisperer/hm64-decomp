@@ -17,8 +17,8 @@
 #include "data/fieldTileMaps/fieldTiles.h"
 
 // bss
-u32 dailyEventBits[16];
-u32 lifeEventBits[16];
+u32 dailyEventBits[32];
+u32 lifeEventBits[32];
 u32 specialDialogueBits[16];
 u32 readMailBits[3];
 u32 mailboxBits[3];
