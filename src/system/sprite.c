@@ -375,6 +375,21 @@ u32 setSpriteDMAInfo(u16 index, u32 *spritesheetIndex, u8 *timg, u8 *romAddr) {
 
 }
 
+// Size in RAM of a picture that setSpriteDMAInfo() loaded earlier, from the picture's own header: what
+// setSpriteDMAInfo() returned for it then. Pictures are padded to 8 bytes.
+u32 getLoadedTextureLength(u8 *timg) {
+
+    u32 length = (timg[4] | (timg[5] << 8)) * (timg[6] | (timg[7] << 8)); // width * height, byte swapped
+
+    // 4 bits per pixel; the same test as in setBitmapFormat()
+    if (((timg[3] >> 4) & 0xF) == 1) {
+        length /= 2;
+    }
+
+    return (length + 8 + 7) & ~7;
+
+}
+
 u32 getTextureLength(u16 spriteIndex, u32 spritesheetIndex[]) {
     
     u16 counter = spriteIndex + 1;
