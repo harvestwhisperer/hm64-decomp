@@ -150,9 +150,9 @@ All 98 opcodes organized by category. Parameter types: `u8`/`u16`/`u32`/`s8`/`s1
 | `SET_OTHER_EXECUTOR_PTR` | executor(u16), target(label) | Redirect another executor to label |
 | `DEACTIVATE_EXECUTOR` | executor(u16) | Stop another executor |
 | `PAUSE_EXECUTOR` | executor(u16) | Pause an executor |
-| `TOGGLE_PAUSE_EXECUTOR` | executor(u16) | Toggle pause on executor |
+| `UNPAUSE_EXECUTOR` | executor(u16) | Unpause executor |
 | `PAUSE_ALL_CHILD_EXECUTORS` | | Pause all child executors |
-| `TOGGLE_PAUSE_ALL_CHILDREN` | | Toggle pause on all children |
+| `UNPAUSE_ALL_CHILD_EXECUTORS` | | Unpause all child executors |
 | `SET_CALLBACK_ROUTINE` | entity(u16), button(u16), target(label) | Set button callback |
 
 ### Branching
@@ -189,12 +189,12 @@ All 98 opcodes organized by category. Parameter types: `u8`/`u16`/`u32`/`s8`/`s1
 | `SET_ENTITY_DIMENSIONS` | width(u8), height(u8) | Set collision dimensions |
 | `SET_ENTITY_TRACKING_TARGET` | target_sprite(u16), x(s16), y(s16), z(s16), tracking_mode(u8) | Set camera/tracking target |
 | `SET_ENTITY_WANDER` | movement_distance(u8), collision_width(u16), collision_height(u16) | Set wander behavior |
-| `SET_ENTITY_FLAG_1` / `PAUSE_ENTITIES` | | Pause all entities |
-| `SET_ENTITY_FLAG_2` / `TOGGLE_PAUSE_ENTITIES` | | Toggle pause on all entities |
-| `SET_ENTITY_FLAG_3` / `FLIP_ENTITY_ANIMATION` | | Flip entity animation |
+| `PAUSE_ENTITIES` | | Pause all entities |
+| `UNPAUSE_ENTITIES` | | Unpause all entities |
+| `SET_ENTITY_IDLE_ANIMATION` | | Set the bound entity to its idle animation (idle-holding if it is holding something) |
 | `FLIP_ENTITY_DIRECTION` | entity(u16) | Flip entity facing direction |
 | `PAUSE_ENTITY` | entity(u16) | Pause specific entity |
-| `TOGGLE_PAUSE_ENTITY` | entity(u16) | Toggle pause on entity |
+| `UNPAUSE_ENTITY` | entity(u16) | Unpause entity |
 | `SET_HOLDING_ANIMATION_FLAG` | useAltAnimations(u16) | Switch to holding animations |
 
 ### Movement & Position
@@ -244,7 +244,7 @@ All 98 opcodes organized by category. Parameter types: `u8`/`u16`/`u32`/`s8`/`s1
 | Command | Parameters | Description |
 |---------|-----------|-------------|
 | `LOAD_MAP` | mapControllerIndex(u16), mapIndex(u16) | Load a map |
-| `WAIT_MAP_LOAD` | map(u16) | Wait for map to finish loading |
+| `WAIT_MAP_ROTATION` | map(u16) | Wait for the map to finish rotating |
 | `SETUP_MAP_ASSET` | mapIndex(u16) | Setup map asset |
 | `SET_MAP_ROTATION` | mapIndex(u16), arg1(u8), rotation(u8) | Set map rotation |
 | `DEACTIVATE_MAP_OBJECTS` | mapIndex(u16) | Deactivate map objects |
@@ -306,7 +306,7 @@ All 98 opcodes organized by category. Parameter types: `u8`/`u16`/`u32`/`s8`/`s1
 ### Entry Point with Cutscene Index Dispatch
 ```
 .entry:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_message_box
     BRANCH_U16_VAR_WITHIN_RANGE 750, 750, gCutsceneIndex, .cutscene_750
     BRANCH_U16_VAR_WITHIN_RANGE 751, 751, gCutsceneIndex, .cutscene_751

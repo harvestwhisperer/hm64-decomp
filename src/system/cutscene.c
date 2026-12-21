@@ -66,7 +66,7 @@ void cutsceneHandlerUnpauseEntity(u16);
 void cutsceneHandlerFlipEntityDirection(u16);
 void cutsceneHandlerPauseEntities(u16);
 void cutsceneHandlerUnpauseEntities(u16);
-void cutsceneHandlerFlipEntityAnimation(u16);
+void cutsceneHandlerSetEntityIdleAnimation(u16);
 void cutsceneHandlerSetEntityNonCollidable(u16);
 void cutsceneHandlerSetupEntity(u16);
 void cutsceneHandlerSetEntityMapSpaceIndependentFlag(u16);
@@ -90,7 +90,7 @@ void cutsceneHandlerWaitEntityAnimation(u16);
 void cutsceneHandlerSetMessageBoxAssetIndices(u16);
 void cutsceneHandlerSetEntityTrackingTarget(u16);
 void cutsceneHandlerSetHoldingAnimationFlag(u16);
-void cutsceneHandlerWaitMapLoad(u16);
+void cutsceneHandlerWaitMapRotation(u16);
 void cutsceneHandlerBranchOnEntityDirection(u16);
 void cutsceneHandlerSetEntityPhysicsFlags(u16);
 void cutsceneHandlerSetEntityPalette(u16);
@@ -167,7 +167,7 @@ void (*cutsceneCommandHandlers[])(u16) = {
     cutsceneHandlerFlipEntityDirection,
     cutsceneHandlerPauseEntities,
     cutsceneHandlerUnpauseEntities,
-    cutsceneHandlerFlipEntityAnimation,
+    cutsceneHandlerSetEntityIdleAnimation,
     cutsceneHandlerSetEntityNonCollidable,
     cutsceneHandlerSetupEntity,
     cutsceneHandlerSetEntityMapSpaceIndependentFlag,
@@ -191,7 +191,7 @@ void (*cutsceneCommandHandlers[])(u16) = {
     cutsceneHandlerSetMessageBoxAssetIndices,
     cutsceneHandlerSetEntityTrackingTarget,
     cutsceneHandlerSetHoldingAnimationFlag,
-    cutsceneHandlerWaitMapLoad,
+    cutsceneHandlerWaitMapRotation,
     cutsceneHandlerBranchOnEntityDirection,
     cutsceneHandlerSetEntityPhysicsFlags,
     cutsceneHandlerSetEntityPalette,
@@ -2099,7 +2099,7 @@ void cutsceneHandlerUnpauseEntities(u16 index) {
 
 }
 
-void cutsceneHandlerFlipEntityAnimation(u16 index) {
+void cutsceneHandlerSetEntityIdleAnimation(u16 index) {
     CutsceneExecutor *exec = &cutsceneExecutors[index];
 
 
@@ -2207,7 +2207,7 @@ void cutsceneHandlerSetEntityMapSpaceIndependent(u16 index) {
 
     setEntityMapSpaceIndependent(exec->assetIndex, TRUE);
     
-    exec->flags &= ~CUTSCENE_ASSET_BEHAVIOR_RUNNING;
+    exec->flags &= ~CUTSCENE_ENTITY_ASSET;
     
 }
 
@@ -2763,7 +2763,7 @@ void cutsceneHandlerSetHoldingAnimationFlag(u16 index) {
     
 }
 
-void cutsceneHandlerWaitMapLoad(u16 index) {
+void cutsceneHandlerWaitMapRotation(u16 index) {
     CutsceneExecutor *exec = &cutsceneExecutors[index];
 
 

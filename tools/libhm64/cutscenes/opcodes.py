@@ -51,11 +51,11 @@ class CutsceneOpcode(IntEnum):
     SET_ENTITY_DIRECTIONAL_ANIMATION = 38
     SET_CALLBACK_ROUTINE = 39
     PAUSE_ENTITY = 40
-    TOGGLE_PAUSE_ENTITY = 41
+    UNPAUSE_ENTITY = 41
     FLIP_ENTITY_DIRECTION = 42
-    SET_ENTITY_FLAG_1 = 43
-    SET_ENTITY_FLAG_2 = 44
-    SET_ENTITY_FLAG_3 = 45
+    PAUSE_ENTITIES = 43
+    UNPAUSE_ENTITIES = 44
+    SET_ENTITY_IDLE_ANIMATION = 45
     SET_ENTITY_NON_COLLIDABLE = 46
     SETUP_ENTITY = 47
     SET_ENTITY_MAP_SPACE_INDEPENDENT_FLAG = 48
@@ -79,7 +79,7 @@ class CutsceneOpcode(IntEnum):
     SET_MESSAGE_BOX_ASSETS = 66
     SET_ENTITY_TRACKING_TARGET = 67
     SET_HOLDING_ANIMATION_FLAG = 68
-    WAIT_MAP_LOAD = 69
+    WAIT_MAP_ROTATION = 69
     BRANCH_ON_ENTITY_DIR = 70
     SET_ENTITY_PHYSICS_FLAGS = 71
     SET_ENTITY_PALETTE = 72
@@ -92,9 +92,9 @@ class CutsceneOpcode(IntEnum):
     BRANCH_ON_RANDOM = 79
     BRANCH_ON_U16_PTR_RANGE = 80
     PAUSE_EXECUTOR = 81
-    TOGGLE_PAUSE_EXECUTOR = 82
+    UNPAUSE_EXECUTOR = 82
     PAUSE_ALL_CHILD_EXECUTORS = 83
-    TOGGLE_PAUSE_ALL_CHILDREN = 84
+    UNPAUSE_ALL_CHILD_EXECUTORS = 84
     SET_SPRITE_PALETTE = 85
     BRANCH_ON_U8_PTR_RANGE = 86
     SET_AUDIO_SEQUENCE = 87
@@ -165,11 +165,11 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     38: ("CMD_SET_ENTITY_DIRECTIONAL_ANIMATION", 4, [('anim', 'u16')]),
     39: ("CMD_SET_CALLBACK_ROUTINE", 8, [('entity', 'u16'), ('button', 'u16'), ('target', 'rel16')]),
     40: ("CMD_PAUSE_ENTITY", 4, [('entity', 'u16')]),
-    41: ("CMD_TOGGLE_PAUSE_ENTITY", 4, [('entity', 'u16')]),
+    41: ("CMD_UNPAUSE_ENTITY", 4, [('entity', 'u16')]),
     42: ("CMD_FLIP_ENTITY_DIRECTION", 4, [('entity', 'u16')]),
     43: ("CMD_PAUSE_ENTITIES", 4, [('pad', 'pad16')]),
-    44: ("CMD_TOGGLE_PAUSE_ENTITIES", 4, [('pad', 'pad16')]),
-    45: ("CMD_FLIP_ENTITY_ANIMATION", 4, [('pad', 'pad16')]),
+    44: ("CMD_UNPAUSE_ENTITIES", 4, [('pad', 'pad16')]),
+    45: ("CMD_SET_ENTITY_IDLE_ANIMATION", 4, [('pad', 'pad16')]),
     46: ("CMD_SET_ENTITY_NON_COLLIDABLE", 4, [('pad', 'pad16')]),
     47: ("CMD_SETUP_ENTITY", 8, [('entity', 'u16'), ('asset', 'u16'), ('variant', 'u16')]),
     48: ("CMD_SET_ENTITY_MAP_SPACE_INDEPENDENT_FLAG", 4, [('flag', 'u16')]),
@@ -193,7 +193,7 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     66: ("CMD_SET_MESSAGE_BOX_ASSETS", 8, [('spriteIndex', 'u16'), ('dialogueWindowIndex', 'u8'), ('overlayIconIndex', 'u8'), ('characterAvatarIndex', 'u8'), ('pad', 'pad8')]),
     67: ("CMD_SET_ENTITY_TRACKING_TARGET", 12, [('target_sprite', 'u16'), ('x', 's16'), ('y', 's16'), ('z', 's16'), ('tracking_mode', 'u8'), ('pad', 'pad8')]),
     68: ("CMD_SET_HOLDING_ANIMATION_FLAG", 4, [('useAltAnimations', 'u16')]),
-    69: ("CMD_WAIT_MAP_LOAD", 4, [('map', 'u16')]),
+    69: ("CMD_WAIT_MAP_ROTATION", 4, [('map', 'u16')]),
     70: ("CMD_BRANCH_ON_ENTITY_DIR", 8, [('entity', 'u16'), ('direction', 'u8'), ('pad', 'pad8'), ('target', 'rel16')]),
     71: ("CMD_SET_ENTITY_PHYSICS_FLAGS", 4, [('flags', 'u16')]),
     72: ("CMD_SET_ENTITY_PALETTE", 4, [('palette', 'u16')]),
@@ -206,9 +206,9 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     79: ("CMD_BRANCH_ON_RANDOM", 8, [('min', 'u16'), ('max', 'u16'), ('target', 'rel16')]),
     80: ("CMD_BRANCH_IF_U16_PTR_IN_RANGE", 20, [('pad', 'pad16'), ('ptr', 'addr32'), ('min_ptr', 'addr32'), ('max_ptr', 'addr32'), ('target', 'rel16'), ('pad2', 'pad16')]),
     81: ("CMD_PAUSE_EXECUTOR", 4, [('executor', 'u16')]),
-    82: ("CMD_TOGGLE_PAUSE_EXECUTOR", 4, [('executor', 'u16')]),
+    82: ("CMD_UNPAUSE_EXECUTOR", 4, [('executor', 'u16')]),
     83: ("CMD_PAUSE_ALL_CHILD_EXECUTORS", 4, [('pad', 'pad16')]),
-    84: ("CMD_TOGGLE_PAUSE_ALL_CHILDREN", 4, [('pad', 'pad16')]),
+    84: ("CMD_UNPAUSE_ALL_CHILD_EXECUTORS", 4, [('pad', 'pad16')]),
     85: ("CMD_SET_SPRITE_PALETTE", 4, [('palette', 'u16')]),
     86: ("CMD_BRANCH_IF_U8_PTR_RANGE", 20, [('pad1', 'pad16'), ('ptr', 'addr32'), ('min_ptr', 'addr32'), ('max_ptr', 'addr32'), ('target', 'rel16'), ('pad2', 'pad16')]),
     87: ("CMD_SET_AUDIO_SEQUENCE", 12, [('channel', 'u16'), ('start', 'rom_start32'), ('end', 'rom_end32')]),

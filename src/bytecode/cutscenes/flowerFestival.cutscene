@@ -115,7 +115,7 @@
     SET_AUDIO_SEQUENCE 0, _festivalThemeSegmentRomStart, _festivalThemeSegmentRomEnd
     SET_AUDIO_SEQUENCE_VOLUME 0, 128, 8
     UPDATE_U8_VALUE 5, 255, gHappiness
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_message_box
     BRANCH_U16_VAR_WITHIN_RANGE 950, 950, gCutsceneIndex, .spawn_npcs
 
@@ -347,7 +347,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     SET_U16_VALUE 0, D_80189824
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .poll_during_interact
 
 .after_chosen_dance_setup:
@@ -355,7 +355,7 @@
     SET_WAIT_FRAMES 1
     UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8
     SET_WAIT_FRAMES 40
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 0, .player_spawn_sw
     SET_OTHER_EXECUTOR_PTR 6, .face_sw_loop
     SET_WAIT_FRAMES 1
@@ -493,7 +493,7 @@
 .mayor_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .mayor_wait_loop
 
@@ -977,7 +977,7 @@
 .mayor_player_king_start_dance:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_EXECUTOR 37
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .dance_dispatch_chosen
@@ -1020,7 +1020,7 @@
 .lillia_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .lillia_wait_loop
 
@@ -1062,7 +1062,7 @@
 .basil_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .basil_wait_loop
 
@@ -1109,7 +1109,7 @@
 .kent_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .kent_wait_loop
 
@@ -1147,7 +1147,7 @@
 .stu_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .stu_wait_loop
 
@@ -1198,7 +1198,7 @@
 .potion_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .potion_wait_loop
 
@@ -1245,7 +1245,7 @@
 .rick_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .rick_wait_loop
 
@@ -1285,7 +1285,7 @@
     SET_SPECIAL_BIT 3, flags
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SPAWN_EXECUTOR 0, .player_receive_power_nut
     EXECUTE_SUBROUTINE .shady_wait_loop
 
@@ -1299,7 +1299,7 @@
 .shady_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .shady_wait_loop
 
@@ -1319,7 +1319,7 @@
     UPDATE_U8_VALUE 15, 250, gMaximumStamina
     UPDATE_U8_VALUE 2, 255, gHappiness
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     CLEAR_SPECIAL_BIT 0, flags
     DEACTIVATE_SELF
 
@@ -1367,7 +1367,7 @@
     WAIT_FOR_DIALOGUE_INPUT 0
 
 .mayor_wife_talk_done:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .mayor_wife_wait_loop
 
@@ -1407,7 +1407,7 @@
 .pastor_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .pastor_wait_loop
 
@@ -1470,7 +1470,7 @@
 .harris_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .harris_wait_loop
 
@@ -1566,7 +1566,7 @@
 .gray_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .gray_wait_loop
 
@@ -1662,7 +1662,7 @@
 .jeff_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .jeff_wait_loop
 
@@ -1758,7 +1758,7 @@
 .cliff_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .cliff_wait_loop
 
@@ -1854,7 +1854,7 @@
 .kai_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .kai_wait_loop
 
@@ -1987,7 +1987,7 @@
 .maria_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .maria_wait_loop
 
@@ -2048,7 +2048,7 @@
     EXECUTE_SUBROUTINE .dance_sequence_maria
 
 .maria_chosen_confirm_no:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .maria_wait_loop
 
 .maria_king_variant:
@@ -2144,7 +2144,7 @@
 .popuri_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .popuri_wait_loop
 
@@ -2205,7 +2205,7 @@
     EXECUTE_SUBROUTINE .dance_sequence_popuri
 
 .popuri_chosen_confirm_no:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .popuri_wait_loop
 
 .popuri_king_variant:
@@ -2301,7 +2301,7 @@
 .elli_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .elli_wait_loop
 
@@ -2362,7 +2362,7 @@
     EXECUTE_SUBROUTINE .dance_sequence_elli
 
 .elli_chosen_confirm_no:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .elli_wait_loop
 
 .elli_king_variant:
@@ -2458,7 +2458,7 @@
 .ann_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .ann_wait_loop
 
@@ -2519,7 +2519,7 @@
     EXECUTE_SUBROUTINE .dance_sequence_ann
 
 .ann_chosen_confirm_no:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .ann_wait_loop
 
 .ann_king_variant:
@@ -2646,7 +2646,7 @@
 .karen_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     CLEAR_SPECIAL_BIT 0, flags
     EXECUTE_SUBROUTINE .karen_wait_loop
 
@@ -2699,7 +2699,7 @@
     EXECUTE_SUBROUTINE .dance_sequence_karen
 
 .karen_chosen_confirm_no:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .karen_wait_loop
 
 .karen_king_variant:
@@ -2923,7 +2923,7 @@
     SPAWN_EXECUTOR 7, .dance_goddess_dispatch
     SPAWN_EXECUTOR 8, .dance_mayor_pos
     SPAWN_EXECUTOR 9, .dance_lillia_pos
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SPAWN_EXECUTOR 0, .player_dance_spawn
     SET_WAIT_FRAMES 1
     SET_OTHER_EXECUTOR_PTR 38, .dance_map_origin
@@ -3021,7 +3021,7 @@
     SPAWN_EXECUTOR 7, .dance_lillia_pos_alt
     SPAWN_EXECUTOR 8, .dance_mayor_pos
     SPAWN_EXECUTOR 9, .dance_lillia_pos
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SPAWN_EXECUTOR 0, .player_dance_spawn
     SET_WAIT_FRAMES 1
     SET_OTHER_EXECUTOR_PTR 38, .dance_map_origin
