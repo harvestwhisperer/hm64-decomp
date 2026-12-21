@@ -77,7 +77,7 @@
     SET_SPECIAL_BIT 14, gCutsceneCompletionFlags
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
     EXECUTE_SUBROUTINE .setup_message_box
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     BRANCH_U16_VAR_WITHIN_RANGE 1300, 1300, gCutsceneIndex, .cs_ticket_stand
     BRANCH_U16_VAR_WITHIN_RANGE 1301, 1301, gCutsceneIndex, .cs_festival_crowd
     BRANCH_U16_VAR_WITHIN_RANGE 1302, 1302, gCutsceneIndex, .cs_race
@@ -151,7 +151,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, DOG_RACE_TEXT_INDEX, 45
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .ticket_mayor_wait
 
 .ticket_wife_setup:
@@ -172,7 +172,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, DOG_RACE_TEXT_INDEX, 46
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .ticket_wife_wait
 
 ; ============================================================
@@ -279,7 +279,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     SET_MESSAGE_BOX_ASSETS 0, 0, 0, 0
     SET_MESSAGE_BOX_VIEW_POSITION 0, 24, -64, 352
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SET_SPECIAL_BIT RACE_STATE_BIT_BETWEEN_RACES_SHOWN, raceStateFlags
     EXECUTE_SUBROUTINE .announcer_tick
 
@@ -355,7 +355,7 @@
     DEACTIVATE_EXECUTOR 13
     DEACTIVATE_EXECUTOR 14
     DEACTIVATE_EXECUTOR 15
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SET_SPECIAL_BIT 1, gCutsceneCompletionFlags
     EXECUTE_SUBROUTINE .exit_cutscene
 
@@ -395,7 +395,7 @@
 .kent_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .kent_wait
 
 .kent_talk_dog_entered:
@@ -442,7 +442,7 @@
 .stu_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .stu_wait
 
 .stu_post_race:
@@ -485,7 +485,7 @@
 .potion_dealer_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .potion_dealer_wait
 
 .potion_dealer_post_race:
@@ -529,13 +529,13 @@
 .rick_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .rick_wait
 
 .rick_betting_dialogue:
     INIT_DIALOGUE_SESSION 0, DIALOGUE_DOG_RACE, 1
     WAIT_FOR_DIALOGUE_INPUT 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .rick_wait
 
 .rick_talk_lost_bet:
@@ -574,7 +574,7 @@
 .popuri_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .popuri_wait
 
 #ifndef _JP
@@ -628,7 +628,7 @@
 .ann_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .ann_wait
 
 #ifndef _JP
@@ -673,7 +673,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, DOG_RACE_TEXT_INDEX, 54
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .jeff_wait
 
 ; Elli (bachelorette, NPC index 2).
@@ -708,7 +708,7 @@
 .elli_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .elli_wait
 
 #ifndef _JP
@@ -752,7 +752,7 @@
 .festival_girl1_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .festival_girl1_wait
 
 .festival_girl1_talk_win_next:
@@ -782,7 +782,7 @@
 .festival_girl2_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .festival_girl2_wait
 
 .festival_girl2_talk_no_medals:
@@ -812,7 +812,7 @@
 .festival_girl3_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .festival_girl3_wait
 
 .festival_girl3_talk_told_you:
@@ -837,7 +837,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, DOG_RACE_TEXT_INDEX, 38
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .old_man_wait
 
 ; Old Woman - unconditional text 37.
@@ -858,7 +858,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, DOG_RACE_TEXT_INDEX, 37
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .old_woman_wait
 
 ; Maria (bachelorette, NPC index 0). Conditionally spawned
@@ -894,7 +894,7 @@
 .maria_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .maria_wait
 
 #ifndef _JP
@@ -957,7 +957,7 @@
 .karen_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .karen_wait
 
 .karen_post_race:
@@ -3668,7 +3668,7 @@
 .post_race_mayor_talk_done:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .post_race_mayor_wait
 
 .post_race_mayor_talk_rest:

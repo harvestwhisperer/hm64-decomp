@@ -37,7 +37,7 @@
 
 .dispatch:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_message_box
     BRANCH_U16_VAR_WITHIN_RANGE 800, 800, gCutsceneIndex, .cutscene_800_dispatch
     BRANCH_U16_VAR_WITHIN_RANGE 801, 801, gCutsceneIndex, .cutscene_801_dispatch
@@ -249,7 +249,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, ROAD_CUTSCENES_TEXT_INDEX, 3   ; Cliff: text 3
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cliff_interact_loop
 
 .setup_ann:

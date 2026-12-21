@@ -31,7 +31,7 @@
 #define HAVE_BABY 1
 
 .dispatch:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_msgbox_default
     BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneIndex, .cs_0
     BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneIndex, .cs_1
@@ -303,7 +303,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 22
     WAIT_MESSAGE_BOX_CLOSED 0
-    TOGGLE_PAUSE_ENTITY 22
+    UNPAUSE_ENTITY 22
     SET_OTHER_EXECUTOR_PTR 2, .cs0_stu_goodbye
     ENTITY_WALK 128, DIRECTION_S, 2
     DEACTIVATE_SELF
@@ -312,12 +312,12 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 23
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 23
+    UNPAUSE_ENTITY 23
     ENTITY_WALK 64, DIRECTION_S, 2
     UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8
     ENTITY_WALK 64, DIRECTION_S, 2
     WAIT_RGBA_FINISHED
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SET_OTHER_EXECUTOR_PTR 4, .executor_4_release_deactivate
     DEACTIVATE_EXECUTOR 16
     EXECUTE_SUBROUTINE .cutscene_exit
@@ -344,7 +344,7 @@
     EXECUTE_SUBROUTINE .setup_kent_e22
     SET_RGBA 255, 255, 255, 255
     SET_COORDINATES -112, 0, 112
-    TOGGLE_PAUSE_ENTITY 22
+    UNPAUSE_ENTITY 22
     ENTITY_WALK 80, DIRECTION_N, 2
     SET_ASSET_ROTATION 6
     SPAWN_EXECUTOR 4, .executor_4_player_pos_nw
@@ -356,12 +356,12 @@
 
 .cs1_kent_answered_no:
     UPDATE_U8_VALUE -5, 255, npcAffection[KENT]
-    TOGGLE_PAUSE_ENTITY 22
+    UNPAUSE_ENTITY 22
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 35
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_RUN 56, DIRECTION_S, 4
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .cutscene_exit
 
 .cs1_kent_answered_yes:
@@ -393,7 +393,7 @@
 .cs1_exec_wife_approach:
     EXECUTE_SUBROUTINE .setup_stu_e23
     SET_RGBA 255, 255, 255, 255
-    TOGGLE_PAUSE_ENTITY 23
+    UNPAUSE_ENTITY 23
     SET_COORDINATES -112, 0, 112
     SET_ASSET_ROTATION 4
     ENTITY_WALK 32, DIRECTION_N, 4
@@ -409,7 +409,7 @@
     DEACTIVATE_SELF
 
 .cs1_ceremony_arrive_church:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_player_entity
     UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8
     WAIT_RGBA_FINISHED
@@ -470,7 +470,7 @@
     DEACTIVATE_EXECUTOR 3
     DEACTIVATE_EXECUTOR 8
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SET_SPECIAL_BIT 1, gCutsceneCompletionFlags
     EXECUTE_SUBROUTINE .cutscene_exit
 
@@ -553,7 +553,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 55
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .cs2_kent_wait
 
 .sub_rgba_by_time_weather:
@@ -641,7 +641,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     DEACTIVATE_SELF
 
 ; ====================================================
@@ -717,7 +717,7 @@
     SET_ENTITY_DIRECTIONAL_ANIMATION 0
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 22
+    UNPAUSE_ENTITY 22
     ENTITY_WALK 64, DIRECTION_S, 2
     SET_AUDIO_SEQUENCE_VOLUME 0, 0, 4
     UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8
@@ -879,7 +879,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     SET_MESSAGE_BOX_ASSETS 0, 0, 0, 0
     SET_MESSAGE_BOX_VIEW_POSITION 0, 24, -64, 256
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     RETURN_FROM_SUBROUTINE
 
 .executor_41_cs4_interact_watch:
@@ -913,7 +913,7 @@
     SET_OTHER_EXECUTOR_PTR 3, .executor_3_mayor_wife_approach
 
 .cs4_interact_check_var0:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_cs4_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -923,7 +923,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .setup_msgbox_default
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_cs4_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -999,7 +999,7 @@
 .sub_midwife_dialogue_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .sub_midwife_wait_callback
 
 .cs4_midwife_evening:
@@ -1056,7 +1056,7 @@
 .sub_mayor_wife_dialogue_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .sub_mayor_wife_wait_callback
 
 .cs4_mayor_wife_day:
@@ -1232,7 +1232,7 @@
 .cs6_maria_birthday_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs6_maria_reinteract_wait
 
 .cs6_maria_birthday_remembered:
@@ -1250,7 +1250,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 200
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs6_maria_reinteract_wait
 
 ; ====================================================
@@ -1299,7 +1299,7 @@
 .cs7_maria_anniv_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs7_maria_reinteract_wait
 
 .cs7_maria_anniv_remembered:
@@ -1317,7 +1317,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 186
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs7_maria_reinteract_wait
 
 ; ====================================================
@@ -1359,7 +1359,7 @@
 .cs8_maria_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs8_maria_reinteract_wait
 
 .cs8_maria_remembered:
@@ -1377,7 +1377,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 203
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs8_maria_reinteract_wait
 
 .setup_baby_hold_e48:
@@ -1812,7 +1812,7 @@
     SET_OTHER_EXECUTOR_PTR 3, .executor_3_lillia_approach
 
 .cs11_interact_check_var1:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_popuri_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1822,7 +1822,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .setup_msgbox_default
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_popuri_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1856,7 +1856,7 @@
 .sub_lillia_dialogue_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .sub_lillia_wait_callback
 
 .cs11_lillia_day:
@@ -1965,7 +1965,7 @@
 .cs13_popuri_birthday_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs13_popuri_reinteract_wait
 
 .cs13_popuri_birthday_remembered:
@@ -1983,7 +1983,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 273
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs13_popuri_reinteract_wait
 
 ; ====================================================
@@ -2030,7 +2030,7 @@
 .cs14_popuri_anniv_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs14_popuri_reinteract_wait
 
 .cs14_popuri_anniv_remembered:
@@ -2048,7 +2048,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 262
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs14_popuri_reinteract_wait
 
 ; ====================================================
@@ -2087,7 +2087,7 @@
 .cs15_popuri_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs15_popuri_reinteract_wait
 
 .cs15_popuri_remembered:
@@ -2105,7 +2105,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 277
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs15_popuri_reinteract_wait
 
 ; ====================================================
@@ -2418,7 +2418,7 @@
     SET_OTHER_EXECUTOR_PTR 3, .executor_3_pastor_approach
 
 .cs18_interact_check_var2:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_elli_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -2428,7 +2428,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .setup_msgbox_default
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_elli_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -2462,7 +2462,7 @@
 .sub_pastor_dialogue_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .sub_pastor_wait_callback
 
 .cs18_pastor_day:
@@ -2518,7 +2518,7 @@
 .cs20_elli_birthday_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs20_elli_reinteract_wait
 
 .cs20_elli_birthday_remembered:
@@ -2536,7 +2536,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 347
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs20_elli_reinteract_wait
 
 ; ====================================================
@@ -2583,7 +2583,7 @@
 .cs21_elli_anniv_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs21_elli_reinteract_wait
 
 .cs21_elli_anniv_remembered:
@@ -2601,7 +2601,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 338
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs21_elli_reinteract_wait
 
 ; ====================================================
@@ -2640,7 +2640,7 @@
 .cs22_elli_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs22_elli_reinteract_wait
 
 .cs22_elli_remembered:
@@ -2658,7 +2658,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 350
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs22_elli_reinteract_wait
 
 ; ====================================================
@@ -2980,7 +2980,7 @@
     SET_OTHER_EXECUTOR_PTR 3, .executor_3_doug_approach
 
 .cs25_interact_check_var3:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_ann_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -2990,7 +2990,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .setup_msgbox_default
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_ann_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -3025,7 +3025,7 @@
 .sub_doug_dialogue_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .sub_doug_wait_callback
 
 .cs25_doug_evening:
@@ -3138,7 +3138,7 @@
 .cs27_ann_birthday_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs27_ann_reinteract_wait
 
 .cs27_ann_birthday_remembered:
@@ -3156,7 +3156,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 402
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs27_ann_reinteract_wait
 
 ; ====================================================
@@ -3203,7 +3203,7 @@
 .cs28_ann_anniv_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs28_ann_reinteract_wait
 
 .cs28_ann_anniv_remembered:
@@ -3221,7 +3221,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 390
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs28_ann_reinteract_wait
 
 ; ====================================================
@@ -3260,7 +3260,7 @@
 .cs29_ann_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs29_ann_reinteract_wait
 
 .cs29_ann_remembered:
@@ -3278,7 +3278,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 405
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs29_ann_reinteract_wait
 
 ; ====================================================
@@ -3599,7 +3599,7 @@
     SET_OTHER_EXECUTOR_PTR 3, .executor_3_sasha_approach
 
 .cs32_interact_check_var4:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_karen_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -3609,7 +3609,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .setup_msgbox_default
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SPAWN_EXECUTOR 41, .executor_41_karen_interact_watch
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -3644,7 +3644,7 @@
 .sub_sasha_dialogue_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .sub_sasha_wait_callback
 
 .cs32_sasha_day:
@@ -3764,7 +3764,7 @@
 .cs34_karen_birthday_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs34_karen_reinteract_wait
 
 .cs34_karen_birthday_remembered:
@@ -3782,7 +3782,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 470
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs34_karen_reinteract_wait
 
 ; ====================================================
@@ -3829,7 +3829,7 @@
 .cs35_karen_anniv_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs35_karen_reinteract_wait
 
 .cs35_karen_anniv_remembered:
@@ -3847,7 +3847,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 461
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs35_karen_reinteract_wait
 
 ; ====================================================
@@ -3886,7 +3886,7 @@
 .cs36_karen_return:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs36_karen_reinteract_wait
 
 .cs36_karen_remembered:
@@ -3904,7 +3904,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 473
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs36_karen_reinteract_wait
 
 ; ====================================================
@@ -4065,7 +4065,7 @@
     DEACTIVATE_SELF
 
 .cs38_cliff_leaves_step1:
-    TOGGLE_PAUSE_ENTITY 37
+    UNPAUSE_ENTITY 37
     ENTITY_WALK 16, DIRECTION_W, 2
     ENTITY_WALK 42, DIRECTION_S, 2
     SPAWN_EXECUTOR 7, .cs38_cliff_leaves_fade_out
@@ -4083,7 +4083,7 @@
     EXECUTE_SUBROUTINE .setup_msgbox_default
     EXECUTE_SUBROUTINE .setup_player_entity
     SET_RGBA 255, 255, 255, 255
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     ENTITY_WALK 16, DIRECTION_S, 2
     UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8
     ENTITY_WALK 16, DIRECTION_W, 2
@@ -4140,7 +4140,7 @@
     SET_MESSAGE_BOX_VIEW_POSITION 0, 24, -64, 256
     ENTITY_WALK 120, DIRECTION_W, 2
     SET_OTHER_EXECUTOR_PTR 7, .executor_7_release_deactivate
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .cutscene_exit
 
 .cs39_ann_spawn:
@@ -4239,7 +4239,7 @@
     SET_WAIT_FRAMES 30
     STOP_SEQUENCE_WITH_FADE 0, 1
     IDLE_WHILE_SEQUENCE_PLAYING 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .cutscene_exit
 
 ; ====================================================
@@ -4352,7 +4352,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .setup_msgbox_default
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .executor_32_watch_interact_32
 
 .cs46_angry_maria:
@@ -4507,11 +4507,11 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 57
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs52_maria_wait_tasted
 
 .exec_0_player_taste_and_dispatch:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .setup_player_entity
     SET_ASSET_ROTATION 0
     SET_OTHER_EXECUTOR_PTR 10, .executor_10_tracking_finish
@@ -4599,7 +4599,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 59
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs53_popuri_wait_tasted
 
 ; ====================================================
@@ -4649,7 +4649,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 61
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs54_elli_wait_tasted
 
 ; ====================================================
@@ -4699,7 +4699,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 63
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs55_ann_wait_tasted
 
 ; ====================================================
@@ -4749,5 +4749,5 @@
     INIT_MESSAGE_BOX_TYPE1 0, HOUSE_CUTSCENES_TEXT_INDEX, 65
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .cs56_karen_wait_tasted
