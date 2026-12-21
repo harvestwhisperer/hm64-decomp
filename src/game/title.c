@@ -7,6 +7,7 @@
 #include "system/controller.h"  
 #include "system/dialogue.h"
 #include "system/globalSprites.h"
+#include "system/mapController.h"
 #include "system/math.h"
 #include "system/message.h"
 #include "system/sprite.h"
@@ -39,6 +40,9 @@ void loadDogTitleSprite(void);
 
 void initializeTitleScreen(u8 arg0) {
     
+    // TITLE_SCREEN_SPRITES_TEXTURE_BUFFER overlaps MAP_DATA_BUFFER
+    mapControllers[MAIN_MAP_INDEX].flags &= ~MAP_CONTROLLER_DATA_CACHED;
+
     titleScreenContext.rowHighlighted = 0;
     titleScreenContext.dogAnimationIndex = 0;
     titleScreenContext.unk_4 = 0;

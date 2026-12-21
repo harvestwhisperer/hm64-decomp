@@ -1143,16 +1143,14 @@ void setBitmapFromSpriteObject(u16 spriteIndex, AnimationFrameMetadata* animatio
                 
                 texturePtr += length;
 
-                // Always re-DMA, even when the animation frame hasn't
-                // advanced (animationType would be 1). The "skip DMA"
-                // optimization required getTextureLength to return the
-                // RAM stride — but for per-frame-compressed sprites,
-                // getTextureLength returns the *compressed* length, which
-                // differs from the decompressed stride used when frames
-                // were packed. Mismatched strides give bitmap 2+ in a
-                // layered frame a bogus timg → RDP reads past the buffer
-                // → crash deep in display-list generation.
-                length = setSpriteDMAInfo(bitmapMetadata.spritesheetIndex, s->spritesheetIndexPtr, texturePtr, s->romTexturePtr);
+                // 2: this buffer holds another animation frame. 1: it holds this one, so nothing is read,
+                // as in the uncompressed game. The pieces of a frame lie one after the other in RAM, so the
+                // next one is found by the decompressed length; getTextureLength() gives the compressed one.
+                if (animationType == 2) {
+                    length = setSpriteDMAInfo(bitmapMetadata.spritesheetIndex, s->spritesheetIndexPtr, texturePtr, s->romTexturePtr);
+                } else {
+                    length = getLoadedTextureLength((u8*)texturePtr);
+                }
 
             } else {
                 

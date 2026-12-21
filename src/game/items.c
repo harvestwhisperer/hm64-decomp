@@ -3829,14 +3829,12 @@ u8 allocateThrownItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
 }
 
 u8 allocateGroundItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, bool useAttachment) {
-    ItemContext *item = &itemInfo[index];
-
-    
+    ItemContext *item;
     u8 found = FALSE;
     
     while (index < 10 && !found) {
 
-        if (!(item->flags & ITEM_CONTEXT_ACTIVE)) {
+        if (!(itemInfo[index].flags & ITEM_CONTEXT_ACTIVE)) {
           found = TRUE;
         }
         else {
@@ -3846,7 +3844,9 @@ u8 allocateGroundItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
     }
 
     if (found) {
-        
+
+        item = &itemInfo[index];
+
         item->stateIndex = stateIndex;
         item->heldItemIndex = heldItemIndex;
         item->flags = hasDirectionFrame | (useAttachment | 1);
