@@ -62,7 +62,7 @@
     SET_AUDIO_SEQUENCE 0, _dogRaceThemeSegmentRomStart, _dogRaceThemeSegmentRomEnd
     SET_AUDIO_SEQUENCE_VOLUME 0, 128, 8
     UPDATE_U8_VALUE 3, 255, gHappiness
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_message_box
     BRANCH_U16_VAR_WITHIN_RANGE 1400, 1400, gCutsceneIndex, .spawn_attendees
     ; fall through -- index outside range, exit cleanly
@@ -351,7 +351,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .mayor_toast_anim
     SET_CALLBACK_ROUTINE 0, 32768, .mayor_talk_mayor_duty
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .wait_loop
 
 .mayor_talk_mayor_duty:
@@ -363,7 +363,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .mayor_toast_anim
     SET_CALLBACK_ROUTINE 0, 32768, .mayor_talk_cant_drink
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .wait_loop
 
 .mayor_talk_cant_drink:
@@ -378,7 +378,7 @@
 
 .mayor_walk_off:
     ENTITY_WALK 130, DIRECTION_E, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_SELF
 
 ; ============================================================
@@ -408,7 +408,7 @@
     SPAWN_EXECUTOR 20, .executor_20_mayor_wife_glass
     SET_WAIT_FRAMES 50
     DEACTIVATE_EXECUTOR 20
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .mayor_wife_talk_going_home
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -421,7 +421,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_WALK 130, DIRECTION_E, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_SELF
 
 ; ============================================================
@@ -460,7 +460,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .maria_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .maria_talk_cant_drink_much
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -472,7 +472,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .maria_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .maria_talk_excuse_me
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -486,7 +486,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_WALK 16, DIRECTION_NE, 2
     ENTITY_WALK 118, DIRECTION_E, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_SELF
 
 ; ============================================================
@@ -522,7 +522,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .rick_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .rick_talk_leaving
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -535,7 +535,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_WALK 130, DIRECTION_E, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_SELF
 
 ; ============================================================
@@ -571,7 +571,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .potion_shop_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .potion_shop_talk_good_year
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -625,7 +625,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .midwife_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .midwife_talk_hold_your_liquor
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -637,7 +637,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .midwife_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .midwife_talk_drink_a_lot
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -691,7 +691,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .popuri_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .popuri_talk_tipsy
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -736,7 +736,7 @@
     SPAWN_EXECUTOR 20, .executor_20_lillia_glass
     SET_WAIT_FRAMES 40
     DEACTIVATE_EXECUTOR 20
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .lillia_talk_goodnight
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -790,7 +790,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .elli_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .elli_talk_cooking_only
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -802,7 +802,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .elli_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .elli_talk_cant_drink
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -857,7 +857,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .ann_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .ann_talk_feel_funny
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -912,7 +912,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .karen_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .karen_talk_great_event
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -924,7 +924,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .karen_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .karen_talk_another_toast
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -936,7 +936,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .karen_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .karen_talk_yet_another_toast
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -948,7 +948,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .karen_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .karen_talk_exchange_greetings
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -960,7 +960,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .karen_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .karen_talk_give_up
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1012,7 +1012,7 @@
 .assistant_carpenter_walk_east:
     ENTITY_WALK 32, DIRECTION_NE, 2
     SET_ASSET_ROTATION 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .wait_loop
 
 .assistant_carpenter_on_interact:
@@ -1061,7 +1061,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, NEW_YEAR_FESTIVAL_TEXT_INDEX, 51
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .assistant_carpenter_wait
 
 ; ============================================================
@@ -1091,7 +1091,7 @@
 .shipper_walk_east:
     ENTITY_WALK 32, DIRECTION_NE, 2
     SET_ASSET_ROTATION 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .wait_loop
 
 .shipper_on_interact:
@@ -1106,7 +1106,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, NEW_YEAR_FESTIVAL_TEXT_INDEX, 47
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .shipper_wait
 
 ; ============================================================
@@ -1142,7 +1142,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .harris_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .harris_talk_cant_drink_much
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1154,7 +1154,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .harris_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .harris_talk_sorry_leaving
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1167,7 +1167,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_WALK 130, DIRECTION_E, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_SELF
 
 ; ============================================================
@@ -1204,7 +1204,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .gray_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .gray_talk_upset_loop
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1218,7 +1218,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     SET_MESSAGE_BOX_ASSETS 0, 0, 0, 0
     SET_MESSAGE_BOX_VIEW_POSITION 0, 24, -64, 256
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .gray_talk_upset_loop
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1255,7 +1255,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .jeff_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .jeff_talk_prefers_tea
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1268,7 +1268,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_WALK 130, DIRECTION_E, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_SELF
 
 ; ============================================================
@@ -1304,7 +1304,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .cliff_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .cliff_talk_leaving
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1317,7 +1317,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_WALK 130, DIRECTION_E, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     DEACTIVATE_SELF
 
 ; ============================================================
@@ -1353,7 +1353,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .kai_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .kai_talk_not_drinking_game
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1365,7 +1365,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .kai_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .kai_talk_social_person
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1377,7 +1377,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .kai_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .kai_talk_cant_drink_more
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1389,7 +1389,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     EXECUTE_SUBROUTINE .kai_toast_anim
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_CALLBACK_ROUTINE 0, 32768, .kai_talk_done_leaving
     EXECUTE_SUBROUTINE .wait_loop
 

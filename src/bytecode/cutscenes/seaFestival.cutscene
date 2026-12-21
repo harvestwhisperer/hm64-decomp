@@ -72,7 +72,7 @@
     IDLE_WHILE_SEQUENCE_PLAYING 0
     SET_AUDIO_SEQUENCE 0, _sportsFestival2SegmentRomStart, _sportsFestival2SegmentRomEnd
     SET_AUDIO_SEQUENCE_VOLUME 0, 128, 8
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_message_box
     BRANCH_U16_VAR_WITHIN_RANGE 1100, 1100, gCutsceneIndex, .cs_sea_festival
 

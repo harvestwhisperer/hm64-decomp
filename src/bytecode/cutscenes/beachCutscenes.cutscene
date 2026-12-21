@@ -48,7 +48,7 @@
 ; ============================================================
 
 .main:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_message_box_type1
     BRANCH_U16_VAR_WITHIN_RANGE 750, 750, gCutsceneIndex, .cutscene_750_fireworks
     BRANCH_U16_VAR_WITHIN_RANGE 751, 751, gCutsceneIndex, .cutscene_751
@@ -824,7 +824,7 @@
     EXECUTE_SUBROUTINE .wait_loop
 
 .cs753_player_anim:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .setup_player
     EXECUTE_SUBROUTINE .player_anim_24_437_reset
     FLIP_ENTITY_DIRECTION 37
@@ -840,7 +840,7 @@
 
 .cs753_karen_walk_off:
     ENTITY_WALK 128, DIRECTION_NW, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .finish_cutscene
 
 ; ============================================================
@@ -1018,7 +1018,7 @@
     WAIT_ENTITY_ANIMATION
     SET_ENTITY_DIRECTIONAL_ANIMATION 0
     ENTITY_WALK 96, DIRECTION_NW, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     SET_OTHER_EXECUTOR_PTR 0, .player_release_map
     EXECUTE_SUBROUTINE .finish_cutscene
 
@@ -1042,7 +1042,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     ENTITY_WALK 96, DIRECTION_NW, 2
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .finish_cutscene
 
 ; ============================================================

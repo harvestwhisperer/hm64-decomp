@@ -31,7 +31,7 @@
     SET_U8_VALUE 12, gHour
     SET_U8_VALUE 0, gMinutes
     EXECUTE_SUBROUTINE .setup_message_box_default
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     BRANCH_U16_VAR_WITHIN_RANGE 1550, 1550, gCutsceneIndex, .cutscene_1550
     BRANCH_U16_VAR_WITHIN_RANGE 1551, 1551, gCutsceneIndex, .cutscene_1551
     BRANCH_U16_VAR_WITHIN_RANGE 1552, 1552, gCutsceneIndex, .cutscene_1552
