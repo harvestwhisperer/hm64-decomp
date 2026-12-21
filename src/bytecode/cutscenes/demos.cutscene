@@ -21,7 +21,7 @@
 .array npcAffection, u8
 
 .dispatch:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SET_SPECIAL_BIT 12, gCutsceneCompletionFlags
     SET_U8_VALUE 12, gHour
     BRANCH_U16_VAR_WITHIN_RANGE 1500, 1500, gCutsceneIndex, .farm_demo_start

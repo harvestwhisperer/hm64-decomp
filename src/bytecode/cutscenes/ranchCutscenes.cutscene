@@ -49,7 +49,7 @@
 ; ===========================================================================
 
 .dispatch:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .setup_message_box
     BRANCH_U16_VAR_WITHIN_RANGE 650, 650, gCutsceneIndex, .cutscene_650
     BRANCH_U16_VAR_WITHIN_RANGE 651, 651, gCutsceneIndex, .cutscene_651
@@ -384,12 +384,12 @@
     SET_OTHER_EXECUTOR_PTR 7, .player_release_map_dep
 
 .doug_free_roam_callback:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SET_CALLBACK_ROUTINE 0, 32768, .doug_on_interact_horse
     EXECUTE_SUBROUTINE .wait_loop
 
 .ann_free_roam_interact:
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     SET_CALLBACK_ROUTINE 0, 32768, .ann_on_interact_horse
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1797,7 +1797,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, RANCH_CUTSCENES_TEXT_INDEX, 56
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
 
 ; --- Wait for player to give Ann an item ---
 
@@ -1834,13 +1834,13 @@
     INIT_MESSAGE_BOX_TYPE1 0, RANCH_CUTSCENES_TEXT_INDEX, 80
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .ann_repeat_interact
 
 ; --- Player eats cake, then Ann becomes free-roam ---
 
 .player_eat_cake:
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .setup_player
     EXECUTE_SUBROUTINE .player_eat_anim
     FLIP_ENTITY_DIRECTION 37
@@ -1854,7 +1854,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, RANCH_CUTSCENES_TEXT_INDEX, 58
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
 
 .ann_married_repeat:
     SET_CALLBACK_ROUTINE 0, 32768, .ann_married_repeat_handler
@@ -1867,7 +1867,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, RANCH_CUTSCENES_TEXT_INDEX, 59
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITY 0
+    UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .ann_married_repeat
 
 ; ===========================================================================
@@ -1938,7 +1938,7 @@
 .dismiss_and_resume_poll:
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .ann_room_interaction_poll
 
 .interact_with_ann_repeat:
@@ -2042,7 +2042,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8
     WAIT_RGBA_FINISHED
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     DEACTIVATE_EXECUTOR 2
     DEACTIVATE_EXECUTOR 0
     UPDATE_U8_VALUE 30, 255, npcAffection[ANN]
@@ -2231,7 +2231,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, RANCH_CUTSCENES_TEXT_INDEX, 75
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .doug_wait_for_interact
 
 ; ===========================================================================
@@ -2275,6 +2275,6 @@
     INIT_MESSAGE_BOX_TYPE1 0, RANCH_CUTSCENES_TEXT_INDEX, 79
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    TOGGLE_PAUSE_ENTITIES
+    UNPAUSE_ENTITIES
     EXECUTE_SUBROUTINE .doug_wait_for_interact
     .balign 16

@@ -503,6 +503,10 @@ def extract_text_bank(bank: addresses.TextBankInfo, output_base: Path,
                 else:
                     box_type = infer_message_box_type(decoded_text)
                 f.write(f"# MESSAGE_BOX_TYPE: {box_type}\n")
+                # The original text already has its line breaks. Without this, a
+                # modding build re-wraps it (auto line breaks are on by default
+                # there) and moves them. New messages leave it out and still wrap.
+                f.write("# AUTO_LINEBREAK: false\n")
 
                 f.write(f"# Text Segment {text_info['index']}\n")
                 f.write(f"# Address: {text_info['start_address']}\n")
