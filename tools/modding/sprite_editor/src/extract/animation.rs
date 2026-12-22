@@ -1,5 +1,5 @@
 //! Animation metadata block decoding. Mirrors
-//! `tools/libhm64/animations/metadata.py::read_metadata` (simple format).
+//! `tools/libhm64/sprites/format.py::read_animation`.
 
 use crate::io::binary::{read_s16_le, read_u16_le};
 use crate::model::{Animation, AnimationFrame, FrameSprite};

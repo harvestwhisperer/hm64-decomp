@@ -78,7 +78,7 @@ pub fn embedded() -> Result<Vec<SpriteAddress>, AddressesError> {
 }
 
 /// Read the 8 u32-BE asset offsets at `addr_index`. Mirrors
-/// `addresses.py::get_asset_offsets`.
+/// `format.py::get_asset_offsets`.
 pub fn read_asset_offsets(rom: &[u8], addr_index: u32) -> [u32; 8] {
     let mut out = [0u32; 8];
     for (i, slot) in out.iter_mut().enumerate() {
@@ -89,7 +89,7 @@ pub fn read_asset_offsets(rom: &[u8], addr_index: u32) -> [u32; 8] {
 }
 
 /// Build the spritesheet offset table for a sprite. Mirrors
-/// `addresses.py::get_spritesheet_offsets`.
+/// `format.py::get_spritesheet_offsets`.
 pub fn spritesheet_offsets(rom: &[u8], info: &SpriteAddress) -> Vec<u32> {
     match &info.variant {
         AddressVariant::Type1 { spritesheet_index_base, spritesheet_index_end } => {

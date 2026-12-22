@@ -27,13 +27,13 @@ hm64-decomp-master/
 │   └── ucode/            # RSP/RDP GPU microcode
 ├── tools/                # Build and modding tools (mostly Python)
 │   ├── libhm64/          # Core Python library: transpilers, extractors, and utilities per asset type
-│   │   ├── animations/   # Animation metadata parsing and GIF generation
+│   │   ├── animations/   # Animation script extraction and export, GIF generation
 │   │   ├── audio/        # Sound effect DSL transpiler, instrument wavetable, SF2 export
 │   │   ├── cutscenes/    # Cutscene DSL transpiler, extractor, opcodes
 │   │   ├── dialogues/    # Dialogue DSL transpiler, opcodes
 │   │   ├── fonts/        # Font extraction and assembly
 │   │   ├── maps/         # Map mesh/texture extraction
-│   │   ├── sprites/      # Sprite extraction, assembly, textures
+│   │   ├── sprites/      # Sprite binary format, extraction, assembly, textures
 │   │   ├── text/         # Text encoding/decoding, transpiler, extractor
 │   │   ├── common/       # Shared utilities (image ops, binary parsing)
 │   │   ├── data/         # ROM address tables (CSV) and segment symbols

@@ -12,12 +12,34 @@ Extracted format:
             000.png         # Viewable PNG (for development)
             ...
         palettes/
-            00.json         # Editable palette with colors
+            00.json         # Palette with readable colors
             00.pal          # Raw RGBA5551 binary
             ...
         animations/
             00.json         # Animation metadata
             ...
+
+The assembler uses the .ci and .pal files. It reads a PNG or a palette JSON only if they're missing.
+
+manifest.json (sprite_editor reads and writes it too: see Manifest in its src/model/sprite.rs):
+    label, subdir, kind, type       as in the address CSV (see SpriteInfo in addresses.py)
+    sprite_count                    textures, counting empty slots
+    textures                        index, size, format and palette of each texture
+    palettes                        color count and format of each palette
+    sprite_to_palette               palette number of each texture
+    palette_count, animation_count  how many of each were extracted
+
+  To rebuild the same tables as the ROM (see format.py for the layout):
+    spritesheet_index_count         entries in the spritesheet index
+    palette_index_count             entries in the palette offset table
+    palette_index, animation_index  the original offset tables. These are byte offsets, not palette
+                                    or animation numbers: the assembler computes new ones, and
+                                    uses these to tell which slots are empty or aliases
+    asset_offsets                   the original assets index
+    spritesheet_index_end_bytes     raw last entry of the spritesheet index
+    palette_index_end_bytes         raw last entry of the palette offset table
+    s2p_padding                     bytes after the sprite-to-palette section
+    texture_end_padding             bytes after the last section
 
 Usage:
     python -m libhm64.sprites.extractor extract_all
@@ -25,34 +47,38 @@ Usage:
 """
 
 import argparse
+import itertools
 import json
+import traceback
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
-from ..common import rom, colors
+from ..common import rom
+from ..common.binary import pack_u32_be
 from ..common.paths import REGIONS, REPO_ROOT, baserom_path
-from ..animations.metadata import read_animation_from_offsets
-from . import addresses
-from .textures import save_texture_png
+from . import addresses, format
+from .textures import extract_palette, extract_texture, palette_to_rgba_list, save_texture_png
 
 
 # Default output directory
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets" / "sprites"
 
+# Larger values in a palette offset table are stray bytes, not offsets
+MAX_PALETTE_OFFSET = 0x100000
+MAX_PALETTE_SIZE = 512
+
 
 def palette_to_json(pal_data: bytes) -> Dict:
     """Convert palette bytes to JSON format."""
-    color_list = []
-    for i in range(0, len(pal_data), 2):
-        if i + 1 < len(pal_data):
-            val = (pal_data[i] << 8) | pal_data[i + 1]
-            r, g, b, a = colors.rgba5551_to_rgba(val)
-            color_list.append({
-                'index': i // 2,
-                'hex': f'#{r:02X}{g:02X}{b:02X}',
-                'alpha': a,
-                'rgba': [r, g, b, a]
-            })
+    color_list = [
+        {
+            'index': i,
+            'hex': f'#{r:02X}{g:02X}{b:02X}',
+            'alpha': a,
+            'rgba': [r, g, b, a]
+        }
+        for i, (r, g, b, a) in enumerate(palette_to_rgba_list(pal_data))
+    ]
 
     return {
         'color_count': len(color_list),
@@ -61,313 +87,144 @@ def palette_to_json(pal_data: bytes) -> Dict:
     }
 
 
-def _parse_rgba5551_palette(pal_data: bytes) -> List[tuple]:
-    """Decode packed RGBA5551 palette bytes into (r,g,b,a) tuples."""
-    palette = []
-    for i in range(0, len(pal_data), 2):
-        if i + 1 < len(pal_data):
-            val = (pal_data[i] << 8) | pal_data[i + 1]
-            palette.append(colors.rgba5551_to_rgba(val))
-    return palette
+def _write_json(path: Path, data: Dict) -> None:
+    with open(path, 'w') as f:
+        json.dump(data, f, indent=2)
 
 
-def extract_texture_data(addr_base: int, spritesheet_offsets: List[int],
-                         sprite_idx: int) -> tuple:
-    """Extract texture data, dimensions, and format for a sprite."""
-    if sprite_idx >= len(spritesheet_offsets) - 1:
-        return b'', 0, 0, 'ci8'
+def _count_sprites(spritesheet_offsets: List[int], asset_offsets: List[int]) -> int:
+    """Count the textures, without the 0s that some tables have at the end."""
+    count = len(spritesheet_offsets) - 1
+    while count > 0 and spritesheet_offsets[count] == 0:
+        count -= 1
 
-    offset = spritesheet_offsets[sprite_idx]
-    next_offset = spritesheet_offsets[sprite_idx + 1]
+    # The sprite-to-palette section can have fewer entries than the spritesheet index
+    s2p_size = asset_offsets[format.SECTIONS_END] - asset_offsets[format.SPRITE_TO_PALETTE]
+    if s2p_size > format.S2P_HEADER_SIZE:
+        count = min(count, s2p_size - format.S2P_HEADER_SIZE)
 
-    if offset == next_offset:
-        return b'', 0, 0, 'ci8'
-
-    sprite_addr = addr_base + offset
-
-    flags = rom.read_u8(sprite_addr + 3)
-    width = rom.read_s16_le(sprite_addr + 4)
-    height = rom.read_s16_le(sprite_addr + 6)
-
-    tex_format = 'ci4' if flags == 0x10 else 'ci8'
-
-    data_start = sprite_addr + 8
-    data_end = addr_base + next_offset
-
-    if data_end <= data_start:
-        return b'', 0, 0, tex_format
-
-    tex_data = rom.read_bytes(data_start, data_end)
-
-    return tex_data, width, height, tex_format
+    return count
 
 
-def extract_sprite_simple(info: addresses.SpriteInfo, out_dir: Path,
-                          spritesheet_offsets: List[int], sprite_count: int) -> bool:
-    """Extract sprite with minimal metadata (for type-2 or simple sprites)."""
-    addr_base = info.addr_base
+def _extract_palettes(palettes_base: int, palette_offsets: List[int], out_dir: Path) -> Dict[int, bytes]:
+    """Write each palette as raw colors and as JSON. Returns the raw colors by palette number."""
+    palettes = {}
+    for pal_idx in range(len(palette_offsets) - 1):
+        pal_data = extract_palette(palettes_base, palette_offsets, pal_idx)
+        if not 0 < len(pal_data) <= MAX_PALETTE_SIZE:
+            continue
 
-    texture_info = []
-    for sprite_idx in range(sprite_count):
-        tex_data, width, height, tex_format = extract_texture_data(
-            addr_base, spritesheet_offsets, sprite_idx)
+        (out_dir / f'{pal_idx:02d}.pal').write_bytes(pal_data)
+        _write_json(out_dir / f'{pal_idx:02d}.json', {**palette_to_json(pal_data), 'palette_index': pal_idx})
+        palettes[pal_idx] = pal_data
 
+    return palettes
+
+
+def _extract_textures(addr_base: int, spritesheet_offsets: List[int], sprite_to_palette: List[int],
+                      palettes: Dict[int, bytes], out_dir: Path) -> List[Dict]:
+    """Write each texture as raw pixels and as an indexed PNG. Returns their manifest entries."""
+    textures = []
+    for sprite_idx, pal_idx in enumerate(sprite_to_palette):
+        tex_data, width, height, tex_format = extract_texture(addr_base, spritesheet_offsets, sprite_idx)
         if len(tex_data) == 0 or width <= 0 or height <= 0:
             continue
 
-        # Save raw CI file
-        with open(out_dir / 'textures' / f'{sprite_idx:03d}.ci', 'wb') as f:
-            f.write(tex_data)
+        (out_dir / f'{sprite_idx:03d}.ci').write_bytes(tex_data)
 
-        texture_info.append({
+        # Indexed, so sprite_editor can import it again
+        if pal_idx in palettes:
+            save_texture_png(tex_data, width, height, tex_format, palette_to_rgba_list(palettes[pal_idx]),
+                             out_dir / f'{sprite_idx:03d}.png')
+
+        textures.append({
             'index': sprite_idx,
             'width': width,
             'height': height,
-            'format': tex_format
+            'format': tex_format,
+            'palette_index': pal_idx
         })
 
-    # Build minimal manifest
-    manifest = {
-        'label': info.label,
-        'subdir': info.subdir,
-        'kind': info.kind,
-        'type': info.sprite_type,
-        'sprite_count': sprite_count,
-        'palette_count': 0,
-        'animation_count': 0,
-        'textures': texture_info,
-        'palettes': {},
-        'sprite_to_palette': [],
-        'simple_format': True
-    }
+    return textures
 
-    with open(out_dir / 'manifest.json', 'w') as f:
-        json.dump(manifest, f, indent=2)
 
-    print(f"    Extracted: {len(texture_info)} textures (raw CI format)")
-    return True
+def _extract_animations(animations_base: int, animation_offsets: List[int], out_dir: Path) -> int:
+    """Write each animation as JSON. Returns how many there are."""
+    count = 0
+    for anim_idx in range(len(animation_offsets) - 1):
+        animation = format.read_animation(animations_base, animation_offsets, anim_idx)
+        if animation:
+            _write_json(out_dir / f'{anim_idx:02d}.json', {**animation, 'index': anim_idx})
+            count += 1
+
+    return count
 
 
 def extract_sprite(info: addresses.SpriteInfo, output_base: Path) -> bool:
     """Extract a single sprite to the output directory."""
-    label = info.label
-    subdir = info.subdir
-    sprite_type = info.sprite_type
-    addr_base = info.addr_base
+    print(f"  Extracting: {info.label} ({info.sprite_type})")
 
-    print(f"  Extracting: {label} ({sprite_type})")
-
-    # Create output directory
-    out_dir = output_base / subdir / label
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / 'textures').mkdir(exist_ok=True)
-    (out_dir / 'palettes').mkdir(exist_ok=True)
-    (out_dir / 'animations').mkdir(exist_ok=True)
+    out_dir = output_base / info.subdir / info.label
+    for name in ('textures', 'palettes', 'animations'):
+        (out_dir / name).mkdir(parents=True, exist_ok=True)
 
     try:
-        # Get offset tables
-        spritesheet_offsets = addresses.get_spritesheet_offsets(info)
-        asset_offsets = addresses.get_asset_offsets(info.addr_index)
+        addr_base = info.addr_base
+        asset_offsets = format.get_asset_offsets(info.addr_index)
+        spritesheet_index = format.get_spritesheet_index(info)
+        spritesheet_offsets = format.get_spritesheet_offsets(info)
+        palette_index = format.get_palette_offsets(addr_base, asset_offsets)
+        animation_offsets = format.get_animation_offsets(addr_base, asset_offsets)
 
-        # Calculate sprite count
-        spritesheet_index_count = len(spritesheet_offsets)
-        sprite_count = spritesheet_index_count - 1
-        while sprite_count > 0 and spritesheet_offsets[sprite_count] == 0:
-            sprite_count -= 1
-
-        # Capture raw bytes of last spritesheet index entry
-        if info.is_type1:
-            last_entry_addr = info.spritesheet_index_base + (spritesheet_index_count - 1) * 4
-        else:
-            last_entry_addr = addr_base + (spritesheet_index_count - 1) * 4
-        rom_data = rom.get_rom()
-        spritesheet_index_end_bytes = list(rom_data[last_entry_addr:last_entry_addr + 4])
-
+        palette_offsets = list(itertools.takewhile(lambda offset: offset <= MAX_PALETTE_OFFSET, palette_index))
+        sprite_count = _count_sprites(spritesheet_offsets, asset_offsets)
         if sprite_count <= 0:
-            print(f"    Warning: No sprites found")
-            return False
+            raise ValueError("no textures")
+        sprite_to_palette = format.get_sprite_to_palette_map(addr_base, asset_offsets, sprite_count)
 
-        # Check for valid palette section
-        if asset_offsets[1] == 0:
-            print(f"    Note: No palette section found, extracting raw textures only")
-            return extract_sprite_simple(info, out_dir, spritesheet_offsets, sprite_count)
+        palettes = _extract_palettes(addr_base + asset_offsets[format.PALETTES], palette_offsets,
+                                     out_dir / 'palettes')
+        textures = _extract_textures(addr_base, spritesheet_offsets, sprite_to_palette, palettes,
+                                     out_dir / 'textures')
+        animation_count = _extract_animations(addr_base + asset_offsets[format.ANIMATIONS], animation_offsets,
+                                              out_dir / 'animations')
 
-        # Get palette info
-        first_pal_offset = rom.read_u32_be(addr_base + asset_offsets[1])
+        # What's left after the last palette number, and after the last section
+        s2p_end = asset_offsets[format.SPRITE_TO_PALETTE] + format.S2P_HEADER_SIZE + sprite_count
+        sections_end = asset_offsets[format.SECTIONS_END]
+        s2p_padding = rom.read_bytes(addr_base + s2p_end, addr_base + sections_end)
+        texture_end_padding = rom.read_bytes(addr_base + sections_end, info.addr_index)
 
-        if first_pal_offset == 0 or first_pal_offset > 0x1000 or first_pal_offset % 4 != 0:
-            print(f"    Note: Invalid palette section, extracting raw textures only")
-            return extract_sprite_simple(info, out_dir, spritesheet_offsets, sprite_count)
-
-        pal_count = first_pal_offset // 4
-        palette_index_count = pal_count
-
-        if pal_count > 256:
-            print(f"    Note: Unreasonable palette count ({pal_count}), extracting raw textures only")
-            return extract_sprite_simple(info, out_dir, spritesheet_offsets, sprite_count)
-
-        # Read palette offsets
-        palette_offsets_raw = []
-        for i in range(pal_count):
-            offset = rom.read_u32_be(addr_base + asset_offsets[1] + i * 4)
-            if offset > 0x100000:
-                break
-            palette_offsets_raw.append(offset)
-
-        # Capture raw bytes of last palette index entry
-        palette_section = addr_base + asset_offsets[1]
-        last_pal_entry_addr = palette_section + (pal_count - 1) * 4
-        palette_index_end_bytes = list(rom_data[last_pal_entry_addr:last_pal_entry_addr + 4])
-
-        # Derive actual sprite count from S2P section size
-        s2p_section_size = asset_offsets[4] - asset_offsets[3]
-        if s2p_section_size > 4:
-            actual_sprite_count = s2p_section_size - 4
-            if actual_sprite_count < sprite_count:
-                sprite_count = actual_sprite_count
-
-        # Get sprite-to-palette mapping
-        sprite_to_palette = addresses.get_sprite_to_palette_map(addr_base, asset_offsets, sprite_count)
-
-        # Get S2P section padding
-        s2p_section_start = addr_base + asset_offsets[3]
-        s2p_data_size = 4 + sprite_count
-        s2p_padding_size = s2p_section_size - s2p_data_size
-        if s2p_padding_size > 0:
-            s2p_padding = list(rom_data[s2p_section_start + s2p_data_size:s2p_section_start + s2p_section_size])
-        else:
-            s2p_padding = []
-
-        # Get animation offsets
-        anim_offsets = addresses.get_animation_offsets(addr_base, asset_offsets)
-
-        # Extract palettes
-        palette_info = {}
-        extracted_palettes = set()
-        for pal_idx in range(len(palette_offsets_raw) - 1):
-            offset = palette_offsets_raw[pal_idx]
-            next_offset = palette_offsets_raw[pal_idx + 1]
-
-            if next_offset == 0 or offset == next_offset:
-                continue
-
-            pal_base = addr_base + asset_offsets[1]
-            start = pal_base + offset + 4
-            end = pal_base + next_offset - 4
-
-            if end <= start:
-                continue
-
-            pal_size = end - start
-            if pal_size > 512:
-                continue
-
-            pal_data = rom.read_bytes(start, end)
-
-            if len(pal_data) == 0:
-                continue
-
-            # Save raw palette
-            with open(out_dir / 'palettes' / f'{pal_idx:02d}.pal', 'wb') as f:
-                f.write(pal_data)
-
-            # Save JSON palette
-            pal_json = palette_to_json(pal_data)
-            pal_json['palette_index'] = pal_idx
-            with open(out_dir / 'palettes' / f'{pal_idx:02d}.json', 'w') as f:
-                json.dump(pal_json, f, indent=2)
-
-            palette_info[pal_idx] = {
-                'color_count': pal_json['color_count'],
-                'format': pal_json['format']
-            }
-            extracted_palettes.add(pal_idx)
-
-        # Extract textures
-        texture_info = []
-        for sprite_idx in range(sprite_count):
-            tex_data, width, height, tex_format = extract_texture_data(
-                addr_base, spritesheet_offsets, sprite_idx)
-
-            if len(tex_data) == 0 or width <= 0 or height <= 0:
-                texture_info.append(None)
-                continue
-
-            pal_idx = sprite_to_palette[sprite_idx] if sprite_idx < len(sprite_to_palette) else 0
-
-            # Save raw CI file
-            ci_file = out_dir / 'textures' / f'{sprite_idx:03d}.ci'
-            with open(ci_file, 'wb') as f:
-                f.write(tex_data)
-
-            # Save indexed PNG (round-trippable via sprite_editor import).
-            pal_file = out_dir / 'palettes' / f'{pal_idx:02d}.pal'
-            if pal_file.exists():
-                palette = _parse_rgba5551_palette(pal_file.read_bytes())
-                save_texture_png(tex_data, width, height, tex_format, palette,
-                                 out_dir / 'textures' / f'{sprite_idx:03d}.png')
-
-            texture_info.append({
-                'index': sprite_idx,
-                'width': width,
-                'height': height,
-                'format': tex_format,
-                'palette_index': pal_idx
-            })
-
-        # Extract animations
-        animations = []
-        for anim_idx in range(len(anim_offsets) - 1):
-            anim = read_animation_from_offsets(addr_base + asset_offsets[2], anim_offsets, anim_idx)
-            if anim:
-                anim['index'] = anim_idx
-                animations.append(anim)
-
-                with open(out_dir / 'animations' / f'{anim_idx:02d}.json', 'w') as f:
-                    json.dump(anim, f, indent=2)
-
-        # Calculate texture end padding
-        texture_segment_size = info.addr_index - addr_base
-        texture_end_offset = asset_offsets[4]
-        texture_end_padding_size = texture_segment_size - texture_end_offset
-        if texture_end_padding_size > 0:
-            texture_end_padding = list(rom_data[addr_base + texture_end_offset:addr_base + texture_segment_size])
-        else:
-            texture_end_padding = []
-
-        # Build manifest
-        manifest = {
-            'label': label,
-            'subdir': subdir,
+        _write_json(out_dir / 'manifest.json', {
+            'label': info.label,
+            'subdir': info.subdir,
             'kind': info.kind,
-            'type': sprite_type,
+            'type': info.sprite_type,
             'sprite_count': sprite_count,
-            'spritesheet_index_count': spritesheet_index_count,
-            'palette_count': len(extracted_palettes),
-            'palette_index_count': palette_index_count,
-            'animation_count': len(animations),
-            'animation_index': anim_offsets,
-            'palette_index': palette_offsets_raw,
-            'palette_index_end_bytes': palette_index_end_bytes,
-            's2p_padding': s2p_padding,
-            'texture_end_padding': texture_end_padding,
-            'spritesheet_index_end_bytes': spritesheet_index_end_bytes,
-            'textures': [t for t in texture_info if t is not None],
-            'palettes': palette_info,
+            'spritesheet_index_count': len(spritesheet_index),
+            'palette_count': len(palettes),
+            'palette_index_count': len(palette_index),
+            'animation_count': animation_count,
+            'animation_index': animation_offsets,
+            'palette_index': palette_offsets,
+            'palette_index_end_bytes': list(pack_u32_be(palette_index[-1])),
+            's2p_padding': list(s2p_padding),
+            'texture_end_padding': list(texture_end_padding),
+            'spritesheet_index_end_bytes': list(pack_u32_be(spritesheet_index[-1])),
+            'textures': textures,
+            'palettes': {
+                pal_idx: {key: value for key, value in palette_to_json(pal_data).items() if key != 'colors'}
+                for pal_idx, pal_data in palettes.items()
+            },
             'sprite_to_palette': sprite_to_palette,
             'asset_offsets': asset_offsets
-        }
+        })
 
-        with open(out_dir / 'manifest.json', 'w') as f:
-            json.dump(manifest, f, indent=2)
-
-        valid_textures = len([t for t in texture_info if t is not None])
-        print(f"    Extracted: {valid_textures} textures, {len(extracted_palettes)} palettes, {len(animations)} animations")
+        print(f"    Extracted: {len(textures)} textures, {len(palettes)} palettes, {animation_count} animations")
         return True
 
     except Exception as e:
         print(f"    Error: {e}")
-        import traceback
         traceback.print_exc()
         return False
 

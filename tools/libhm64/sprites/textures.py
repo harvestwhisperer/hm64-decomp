@@ -10,7 +10,7 @@ from typing import List, Tuple
 from PIL import Image
 
 from ..common import rom, colors
-from . import addresses
+from .format import FLAG_CI4, PALETTE_END, PALETTE_HEADER_SIZE, TEXTURE_HEADER_SIZE
 
 
 def extract_texture(addr_base: int, spritesheet_offsets: List[int],
@@ -44,10 +44,10 @@ def extract_texture(addr_base: int, spritesheet_offsets: List[int],
     width = rom.read_s16_le(sprite_addr + 4)
     height = rom.read_s16_le(sprite_addr + 6)
 
-    tex_format = 'ci4' if flags == 0x10 else 'ci8'
+    tex_format = 'ci4' if flags == FLAG_CI4 else 'ci8'
 
     # Read texture data
-    data_start = sprite_addr + 8
+    data_start = sprite_addr + TEXTURE_HEADER_SIZE
     data_end = addr_base + next_offset
 
     if data_end <= data_start:
@@ -77,8 +77,8 @@ def extract_palette(addr_base: int, palette_offsets: List[int],
     offset = palette_offsets[pal_idx]
     next_offset = palette_offsets[pal_idx + 1]
 
-    start = addr_base + offset + 4  # Skip header
-    end = addr_base + next_offset - 4  # Skip padding
+    start = addr_base + offset + PALETTE_HEADER_SIZE
+    end = addr_base + next_offset - len(PALETTE_END)
 
     if end <= start:
         return b''
