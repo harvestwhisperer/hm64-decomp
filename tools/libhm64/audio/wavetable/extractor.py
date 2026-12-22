@@ -13,7 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from libhm64.audio.wavetable import container, adpcm, aifc, inst_writer, sf2_writer
+from libhm64.audio.wavetable import container, adpcm, aifc, inst, sf2_writer
 from libhm64.common import rom
 
 
@@ -38,22 +38,22 @@ def extract(out_dir: Path, sf2_path: Path = None, sf2_layout: str = "gm",
 
     n_written = 0
     n_skipped = 0
-    for idx, inst in enumerate(bank.instruments):
-        if not inst.sound.adpcm_bytes:
+    for idx, instrument in enumerate(bank.instruments):
+        if not instrument.sound.adpcm_bytes:
             n_skipped += 1
             continue
         aifc_path = sounds_dir / f"{idx:03d}.aifc"
-        aifc.write_aifc(aifc_path, inst.sound, bank.sample_rate)
+        aifc.write_aifc(aifc_path, instrument.sound, bank.sample_rate)
         wav_path = sounds_dir / f"{idx:03d}.wav"
         try:
-            samples = adpcm.decode(inst.sound.adpcm_bytes, inst.sound.codebook)
+            samples = adpcm.decode(instrument.sound.adpcm_bytes, instrument.sound.codebook)
             adpcm.write_wav(wav_path, samples, bank.sample_rate)
         except Exception as e:
             print(f"WARN: instrument {idx}: WAV decode failed: {e}", file=sys.stderr)
         n_written += 1
 
     inst_path = out_dir / f"{bank.name.split('.')[0]}.inst"
-    inst_path.write_text(inst_writer.emit_inst_text(bank))
+    inst_path.write_text(inst.emit_inst_text(bank))
 
     print(f"wrote {n_written} instruments ({n_skipped} empty slots skipped)")
     print(f"  AIFC + WAV pairs in: {sounds_dir}")

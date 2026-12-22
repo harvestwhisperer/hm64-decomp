@@ -49,19 +49,24 @@ PALETTE_COLOR_DATA_SIZE = PALETTE_COLOR_COUNT * 2  # 32 bytes
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets" / "font"
 
 
+def read_font_texture() -> bytes:
+    """Read the font texture (all characters, CI2) from ROM."""
+    return read_bytes(*_ranges['texture'])
+
+
+def read_font_palette(palette_index: int) -> bytes:
+    """Read a font palette (1, 2, or 3) from ROM, with its header and padding."""
+    return read_bytes(*_ranges[f'palette{palette_index}'])
+
+
 def extract_font_texture(output_path: Path):
     """Extract font texture from ROM to raw CI2 file."""
-    rom_start, rom_end = _ranges['texture']
-    data = read_bytes(rom_start, rom_end)
-    output_path.write_bytes(data)
+    output_path.write_bytes(read_font_texture())
 
 
 def extract_font_palette(output_path: Path, palette_index: int):
     """Extract font palette from ROM to raw .pal file."""
-    # Get ROM addresses for this palette
-    rom_start, rom_end = _ranges[f'palette{palette_index}']
-
-    data = read_bytes(rom_start, rom_end)
+    data = read_font_palette(palette_index)
 
     # Palette format in ROM:
     # - 4 bytes: header ("46d" magic + color count 0x10)

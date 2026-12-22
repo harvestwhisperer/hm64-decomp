@@ -4,31 +4,25 @@ HM64 Font PNG Exporter
 Generates viewable PNG images of font sheets and individual characters.
 This is useful for inspecting font textures in a human-readable format.
 
-The font format is CI2 (2-bit color indexed) with custom unpacking logic
-based on unpackFontCI2Data from src/system/message.c.
+The font format is CI2 (2-bit color indexed), unpacked like unpackFontCI2Data in
+src/system/message.c.
 """
 
 import argparse
-import numpy as np
+import struct
 from pathlib import Path
 from PIL import Image
 from typing import List, Tuple
 
-from ..common.paths import REPO_ROOT
-from ..common.rom import read_bytes
 from ..common.colors import rgba5551_to_rgba_normalized
+from ..common.paths import REGIONS, REPO_ROOT, baserom_path
+from ..common.rom import set_rom_path
+from .extractor import (
+    BYTES_PER_CHARACTER, CHARACTER_HEIGHT, CHARACTER_WIDTH,
+    read_font_palette, read_font_texture, set_region,
+)
 
-# ROM addresses for US version
-FONT_TEXTURE_ROM_START = 0xE08870
-FONT_TEXTURE_ROM_END = 0xE13770
-FONT_PALETTE_1_ROM_START = 0xE13770
-FONT_PALETTE_2_ROM_START = 0xE137A0
-FONT_PALETTE_3_ROM_START = 0xE137D0
-
-# Font parameters
-BYTES_PER_CHARACTER = 0x40  # 64 bytes
-CHARACTER_WIDTH = 14
-CHARACTER_HEIGHT = 14
+# A character uses 2 bits per pixel, so only 4 of a palette's 16 colors
 COLORS_PER_PALETTE = 4
 
 # Character mappings from message.h
@@ -68,150 +62,28 @@ def get_palette(palette_index: int) -> List[Tuple[int, int, int, int]]:
     Returns:
         List of 4 RGBA tuples
     """
-    if palette_index == 1:
-        palette_start = FONT_PALETTE_1_ROM_START
-    elif palette_index == 2:
-        palette_start = FONT_PALETTE_2_ROM_START
-    else:
-        palette_start = FONT_PALETTE_3_ROM_START
-
-    # Read the first 4 colors (8 bytes) directly from ROM
-    # Note: No header skip here - the CI2 palette colors start immediately
-    data = read_bytes(palette_start, palette_start + COLORS_PER_PALETTE * 2)
-
-    palette = []
-    for i in range(COLORS_PER_PALETTE):
-        offset = i * 2
-        # Big-endian 16-bit color
-        color_u16 = (data[offset] << 8) | data[offset + 1]
-        palette.append(rgba5551_to_rgba_normalized(color_u16))
-
-    return palette
+    # FIXME: the palette starts with a 4-byte header (see PALETTE_HEADER_SIZE in extractor.py)
+    # that isn't skipped here, so the first two colors are wrong.
+    colors = struct.unpack_from(f'>{COLORS_PER_PALETTE}H', read_font_palette(palette_index))
+    return [rgba5551_to_rgba_normalized(color) for color in colors]
 
 
-def swap_top(source_byte: int) -> int:
+def unpack_character(character_index: int, font_data: bytes) -> List[int]:
     """
-    Extract 2-bit value from top nibble.
-    Mirrors swapTop from message.c:
-    - Takes bits 7-6 (0xC0), shifts right by 2 to positions 5-4
-    - Takes bits 5-4 (0x30), shifts right by 4 to positions 1-0
-    - Combines them into one output byte
-    """
-    temp = (source_byte & 0xC0) >> 2  # bits 7-6 -> bits 5-4
-    result = temp | ((source_byte & 0x30) >> 4)  # bits 5-4 -> bits 1-0
-    return result
+    Unpack a character's pixels.
 
-
-def swap_bottom(source_byte: int) -> int:
-    """
-    Extract 2-bit value from bottom nibble.
-    Mirrors swapBottom from message.c:
-    - Takes bits 3-2 (0x0C), shifts left by 2 to positions 5-4
-    - Takes bits 1-0 (0x03), keeps them at positions 1-0
-    - Combines them into one output byte
-    """
-    temp = (source_byte & 0x0C) << 2  # bits 3-2 -> bits 5-4
-    result = temp | (source_byte & 0x03)  # bits 1-0 stay at 1-0
-    return result
-
-
-def unpack_font_ci2_data(character_index: int, font_data: bytes) -> List[int]:
-    """
-    Unpack CI2 font data for a single character.
-    Mirrors unpackFontCI2Data from message.c.
-
-    The packed format stores 4 pixels per byte (2 bits each).
-    The output is one byte per pixel with values 0-3.
+    Each row is a little-endian u32 that holds 2 bits per pixel, from the top bits down.
+    The last 4 bits of each row are unused.
 
     Args:
         character_index: Character index in the font
         font_data: Raw font texture data from ROM
 
     Returns:
-        List of unpacked bytes (one per pixel)
+        Palette indices (0-3) of the 14x14 pixels, row by row
     """
-    # Position to character data (each character is 64 bytes)
-    source_base = character_index * BYTES_PER_CHARACTER
-
-    output = []
-    source_offset = 3  # Start at byte 3 of character data
-
-    # Process CHARACTER_HEIGHT rows
-    for row in range(CHARACTER_HEIGHT):
-        # Process 4 bytes backward, output up to 8 bytes per row
-        # Each source byte contains 4 pixels (2 bits each)
-
-        # Byte 1 (offset 3)
-        source_byte = font_data[source_base + source_offset]
-        output.append(swap_top(source_byte))
-        output.append(swap_bottom(source_byte))
-        source_offset -= 1
-
-        # Byte 2 (offset 2)
-        source_byte = font_data[source_base + source_offset]
-        output.append(swap_top(source_byte))
-        output.append(swap_bottom(source_byte))
-        source_offset -= 1
-
-        # Byte 3 (offset 1)
-        source_byte = font_data[source_base + source_offset]
-        output.append(swap_top(source_byte))
-        output.append(swap_bottom(source_byte))
-        source_offset -= 1
-
-        # Byte 4 (offset 0) - only top nibble
-        source_byte = font_data[source_base + source_offset]
-        output.append(swap_top(source_byte))
-
-        # Skip to next row (source += 7 effectively moves forward by 4 after the 3 decrements)
-        source_offset += 7
-
-        # Add padding byte for 8-byte alignment
-        output.append(0)
-
-    return output
-
-
-def extract_character_pixels(character_index: int, font_data: bytes) -> np.ndarray:
-    """
-    Extract pixel data for a character and return as a 2D numpy array.
-    Values are 0-3 (CI2 palette indices).
-
-    Uses the same unpacking logic as the game's unpackFontCI2Data function.
-
-    Args:
-        character_index: Character index in the font
-        font_data: Raw font texture data from ROM
-
-    Returns:
-        2D numpy array of palette indices (14x14)
-    """
-    unpacked = unpack_font_ci2_data(character_index, font_data)
-
-    # Create pixel array
-    pixels = np.zeros((CHARACTER_HEIGHT, CHARACTER_WIDTH), dtype=np.uint8)
-
-    # The unpacked data has 8 bytes per row (7 with pixel data + 1 padding).
-    # Each byte contains 2 pixel values in bits 5-4 and 1-0.
-    for row in range(CHARACTER_HEIGHT):
-        row_start = row * 8
-        x = 0
-
-        for col in range(7):  # 7 output bytes per row (8th is padding)
-            if row_start + col < len(unpacked):
-                byte_val = unpacked[row_start + col]
-                # Extract the 2-bit pixel values
-                pixel1 = (byte_val >> 4) & 0x03
-                pixel2 = byte_val & 0x03
-
-                if x < CHARACTER_WIDTH:
-                    pixels[row, x] = pixel1
-                    x += 1
-                if x < CHARACTER_WIDTH:
-                    pixels[row, x] = pixel2
-                    x += 1
-
-    return pixels
+    rows = struct.unpack_from(f'<{CHARACTER_HEIGHT}I', font_data, character_index * BYTES_PER_CHARACTER)
+    return [(row >> (30 - 2 * x)) & 3 for row in rows for x in range(CHARACTER_WIDTH)]
 
 
 def create_character_image(character_index: int, palette_index: int, font_data: bytes) -> Image.Image:
@@ -226,18 +98,10 @@ def create_character_image(character_index: int, palette_index: int, font_data: 
     Returns:
         PIL Image (RGBA, 14x14)
     """
-    pixels = extract_character_pixels(character_index, font_data)
     palette = get_palette(palette_index)
 
-    # Create RGBA image
     img = Image.new('RGBA', (CHARACTER_WIDTH, CHARACTER_HEIGHT))
-    img_data = img.load()
-
-    for y in range(CHARACTER_HEIGHT):
-        for x in range(CHARACTER_WIDTH):
-            color_index = pixels[y, x]
-            img_data[x, y] = palette[color_index]
-
+    img.putdata([palette[pixel] for pixel in unpack_character(character_index, font_data)])
     return img
 
 
@@ -253,7 +117,7 @@ def create_font_sheet(palette_index: int, chars_per_row: int = 16) -> Image.Imag
         PIL Image containing all characters
     """
     # Load font data from ROM
-    font_data = read_bytes(FONT_TEXTURE_ROM_START, FONT_TEXTURE_ROM_END)
+    font_data = read_font_texture()
 
     # Calculate number of characters
     num_characters = len(font_data) // BYTES_PER_CHARACTER
@@ -270,13 +134,8 @@ def create_font_sheet(palette_index: int, chars_per_row: int = 16) -> Image.Imag
         row = char_idx // chars_per_row
         col = char_idx % chars_per_row
 
-        try:
-            char_img = create_character_image(char_idx, palette_index, font_data)
-            x = col * CHARACTER_WIDTH
-            y = row * CHARACTER_HEIGHT
-            sheet.paste(char_img, (x, y))
-        except Exception as e:
-            print(f"Error extracting character {char_idx}: {e}")
+        char_img = create_character_image(char_idx, palette_index, font_data)
+        sheet.paste(char_img, (col * CHARACTER_WIDTH, row * CHARACTER_HEIGHT))
 
     return sheet
 
@@ -293,24 +152,21 @@ def write_all_characters(output_dir: Path, palette_index: int = 1):
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Load font data from ROM
-    font_data = read_bytes(FONT_TEXTURE_ROM_START, FONT_TEXTURE_ROM_END)
+    font_data = read_font_texture()
     num_characters = len(font_data) // BYTES_PER_CHARACTER
 
     print(f"Extracting {num_characters} characters to {output_dir}...")
 
     for char_idx in range(num_characters):
-        try:
-            char_img = create_character_image(char_idx, palette_index, font_data)
+        char_img = create_character_image(char_idx, palette_index, font_data)
 
-            # Use character name if available, otherwise use index
-            if char_idx in CHAR_NAMES:
-                filename = f"char_{char_idx:03d}_{CHAR_NAMES[char_idx]}.png"
-            else:
-                filename = f"char_{char_idx:03d}.png"
+        # Use character name if available, otherwise use index
+        if char_idx in CHAR_NAMES:
+            filename = f"char_{char_idx:03d}_{CHAR_NAMES[char_idx]}.png"
+        else:
+            filename = f"char_{char_idx:03d}.png"
 
-            char_img.save(output_dir / filename)
-        except Exception as e:
-            print(f"Error extracting character {char_idx}: {e}")
+        char_img.save(output_dir / filename)
 
     print(f"Done! Characters saved to {output_dir}")
 
@@ -385,18 +241,23 @@ def main():
     )
 
     parser.add_argument(
+        "--region",
+        choices=REGIONS,
+        default='us',
+        help="ROM region: selects the font addresses and default baserom (default: us)"
+    )
+
+    parser.add_argument(
         "--rom",
         type=str,
         default=None,
-        help="Path to ROM file"
+        help="Override the ROM path (defaults to baserom.<region>.z64 at repo root)"
     )
 
     args = parser.parse_args()
 
-    # Set ROM path if provided
-    if args.rom:
-        from ..common.rom import set_rom_path
-        set_rom_path(Path(args.rom))
+    set_region(args.region)
+    set_rom_path(Path(args.rom) if args.rom else baserom_path(args.region))
 
     # Execute command
     if args.command == "extract_all":

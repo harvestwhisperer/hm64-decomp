@@ -29,8 +29,9 @@ import struct
 from pathlib import Path
 from typing import List, Optional
 
-from libhm64.audio.wavetable import adpcm
+from libhm64.audio.wavetable import adpcm, container
 from libhm64.audio.wavetable.container import Bank
+from libhm64.audio.wavetable.inst import load_bank
 from libhm64.common.paths import REPO_ROOT
 
 
@@ -381,17 +382,7 @@ _DEFAULT_DATA = REPO_ROOT / "bin" / "audio" / "waveTableData.bin"
 
 
 def _bank_from_bins(pointer_bin: Path, data_bin: Path) -> Bank:
-    from libhm64.audio.wavetable import container
     return container.parse(pointer_bin.read_bytes(), data_bin.read_bytes())
-
-
-def _bank_from_inst(inst_path: Path) -> Bank:
-    from libhm64.audio.wavetable import inst_reader, aifc_reader
-    bank = inst_reader.parse(inst_path.read_text())
-    for inst in bank.instruments:
-        if hasattr(inst.sound, "aifc_path"):
-            inst.sound = aifc_reader.read_file(inst_path.parent / inst.sound.aifc_path)
-    return bank
 
 
 def main(argv: List[str]) -> int:
@@ -421,11 +412,11 @@ def main(argv: List[str]) -> int:
         data = args.data if args.data is not None else _DEFAULT_DATA
         bank = _bank_from_bins(args.pointer, data)
     else:
-        inst = args.inst if args.inst is not None else _DEFAULT_INST
-        if not inst.exists():
-            ap.error(f"{inst} not found -- run `make extract-wavetable` first, "
+        inst_path = args.inst if args.inst is not None else _DEFAULT_INST
+        if not inst_path.exists():
+            ap.error(f"{inst_path} not found -- run `make extract-wavetable` first, "
                      f"or pass --inst / --pointer explicitly.")
-        bank = _bank_from_inst(inst)
+        bank = load_bank(inst_path)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(build_sf2(bank, layout=args.layout,

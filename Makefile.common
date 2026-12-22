@@ -792,8 +792,8 @@ $(WAVETABLE_SF2): $(WAVETABLE_INST)
 extract-soundfont: $(WAVETABLE_SF2)
 
 extract-font:
-	$(V)$(FONT_PNG_EXPORTER) extract_all
-	$(V)$(FONT_PNG_EXPORTER) extract_all_palettes
+	$(V)$(FONT_PNG_EXPORTER) extract_all --region $(REGION)
+	$(V)$(FONT_PNG_EXPORTER) extract_all_palettes --region $(REGION)
 
 split:
 	$(V)$(PYTHON) -m splat split ./config/$(REGION)/splat.$(REGION).yaml --modes code bin animationScripts seq hm64map assetBin
