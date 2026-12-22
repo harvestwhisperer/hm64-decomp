@@ -130,14 +130,3 @@ The standard build automatically extracts the original instrument sample data an
 ## Modding
 
 See the `dev` and `dev-qol` branches for more information.
-
-### Music
-
-See the README at `tools/modding/music` for more details for converting and inserting MIDI into existing song slots.
-
-## Contributing
-
-Contributions are much welcome. There are a few areas of work still do in the project:
-- Cleaning up fake/forced matches (searchable under `FIXME`)
-- Research into function, struct member, flag, and variable purposes and making accurate labels
-- Improving labeling and macro usage in bytecode files for readability
