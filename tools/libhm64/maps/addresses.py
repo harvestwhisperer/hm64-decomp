@@ -8,15 +8,12 @@ Maps are organized by area (e.g., farm, mountain, village) and variant
 import csv
 import re
 from pathlib import Path
-from typing import List, Tuple, Dict, Optional
+from typing import List, Tuple, Optional
 
-import numpy as np
-
-from ..common.rom import get_rom
-from ..data import MAP_ADDRESSES_CSV, MAP_ADDRESSES_JP_CSV
+from ..data import address_csv
 
 # Active map-addresses CSV. Defaults to US; switch via set_region().
-_active_csv: Path = MAP_ADDRESSES_CSV
+_active_csv: Path = address_csv('map', 'us')
 
 # Cache for CSV data
 _csv_cache: Optional[List[Tuple[str, ...]]] = None
@@ -25,13 +22,7 @@ _csv_cache: Optional[List[Tuple[str, ...]]] = None
 def set_region(region: str) -> None:
     """Select which region's map-address CSV the loaders use ('us' or 'jp')."""
     global _active_csv
-    region = region.lower()
-    if region == 'us':
-        _active_csv = MAP_ADDRESSES_CSV
-    elif region == 'jp':
-        _active_csv = MAP_ADDRESSES_JP_CSV
-    else:
-        raise ValueError(f"Unknown region: {region!r} (expected 'us' or 'jp')")
+    _active_csv = address_csv('map', region)
     clear_cache()
 
 
@@ -78,7 +69,7 @@ _EXPLICIT_AREA_MAPPINGS = {
     # Vineyard area
     'karenRoom': 'vineyard',
     'vineyardHouse': 'vineyard',
-    'vineyardCellar': 'vineyard',
+    'vineyardCellar1': 'vineyard',
     'vineyardCellar2': 'vineyard',
     # Potion shop area
     'potionShopBackroom': 'potionShop',
@@ -207,55 +198,3 @@ def is_placeholder_map(row_idx: int, rows: List[Tuple[str, ...]]) -> bool:
     start_addr = int(rows[row_idx][0], 16)
     end_addr = int(rows[row_idx + 1][0], 16)
     return (end_addr - start_addr) < 48
-
-
-def get_asset_offsets_array(row: Tuple[str, ...]) -> np.ndarray:
-    """Get the asset offsets array for a map row."""
-    rom = get_rom()
-    asset_index_base = int(row[0], 16)
-    # element 12 is always 0 padding
-    return np.frombuffer(rom, dtype=np.dtype(">u4"), count=12, offset=asset_index_base)
-
-
-def get_texture_offsets_array(map_start: int, texture_offsets_start: int) -> np.ndarray:
-    """Get texture offsets array for a map section."""
-    rom = get_rom()
-
-    first_offset = np.frombuffer(
-        rom, dtype=np.dtype(">u4"), count=1,
-        offset=map_start + texture_offsets_start
-    ).item()
-
-    count = first_offset // 4
-    offsets = np.frombuffer(
-        rom, dtype=np.dtype(">u4"), count=count,
-        offset=map_start + texture_offsets_start
-    )
-
-    # Handle offset arrays that have 0 padding at the end
-    nonzeros = np.nonzero(offsets)[0]
-    last = nonzeros[-1] if len(nonzeros) > 0 else 0
-
-    return offsets[:last + 1]
-
-
-def get_palette_offsets_array(map_start: int, palette_offsets_start: int) -> np.ndarray:
-    """Get palette offsets array for a map section."""
-    rom = get_rom()
-
-    first_offset = np.frombuffer(
-        rom, dtype=np.dtype(">u4"), count=1,
-        offset=map_start + palette_offsets_start
-    ).item()
-
-    count = first_offset // 4
-    offsets = np.frombuffer(
-        rom, dtype=np.dtype(">u4"), count=count,
-        offset=map_start + palette_offsets_start
-    )
-
-    # Handle offset arrays that have 0 padding at the end
-    nonzeros = np.nonzero(offsets)[0]
-    last = nonzeros[-1] if len(nonzeros) > 0 else 0
-
-    return offsets[:last + 1]

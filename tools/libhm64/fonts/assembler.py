@@ -10,15 +10,15 @@ import argparse
 from pathlib import Path
 
 from ..common.binary import align_to
+from ..common.paths import REPO_ROOT
 
 # Palette header: "46d" magic (0x34, 0x36, 0x64) + color count (0x10 = 16)
 PALETTE_HEADER = bytes([0x34, 0x36, 0x64, 0x10])
 ALIGNMENT = 16
 
 # Default paths
-_PACKAGE_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_ASSETS_DIR = _PACKAGE_DIR / "assets" / "font"
-DEFAULT_OUTPUT_DIR = _PACKAGE_DIR / "build" / "assets" / "font"
+DEFAULT_ASSETS_DIR = REPO_ROOT / "assets" / "font"
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "build" / "assets" / "font"
 
 
 def assemble_font_texture(ci2_path: Path, output_path: Path) -> int:

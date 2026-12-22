@@ -91,10 +91,10 @@ pub const fn unswap_bottom(out: u8) -> u8 {
 
 /// Unpack one glyph (64 packed bytes) into 196 palette indices 0..=3.
 ///
-/// Mirrors `unpack_font_ci2_data` in `libhm64/fonts/png_exporter.py`. For each
+/// Mirrors `unpackFontCI2Data` in `src/system/message.c`, and gives the same
+/// pixels as `unpack_character` in `libhm64/fonts/png_exporter.py`. For each
 /// row, we read 4 source bytes in reverse (offsets 3, 2, 1, 0 within the row)
-/// and emit 7 pixel values (the 8th output slot is padding which the python
-/// code zeros and we discard).
+/// and emit 7 pixel pairs.
 pub fn unpack_glyph(packed: &[u8; BYTES_PER_GLYPH]) -> [u8; GLYPH_PIXELS] {
     let mut out = [0u8; GLYPH_PIXELS];
     for row in 0..GLYPH_HEIGHT {

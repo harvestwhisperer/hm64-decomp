@@ -1,10 +1,12 @@
 """
-Regenerate `src/data/animation/*` C source from the authoritative JSON in
-`assets/animationScripts/`.
+Regenerate `src/data/animation/*` C source from the JSON in `assets/sprites/`.
 
-Per-script and per-asset files are rewritten wholesale; the three aggregator
-files (`entityAnimationScripts.c`, `entityAnimationScripts.h`,
-`entityAnimationLabels.h`) are hand-maintained because the `.c` aggregator's
+An entry's label is its number until someone names it, and JSON fresh from extractor.py
+has only numbers. Exporting one of those keeps the macros its header already has.
+
+Per-script and per-asset files are rewritten wholesale. `--all` also rewrites the
+three aggregator files (`entityAnimationScripts.c`, `entityAnimationScripts.h`,
+`entityAnimationLabels.h`), in ROM address order because the `.c` aggregator's
 `#include` order dictates ROM layout.
 
 The output is compile-equivalent to the original hand-written C (same bytes
@@ -19,39 +21,30 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
+from libhm64.animations.extractor import (
+    AVATAR_SCRIPT_NAME, SPRITES_ROOT,
+    build_standalone_json, load_script_ranges, metadata_indices_from_animations_dir,
+)
+from libhm64.common.paths import REPO_ROOT
 from libhm64.sprites.addresses import get_all_sprites, get_sprite_by_label
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-SPRITES_ROOT = REPO_ROOT / "assets" / "sprites"
-JSON_AVATAR = SPRITES_ROOT / "overlayScreens" / "characterAvatars" / "characterAvatars.json"
 
 C_ENTITY_DIR = REPO_ROOT / "src" / "data" / "animation" / "entityAnimationScripts"
 C_LABELS_DIR = C_ENTITY_DIR / "animationLabels"
 C_AVATAR_DIR = REPO_ROOT / "src" / "data" / "animation" / "characterAvatars"
 C_STANDALONE_DIR = REPO_ROOT / "src" / "data" / "animation" / "standalone"
 
-ANIMATION_SCRIPTS_CSV = REPO_ROOT / "tools" / "libhm64" / "data" / "animation_scripts_addresses.csv"
-
 
 def _entity_include_order() -> list[str]:
     """Return entity script names in ROM address order.
 
-    Excludes `characterAvatars` which shares the ROM region but belongs
+    Excludes `characterAvatars`, which shares the ROM region but belongs
     to the separate avatar aggregator, not this one.
     """
-    import csv
-    names: list[str] = []
-    with ANIMATION_SCRIPTS_CSV.open() as f:
-        for row in csv.reader(f):
-            if not row:
-                continue
-            name = row[2]
-            if name == "characterAvatars":
-                continue
-            names.append(name)
-    return names
+    return [r.name for r in load_script_ranges() if r.name != AVATAR_SCRIPT_NAME]
+
 
 ANIM_TYPE_C = {
     "ONE_SHOT": "ANIM_TYPE_ONE_SHOT",
@@ -92,7 +85,27 @@ def emit_entity_inc_c(data: dict, script_name: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def emit_entity_labels_h(data: dict, script_name: str) -> str:
+def _read_macros(header_path: Path) -> dict[int, list[str]]:
+    """The macros a label header has now, by value."""
+    macros: dict[int, list[str]] = {}
+    if header_path.is_file():
+        for name, value in re.findall(r"^#define\s+(\w+)\s+(\d+)", header_path.read_text(), re.MULTILINE):
+            macros.setdefault(int(value), []).append(name)
+    return macros
+
+
+def _emit_label_macros(prefix: str, labels: list[tuple[str, int]], current: dict[int, list[str]]) -> list[str]:
+    """A `#define` for each (label, value). An unnamed entry keeps its current macros, which
+    can be several: a set of 8 directions also has a macro for the whole set."""
+    lines: list[str] = []
+    for label, value in labels:
+        is_named = label != str(value)
+        names = [f"{prefix}_{label}"] if is_named or value not in current else current[value]
+        lines.extend(f"#define {name:<40s} {value}" for name in names)
+    return lines
+
+
+def emit_entity_labels_h(data: dict, script_name: str, current: dict[int, list[str]]) -> str:
     script_upper = _camel_to_snake(script_name)
     prefix = f"{script_upper}_ANIMATION"
 
@@ -102,9 +115,8 @@ def emit_entity_labels_h(data: dict, script_name: str) -> str:
         f"#define {guard}",
         "",
     ]
-    for flat_idx, entry in enumerate(data["animations"]):
-        macro = f"{prefix}_{entry['label']}"
-        lines.append(f"#define {macro:<40s} {flat_idx}")
+    labels = [(entry["label"], flat_idx) for flat_idx, entry in enumerate(data["animations"])]
+    lines.extend(_emit_label_macros(prefix, labels, current))
     lines.append("")
     lines.append("#endif")
     return "\n".join(lines) + "\n"
@@ -222,35 +234,16 @@ def emit_avatar_h(data: dict) -> str:
 
 # --- standalone seeding + emission --------------------------------------
 
-def _metadata_indices_for(sprite_dir: Path) -> list[int]:
-    animations_dir = sprite_dir / "animations"
-    if not animations_dir.is_dir():
-        return []
-    indices: list[int] = []
-    for entry in sorted(animations_dir.iterdir()):
-        if entry.suffix == ".json" and entry.stem.isdigit():
-            indices.append(int(entry.stem))
-    return indices
-
-
 def seed_standalone_if_missing(sprite_dir: Path, sprite_name: str) -> dict:
     json_path = sprite_dir / "animationLabels.json"
     if json_path.is_file():
         return json.loads(json_path.read_text())
-    indices = _metadata_indices_for(sprite_dir)
-    data = {
-        "kind": "standalone",
-        "sprite": sprite_name,
-        "labels": [
-            {"metadata_index": idx, "label": str(idx)}
-            for idx in indices
-        ],
-    }
+    data = build_standalone_json(sprite_name, metadata_indices_from_animations_dir(sprite_dir) or [])
     json_path.write_text(json.dumps(data, indent=2) + "\n")
     return data
 
 
-def emit_standalone_h(data: dict) -> str:
+def emit_standalone_h(data: dict, current: dict[int, list[str]]) -> str:
     sprite = data["sprite"]
     sprite_upper = _camel_to_snake(sprite)
     guard = f"_{sprite_upper}_FRAME_MACROS_H_"
@@ -259,15 +252,38 @@ def emit_standalone_h(data: dict) -> str:
         f"#define {guard}",
         "",
     ]
-    for entry in data["labels"]:
-        macro = f"{sprite_upper}_FRAME_{entry['label']}"
-        lines.append(f"#define {macro:<40s} {entry['metadata_index']}")
+    labels = [(entry["label"], entry["metadata_index"]) for entry in data["labels"]]
+    lines.extend(_emit_label_macros(f"{sprite_upper}_FRAME", labels, current))
     lines.append("")
     lines.append("#endif")
     return "\n".join(lines) + "\n"
 
 
 # --- driver --------------------------------------------------------------
+
+def _export_entity(sprite_dir: Path) -> int:
+    """Write a sprite's animation scripts and their labels. Returns how many scripts it has."""
+    json_paths = sorted(sprite_dir.glob("animationScripts/*.json"))
+    for json_path in json_paths:
+        data = json.loads(json_path.read_text())
+        name = json_path.stem
+        (C_ENTITY_DIR / f"{name}.inc.c").write_text(emit_entity_inc_c(data, name))
+        labels_path = C_LABELS_DIR / f"{name}.h"
+        labels_path.write_text(emit_entity_labels_h(data, name, _read_macros(labels_path)))
+    return len(json_paths)
+
+
+def _export_avatar(sprite_dir: Path) -> None:
+    data = json.loads((sprite_dir / "characterAvatars.json").read_text())
+    (C_AVATAR_DIR / "characterAvatars.inc.c").write_text(emit_avatar_inc_c(data))
+    (C_AVATAR_DIR / "characterAvatars.h").write_text(emit_avatar_h(data))
+
+
+def _export_standalone(sprite_dir: Path, sprite_name: str) -> None:
+    data = seed_standalone_if_missing(sprite_dir, sprite_name)
+    header_path = C_STANDALONE_DIR / f"{sprite_name}.h"
+    header_path.write_text(emit_standalone_h(data, _read_macros(header_path)))
+
 
 def export_all() -> None:
     C_ENTITY_DIR.mkdir(parents=True, exist_ok=True)
@@ -283,28 +299,18 @@ def export_all() -> None:
     for info in get_all_sprites():
         sprite_dir = SPRITES_ROOT / info.subdir / info.label
         if info.kind == "entity":
-            for json_path in sorted(sprite_dir.glob("animationScripts/*.json")):
-                data = json.loads(json_path.read_text())
-                name = json_path.stem
-                (C_ENTITY_DIR / f"{name}.inc.c").write_text(emit_entity_inc_c(data, name))
-                (C_LABELS_DIR / f"{name}.h").write_text(emit_entity_labels_h(data, name))
-                entity_count += 1
+            entity_count += _export_entity(sprite_dir)
         elif info.kind == "avatar":
-            json_path = sprite_dir / "characterAvatars.json"
-            if not json_path.is_file():
-                continue
-            data = json.loads(json_path.read_text())
-            (C_AVATAR_DIR / "characterAvatars.inc.c").write_text(emit_avatar_inc_c(data))
-            (C_AVATAR_DIR / "characterAvatars.h").write_text(emit_avatar_h(data))
-            avatar_count += 1
+            if (sprite_dir / "characterAvatars.json").is_file():
+                _export_avatar(sprite_dir)
+                avatar_count += 1
         elif info.kind == "standalone":
             if not sprite_dir.is_dir():
                 # Sprite has not been extracted yet (animations/ metadata absent).
                 # Skip — re-run exporter after extract-sprites to pick it up.
                 skipped_standalone += 1
                 continue
-            data = seed_standalone_if_missing(sprite_dir, info.label)
-            (C_STANDALONE_DIR / f"{info.label}.h").write_text(emit_standalone_h(data))
+            _export_standalone(sprite_dir, info.label)
             standalone_count += 1
 
     # Aggregators (entity only; no standalone aggregator per spec).
@@ -322,20 +328,13 @@ def export_sprite(name: str) -> None:
 
     sprite_dir = SPRITES_ROOT / info.subdir / info.label
     if info.kind == "entity":
-        for json_path in sorted(sprite_dir.glob("animationScripts/*.json")):
-            data = json.loads(json_path.read_text())
-            n = json_path.stem
-            (C_ENTITY_DIR / f"{n}.inc.c").write_text(emit_entity_inc_c(data, n))
-            (C_LABELS_DIR / f"{n}.h").write_text(emit_entity_labels_h(data, n))
+        _export_entity(sprite_dir)
     elif info.kind == "avatar":
-        data = json.loads((sprite_dir / "characterAvatars.json").read_text())
-        (C_AVATAR_DIR / "characterAvatars.inc.c").write_text(emit_avatar_inc_c(data))
-        (C_AVATAR_DIR / "characterAvatars.h").write_text(emit_avatar_h(data))
+        _export_avatar(sprite_dir)
     elif info.kind == "standalone":
         if not sprite_dir.is_dir():
             raise SystemExit(f"sprite {name!r} directory does not exist yet: {sprite_dir}")
-        data = seed_standalone_if_missing(sprite_dir, info.label)
-        (C_STANDALONE_DIR / f"{info.label}.h").write_text(emit_standalone_h(data))
+        _export_standalone(sprite_dir, info.label)
 
 
 def main(argv: list[str] | None = None) -> int:

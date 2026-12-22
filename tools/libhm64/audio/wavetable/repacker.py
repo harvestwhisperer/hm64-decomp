@@ -18,28 +18,15 @@ import argparse
 import sys
 from pathlib import Path
 
-from libhm64.audio.wavetable import aifc_reader, container, inst_reader
+from libhm64.audio.wavetable import container, inst
 
 
 def repack(inst_path: Path, sounds_dir: Path,
            out_pointer: Path, out_data: Path,
            modding: bool = False) -> int:
-    bank = inst_reader.parse(inst_path.read_text())
+    bank = inst.load_bank(inst_path, sounds_dir)
+    n_loaded = sum(1 for instrument in bank.instruments if instrument.sound.adpcm_bytes)
     print(f"parsed bank: {bank.name!r}, {len(bank.instruments)} instruments")
-
-    n_loaded = 0
-    for inst in bank.instruments:
-        if not hasattr(inst.sound, "aifc_path"):
-            continue
-        # aifc_path in the .inst is sounds_subdir-relative (e.g. "sounds/000.aifc").
-        # Resolve relative to the .inst directory, then fall back to sounds_dir
-        # if the leading directory is the sounds-subdir name itself.
-        rel = Path(inst.sound.aifc_path)
-        candidate = inst_path.parent / rel
-        if not candidate.exists():
-            candidate = sounds_dir / rel.name
-        inst.sound = aifc_reader.read_file(candidate)
-        n_loaded += 1
     print(f"loaded {n_loaded} aifc files")
 
     pointer_bytes, data_bytes = container.pack(bank, include_trailers=not modding)

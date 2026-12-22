@@ -17,13 +17,14 @@ Output:
 import argparse
 import json
 from pathlib import Path
-from typing import List, Tuple, Optional, Dict, Any
+from typing import List, Tuple, Optional
 
 from PIL import Image
 
+from ..common.paths import REPO_ROOT
+
 # Default paths
-_REPO_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_SPRITES_DIR = _REPO_DIR / "assets" / "sprites"
+DEFAULT_SPRITES_DIR = REPO_ROOT / "assets" / "sprites"
 
 # GIF parameters
 TICK_MS = 20      # Multiply JSON frame_duration by this to get milliseconds
@@ -101,46 +102,6 @@ def compose_frame_anchored(
     return canvas
 
 
-def normalize_animation_data(data: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """
-    Normalize animation data to a common format.
-
-    Handles both formats:
-    - Simplified format (from sprite extractor): frame.duration, frame.sprites
-    - Full format (from animation metadata): frame.animation_metadata.frame_duration, frame.bitmap_metadata
-
-    Returns:
-        List of normalized frames with keys: duration, sprites (list of {spritesheet_index, anchor_x, anchor_y})
-    """
-    frames_json = data.get("frames", [])
-    normalized = []
-
-    for frame in frames_json:
-        # Check which format we have
-        if "sprites" in frame:
-            # Simplified format from sprite extractor
-            normalized.append({
-                "duration": int(frame.get("duration", 1)),
-                "sprites": frame["sprites"]
-            })
-        elif "bitmap_metadata" in frame:
-            # Full format from animation metadata extractor
-            anim_meta = frame.get("animation_metadata", {})
-            normalized.append({
-                "duration": int(anim_meta.get("frame_duration", 1)),
-                "sprites": [
-                    {
-                        "spritesheet_index": bm["spritesheet_index"],
-                        "anchor_x": bm["anchor_x"],
-                        "anchor_y": bm["anchor_y"]
-                    }
-                    for bm in frame["bitmap_metadata"]
-                ]
-            })
-
-    return normalized
-
-
 def build_gif_for_animation(
     anim_json_path: Path,
     textures_dir: Path,
@@ -169,8 +130,7 @@ def build_gif_for_animation(
 
     data = json.loads(anim_json_path.read_text(encoding="utf-8"))
 
-    # Normalize to common format
-    frames = normalize_animation_data(data)
+    frames = data.get("frames", [])
 
     if not frames:
         return False

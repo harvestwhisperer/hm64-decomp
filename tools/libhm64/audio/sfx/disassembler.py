@@ -8,17 +8,23 @@ The audible sound for `sample` entries comes from setSfx(index+1) in
 gameAudio.c (sample-bank playback), not from executing the byte stream.
 Falls back to opcode-block form for anything else.
 
+CLI:
+    python -m libhm64.audio.sfx.disassembler -o <output.sfx>
+
+Reads src/data/audio/sfx.inc.c, which the build generates. The output path is required so
+that this can't silently replace src/bytecode/sfxs/sfx.sfx, which has some different labels
+and spacing.
 """
+import argparse
 import re
 import sys
 from pathlib import Path
 
 from libhm64.audio.sfx import opcodes, vlq
+from libhm64.common.paths import REPO_ROOT
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-SFX_C = REPO_ROOT / "src" / "data" / "audio" / "sfx.c"
+SFX_C = REPO_ROOT / "src" / "data" / "audio" / "sfx.inc.c"
 SFXS_H = REPO_ROOT / "src" / "assetIndices" / "sfxs.h"
-SFX_DSL_OUT = REPO_ROOT / "src" / "bytecode" / "sfx" / "sfx.sfx"
 
 SFX_ARRAY_RE = re.compile(
     r"char\s+sfx(\d+)\s*\[\s*\]\s*=\s*\{([^}]*)\}\s*;",
@@ -223,7 +229,10 @@ def disassemble_full(
 
 
 def main(argv: list[str]) -> int:
-    """CLI: regenerate src/bytecode/sfxs/sfx.sfx from src/data/audio/sfx.c."""
+    ap = argparse.ArgumentParser(prog="libhm64.audio.sfx.disassembler")
+    ap.add_argument("-o", "--output", required=True, type=Path, help="path to write the .sfx file")
+    args = ap.parse_args(argv)
+
     text = SFX_C.read_text()
     sfx_arrays: dict[int, list[int]] = {}
     for m in SFX_ARRAY_RE.finditer(text):
@@ -236,9 +245,8 @@ def main(argv: list[str]) -> int:
     name_lookup = load_name_lookup()
     total = max(sfx_arrays) + 1
     out_text = disassemble_full(sfx_arrays, priorities, name_lookup, total)
-    SFX_DSL_OUT.parent.mkdir(parents=True, exist_ok=True)
-    SFX_DSL_OUT.write_text(out_text)
-    print(f"wrote {SFX_DSL_OUT} ({len(out_text)} bytes, {total} sfx)")
+    args.output.write_text(out_text)
+    print(f"wrote {args.output} ({len(out_text)} bytes, {total} sfx)")
     return 0
 
 
