@@ -11,7 +11,7 @@ hm64-decomp-master/
 │   ├── data/             # Static data (animation scripts, audio data, tile maps)
 │   ├── bytecode/         # Custom DSL source files
 │   │   ├── cutscenes/    # Cutscene DSL scripts (~26 files) -> compiled to bytecode
-│   │   └── dialogues/    # Dialogue DSL scripts (~48 files) -> compiled to bytecode
+│   │   └── dialogues/    # Dialogue DSL scripts (~70 files) -> compiled to bytecode
 │   ├── assetIndices/     # Asset lookup tables
 │   ├── mainproc.c/h      # Entry point
 │   └── mainLoop.c/h      # Main game loop
@@ -27,27 +27,28 @@ hm64-decomp-master/
 │   └── ucode/            # RSP/RDP GPU microcode
 ├── tools/                # Build and modding tools (mostly Python)
 │   ├── libhm64/          # Core Python library: transpilers, extractors, and utilities per asset type
-│   │   ├── animations/   # Animation metadata parsing and GIF generation
+│   │   ├── animations/   # Animation script extraction and export, GIF generation
+│   │   ├── audio/        # Sound effect DSL transpiler, instrument wavetable, SF2 export
 │   │   ├── cutscenes/    # Cutscene DSL transpiler, extractor, opcodes
 │   │   ├── dialogues/    # Dialogue DSL transpiler, opcodes
 │   │   ├── fonts/        # Font extraction and assembly
 │   │   ├── maps/         # Map mesh/texture extraction
-│   │   ├── sprites/      # Sprite extraction, assembly, textures
+│   │   ├── sprites/      # Sprite binary format, extraction, assembly, textures
 │   │   ├── text/         # Text encoding/decoding, transpiler, extractor
 │   │   ├── common/       # Shared utilities (image ops, binary parsing)
-│   │   └── data/         # Data structure definitions
+│   │   ├── data/         # ROM address tables (CSV) and segment symbols
+│   │   └── tests/        # compare_outputs.py: checks that a change keeps every tool's output identical
 │   ├── build/            # Build infrastructure (mkldscript.c, spec parser)
 │   ├── splat_ext/        # Custom Splat ROM extraction extensions
-│   ├── sprite_utilities/ # Tkinter GUI: sprite browser, viewer, animation editor
 │   └── modding/          # Modding utilities
-│       ├── map/          # Blender map importer, CLI tools, analysis, tests
-│       └── music/        # MIDI-to-N64 music converter
+│       ├── map/          # Blender map importer
+│       ├── music/        # MIDI-to-N64 music converter
+│       └── sprite_editor/ # Rust desktop GUI: sprite, animation, and font editor
 ├── assets/               # Extracted game assets (~40K files)
-│   ├── animations/       # Animation metadata (JSON) organized by character/object
-│   ├── sprites/          # Sprite assets (entitySprites, mapObjects, effects, overlayScreens)
-│   ├── cutscenes/        # Cutscene binary data
-│   ├── dialogues/        # Dialogue binary data
-│   ├── text/             # Encoded text strings
+│   ├── sprites/          # Sprite assets and animation metadata (entitySprites, mapObjects, effects, overlayScreens)
+│   ├── cutscenes/        # Assembly generated from the cutscene DSL
+│   ├── dialogues/        # Assembly generated from the dialogue DSL
+│   ├── text/             # Extracted text files, and the assembly generated from them
 │   ├── font/             # Font textures and palettes
 │   ├── maps/             # Map mesh, texture, and object data
 │   └── audio/            # Audio data
@@ -67,8 +68,8 @@ hm64-decomp-master/
 
 **Tools** (`tools/`) are Python with a small amount of C (3 files for build infrastructure). Key tool categories:
 - **libhm64**: Core Python library containing transpilers, extractors, and utilities organized by asset type (cutscenes, dialogues, text, sprites, fonts, maps, animations). Each submodule typically has a `transpiler.py` (DSL -> assembly), `extractor.py` (ROM -> assets), and `opcodes.py` or format-specific modules.
-- **sprite_utilities**: Tkinter desktop GUI for browsing sprites, viewing animations, editing animation scripts, and importing sprites. Run via `python -m sprite_utilities`.
-- **modding/map**: Blender map importer with CLI tools, analysis utilities, and tests. See `tools/modding/map/README.md`.
+- **modding/sprite_editor**: Rust desktop GUI for browsing and editing sprites, animations, animation scripts, and fonts. It mirrors several libhm64 formats and reads its CSVs. See `tools/modding/sprite_editor/README.md`.
+- **modding/map**: Blender map importer. See `tools/modding/map/README.md`.
 - **modding/music**: MIDI-to-N64 music format converter.
 - **Splat extensions** (`splat_ext/`): Custom handlers for HM64-specific ROM segment types (animation scripts, maps, sequences).
 
@@ -82,7 +83,7 @@ Key build targets:
 - `make` / `make all` -- build and verify ROM matches original
 - `make setup` -- clean, split ROM via Splat, extract sprites/fonts
 - `make clean` -- remove build artifacts
-- `make extract-sprites`, `extract-fonts`, `extract-animations`, `extract-texts`, `extract-cutscenes`, `extract-dialogues`, `extract-map-sprites` -- asset extraction
+- `make extract-sprites`, `extract-fonts`, `extract-gifs`, `extract-texts`, `extract-cutscenes`, `extract-map-sprites`, `extract-wavetable`, `extract-soundfont` -- asset extraction
 
 The ROM is assembled from a `spec` file that defines segments (`header`, `boot`, `entry`, `code`, buffer segments, `rom_data`) linked at specific addresses.
 
@@ -96,7 +97,7 @@ The game uses two custom bytecode systems with their own DSLs:
 ## Common Workflows
 
 ### Modding Tool Development
-Tools live in `tools/` and are primarily Python. The core library is `tools/libhm64/` with submodules for each asset type -- transpilers, extractors, and format-specific utilities are all within their respective submodules (e.g., `libhm64/cutscenes/transpiler.py`). The tkinter sprite/animation GUI is `tools/sprite_utilities/`. Map modding tools integrate with Blender via `tools/modding/map/` (which includes its own CLI, analysis tools, and tests). When developing tools, test against `make setup` and asset extraction targets.
+Tools live in `tools/` and are primarily Python. The core library is `tools/libhm64/` with submodules for each asset type -- transpilers, extractors, and format-specific utilities are all within their respective submodules (e.g., `libhm64/cutscenes/transpiler.py`). The sprite/animation GUI is `tools/modding/sprite_editor/`. Map modding tools integrate with Blender via `tools/modding/map/`. When changing libhm64, run `python3 tools/libhm64/tests/compare_outputs.py` to check that every tool's output is unchanged from `master`, and test against `make setup` and asset extraction targets.
 
 ### Decompiled Code Research and Naming
 The codebase contains many generic or auto-generated names (e.g., `func_XXXXXXXX`, unnamed struct fields, numeric flag values). Research work involves:

@@ -1,5 +1,5 @@
 //! Byte packing/unpacking primitives used by the bin exporter and ROM
-//! extractor. Mirrors the helper functions in `tools/libhm64/sprites/assembler.py`.
+//! extractor. Mirrors the helper functions in `tools/libhm64/common/binary.py`.
 //!
 //! The HM64 sprite format mixes endianness:
 //!   - u32 / u16 in headers and offset tables: big-endian

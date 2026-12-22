@@ -124,12 +124,15 @@ fn scaffold_entity(spec: &NewSpriteSpec, sprite_dir: &std::path::Path) -> Export
         kind: spec.kind,
         sprite_type: spec.sprite_type,
         sprite_count: textures.len() as u32,
-        spritesheet_index_count: textures.len() as u32,
+        // The index has an extra entry for the end of the last texture.
+        spritesheet_index_count: textures.len() as u32 + 1,
         palette_count: palettes.len() as u32,
-        palette_index_count: palettes.len() as u32,
+        // The next three are the ROM offsets of an extracted sprite. Leaving them empty makes
+        // the assemblers lay out the sections themselves.
+        palette_index_count: 0,
         animation_count: animations.len() as u32,
-        animation_index: (0..animations.len() as u32).collect(),
-        palette_index: (0..palettes.len() as u32).collect(),
+        animation_index: vec![],
+        palette_index: vec![],
         palettes: Default::default(),
         sprite_to_palette,
         palette_index_end_bytes: vec![],
@@ -281,7 +284,7 @@ mod tests {
 
         assert_eq!(created.sprite.manifest.sprite_count, 2);
         assert_eq!(created.sprite.manifest.palette_count, 1, "palettes must dedup");
-        assert_eq!(created.sprite.manifest.palette_index, vec![0]);
+        assert!(created.sprite.manifest.palette_index.is_empty());
         assert_eq!(created.sprite.manifest.animation_count, 2);
         assert_eq!(created.sprite.manifest.sprite_to_palette, vec![0u8, 0u8]);
         assert_eq!(created.sprite.manifest.textures[0].palette_index, 0);
@@ -336,7 +339,7 @@ mod tests {
 
         assert_eq!(created.sprite.manifest.sprite_count, 2);
         assert_eq!(created.sprite.manifest.palette_count, 2);
-        assert_eq!(created.sprite.manifest.palette_index, vec![0, 1]);
+        assert!(created.sprite.manifest.palette_index.is_empty());
         assert_eq!(created.sprite.manifest.sprite_to_palette, vec![0u8, 1u8]);
         assert_eq!(created.sprite.manifest.textures[0].palette_index, 0);
         assert_eq!(created.sprite.manifest.textures[1].palette_index, 1);
@@ -344,6 +347,52 @@ mod tests {
         let base = root.join("assets/sprites/entitySprites/twodistinct");
         assert!(base.join("palettes/00.json").is_file());
         assert!(base.join("palettes/01.json").is_file());
+    }
+
+    #[test]
+    fn scaffolded_sprite_assembles_with_all_its_palettes_and_animations() {
+        let dir = tempdir().unwrap();
+        let mut other_palette = vec![Rgba::default(); 256];
+        other_palette[0] = Rgba::new(255, 0, 0, 255);
+        let make = |palette: Vec<Rgba>| ImportedIndexed {
+            width: 4,
+            height: 4,
+            format: TextureFormat::Ci8,
+            pixels: vec![0u8; 16],
+            palette,
+        };
+
+        let spec = NewSpriteSpec {
+            asset_root: dir.path().to_path_buf(),
+            category: "entitySprites".into(),
+            name: "assembled".into(),
+            kind: crate::model::SpriteKind::Entity,
+            sprite_type: SpriteType::Type1,
+            imports: vec![make(vec![Rgba::default(); 256]), make(other_palette)],
+        };
+        let created = create_new_sprite(&spec).unwrap();
+        let bin_dir = dir.path().join("bin");
+        crate::export::sprite_bin::export_bins(&created.sprite, &bin_dir).unwrap();
+
+        let read = |name: &str| -> Vec<u32> {
+            fs::read(bin_dir.join(name))
+                .unwrap()
+                .chunks_exact(4)
+                .map(|b| u32::from_be_bytes(b.try_into().unwrap()))
+                .collect()
+        };
+        let texture = read("assembledTexture.bin");
+        let sections = read("assembledAssetsIndex.bin");
+        let table = |section: usize| {
+            let start = sections[section] as usize / 4;
+            texture[start..start + 3].to_vec()
+        };
+
+        // An offset for each item and one for the end: 8-byte headers and 16 pixels, then
+        // 256 colors with a header and an end marker, then 20-byte animations
+        assert_eq!(read("assembledSpritesheetIndex.bin")[..3], [0, 24, 48]);
+        assert_eq!(table(1), [12, 532, 1052]);
+        assert_eq!(table(2), [12, 32, 52]);
     }
 
     #[test]
@@ -439,7 +488,7 @@ mod tests {
 
         assert_eq!(created.sprite.manifest.sprite_count, 3);
         assert_eq!(created.sprite.manifest.palette_count, 2);
-        assert_eq!(created.sprite.manifest.palette_index, vec![0, 1]);
+        assert!(created.sprite.manifest.palette_index.is_empty());
         assert_eq!(created.sprite.manifest.sprite_to_palette, vec![0u8, 1u8, 0u8]);
         assert_eq!(created.sprite.manifest.textures[0].palette_index, 0);
         assert_eq!(created.sprite.manifest.textures[1].palette_index, 1);

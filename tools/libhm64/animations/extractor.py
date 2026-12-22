@@ -3,9 +3,12 @@ Extract animation script data, character-avatar mapping, and standalone
 animation labels from the ROM into JSON under `assets/sprites/...`.
 
 Modding branches (`dev`, `dev-qol`) drop the splat animation-script and
-character-avatar segments and run this extractor inline with
-`make extract-sprites` to bootstrap the JSON source-of-truth files. The
-exporter then regenerates the C/H files from JSON on every build.
+character-avatar segments and run this extractor with
+`make extract-animations` to bootstrap the JSON source-of-truth files.
+exporter.py regenerates the C/H files from JSON. No Makefile runs it.
+
+The frame metadata in `assets/sprites/<subdir>/<sprite>/animations/` is not
+extracted here: sprites/extractor.py writes it.
 
 Idempotent by default: any JSON already on disk is left alone so editor
 edits aren't clobbered. Pass `--force` to re-extract from the ROM.
@@ -35,12 +38,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from libhm64.common import rom
+from libhm64.common.paths import REPO_ROOT
+from libhm64.data import CHARACTER_AVATARS_CSV, address_csv
 from libhm64.sprites.addresses import get_all_sprites, get_sprite_by_label
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 SPRITES_ROOT = REPO_ROOT / "assets" / "sprites"
-ANIMATION_SCRIPTS_CSV = REPO_ROOT / "tools" / "libhm64" / "data" / "animation_scripts_addresses.csv"
-CHARACTER_AVATARS_CSV = REPO_ROOT / "tools" / "libhm64" / "data" / "character_avatars.csv"
+ANIMATION_SCRIPTS_CSV = address_csv('animation_scripts', 'us')
 
 # Some animation scripts share a sprite directory (e.g. the four "holdable"
 # scripts all live under the `holdableItems` sprite). Mirrors the migrator.
@@ -75,7 +78,7 @@ class ScriptRange:
     name: str
 
 
-def _load_script_ranges() -> list[ScriptRange]:
+def load_script_ranges() -> list[ScriptRange]:
     ranges: list[ScriptRange] = []
     with ANIMATION_SCRIPTS_CSV.open() as f:
         for row in csv.reader(f):
@@ -163,7 +166,7 @@ def _build_avatar_json(rom_start: int) -> dict:
 
 # --- standalone label seeding -------------------------------------------
 
-def _metadata_indices_from_animations_dir(sprite_dir: Path) -> list[int] | None:
+def metadata_indices_from_animations_dir(sprite_dir: Path) -> list[int] | None:
     """Returns sorted metadata indices found under `animations/`, or `None` if
     the directory is missing entirely (signal to run extract-sprites first).
     An empty list means the sprite genuinely has no animation metadata."""
@@ -177,7 +180,7 @@ def _metadata_indices_from_animations_dir(sprite_dir: Path) -> list[int] | None:
     return indices
 
 
-def _build_standalone_json(sprite_name: str, indices: list[int]) -> dict:
+def build_standalone_json(sprite_name: str, indices: list[int]) -> dict:
     return {
         "kind": "standalone",
         "sprite": sprite_name,
@@ -205,7 +208,7 @@ def extract_all(force: bool = False) -> None:
     standalone_skipped_no_animations = 0
     unknown_sprite = 0
 
-    for r in _load_script_ranges():
+    for r in load_script_ranges():
         sprite_name = SCRIPT_SPRITE_OVERRIDES.get(r.name, r.name)
         info = get_sprite_by_label(sprite_name)
         if info is None:
@@ -236,11 +239,11 @@ def extract_all(force: bool = False) -> None:
         if json_path.is_file() and not force:
             skipped_existing += 1
             continue
-        indices = _metadata_indices_from_animations_dir(sprite_dir)
+        indices = metadata_indices_from_animations_dir(sprite_dir)
         if indices is None:
             standalone_skipped_no_animations += 1
             continue
-        data = _build_standalone_json(info.label, indices)
+        data = build_standalone_json(info.label, indices)
         if _write_json(json_path, data, force):
             standalone_written += 1
 
@@ -267,7 +270,7 @@ def extract_sprite(name: str, force: bool = False) -> None:
     sprite_dir = SPRITES_ROOT / info.subdir / info.label
 
     if info.kind == "avatar":
-        for r in _load_script_ranges():
+        for r in load_script_ranges():
             if r.name == AVATAR_SCRIPT_NAME:
                 json_path = sprite_dir / "characterAvatars.json"
                 if _write_json(json_path, _build_avatar_json(r.rom_start), force):
@@ -280,7 +283,7 @@ def extract_sprite(name: str, force: bool = False) -> None:
     if info.kind == "entity":
         wrote = 0
         skipped = 0
-        for r in _load_script_ranges():
+        for r in load_script_ranges():
             mapped = SCRIPT_SPRITE_OVERRIDES.get(r.name, r.name)
             if mapped != info.label:
                 continue
@@ -301,11 +304,11 @@ def extract_sprite(name: str, force: bool = False) -> None:
     if json_path.is_file() and not force:
         print(f"skip {json_path} (exists; use --force)")
         return
-    indices = _metadata_indices_from_animations_dir(sprite_dir)
+    indices = metadata_indices_from_animations_dir(sprite_dir)
     if indices is None:
         print(f"no animations/ dir under {sprite_dir}; run extract-sprites first")
         return
-    data = _build_standalone_json(info.label, indices)
+    data = build_standalone_json(info.label, indices)
     _write_json(json_path, data, force)
     print(f"wrote {json_path}")
 

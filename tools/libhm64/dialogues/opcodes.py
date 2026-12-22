@@ -1,13 +1,13 @@
 """
-Dialogue bytecode opcode definitions for HM64.
-
-Shared between the extractor and transpiler.
+Dialogue bytecode opcode definitions and DSL constants for HM64.
 """
 
-import re
 from enum import IntEnum
 from pathlib import Path
 from typing import Dict, List, Tuple
+
+from libhm64.common.c_headers import load_define_block, read_define
+from libhm64.common.paths import REPO_ROOT
 
 
 class DialogueOpcode(IntEnum):
@@ -196,59 +196,34 @@ BUILTIN_CONSTANTS = {
 # Load macro values from C headers
 # =============================================================================
 # The C header is the single source of truth for named indices into
-# specialDialogueBits and dialogue variables. We parse the `#define` block under the
+# specialDialogueBits and dialogue variables. We parse the `#define` lines between the
+# sentinel comments below.
 
-_GAME_STATUS_HEADER = Path(__file__).resolve().parents[3] / "src" / "game" / "gameStatus.h"
-_DIALOGUE_HEADER = Path(__file__).resolve().parents[3] / "src" / "system" / "dialogue.h"
+_GAME_STATUS_HEADER = REPO_ROOT / "src" / "game" / "gameStatus.h"
+_DIALOGUE_HEADER = REPO_ROOT / "src" / "system" / "dialogue.h"
 _SPECIAL_BIT_START_SENTINEL = "/* special dialogue bits */"
 _SPECIAL_BIT_END_SENTINEL = "/* end special dialogue bits */"
 _DIALOGUE_VAR_START_SENTINEL = "/* dialogue variables */"
 _DIALOGUE_VAR_END_SENTINEL = "/* end dialogue variables */"
-_DEFINE_RE = re.compile(r'^\s*#define\s+(\w+)\s+(\S+)')
-
-
-def _load_sentinel_define_block(header_path: Path, start_sentinel: str, end_sentinel: str) -> Dict[str, int]:
-    """Parse `#define NAME VALUE` entries from a sentinel-delimited block of a C header.
-
-    Blank lines inside the block do not truncate parsing; the block ends at the
-    end-sentinel line.
-    """
-    if not header_path.is_file():
-        return {}
-
-    macros: Dict[str, int] = {}
-    in_block = False
-
-    for line in header_path.read_text(encoding='utf-8').splitlines():
-        if not in_block:
-            if start_sentinel in line:
-                in_block = True
-            continue
-
-        if end_sentinel in line:
-            break
-
-        match = _DEFINE_RE.match(line)
-        if not match:
-            continue
-
-        name, raw_value = match.group(1), match.group(2)
-        try:
-            macros[name] = int(raw_value, 0)
-        except ValueError:
-            continue
-
-    return macros
 
 
 def load_special_dialogue_bit_macros(header_path: Path = _GAME_STATUS_HEADER) -> Dict[str, int]:
     """Parse the special-dialogue-bit `#define` block from gameStatus.h."""
-    return _load_sentinel_define_block(header_path, _SPECIAL_BIT_START_SENTINEL, _SPECIAL_BIT_END_SENTINEL)
+    return load_define_block(header_path, _SPECIAL_BIT_START_SENTINEL, _SPECIAL_BIT_END_SENTINEL)
 
 
 def load_dialogue_variable_macros(header_path: Path = _DIALOGUE_HEADER) -> Dict[str, int]:
-    """Parse the VAR_* dialogue variable `#define` block from system/dialogue.h."""
-    return _load_sentinel_define_block(header_path, _DIALOGUE_VAR_START_SENTINEL, _DIALOGUE_VAR_END_SENTINEL)
+    """Parse the VAR_* dialogue variable `#define` block from system/dialogue.h.
+
+    Fails if a variable doesn't fit dialogueVariables (MAX_DIALOGUE_VARIABLES).
+    """
+    macros = load_define_block(header_path, _DIALOGUE_VAR_START_SENTINEL, _DIALOGUE_VAR_END_SENTINEL)
+    capacity = read_define(header_path, 'MAX_DIALOGUE_VARIABLES')
+    if capacity is not None:
+        for name, value in macros.items():
+            if value >= capacity:
+                raise ValueError(f"{header_path}: {name} ({value}) doesn't fit MAX_DIALOGUE_VARIABLES ({capacity})")
+    return macros
 
 
 BUILTIN_CONSTANTS.update(load_dialogue_variable_macros())
