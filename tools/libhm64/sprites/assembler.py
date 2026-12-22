@@ -5,7 +5,7 @@ Rebuilds sprite binary files from extracted/modified assets.
 Used during the build process to convert edited sprites back to game format.
 
 Input:  assets/sprites/<subdir>/<name>/manifest.json + textures/ + palettes/
-Output: build/bin/sprites/<subdir>/<name>/*.bin
+Output: build/assets/sprites/<subdir>/<name>/*.bin
 
 Binary format (type-1):
     Texture segment: textures + palettes + animations + S2P mapping
@@ -13,8 +13,8 @@ Binary format (type-1):
     SpritesheetIndex: u32 offsets to each texture
 
 Usage:
-    python -m hm64.sprites.assembler assemble <input_dir> <output_dir>
-    python -m hm64.sprites.assembler assemble_all <assets_dir> <build_dir>
+    python -m libhm64.sprites.assembler assemble <input_dir> <output_dir>
+    python -m libhm64.sprites.assembler assemble_all <assets_dir> <build_dir>
 """
 
 import argparse

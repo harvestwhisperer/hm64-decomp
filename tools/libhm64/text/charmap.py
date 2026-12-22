@@ -5,7 +5,7 @@ Contains:
 - CHAR_MAP: Byte value to character mapping
 - CONTROL_CODES: Text control code definitions
 - GAMEVAR_MACROS: Game variable string indices
-- CHARACTER_AVATAR_MACROS: Character avatar indices
+- get_character_avatar_macros(): Character avatar names, read from characterAvatars.h
 """
 
 from __future__ import annotations

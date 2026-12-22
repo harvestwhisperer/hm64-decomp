@@ -5,8 +5,8 @@ Converts cutscene assembly files (.s) generated from bytecode back into
 DSL format compatible with the cutscene transpiler.
 
 Usage:
-    python -m hm64.cutscenes.asm_to_dsl input.s -o output.cutscene
-    python -m hm64.cutscenes.asm_to_dsl input.s  # prints to stdout
+    python -m libhm64.cutscenes.asm_to_dsl input.s -o output.cutscene
+    python -m libhm64.cutscenes.asm_to_dsl input.s  # prints to stdout
 """
 
 import re

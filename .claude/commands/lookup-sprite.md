@@ -13,5 +13,5 @@ Steps:
 3. Show the script's output verbatim to the user. Do not summarize or rename files.
 4. If the script errors (unknown segment, missing animation JSON, etc.), pass the error through and suggest the likely fix:
    - Unknown segment: point them to `tools/libhm64/data/sprite_addresses.csv` for the list of valid labels.
-   - Missing JSON: suggest running `make extract-animations` (or the equivalent extraction target) if assets haven't been extracted.
+   - Missing JSON: suggest running `make extract-sprites` if assets haven't been extracted.
 5. Do not modify any files. This is a read-only lookup.

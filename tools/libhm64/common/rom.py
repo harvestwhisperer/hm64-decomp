@@ -48,12 +48,6 @@ def read_u16_be(offset: int) -> int:
     return struct.unpack(">H", rom[offset:offset+2])[0]
 
 
-def read_u16_le(offset: int) -> int:
-    """Read unsigned 16-bit little-endian value from ROM."""
-    rom = get_rom()
-    return struct.unpack("<H", rom[offset:offset+2])[0]
-
-
 def read_s16_le(offset: int) -> int:
     """Read signed 16-bit little-endian value from ROM."""
     rom = get_rom()

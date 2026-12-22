@@ -3,9 +3,12 @@ Extract animation script data, character-avatar mapping, and standalone
 animation labels from the ROM into JSON under `assets/sprites/...`.
 
 Modding branches (`dev`, `dev-qol`) drop the splat animation-script and
-character-avatar segments and run this extractor inline with
-`make extract-sprites` to bootstrap the JSON source-of-truth files. The
-exporter then regenerates the C/H files from JSON on every build.
+character-avatar segments and run this extractor with
+`make extract-animations` to bootstrap the JSON source-of-truth files.
+exporter.py regenerates the C/H files from JSON. No Makefile runs it.
+
+The frame metadata in `assets/sprites/<subdir>/<sprite>/animations/` is not
+extracted here: sprites/extractor.py writes it, using metadata.py.
 
 Idempotent by default: any JSON already on disk is left alone so editor
 edits aren't clobbered. Pass `--force` to re-extract from the ROM.

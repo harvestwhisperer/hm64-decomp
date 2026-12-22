@@ -5,7 +5,7 @@ Converts cutscene DSL source to GNU assembler syntax (.s files) that can be
 assembled and linked with the main game.
 
 Usage:
-    python -m hm64.cutscenes.transpiler <input.cutscene> -o <output.s> -n <name>
+    python -m libhm64.cutscenes.transpiler <input.cutscene> -o <output.s> -n <name>
 """
 
 import re
@@ -1028,18 +1028,6 @@ class CutsceneTranspiler:
         
         self.output_lines.append(text)
     
-    # Reserved GNU as directives that cannot be used as labels
-    RESERVED_DIRECTIVES = {
-        '.end', '.data', '.text', '.section', '.global', '.globl',
-        '.byte', '.half', '.word', '.long', '.short', '.hword',
-        '.align', '.balign', '.p2align', '.include', '.incbin',
-        '.if', '.else', '.endif', '.ifdef', '.ifndef', '.macro', '.endm',
-        '.set', '.equ', '.equiv', '.comm', '.lcomm', '.space', '.skip',
-        '.ascii', '.asciz', '.string', '.float', '.double',
-        '.file', '.line', '.loc', '.type', '.size', '.weak', '.extern',
-        '.org', '.fill', '.zero', '.rept', '.endr', '.irp', '.irpc',
-    }
-        
     def _transform_label(self, label: str) -> str:
         """
         Transform label names to avoid conflicts with GNU as reserved directives.

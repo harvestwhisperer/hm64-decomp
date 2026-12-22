@@ -4,9 +4,9 @@ HM64 Cutscene Bytecode Extractor.
 Extracts cutscene bytecode from ROM and generates GNU assembly (.s) files.
 
 Usage:
-    python -m hm64.cutscenes.extractor --all
-    python -m hm64.cutscenes.extractor --bank <name>
-    python -m hm64.cutscenes.extractor --offset <hex> --length <hex>
+    python -m libhm64.cutscenes.extractor --all
+    python -m libhm64.cutscenes.extractor --bank <name>
+    python -m libhm64.cutscenes.extractor --offset <hex> --length <hex>
 """
 
 import argparse

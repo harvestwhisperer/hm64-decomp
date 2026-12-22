@@ -12,9 +12,9 @@ Extracted format:
         ...
 
 Usage:
-    python -m hm64.text.extractor extract_all
-    python -m hm64.text.extractor extract <bank_name>
-    python -m hm64.text.extractor list_banks
+    python -m libhm64.text.extractor extract_all
+    python -m libhm64.text.extractor extract <bank_name>
+    python -m libhm64.text.extractor list_banks
 """
 
 import argparse

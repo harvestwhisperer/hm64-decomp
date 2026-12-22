@@ -1,10 +1,13 @@
 """
-Regenerate `src/data/animation/*` C source from the authoritative JSON in
-`assets/animationScripts/`.
+Regenerate `src/data/animation/*` C source from the JSON in `assets/sprites/`.
 
-Per-script and per-asset files are rewritten wholesale; the three aggregator
-files (`entityAnimationScripts.c`, `entityAnimationScripts.h`,
-`entityAnimationLabels.h`) are hand-maintained because the `.c` aggregator's
+WARNING: this overwrites the label headers in
+`src/data/animation/entityAnimationScripts/animationLabels/`. JSON fresh from
+extractor.py has only numeric labels, so exporting it replaces the named macros.
+
+Per-script and per-asset files are rewritten wholesale. `--all` also rewrites the
+three aggregator files (`entityAnimationScripts.c`, `entityAnimationScripts.h`,
+`entityAnimationLabels.h`), in ROM address order because the `.c` aggregator's
 `#include` order dictates ROM layout.
 
 The output is compile-equivalent to the original hand-written C (same bytes

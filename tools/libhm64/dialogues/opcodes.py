@@ -1,7 +1,5 @@
 """
-Dialogue bytecode opcode definitions for HM64.
-
-Shared between the extractor and transpiler.
+Dialogue bytecode opcode definitions and DSL constants for HM64.
 """
 
 import re

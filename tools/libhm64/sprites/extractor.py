@@ -20,8 +20,8 @@ Extracted format:
             ...
 
 Usage:
-    python -m hm64.sprites.extractor extract_all
-    python -m hm64.sprites.extractor extract player
+    python -m libhm64.sprites.extractor extract_all
+    python -m libhm64.sprites.extractor extract player
 """
 
 import argparse

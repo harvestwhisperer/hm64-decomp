@@ -202,37 +202,3 @@ def load_texture_png(png_path: Path) -> Tuple[bytes, int, int, str]:
         pixel_data = bytes(indices)
 
     return pixel_data, width, height, tex_format
-
-
-def load_palette_from_png(png_path: Path) -> List[Tuple[int, int, int, int]]:
-    """
-    Extract palette from an indexed PNG file.
-
-    Args:
-        png_path: Path to indexed PNG file
-
-    Returns:
-        List of RGBA tuples
-    """
-    img = Image.open(png_path)
-
-    if img.mode != 'P':
-        raise ValueError(f"PNG must be indexed (mode P), got {img.mode}")
-
-    # Get palette
-    pal = img.getpalette()
-    if pal is None:
-        return []
-
-    # Convert to RGBA tuples
-    rgba_palette = []
-    transparency = img.info.get('transparency')
-
-    for i in range(0, len(pal), 3):
-        r, g, b = pal[i], pal[i + 1], pal[i + 2]
-        idx = i // 3
-        # Check if this index is marked as transparent
-        a = 0 if (transparency is not None and idx == transparency) else 255
-        rgba_palette.append((r, g, b, a))
-
-    return rgba_palette
