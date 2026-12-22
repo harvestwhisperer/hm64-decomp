@@ -391,9 +391,7 @@ $(FONT_BUILD_DIR)/fontPalette3.bin: $(FONT_BUILD_DIR)/fontTexture.bin
 $(FONT_BUILD_DIR)/%.bin.o: $(FONT_BUILD_DIR)/%.bin
 	$(V)$(LD) -r -b binary -o $@ $<
 
-# DSL source in src/bytecode/sfx/, generates sfx.inc.c included by sfx.c.
-# The transpiler verifies output bytes against a frozen snapshot to guarantee
-# byte-identity with the original ROM data.
+# DSL source in src/bytecode/sfxs/, generates sfx.inc.c included by sfx.c.
 SFX_DSL_DIR     := $(SRC_DIRS)/bytecode/sfxs
 SFX_OUTPUT_DIR  := $(SRC_DIRS)/data/audio
 SFX_TRANSPILER  := PYTHONPATH=$(TOOLS_DIR) $(PYTHON) -m libhm64.audio.sfx.transpiler
@@ -794,8 +792,8 @@ $(WAVETABLE_SF2): $(WAVETABLE_INST)
 extract-soundfont: $(WAVETABLE_SF2)
 
 extract-font:
-	$(V)$(FONT_PNG_EXPORTER) extract_all
-	$(V)$(FONT_PNG_EXPORTER) extract_all_palettes
+	$(V)$(FONT_PNG_EXPORTER) extract_all --region $(REGION)
+	$(V)$(FONT_PNG_EXPORTER) extract_all_palettes --region $(REGION)
 
 split:
 	$(V)$(PYTHON) -m splat split ./config/$(REGION)/splat.$(REGION).yaml --modes code bin animationScripts seq hm64map assetBin

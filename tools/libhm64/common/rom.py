@@ -8,11 +8,10 @@ import struct
 from pathlib import Path
 from typing import Optional
 
-# Default ROM path relative to repository root
-_DEFAULT_ROM_PATH = Path(__file__).resolve().parent.parent.parent.parent / "baserom.us.z64"
+from .paths import baserom_path
 
 _rom: Optional[memoryview] = None
-_rom_path: Path = _DEFAULT_ROM_PATH
+_rom_path: Path = baserom_path('us')
 
 
 def set_rom_path(path: Path) -> None:
@@ -46,12 +45,6 @@ def read_u16_be(offset: int) -> int:
     """Read unsigned 16-bit big-endian value from ROM."""
     rom = get_rom()
     return struct.unpack(">H", rom[offset:offset+2])[0]
-
-
-def read_u16_le(offset: int) -> int:
-    """Read unsigned 16-bit little-endian value from ROM."""
-    rom = get_rom()
-    return struct.unpack("<H", rom[offset:offset+2])[0]
 
 
 def read_s16_le(offset: int) -> int:

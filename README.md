@@ -55,11 +55,13 @@ Using Docker via Windows is currently not supported in favor of WSL.
 
 ### Sprites
 
-Sprites can be extracted and converted to png files using the `extract.py` script in the `tools` directory (`make extract-sprites` or `cd tools && python3 extract_sprites.py`). Extracted assets will be put in `./assets/sprites` folder. The locations for all used sprite assets are listed in the `sprite_addresses.csv` file in the tools directory.
+Sprites can be extracted and converted to png files with `make extract-sprites`. Extracted assets will be put in `./assets/sprites` folder. The locations for all used sprite assets are listed in `tools/libhm64/data/sprite_addresses.csv`.
 
 There are two sprite asset formats used. Both types have a spritesheet at the beginning and an asset lookup table that follows it. Type 1 (used with character and map object sprites) includes a separate spritesheet index at the end of the asset, while type 2 (for smaller sprites, such as overlay icons) has the spritesheet index at the beginning of the actual spritesheet. Thus, the format for `sprite_addresses.csv` is: 
-- type 1: spritesheet start, asset lookup table start, spritesheet index start, asset end, and asset name
-- type 2: spritesheet start, asset lookup table start, asset end, and asset name.
+- type 1: spritesheet start, asset lookup table start, spritesheet index start, asset end, asset name, output subdirectory, and kind
+- type 2: spritesheet start, asset lookup table start, asset end, asset name, output subdirectory, and kind.
+
+The kind is `entity` (used by entity animation scripts), `avatar` (the character avatars), or `standalone`.
 
 ### Animations
 
@@ -67,25 +69,25 @@ The game contains two layers of animation data: animation scripts compiled in th
 
 #### Animation Scripts
  
-These animation scripts are automatically generated as `.inc.c` files by Splat (via an extension), but they can be manually generated as well via `make extract-animation-scripts`. Running this script will generate a c file in `src/data/animations` for each specified asset in the `animation_addresses.csv` file. 
+These animation scripts are automatically generated as `.inc.c` files by Splat (via an extension) as part of `make setup`. There is one file in `src/data/animation/entityAnimationScripts` for each script listed in `config/us/splat.us.yaml`.
 
 ### Gifs
 
 There's now support for converting animations to gifs. These seem to be working with all sprites, but there are issues with sprite anchoring for frames with layered sprites.
 
-To create gifs, simply run `make extract-animations`, which will fetch the animation metadata, necessary sprites, and then run the gif conversion script, with all the generated assets in the `/assets/animations` directory. 
+To create gifs, run `make extract-gifs`. It uses the textures and animation metadata from `make extract-sprites` (also part of `make setup`) and writes each gif next to its metadata, in `assets/sprites/<subdirectory>/<name>/animations`.
 
 ### Text
 
-Text data (including decoding of control characters that encode character avatar information, new lines, etc.) can now be dumped via `make extract-texts`. Currently, only English characters are supported (there appears to be at least one text bank in Japanese included in the US version of the game).
+Text data (including decoding of control characters that encode character avatar information, new lines, etc.) can now be dumped via `make extract-texts`. Both English and Japanese characters are supported (there appears to be at least one text bank in Japanese included in the US version of the game).
 
-The text system has two key components: special opcode characters (0-10), which `system/message.c` functions parse and use to modify message boxes and printing, and a 1-byte bitfield number that appears every 8 characters. The bitfield encodes which characters in an 8-character stream are 1 or 2 bytes. I.e., 0x03 (b0000 0011) has bits 1 and 2 set, which means the first and second characters are 2-bytes long, while the rest are 1 byte.
+The text system has two key components: special opcode characters (0-10), which `system/message.c` functions parse and use to modify message boxes and printing, and a 1-byte bitfield number that appears every 8 characters. The bitfield encodes which characters in an 8-character stream are 1 or 2 bytes. The highest bit is the first character. I.e., 0xC0 (b1100 0000) has the top two bits set, which means the first and second characters are 2-bytes long, while the rest are 1 byte.
 
 The character values themselves are used by the game code as offsets into the font texture array, adjusted for the opcode characters by subtracting 11. 
 
 ### Dialogue Bytecode
 
-Dialogue bytecode can be both compiled (from DSL) and disassembled into text and json via `make extract-dialogues` (only a handful of dialogue bytecode segments are listed out currently). The dialogue bytecode is a somewhat sophisticated system that allows for branching to different texts within a text bank based on various conditions (game variable values, like NPC affection; random values; special dialogue status bits) and also setting game variable values and special dialogue bits. The bytecode also supports spawning sub-dialogue boxes (such as with choice menus).
+Dialogue bytecode is compiled from DSL as part of the build. The dialogue bytecode is a somewhat sophisticated system that allows for branching to different texts within a text bank based on various conditions (game variable values, like NPC affection; random values; special dialogue status bits) and also setting game variable values and special dialogue bits. The bytecode also supports spawning sub-dialogue boxes (such as with choice menus).
 
 Decompiled dialogue bytecode can be found in `src/bytecode/dialogues`.
 
@@ -119,11 +121,11 @@ The bytecode system works by having variable length messages where the first two
 
 As an example, opcode 88 corresponds to `cutsceneHandlerSetSong`, which is the 88th function in the cutscene function table (starting count from 0). Each opcode is variable length, where the rest of the data after the first two bits are used by the handlng function (these data are usually parameters for other function calls). In the case of `cutsceneHandlerSetSong`, the parameters are song index (16 bits), a pointer to the rom address for the song start (32 bits), and a pointer to the rom address for the song end (32 bits). The handler function then calls `setSong(songIndex, songStart, songEnd);` from `audio.c` and increments the bytecode pointer for the next message.
 
-Compared to the dialogue bytecode, the cutscene bytecode is much more sophisticated and involves multiple bytecode executors. I.e., the initial executor can spawn child executors that execute different segments of the bytecode and can spawn their own child executors as well. To handle this, the default `make extract-cutscenes` command generates 3 parses of each bytecode segment: a linear scan, a graph-based scan that tracks spawns, branches, and subroutine jumps, and a disassembled assembly file.
+Compared to the dialogue bytecode, the cutscene bytecode is much more sophisticated and involves multiple bytecode executors. I.e., the initial executor can spawn child executors that execute different segments of the bytecode and can spawn their own child executors as well. The `make extract-cutscenes` command disassembles each bytecode segment from the ROM into an assembly file in `assets/cutscenes/extracted/`, with labels for the spawn, branch, and subroutine targets it finds.
 
 ### Audio
 
-The standard build automatically extracts the original instrument sample data and N64 Wavetable into the `assets` directory and repackages for the build. To extract a general midi soundfont easily, run `make extract-soundfont`. For more customization, run the Python module directly: `python -m libhm64.audio.wavetable.sf2_writer --layout <gm|game> --root-transpose <semitones>` (the `game` order preserves the original instrument order in the soundfont).
+The standard build automatically extracts the original instrument sample data and N64 Wavetable into the `assets` directory and repackages for the build. To extract a general midi soundfont easily, run `make extract-soundfont`. For more customization, run the Python module directly: `PYTHONPATH=tools python3 -m libhm64.audio.wavetable.sf2_writer --out <file.sf2> --layout <gm|game> --root-transpose <semitones>` (the `game` order preserves the original instrument order in the soundfont).
 
 ## Modding
 

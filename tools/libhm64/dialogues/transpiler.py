@@ -5,137 +5,16 @@ Converts dialogue DSL source to GNU assembler syntax (.s files) that can be
 assembled and linked with the main game.
 
 Usage:
-    python -m hm64.dialogues.transpiler transpile <input.dialogue> -n <name>
+    python -m libhm64.dialogues.transpiler transpile <input.dialogue> -n <name>
 """
 
 import argparse
-import re
 import sys
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from ..common.dsl_parser import DSLParser, SourceLine
 from .opcodes import BUILTIN_CONSTANTS, COMMAND_SPECS
-
-
-# =============================================================================
-# PARSER
-# =============================================================================
-
-@dataclass
-class SourceLine:
-    """Represents a parsed source line"""
-    line_num: int
-    raw_text: str
-    label: Optional[str] = None
-    command: Optional[str] = None
-    params: List[str] = field(default_factory=list)
-    is_directive: bool = False
-    directive_name: Optional[str] = None
-    directive_args: List[str] = field(default_factory=list)
-    comment: Optional[str] = None
-
-
-class DSLParser:
-    """Parses the dialogue DSL source"""
-
-    def __init__(self):
-        self.lines: List[SourceLine] = []
-
-    def parse_file(self, source: str) -> List[SourceLine]:
-        """Parse source text into list of SourceLine objects"""
-        self.lines = []
-
-        for line_num, raw_line in enumerate(source.split('\n'), 1):
-            parsed = self._parse_line(line_num, raw_line)
-            if parsed:
-                self.lines.append(parsed)
-
-        return self.lines
-
-    def _parse_line(self, line_num: int, raw_line: str) -> Optional[SourceLine]:
-        """Parse a single source line"""
-        result = SourceLine(line_num=line_num, raw_text=raw_line)
-
-        # Extract comment
-        line = raw_line
-
-        for comment_char in [';', '#', '//']:
-            if comment_char in line:
-                idx = line.index(comment_char)
-                result.comment = line[idx:].strip()
-                line = line[:idx]
-                break
-
-        line = line.strip()
-
-        if not line:
-            return result if result.comment else None
-
-        # Check for label (ends with colon, starts with . or alphanumeric)
-        if ':' in line:
-            parts = line.split(':', 1)
-            label_part = parts[0].strip()
-
-            if label_part and (label_part.startswith('.') or label_part[0].isalpha() or label_part[0] == '_'):
-                result.label = label_part
-                line = parts[1].strip() if len(parts) > 1 else ''
-
-        if not line:
-            return result if result.label or result.comment else None
-
-        # Check for directives
-        if line.startswith('.'):
-            result.is_directive = True
-            parts = line.split(None, 1)
-            result.directive_name = parts[0]
-
-            if len(parts) > 1:
-                result.directive_args = self._parse_params(parts[1])
-
-            return result
-
-        # Parse command
-        match = re.match(r'(\w+)\s*(.*)', line)
-
-        if match:
-            result.command = match.group(1)
-
-            if match.group(2):
-                result.params = self._parse_params(match.group(2))
-
-        return result
-
-    def _parse_params(self, param_str: str) -> List[str]:
-        """Parse comma-separated parameters, handling parentheses and brackets"""
-        params = []
-        current = ""
-        paren_depth = 0
-        bracket_depth = 0
-
-        for char in param_str:
-            if char == '(':
-                paren_depth += 1
-                current += char
-            elif char == ')':
-                paren_depth -= 1
-                current += char
-            elif char == '[':
-                bracket_depth += 1
-                current += char
-            elif char == ']':
-                bracket_depth -= 1
-                current += char
-            elif char == ',' and paren_depth == 0 and bracket_depth == 0:
-                params.append(current.strip())
-                current = ""
-            else:
-                current += char
-
-        if current.strip():
-            params.append(current.strip())
-
-        return params
 
 
 # =============================================================================
@@ -145,13 +24,6 @@ class DSLParser:
 class DialogueTranspiler:
     """Transpiles dialogue DSL to GNU as syntax (two separate files)"""
 
-    # Reserved GNU as directives
-    RESERVED_DIRECTIVES = {
-        '.end', '.data', '.text', '.section', '.global', '.globl',
-        '.byte', '.half', '.word', '.long', '.short', '.hword',
-        '.align', '.balign', '.p2align',
-    }
-
     def __init__(self, bank_name: str = "text1Dialogue"):
         self.bank_name = bank_name
         self.index_name = f"{bank_name}Index"
@@ -159,7 +31,6 @@ class DialogueTranspiler:
         self.bytecode_lines: List[str] = []
         self.index_lines: List[str] = []
         self.errors: List[str] = []
-        self.warnings: List[str] = []
         self.current_line: int = 0
         self.labels: Dict[str, int] = {}  # label -> segment index for offset table
         self.segment_labels: List[Tuple[int, str]] = []  # [(index, label), ...]
@@ -176,7 +47,6 @@ class DialogueTranspiler:
         self.bytecode_lines = []
         self.index_lines = []
         self.errors = []
-        self.warnings = []
         self.labels = {}
         self.segment_labels = []
         self.segment_offsets = {}  # segment_index -> byte offset from start
@@ -231,7 +101,7 @@ class DialogueTranspiler:
                     try:
                         segment_idx = int(line.label.split('_')[1])
                     except (ValueError, IndexError):
-                        self.warnings.append(f"Line {line.line_num}: Could not parse segment index from '{line.label}'")
+                        self.errors.append(f"Line {line.line_num}: Could not parse segment index from '{line.label}'")
 
                 # Check if it's a custom name that was defined
                 elif line.label in self.segment_aliases:
@@ -306,7 +176,7 @@ class DialogueTranspiler:
         """Generate the index/offset table assembly file"""
         # Header
         self._emit_index(f"# Auto-generated dialogue index: {self.index_name}")
-        self._emit_index("# Generated by hm64.dialogues.transpiler")
+        self._emit_index("# Generated by libhm64.dialogues.transpiler")
         self._emit_index("# Offsets are pre-computed at transpile time")
         self._emit_index()
         self._emit_index(".section .data")
@@ -486,9 +356,7 @@ class DialogueTranspiler:
             high_byte = (int_val >> 8) & 0xFF
             self._emit_bytecode_data(f"    .byte   0x{low_byte:02X}, 0x{high_byte:02X}", 2)
         except ValueError:
-            # Not a simple numeric value - fall back to .2byte (may have wrong endianness)
-            self.warnings.append(f"Cannot emit '{value}' as little-endian bytes, using .2byte")
-            self._emit_bytecode_data(f"    .2byte  {value}  # WARNING: may have wrong endianness", 2)
+            self.errors.append(f"Line {self.current_line}: Unknown name '{value}'")
 
     def _resolve_value(self, s: str) -> str:
         """Resolve a value - returns string suitable for GNU as"""
@@ -542,18 +410,8 @@ class DialogueTranspiler:
         if s in self.segment_aliases:
             return str(self.segment_aliases[s])
 
-        # Unknown label - try to extract segment number from .segment_N format
-        if s.startswith('.segment_'):
-            try:
-                seg_num = int(s.split('_')[1])
-                self.warnings.append(f"Line {self.current_line}: Unknown segment label '{s}' - using index {seg_num}")
-                return str(seg_num)
-            except (ValueError, IndexError):
-                pass
-
-        # Completely unknown - emit warning and pass through as-is
-        self.warnings.append(f"Line {self.current_line}: Cannot resolve segment reference '{s}'")
-        return self._resolve_value(s)
+        self.errors.append(f"Line {self.current_line}: Unknown segment label '{s}'")
+        return '0'
 
 
 # =============================================================================
@@ -580,8 +438,6 @@ Example:
     parser.add_argument('-o', '--output', help='Output directory or file (default: same as input)')
     parser.add_argument('-n', '--name', default='text1Dialogue',
                         help='Bank name for symbols (default: text1Dialogue)')
-    parser.add_argument('-q', '--quiet', action='store_true',
-                        help='Suppress warnings about undefined segment labels')
 
     args = parser.parse_args()
 
@@ -590,10 +446,6 @@ Example:
 
     transpiler = DialogueTranspiler(bank_name=args.name)
     bytecode_asm, index_asm = transpiler.transpile(source)
-
-    for warning in transpiler.warnings:
-        if not args.quiet:
-            print(f"WARNING: {warning}", file=sys.stderr)
 
     for error in transpiler.errors:
         print(f"ERROR: {error}", file=sys.stderr)

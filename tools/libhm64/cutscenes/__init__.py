@@ -4,17 +4,16 @@ HM64 Cutscenes package.
 Provides tools for extracting and transpiling cutscene bytecode.
 
 Modules:
-    opcodes: Cutscene opcode definitions and constants
-    extractor: Extract ROM bytecode to assembly
+    opcodes: Command layouts, shared by the other modules
+    constants: Constants and struct layouts built into the DSL
     transpiler: Transpile DSL to assembly
-    asm_to_dsl: Convert assembly back to DSL
+    extractor: Extract ROM bytecode to assembly
+    asm_to_dsl: Convert the extractor's assembly to DSL
 """
 
-from .opcodes import CutsceneOpcode, COMMAND_SPECS, COMMAND_SPECS_BY_NAME, ASM_COMMAND_SPECS
+from .opcodes import COMMAND_SPECS, COMMAND_SPECS_BY_NAME
 
 __all__ = [
-    'CutsceneOpcode',
     'COMMAND_SPECS',
     'COMMAND_SPECS_BY_NAME',
-    'ASM_COMMAND_SPECS',
 ]

@@ -28,7 +28,7 @@
 .array lifeEventBits, u32
 .array dailyEventBits, u32
 
-.entry
+.entry:
     SET_SPECIAL_BIT 31, gCutsceneCompletionFlags
     SET_SPECIAL_BIT 9, gCutsceneCompletionFlags
     SET_SPECIAL_BIT 12, gCutsceneCompletionFlags
