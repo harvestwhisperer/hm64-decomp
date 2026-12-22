@@ -3,16 +3,17 @@ Character encoding tables for HM64 text.
 
 Contains:
 - CHAR_MAP: Byte value to character mapping
-- CONTROL_CODES: Text control code definitions
-- GAMEVAR_MACROS: Game variable string indices
+- CONTROL_CODES: Control codes and their operands
+- GAMEVAR_MACROS, GAMEVAR_WIDTHS: Game variable string indices and widths
 - get_character_avatar_macros(): Character avatar names, read from characterAvatars.h
 """
 
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from pathlib import Path
-from typing import Dict
+from typing import Dict, NamedTuple
 
 from ..common.paths import REPO_ROOT
 
@@ -241,22 +242,33 @@ CHAR_MAP: Dict[int, str] = {
 }
 
 
-# Control codes
-CONTROL_CODES: Dict[int, str] = {
-    0: 'LINEBREAK',
-    1: 'SOFTBREAK',
-    2: 'TEXTEND',
-    3: 'WAIT',            # Followed by 1-byte duration parameter
-    4: 'WAIT_WITH_ICON',
-    5: 'LOAD_TEXT',       # Followed by 2-byte text index
-    6: 'RESERVED',
-    7: 'INSERT_GAMEVAR',  # Followed by 1-byte string index
-    8: 'WAIT_VARIANT',
-    9: 'CHARACTER_AVATAR',  # Followed by 1-byte animation index
+# Reverse mapping: character -> value
+REVERSE_CHAR_MAP = {v: k for k, v in CHAR_MAP.items()}
+
+
+class ControlCode(NamedTuple):
+    """A control code, written [NAME] or [NAME:OPERAND] in a text file."""
+    name: str
+    operand_size: int = 0   # bytes
+    operand_base: int = 16  # how the operand is written in a text file
+
+
+CONTROL_CODES: Dict[int, ControlCode] = {
+    0: ControlCode('LINEBREAK'),
+    1: ControlCode('SOFTBREAK'),
+    2: ControlCode('TEXTEND'),
+    3: ControlCode('WAIT', 1, 10),              # duration
+    4: ControlCode('WAIT_WITH_ICON'),
+    5: ControlCode('LOAD_TEXT', 2, 10),         # text index
+    6: ControlCode('RESERVED'),
+    7: ControlCode('INSERT_GAMEVAR', 1, 16),    # game variable string index (GAMEVAR_MACROS)
+    8: ControlCode('WAIT_VARIANT'),
+    9: ControlCode('CHARACTER_AVATAR', 1, 10),  # animation index (characterAvatars.h)
 }
 
-# Reverse mapping
-CONTROL_CODE_TO_BYTE = {v: k for k, v in CONTROL_CODES.items()}
+CONTROL_CODE_TO_VALUE = {code.name: value for value, code in CONTROL_CODES.items()}
+
+CONTROL_CODE_PATTERN = re.compile(r'\[([A-Z_0-9]+)(?::([A-Za-z_0-9]+))?\]')
 
 # Game Variable String macros - maps index to semantic name
 GAMEVAR_MACROS: Dict[int, str] = {
@@ -360,9 +372,7 @@ def load_character_avatar_macros(path: Path | None = None) -> Dict[int, str]:
     """Parse `#define DIALOGUE_AVATARS_*` macros out of `characterAvatars.h`.
 
     Returns a `{index: macro_suffix}` map (with the `DIALOGUE_AVATARS_` prefix
-    stripped) suitable for the same role the old hardcoded
-    `CHARACTER_AVATAR_MACROS` dict played: the canonical mapping the text
-    transpiler/extractor uses to translate `[CHARACTER_AVATAR:NAME]` <-> index.
+    stripped), used to translate `[CHARACTER_AVATAR:NAME]` <-> index.
 
     Raises `CharacterAvatarMacrosError` if the file doesn't exist, contains
     no `DIALOGUE_AVATARS_*` macros, or has duplicate macro value.
@@ -406,44 +416,13 @@ def load_character_avatar_macros(path: Path | None = None) -> Dict[int, str]:
     return macros
 
 
-# Loaded lazily on first call to `get_character_avatar_macros`
-_AVATAR_MACROS_CACHE: Dict[int, str] | None = None
-_AVATAR_MACRO_TO_INDEX_CACHE: Dict[str, int] | None = None
-
-
+@lru_cache(maxsize=None)
 def get_character_avatar_macros() -> Dict[int, str]:
-    """Cached accessor for the index → macro-suffix mapping."""
-    global _AVATAR_MACROS_CACHE
-    if _AVATAR_MACROS_CACHE is None:
-        _AVATAR_MACROS_CACHE = load_character_avatar_macros()
-    return _AVATAR_MACROS_CACHE
+    """Portrait names by index. The header is read on the first call."""
+    return load_character_avatar_macros()
 
 
+@lru_cache(maxsize=None)
 def get_character_avatar_macro_to_index() -> Dict[str, int]:
-    """Cached reverse mapping for encoding `[CHARACTER_AVATAR:NAME]` -> index."""
-    global _AVATAR_MACRO_TO_INDEX_CACHE
-    if _AVATAR_MACRO_TO_INDEX_CACHE is None:
-        _AVATAR_MACRO_TO_INDEX_CACHE = {v: k for k, v in get_character_avatar_macros().items()}
-    return _AVATAR_MACRO_TO_INDEX_CACHE
-
-
-def reset_character_avatar_macros_cache() -> None:
-    """For tests: drop the cached mapping so the next access re-reads the file."""
-    global _AVATAR_MACROS_CACHE, _AVATAR_MACRO_TO_INDEX_CACHE
-    _AVATAR_MACROS_CACHE = None
-    _AVATAR_MACRO_TO_INDEX_CACHE = None
-
-# Bit masks for control byte (determines 1-byte vs 2-byte encoding per character)
-BIT_MASKS = [0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01]
-
-# Reverse mapping: character -> byte value
-REVERSE_CHAR_MAP = {v: k for k, v in CHAR_MAP.items()}
-
-def decode_char(byte_val: int) -> str:
-    """Decode a single byte to its character representation."""
-    return CHAR_MAP.get(byte_val, f'[0x{byte_val:02X}]')
-
-
-def encode_char(char: str) -> int:
-    """Encode a character to its byte value."""
-    return REVERSE_CHAR_MAP.get(char, -1)
+    """Portrait indices by name."""
+    return {v: k for k, v in get_character_avatar_macros().items()}

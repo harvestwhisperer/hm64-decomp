@@ -140,24 +140,10 @@ def get_text_bank_by_name(name: str) -> Optional[TextBankInfo]:
     return None
 
 
-def get_text_bank_by_game_index(game_index: int) -> Optional[TextBankInfo]:
-    """Get a text bank by its game index."""
-    banks = _load_text_banks()
-    for bank in banks:
-        if bank.game_index == game_index:
-            return bank
-    return None
-
-
 def is_selection_segment(bank_name: str, segment_index: int) -> bool:
     """Check if a segment is a selection menu (pink dialogue box)."""
     selection_segments = _load_selection_segments()
     return (bank_name, segment_index) in selection_segments
-
-
-def get_selection_segments() -> Set[Tuple[str, int]]:
-    """Get all selection segment (bank_name, index) pairs."""
-    return _load_selection_segments()
 
 
 def clear_cache():
