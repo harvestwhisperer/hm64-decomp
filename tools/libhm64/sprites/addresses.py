@@ -10,13 +10,10 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from ..common import rom
-from ..data import SPRITE_ADDRESSES_CSV, SPRITE_ADDRESSES_JP_CSV
+from ..data import address_csv
 
-_REPO_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_CSV_PATH = SPRITE_ADDRESSES_CSV
-DEFAULT_OUTPUT_DIR = _REPO_DIR / "assets" / "sprites"
-
-_active_csv: Path = SPRITE_ADDRESSES_CSV
+# Active sprite-addresses CSV. Defaults to US; switch via set_region().
+_active_csv: Path = address_csv('sprite', 'us')
 
 # Cached data
 _sprites: Optional[List['SpriteInfo']] = None
@@ -26,13 +23,7 @@ _label_index: Optional[Dict[str, 'SpriteInfo']] = None
 def set_region(region: str) -> None:
     """Select which region's sprite-address CSV the loaders use ('us' or 'jp')."""
     global _active_csv
-    region = region.lower()
-    if region == 'us':
-        _active_csv = SPRITE_ADDRESSES_CSV
-    elif region == 'jp':
-        _active_csv = SPRITE_ADDRESSES_JP_CSV
-    else:
-        raise ValueError(f"Unknown region: {region!r} (expected 'us' or 'jp')")
+    _active_csv = address_csv('sprite', region)
     clear_cache()
 
 

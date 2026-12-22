@@ -13,10 +13,10 @@ from typing import List, Tuple, Dict, Optional
 import numpy as np
 
 from ..common.rom import get_rom
-from ..data import MAP_ADDRESSES_CSV, MAP_ADDRESSES_JP_CSV
+from ..data import address_csv
 
 # Active map-addresses CSV. Defaults to US; switch via set_region().
-_active_csv: Path = MAP_ADDRESSES_CSV
+_active_csv: Path = address_csv('map', 'us')
 
 # Cache for CSV data
 _csv_cache: Optional[List[Tuple[str, ...]]] = None
@@ -25,13 +25,7 @@ _csv_cache: Optional[List[Tuple[str, ...]]] = None
 def set_region(region: str) -> None:
     """Select which region's map-address CSV the loaders use ('us' or 'jp')."""
     global _active_csv
-    region = region.lower()
-    if region == 'us':
-        _active_csv = MAP_ADDRESSES_CSV
-    elif region == 'jp':
-        _active_csv = MAP_ADDRESSES_JP_CSV
-    else:
-        raise ValueError(f"Unknown region: {region!r} (expected 'us' or 'jp')")
+    _active_csv = address_csv('map', region)
     clear_cache()
 
 

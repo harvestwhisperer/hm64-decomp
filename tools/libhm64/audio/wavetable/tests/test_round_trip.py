@@ -17,9 +17,9 @@ from pathlib import Path
 from libhm64.audio.wavetable import (
     aifc, aifc_reader, container, inst_reader, inst_writer,
 )
+from libhm64.common.paths import REPO_ROOT
 
 
-REPO_ROOT = Path(__file__).resolve().parents[5]
 POINTER_BIN = REPO_ROOT / "bin" / "audio" / "waveTablePointer.bin"
 DATA_BIN = REPO_ROOT / "bin" / "audio" / "waveTableData.bin"
 

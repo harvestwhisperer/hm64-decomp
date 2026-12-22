@@ -9,14 +9,8 @@ Extracts font texture and palette data directly from ROM to editable formats:
 import argparse
 from pathlib import Path
 
-from ..common.rom import get_rom, set_rom_path, read_bytes
-
-# Baseroms live at the repo root, named per region.
-_REPO_DIR = Path(__file__).resolve().parent.parent.parent.parent
-BASEROM_PATHS = {
-    'us': _REPO_DIR / "baserom.us.z64",
-    'jp': _REPO_DIR / "baserom.jp.z64",
-}
+from ..common.paths import REGIONS, REPO_ROOT, baserom_path, check_region
+from ..common.rom import set_rom_path, read_bytes
 
 FONT_ROM_RANGES = {
     'us': {
@@ -40,7 +34,8 @@ _ranges = FONT_ROM_RANGES['us']
 def set_region(region: str) -> None:
     """Select the font ROM address set for the given region ('us' or 'jp')."""
     global _ranges
-    _ranges = FONT_ROM_RANGES[region]
+    _ranges = FONT_ROM_RANGES[check_region(region)]
+
 
 # Font parameters
 BYTES_PER_CHARACTER = 0x40  # 64 bytes
@@ -51,8 +46,7 @@ PALETTE_COLOR_COUNT = 16
 PALETTE_COLOR_DATA_SIZE = PALETTE_COLOR_COUNT * 2  # 32 bytes
 
 # Default paths
-_PACKAGE_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_OUTPUT_DIR = _PACKAGE_DIR / "assets" / "font"
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets" / "font"
 
 
 def extract_font_texture(output_path: Path):
@@ -99,7 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description="HM64 Font Asset Extractor")
     parser.add_argument("--output-dir", type=str, default=str(DEFAULT_OUTPUT_DIR),
                         help="Output directory for extracted assets")
-    parser.add_argument("--region", choices=['us', 'jp'], default='us',
+    parser.add_argument("--region", choices=REGIONS, default='us',
                         help="ROM region: selects the font addresses and default baserom (default: us)")
     parser.add_argument("--rom", type=str, default=None,
                         help="Override the ROM path (defaults to baserom.<region>.z64 at repo root)")
@@ -107,7 +101,7 @@ def main():
     args = parser.parse_args()
 
     set_region(args.region)
-    set_rom_path(Path(args.rom) if args.rom else BASEROM_PATHS[args.region])
+    set_rom_path(Path(args.rom) if args.rom else baserom_path(args.region))
 
     extract_all(Path(args.output_dir))
 

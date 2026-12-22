@@ -14,6 +14,8 @@ import re
 from pathlib import Path
 from typing import Dict
 
+from ..common.paths import REPO_ROOT
+
 # Character map: byte value -> display character
 CHAR_MAP: Dict[int, str] = {
     # --- Row 1 (Hiragana) ---
@@ -340,8 +342,7 @@ GAMEVAR_WIDTHS.update({
     **{f'AFFECTION_DISPLAY_{i}': 3 for i in range(1, 12)},
 })
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-CHARACTER_AVATARS_H_PATH = _REPO_ROOT / "src" / "data" / "animation" / "characterAvatars" / "characterAvatars.h"
+CHARACTER_AVATARS_H_PATH = REPO_ROOT / "src" / "data" / "animation" / "characterAvatars" / "characterAvatars.h"
 
 # `#define DIALOGUE_AVATARS_<NAME> <value>` lines. 
 # Strip the `DIALOGUE_AVATARS_` prefix when setting up the DSL macros in

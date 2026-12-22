@@ -8,11 +8,10 @@ import struct
 from pathlib import Path
 from typing import Optional
 
-# Default ROM path relative to repository root
-_DEFAULT_ROM_PATH = Path(__file__).resolve().parent.parent.parent.parent / "baserom.us.z64"
+from .paths import baserom_path
 
 _rom: Optional[memoryview] = None
-_rom_path: Path = _DEFAULT_ROM_PATH
+_rom_path: Path = baserom_path('us')
 
 
 def set_rom_path(path: Path) -> None:

@@ -14,6 +14,7 @@ from pathlib import Path
 from PIL import Image
 from typing import List, Tuple
 
+from ..common.paths import REPO_ROOT
 from ..common.rom import read_bytes
 from ..common.colors import rgba5551_to_rgba_normalized
 
@@ -54,8 +55,7 @@ CHAR_NAMES = {
 }
 
 # Default paths
-_PACKAGE_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_OUTPUT_DIR = _PACKAGE_DIR / "assets" / "font" / "sprites"
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets" / "font" / "sprites"
 
 
 def get_palette(palette_index: int) -> List[Tuple[int, int, int, int]]:

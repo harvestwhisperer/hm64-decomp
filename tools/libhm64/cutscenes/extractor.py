@@ -19,27 +19,22 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 from ..common import rom
+from ..common.paths import REGIONS, baserom_path
 from ..common.rom import RomReader
 from ..data import (
-    CUTSCENE_ADDRESSES_CSV, CUTSCENE_ADDRESSES_JP_CSV, CUTSCENE_ENTRY_POINTS_CSV,
-    ROM_SEGMENT_START_SYMBOLS, ROM_SEGMENT_END_SYMBOLS
+    CUTSCENE_ENTRY_POINTS_CSV, ROM_SEGMENT_START_SYMBOLS, ROM_SEGMENT_END_SYMBOLS,
+    address_csv
 )
 from .opcodes import ASM_COMMAND_SPECS, COMMAND_SPECS
 
 # Active cutscene-addresses CSV. Defaults to US; switch via set_region().
-ACTIVE_CUTSCENE_CSV: Path = CUTSCENE_ADDRESSES_CSV
+ACTIVE_CUTSCENE_CSV: Path = address_csv('cutscene', 'us')
 
 
 def set_region(region: str) -> None:
     """Select which region's cutscene-address CSV the loaders use ('us' or 'jp')."""
     global ACTIVE_CUTSCENE_CSV
-    region = region.lower()
-    if region == 'us':
-        ACTIVE_CUTSCENE_CSV = CUTSCENE_ADDRESSES_CSV
-    elif region == 'jp':
-        ACTIVE_CUTSCENE_CSV = CUTSCENE_ADDRESSES_JP_CSV
-    else:
-        raise ValueError(f"Unknown region: {region!r} (expected 'us' or 'jp')")
+    ACTIVE_CUTSCENE_CSV = address_csv('cutscene', region)
 
 
 # =============================================================================
@@ -801,7 +796,7 @@ def main():
                         help='Use symbolic names for ROM addresses (default)')
     parser.add_argument('--no-symbols', dest='use_symbols', action='store_false',
                         help='Use raw hex for ROM addresses')
-    parser.add_argument('--region', choices=['us', 'jp'], default='us',
+    parser.add_argument('--region', choices=REGIONS, default='us',
                         help='ROM region: selects the address CSV and default baserom (default: us)')
     parser.add_argument('--rom', type=str, default=None,
                         help='Override the ROM path (defaults to baserom.<region>.z64 at repo root)')
@@ -809,8 +804,7 @@ def main():
     args = parser.parse_args()
 
     set_region(args.region)
-    repo_dir = Path(__file__).resolve().parents[3]
-    rom.set_rom_path(Path(args.rom) if args.rom else repo_dir / f"baserom.{args.region}.z64")
+    rom.set_rom_path(Path(args.rom) if args.rom else baserom_path(args.region))
 
     if args.list:
         list_banks()

@@ -26,6 +26,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from ..common import rom
+from ..common.paths import REGIONS, REPO_ROOT, baserom_path
 from . import addresses
 from .charmap import (
     CHAR_MAP, REVERSE_CHAR_MAP, CONTROL_CODES,
@@ -36,13 +37,7 @@ from .charmap import (
 
 
 # Default output directory
-_REPO_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_OUTPUT_DIR = _REPO_DIR / "assets" / "text"
-
-BASEROM_PATHS = {
-    'us': _REPO_DIR / "baserom.us.z64",
-    'jp': _REPO_DIR / "baserom.jp.z64",
-}
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets" / "text"
 
 
 # Message box types by line width
@@ -606,7 +601,7 @@ def main():
                         help='Output directory')
     parser.add_argument('--modding', action='store_true',
                         help='Enable modding mode: skip junk data, no metadata, human-readable output')
-    parser.add_argument('--region', choices=['us', 'jp'], default='us',
+    parser.add_argument('--region', choices=REGIONS, default='us',
                         help='ROM region: selects the address CSV and default baserom (default: us)')
     parser.add_argument('--rom', type=str, default=None,
                         help='Override the ROM path (defaults to baserom.<region>.z64 at repo root)')
@@ -615,7 +610,7 @@ def main():
     output_dir = Path(args.output)
 
     addresses.set_region(args.region)
-    rom.set_rom_path(Path(args.rom) if args.rom else BASEROM_PATHS[args.region])
+    rom.set_rom_path(Path(args.rom) if args.rom else baserom_path(args.region))
 
     ok = True
     if args.command == 'extract_all':

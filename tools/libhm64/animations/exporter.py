@@ -24,9 +24,10 @@ import argparse
 import json
 from pathlib import Path
 
+from libhm64.common.paths import REPO_ROOT
+from libhm64.data import address_csv
 from libhm64.sprites.addresses import get_all_sprites, get_sprite_by_label
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 SPRITES_ROOT = REPO_ROOT / "assets" / "sprites"
 JSON_AVATAR = SPRITES_ROOT / "overlayScreens" / "characterAvatars" / "characterAvatars.json"
 
@@ -35,7 +36,7 @@ C_LABELS_DIR = C_ENTITY_DIR / "animationLabels"
 C_AVATAR_DIR = REPO_ROOT / "src" / "data" / "animation" / "characterAvatars"
 C_STANDALONE_DIR = REPO_ROOT / "src" / "data" / "animation" / "standalone"
 
-ANIMATION_SCRIPTS_CSV = REPO_ROOT / "tools" / "libhm64" / "data" / "animation_scripts_addresses.csv"
+ANIMATION_SCRIPTS_CSV = address_csv('animation_scripts', 'us')
 
 
 def _entity_include_order() -> list[str]:

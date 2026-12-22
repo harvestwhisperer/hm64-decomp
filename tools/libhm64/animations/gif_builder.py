@@ -21,9 +21,10 @@ from typing import List, Tuple, Optional
 
 from PIL import Image
 
+from ..common.paths import REPO_ROOT
+
 # Default paths
-_REPO_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_SPRITES_DIR = _REPO_DIR / "assets" / "sprites"
+DEFAULT_SPRITES_DIR = REPO_ROOT / "assets" / "sprites"
 
 # GIF parameters
 TICK_MS = 20      # Multiply JSON frame_duration by this to get milliseconds

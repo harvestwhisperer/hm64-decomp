@@ -38,12 +38,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from libhm64.common import rom
+from libhm64.common.paths import REPO_ROOT
+from libhm64.data import CHARACTER_AVATARS_CSV, address_csv
 from libhm64.sprites.addresses import get_all_sprites, get_sprite_by_label
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 SPRITES_ROOT = REPO_ROOT / "assets" / "sprites"
-ANIMATION_SCRIPTS_CSV = REPO_ROOT / "tools" / "libhm64" / "data" / "animation_scripts_addresses.csv"
-CHARACTER_AVATARS_CSV = REPO_ROOT / "tools" / "libhm64" / "data" / "character_avatars.csv"
+ANIMATION_SCRIPTS_CSV = address_csv('animation_scripts', 'us')
 
 # Some animation scripts share a sprite directory (e.g. the four "holdable"
 # scripts all live under the `holdableItems` sprite). Mirrors the migrator.

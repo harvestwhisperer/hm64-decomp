@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..common.paths import REGIONS, REPO_ROOT, baserom_path
 from ..common.rom import get_rom, read_bytes, set_rom_path
 from ..common.textures import write_texture_png
 from .addresses import (
@@ -22,8 +23,7 @@ from .addresses import (
 )
 
 # Default paths
-_PACKAGE_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_OUTPUT_DIR = _PACKAGE_DIR / "assets" / "maps"
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets" / "maps"
 
 
 def _get_texture_width_and_height(texture_start: int) -> tuple:
@@ -171,7 +171,7 @@ def main():
         help="Output directory for PNG files"
     )
     parser.add_argument(
-        "--region", choices=["us", "jp"], default="us",
+        "--region", choices=REGIONS, default="us",
         help="ROM region: selects the address CSV and default baserom (default: us)"
     )
     parser.add_argument(
@@ -183,7 +183,7 @@ def main():
     output_dir = Path(args.output_dir)
 
     set_region(args.region)
-    set_rom_path(Path(args.rom) if args.rom else _PACKAGE_DIR / f"baserom.{args.region}.z64")
+    set_rom_path(Path(args.rom) if args.rom else baserom_path(args.region))
 
     if args.command == "tiles":
         write_tile_textures(output_dir)

@@ -31,6 +31,7 @@ from typing import List, Optional
 
 from libhm64.audio.wavetable import adpcm
 from libhm64.audio.wavetable.container import Bank
+from libhm64.common.paths import REPO_ROOT
 
 
 # ---- SF2 generator operators (SoundFont 2.04 spec, section 8.1.3) ----------
@@ -98,8 +99,7 @@ def _load_music_config():
     Loaded by path under a unique module name so the generic "config" name in
     that file doesn't collide with anything in sys.modules.
     """
-    cfg_path = (Path(__file__).resolve().parents[3]
-                / "modding" / "music" / "config.py")
+    cfg_path = REPO_ROOT / "tools" / "modding" / "music" / "config.py"
     if not cfg_path.exists():
         raise FileNotFoundError(
             f"GM layout needs the music converter's config at {cfg_path}, "
@@ -375,11 +375,9 @@ def build_sf2(bank: Bank, layout: str = "gm",
 
 
 # ---- standalone CLI --------------------------------------------------------
-# Repo root, so default source paths don't depend on the caller's CWD.
-_REPO_ROOT = Path(__file__).resolve().parents[4]
-_DEFAULT_INST = _REPO_ROOT / "assets" / "audio" / "wavetable" / "BOKUJO01.inst"
-_DEFAULT_POINTER = _REPO_ROOT / "bin" / "audio" / "waveTablePointer.bin"
-_DEFAULT_DATA = _REPO_ROOT / "bin" / "audio" / "waveTableData.bin"
+_DEFAULT_INST = REPO_ROOT / "assets" / "audio" / "wavetable" / "BOKUJO01.inst"
+_DEFAULT_POINTER = REPO_ROOT / "bin" / "audio" / "waveTablePointer.bin"
+_DEFAULT_DATA = REPO_ROOT / "bin" / "audio" / "waveTableData.bin"
 
 
 def _bank_from_bins(pointer_bin: Path, data_bin: Path) -> Bank:

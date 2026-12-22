@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Set, Tuple
 
-from ..data import TEXT_ADDRESSES_CSV, TEXT_ADDRESSES_JP_CSV, TEXT_SELECTION_SEGMENTS_CSV
+from ..data import TEXT_SELECTION_SEGMENTS_CSV, address_csv
 
 
 # Banks where the LAST segment contains junk data (not real text)
@@ -48,7 +48,7 @@ class TextBankInfo:
 
 
 # Active text-addresses CSV. Defaults to US; switch to JP via set_region().
-_active_text_addresses_csv: Path = TEXT_ADDRESSES_CSV
+_active_text_addresses_csv: Path = address_csv('text', 'us')
 
 # Cache for text banks
 _text_banks_cache: Optional[List[TextBankInfo]] = None
@@ -60,13 +60,7 @@ _selection_segments_cache: Optional[Set[Tuple[str, int]]] = None
 def set_region(region: str) -> None:
     """Select which region's text-address CSV the loaders use ('us' or 'jp')."""
     global _active_text_addresses_csv
-    region = region.lower()
-    if region == 'us':
-        _active_text_addresses_csv = TEXT_ADDRESSES_CSV
-    elif region == 'jp':
-        _active_text_addresses_csv = TEXT_ADDRESSES_JP_CSV
-    else:
-        raise ValueError(f"Unknown region: {region!r} (expected 'us' or 'jp')")
+    _active_text_addresses_csv = address_csv('text', region)
     clear_cache()
 
 
