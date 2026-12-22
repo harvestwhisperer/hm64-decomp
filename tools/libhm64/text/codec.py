@@ -118,8 +118,7 @@ def pack_symbols(symbols: List[Symbol]) -> bytes:
                 block.append(symbol.value)
 
             if symbol.operand is not None:
-                size = CONTROL_CODES[symbol.value].operand_size
-                block += (symbol.operand & ((1 << 8 * size) - 1)).to_bytes(size, 'little')
+                block += symbol.operand.to_bytes(CONTROL_CODES[symbol.value].operand_size, 'little')
 
         output.append(control_byte)
         output += block
@@ -249,7 +248,7 @@ class TextEncoder:
             elif char == '\n':
                 symbols.append(Symbol(LINEBREAK))
             else:
-                print(f"Warning: Unknown character '{char}' (0x{ord(char):02X}) at position {position}, skipping")
+                raise ValueError(f"Unknown character '{char}' (U+{ord(char):04X})")
             position += 1
 
         return symbols
@@ -265,6 +264,9 @@ class TextEncoder:
             raise ValueError(f"Unknown control code: {name}")
 
         value = CONTROL_CODE_TO_VALUE[name]
+        code = CONTROL_CODES[value]
+        if (operand is not None) != (code.operand_size > 0):
+            raise ValueError(f"[{name}] {'needs an' if operand is None else 'has no'} operand")
         if operand is None:
             return Symbol(value)
 
@@ -272,9 +274,13 @@ class TextEncoder:
         if value == CHARACTER_AVATAR and operand in get_character_avatar_macro_to_index():
             return Symbol(value, get_character_avatar_macro_to_index()[operand])
 
-        code = CONTROL_CODES[value]
-        number = int(operand, code.operand_base)
-        return Symbol(value, number if code.operand_size else None)
+        try:
+            number = int(operand, code.operand_base)
+        except ValueError:
+            raise ValueError(f"Bad operand in [{name}:{operand}]") from None
+        if number >= 1 << 8 * code.operand_size:
+            raise ValueError(f"The operand of [{name}:{operand}] is too large")
+        return Symbol(value, number)
 
 
 METADATA_PATTERN = re.compile(r'^#\s*([A-Z_]+):\s*(.+)$')

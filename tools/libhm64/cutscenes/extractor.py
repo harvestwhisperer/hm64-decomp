@@ -3,6 +3,9 @@ HM64 Cutscene Bytecode Extractor.
 
 Extracts cutscene bytecode from ROM and generates GNU assembly (.s) files.
 
+They go to a folder of their own by default: the build writes the assembly it transpiles
+from the DSL to assets/cutscenes/, under the same names.
+
 Usage:
     python -m libhm64.cutscenes.extractor --all
     python -m libhm64.cutscenes.extractor --bank <name>
@@ -508,7 +511,7 @@ def main():
 
     parser.add_argument('--length', type=lambda x: int(x, 0),
                         help='Length in bytes (required with --offset)')
-    parser.add_argument('--output-dir', '-d', type=str, default='assets/cutscenes',
+    parser.add_argument('--output-dir', '-d', type=str, default='assets/cutscenes/extracted',
                         help='Output directory')
     parser.add_argument('--name', '-n', type=str, default='cutscene_bank',
                         help='Bank name (for --offset mode)')

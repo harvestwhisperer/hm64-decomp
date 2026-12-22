@@ -18,7 +18,7 @@ from ..common.colors import rgba5551_to_rgba_normalized
 from ..common.paths import REGIONS, REPO_ROOT, baserom_path
 from ..common.rom import set_rom_path
 from .extractor import (
-    BYTES_PER_CHARACTER, CHARACTER_HEIGHT, CHARACTER_WIDTH,
+    BYTES_PER_CHARACTER, CHARACTER_HEIGHT, CHARACTER_WIDTH, PALETTE_HEADER_SIZE,
     read_font_palette, read_font_texture, set_region,
 )
 
@@ -62,9 +62,7 @@ def get_palette(palette_index: int) -> List[Tuple[int, int, int, int]]:
     Returns:
         List of 4 RGBA tuples
     """
-    # FIXME: the palette starts with a 4-byte header (see PALETTE_HEADER_SIZE in extractor.py)
-    # that isn't skipped here, so the first two colors are wrong.
-    colors = struct.unpack_from(f'>{COLORS_PER_PALETTE}H', read_font_palette(palette_index))
+    colors = struct.unpack_from(f'>{COLORS_PER_PALETTE}H', read_font_palette(palette_index), PALETTE_HEADER_SIZE)
     return [rgba5551_to_rgba_normalized(color) for color in colors]
 
 

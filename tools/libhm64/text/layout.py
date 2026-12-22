@@ -153,20 +153,25 @@ def wrap_text(text: str, line_width: int) -> str:
 
 def _infer_line_width(text: str) -> int:
     """Length of the longest line of an extracted message."""
-    # FIXME: codes with a name after the colon, e.g. [CHARACTER_AVATAR:MARIA_1], are counted as text
     text = re.sub(r'\[[A-Z_0-9]+(?::[0-9]+)?\]', '', text.replace('[SOFTBREAK]', '\n'))
     return max(len(line) for line in text.split('\n')) or MESSAGE_BOX_TYPES['DEFAULT']
 
 
 def infer_message_box_type(text: str) -> str:
-    """Guess an extracted message's box type from its longest line."""
+    """
+    Guess an extracted message's box type from its longest line.
+
+    SELECTION is never guessed, because DEFAULT is just as wide: text_selection_segments.csv
+    lists those messages.
+    """
+    # Assumed to be in the main dialogue box, however short its lines are
+    if '[CHARACTER_AVATAR:' in text:
+        return 'DEFAULT'
+
     line_width = _infer_line_width(text)
 
     if line_width <= MESSAGE_BOX_TYPES['NAMING_SCREEN']:
         return 'NAMING_SCREEN'
     if line_width <= MESSAGE_BOX_TYPES['MENU']:
         return 'MENU'
-    # FIXME: DEFAULT is as wide, so main box messages with a full line are labeled SELECTION too
-    if line_width == MESSAGE_BOX_TYPES['SELECTION']:
-        return 'SELECTION'
     return 'DEFAULT'

@@ -31,7 +31,6 @@ class DialogueTranspiler:
         self.bytecode_lines: List[str] = []
         self.index_lines: List[str] = []
         self.errors: List[str] = []
-        self.warnings: List[str] = []
         self.current_line: int = 0
         self.labels: Dict[str, int] = {}  # label -> segment index for offset table
         self.segment_labels: List[Tuple[int, str]] = []  # [(index, label), ...]
@@ -48,7 +47,6 @@ class DialogueTranspiler:
         self.bytecode_lines = []
         self.index_lines = []
         self.errors = []
-        self.warnings = []
         self.labels = {}
         self.segment_labels = []
         self.segment_offsets = {}  # segment_index -> byte offset from start
@@ -103,7 +101,7 @@ class DialogueTranspiler:
                     try:
                         segment_idx = int(line.label.split('_')[1])
                     except (ValueError, IndexError):
-                        self.warnings.append(f"Line {line.line_num}: Could not parse segment index from '{line.label}'")
+                        self.errors.append(f"Line {line.line_num}: Could not parse segment index from '{line.label}'")
 
                 # Check if it's a custom name that was defined
                 elif line.label in self.segment_aliases:
@@ -358,9 +356,7 @@ class DialogueTranspiler:
             high_byte = (int_val >> 8) & 0xFF
             self._emit_bytecode_data(f"    .byte   0x{low_byte:02X}, 0x{high_byte:02X}", 2)
         except ValueError:
-            # Not a simple numeric value - fall back to .2byte (may have wrong endianness)
-            self.warnings.append(f"Cannot emit '{value}' as little-endian bytes, using .2byte")
-            self._emit_bytecode_data(f"    .2byte  {value}  # WARNING: may have wrong endianness", 2)
+            self.errors.append(f"Line {self.current_line}: Unknown name '{value}'")
 
     def _resolve_value(self, s: str) -> str:
         """Resolve a value - returns string suitable for GNU as"""
@@ -414,18 +410,8 @@ class DialogueTranspiler:
         if s in self.segment_aliases:
             return str(self.segment_aliases[s])
 
-        # Unknown label - try to extract segment number from .segment_N format
-        if s.startswith('.segment_'):
-            try:
-                seg_num = int(s.split('_')[1])
-                self.warnings.append(f"Line {self.current_line}: Unknown segment label '{s}' - using index {seg_num}")
-                return str(seg_num)
-            except (ValueError, IndexError):
-                pass
-
-        # Completely unknown - emit warning and pass through as-is
-        self.warnings.append(f"Line {self.current_line}: Cannot resolve segment reference '{s}'")
-        return self._resolve_value(s)
+        self.errors.append(f"Line {self.current_line}: Unknown segment label '{s}'")
+        return '0'
 
 
 # =============================================================================
@@ -452,8 +438,6 @@ Example:
     parser.add_argument('-o', '--output', help='Output directory or file (default: same as input)')
     parser.add_argument('-n', '--name', default='text1Dialogue',
                         help='Bank name for symbols (default: text1Dialogue)')
-    parser.add_argument('-q', '--quiet', action='store_true',
-                        help='Suppress warnings about undefined segment labels')
 
     args = parser.parse_args()
 
@@ -462,10 +446,6 @@ Example:
 
     transpiler = DialogueTranspiler(bank_name=args.name)
     bytecode_asm, index_asm = transpiler.transpile(source)
-
-    for warning in transpiler.warnings:
-        if not args.quiet:
-            print(f"WARNING: {warning}", file=sys.stderr)
 
     for error in transpiler.errors:
         print(f"ERROR: {error}", file=sys.stderr)

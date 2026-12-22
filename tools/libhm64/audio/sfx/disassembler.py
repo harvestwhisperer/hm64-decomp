@@ -11,8 +11,9 @@ Falls back to opcode-block form for anything else.
 CLI:
     python -m libhm64.audio.sfx.disassembler -o <output.sfx>
 
-Reads src/data/audio/sfx.c. The output path is required so that this can't silently
-replace src/bytecode/sfxs/sfx.sfx, which has some different labels and spacing.
+Reads src/data/audio/sfx.inc.c, which the build generates. The output path is required so
+that this can't silently replace src/bytecode/sfxs/sfx.sfx, which has some different labels
+and spacing.
 """
 import argparse
 import re
@@ -22,7 +23,7 @@ from pathlib import Path
 from libhm64.audio.sfx import opcodes, vlq
 from libhm64.common.paths import REPO_ROOT
 
-SFX_C = REPO_ROOT / "src" / "data" / "audio" / "sfx.c"
+SFX_C = REPO_ROOT / "src" / "data" / "audio" / "sfx.inc.c"
 SFXS_H = REPO_ROOT / "src" / "assetIndices" / "sfxs.h"
 
 SFX_ARRAY_RE = re.compile(

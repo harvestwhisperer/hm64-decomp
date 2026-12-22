@@ -121,7 +121,7 @@ The bytecode system works by having variable length messages where the first two
 
 As an example, opcode 88 corresponds to `cutsceneHandlerSetSong`, which is the 88th function in the cutscene function table (starting count from 0). Each opcode is variable length, where the rest of the data after the first two bits are used by the handlng function (these data are usually parameters for other function calls). In the case of `cutsceneHandlerSetSong`, the parameters are song index (16 bits), a pointer to the rom address for the song start (32 bits), and a pointer to the rom address for the song end (32 bits). The handler function then calls `setSong(songIndex, songStart, songEnd);` from `audio.c` and increments the bytecode pointer for the next message.
 
-Compared to the dialogue bytecode, the cutscene bytecode is much more sophisticated and involves multiple bytecode executors. I.e., the initial executor can spawn child executors that execute different segments of the bytecode and can spawn their own child executors as well. The `make extract-cutscenes` command disassembles each bytecode segment from the ROM into an assembly file, with labels for the spawn, branch, and subroutine targets it finds.
+Compared to the dialogue bytecode, the cutscene bytecode is much more sophisticated and involves multiple bytecode executors. I.e., the initial executor can spawn child executors that execute different segments of the bytecode and can spawn their own child executors as well. The `make extract-cutscenes` command disassembles each bytecode segment from the ROM into an assembly file in `assets/cutscenes/extracted/`, with labels for the spawn, branch, and subroutine targets it finds.
 
 ### Audio
 

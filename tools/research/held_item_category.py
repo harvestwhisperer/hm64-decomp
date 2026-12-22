@@ -4,9 +4,10 @@ Resolve VAR_ITEM_BEING_HELD dialogue categories to raw item IDs.
 
 Dialogue bytecode branches on VAR_ITEM_BEING_HELD (dialogue variable 6), which
 holds a remapped category number rather than the raw item ID. The remap lives
-in heldItemIndices[] in src/game/items.c, and is applied by getHeldItemIndex()
+in heldItemDialogueItemIndices[] in src/game/items.c, and is applied by getHeldItemDialogueItemIndex()
 before the value is written to gItemBeingHeld. Raw item IDs are named in the
-/* item indices */ block of src/game/items.h.
+/* item indices */ block of src/game/items.h, and categories in its
+/* held item dialogue indices */ block.
 
 Usage:
     held_item_category.py                    full table (category -> items)
@@ -25,33 +26,42 @@ ITEMS_C = REPO_ROOT / "src/game/items.c"
 ITEMS_H = REPO_ROOT / "src/game/items.h"
 
 
+def parse_defines(start: str, end: str) -> list[tuple[str, int]]:
+    """The (name, value) of each #define between two comments of items.h."""
+    m = re.search(
+        rf'/\*\s*{start}\s*\*/(.*?)/\*\s*{end}', ITEMS_H.read_text(), re.DOTALL
+    )
+    if not m:
+        sys.exit(f"could not find /* {start} */ block in {ITEMS_H}")
+    return [
+        (name, int(value))
+        for name, value in re.findall(
+            r'^\s*#define\s+(\w+)\s+(\d+)', m.group(1), re.MULTILINE
+        )
+    ]
+
+
 def parse_indices_table() -> list[int]:
     text = ITEMS_C.read_text()
     m = re.search(
-        r'u8\s+heldItemIndices\[\]\s*=\s*\{(.*?)\};', text, re.DOTALL
+        r'u8\s+heldItemDialogueItemIndices\[\]\s*=\s*\{(.*?)\};', text, re.DOTALL
     )
     if not m:
-        sys.exit(f"could not find heldItemIndices[] in {ITEMS_C}")
+        sys.exit(f"could not find heldItemDialogueItemIndices[] in {ITEMS_C}")
     body = re.sub(r'//[^\n]*', '', m.group(1))
     body = re.sub(r'/\*.*?\*/', '', body, flags=re.DOTALL)
-    return [int(tok, 0) for tok in re.findall(r'0x[0-9A-Fa-f]+|\d+', body)]
+    categories = dict(parse_defines('held item dialogue indices', 'bottle'))
+    tokens = [tok.strip() for tok in body.split(',') if tok.strip()]
+    return [
+        categories[tok] if tok in categories else int(tok, 0) for tok in tokens
+    ]
 
 
 def parse_item_names() -> dict[int, list[str]]:
     """Parse the /* item indices */ block of items.h into {raw_id: [names]}."""
-    text = ITEMS_H.read_text()
-    m = re.search(
-        r'/\*\s*item indices\s*\*/(.*?)/\*\s*bottle', text, re.DOTALL
-    )
-    if not m:
-        sys.exit(f"could not find /* item indices */ block in {ITEMS_H}")
     names: dict[int, list[str]] = {}
-    for line in m.group(1).splitlines():
-        if re.match(r'\s*//', line):
-            continue
-        dm = re.match(r'\s*#define\s+(\w+)\s+(\d+)', line)
-        if dm:
-            names.setdefault(int(dm.group(2)), []).append(dm.group(1))
+    for name, value in parse_defines('item indices', 'held item dialogue indices'):
+        names.setdefault(value, []).append(name)
     return names
 
 
@@ -108,7 +118,7 @@ def cmd_item(
     except ValueError:
         raw_id = None
         for rid, name_list in names.items():
-            if item_arg in name_list:
+            if item_arg in name_list or f"{item_arg}_HELD_ITEM" in name_list:
                 raw_id = rid
                 break
         if raw_id is None:

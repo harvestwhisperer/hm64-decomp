@@ -67,7 +67,6 @@ class CutsceneTranspiler:
         self.bank_name = bank_name
         self.output_lines: List[str] = []
         self.errors: List[str] = []
-        self.warnings: List[str] = []
         self.current_line = 0
         self.arrays: Dict[str, int] = {}  # name -> element size in bytes
         self.variables: List[Tuple[str, str, List[str]]] = []  # (name, type, initial values)
@@ -112,9 +111,6 @@ class CutsceneTranspiler:
 
     def _error(self, message: str):
         self.errors.append(f"Line {self.current_line}: {message}")
-
-    def _warn(self, message: str):
-        self.warnings.append(f"Line {self.current_line}: {message}")
 
     # --- Declarations ---
 
@@ -322,7 +318,7 @@ class CutsceneTranspiler:
                 self._emit(f'.extern {args[0]}')
 
         else:
-            self._warn(f"Unknown directive {directive}")
+            self._error(f"Unknown directive {directive}")
 
     def _emit_anim_frame(self, args: List[str]):
         """.anim_frame id, flag, (x, y, z), wait, flip"""
@@ -449,7 +445,7 @@ class CutsceneTranspiler:
         value = BUILTIN_CONSTANTS[index] if index in BUILTIN_CONSTANTS else parse_int(index)
 
         if value is None:
-            self._warn(f"Unknown array index '{index}', using 0")
+            self._error(f"Unknown array index '{index}'")
             return 0
 
         return value
@@ -465,7 +461,7 @@ class CutsceneTranspiler:
         index = self._resolve_index(index)
 
         if name not in self.arrays:
-            self._warn(f"Array '{name}' not declared with .array directive, assuming u8")
+            self._error(f"Array '{name}' not declared with .array directive")
 
         return self._format_symbol(name, index * self.arrays.get(name, 1))
 
@@ -491,7 +487,7 @@ class CutsceneTranspiler:
             self._error(f"Too many indices for '{member}' in struct type '{type_name}'")
             return s
         if indices and not dimensions:
-            self._warn(f"Indexing non-array member '{member}'")
+            self._error(f"Indexing non-array member '{member}'")
 
         # One index counts single elements, even in a two-dimensional array
         if len(indices) == 2:
@@ -534,9 +530,6 @@ Example:
     transpiler = CutsceneTranspiler(bank_name=args.name)
     output = transpiler.transpile(source)
     
-    for warning in transpiler.warnings:
-        print(f"WARNING: {warning}", file=sys.stderr)
-        
     for error in transpiler.errors:
         print(f"ERROR: {error}", file=sys.stderr)
         

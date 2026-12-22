@@ -1,9 +1,8 @@
 """
 Regenerate `src/data/animation/*` C source from the JSON in `assets/sprites/`.
 
-WARNING: this overwrites the label headers in
-`src/data/animation/entityAnimationScripts/animationLabels/`. JSON fresh from
-extractor.py has only numeric labels, so exporting it replaces the named macros.
+An entry's label is its number until someone names it, and JSON fresh from extractor.py
+has only numbers. Exporting one of those keeps the macros its header already has.
 
 Per-script and per-asset files are rewritten wholesale. `--all` also rewrites the
 three aggregator files (`entityAnimationScripts.c`, `entityAnimationScripts.h`,
@@ -22,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from libhm64.animations.extractor import (
@@ -85,7 +85,27 @@ def emit_entity_inc_c(data: dict, script_name: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def emit_entity_labels_h(data: dict, script_name: str) -> str:
+def _read_macros(header_path: Path) -> dict[int, list[str]]:
+    """The macros a label header has now, by value."""
+    macros: dict[int, list[str]] = {}
+    if header_path.is_file():
+        for name, value in re.findall(r"^#define\s+(\w+)\s+(\d+)", header_path.read_text(), re.MULTILINE):
+            macros.setdefault(int(value), []).append(name)
+    return macros
+
+
+def _emit_label_macros(prefix: str, labels: list[tuple[str, int]], current: dict[int, list[str]]) -> list[str]:
+    """A `#define` for each (label, value). An unnamed entry keeps its current macros, which
+    can be several: a set of 8 directions also has a macro for the whole set."""
+    lines: list[str] = []
+    for label, value in labels:
+        is_named = label != str(value)
+        names = [f"{prefix}_{label}"] if is_named or value not in current else current[value]
+        lines.extend(f"#define {name:<40s} {value}" for name in names)
+    return lines
+
+
+def emit_entity_labels_h(data: dict, script_name: str, current: dict[int, list[str]]) -> str:
     script_upper = _camel_to_snake(script_name)
     prefix = f"{script_upper}_ANIMATION"
 
@@ -95,9 +115,8 @@ def emit_entity_labels_h(data: dict, script_name: str) -> str:
         f"#define {guard}",
         "",
     ]
-    for flat_idx, entry in enumerate(data["animations"]):
-        macro = f"{prefix}_{entry['label']}"
-        lines.append(f"#define {macro:<40s} {flat_idx}")
+    labels = [(entry["label"], flat_idx) for flat_idx, entry in enumerate(data["animations"])]
+    lines.extend(_emit_label_macros(prefix, labels, current))
     lines.append("")
     lines.append("#endif")
     return "\n".join(lines) + "\n"
@@ -224,7 +243,7 @@ def seed_standalone_if_missing(sprite_dir: Path, sprite_name: str) -> dict:
     return data
 
 
-def emit_standalone_h(data: dict) -> str:
+def emit_standalone_h(data: dict, current: dict[int, list[str]]) -> str:
     sprite = data["sprite"]
     sprite_upper = _camel_to_snake(sprite)
     guard = f"_{sprite_upper}_FRAME_MACROS_H_"
@@ -233,9 +252,8 @@ def emit_standalone_h(data: dict) -> str:
         f"#define {guard}",
         "",
     ]
-    for entry in data["labels"]:
-        macro = f"{sprite_upper}_FRAME_{entry['label']}"
-        lines.append(f"#define {macro:<40s} {entry['metadata_index']}")
+    labels = [(entry["label"], entry["metadata_index"]) for entry in data["labels"]]
+    lines.extend(_emit_label_macros(f"{sprite_upper}_FRAME", labels, current))
     lines.append("")
     lines.append("#endif")
     return "\n".join(lines) + "\n"
@@ -250,7 +268,8 @@ def _export_entity(sprite_dir: Path) -> int:
         data = json.loads(json_path.read_text())
         name = json_path.stem
         (C_ENTITY_DIR / f"{name}.inc.c").write_text(emit_entity_inc_c(data, name))
-        (C_LABELS_DIR / f"{name}.h").write_text(emit_entity_labels_h(data, name))
+        labels_path = C_LABELS_DIR / f"{name}.h"
+        labels_path.write_text(emit_entity_labels_h(data, name, _read_macros(labels_path)))
     return len(json_paths)
 
 
@@ -262,7 +281,8 @@ def _export_avatar(sprite_dir: Path) -> None:
 
 def _export_standalone(sprite_dir: Path, sprite_name: str) -> None:
     data = seed_standalone_if_missing(sprite_dir, sprite_name)
-    (C_STANDALONE_DIR / f"{sprite_name}.h").write_text(emit_standalone_h(data))
+    header_path = C_STANDALONE_DIR / f"{sprite_name}.h"
+    header_path.write_text(emit_standalone_h(data, _read_macros(header_path)))
 
 
 def export_all() -> None:
