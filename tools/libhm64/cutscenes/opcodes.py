@@ -1,121 +1,29 @@
 """
 Cutscene bytecode opcode definitions for HM64.
 
-Shared between the extractor and transpiler.
+Shared by the extractor, the ASM-to-DSL converter, and the transpiler.
+
+A command is a big-endian u16 opcode, an index into cutsceneCommandHandlers in
+src/system/cutscene.c, followed by its operands.
 """
 
-from enum import IntEnum
 from typing import Dict, List, Tuple
 
+# Size in bytes of each operand type
+OPERAND_SIZES: Dict[str, int] = {
+    'u8': 1, 's8': 1, 'pad8': 1,
+    'u16': 2, 's16': 2, 'pad16': 2,
+    'u32': 4, 's32': 4,
+    'rel16': 2,         # signed distance from this operand to its target
+    'addr32': 4,        # RAM address
+    'rom_start32': 4,   # ROM address of the start of a segment
+    'rom_end32': 4,     # ROM address of the end of a segment
+}
 
-class CutsceneOpcode(IntEnum):
-    """Cutscene bytecode opcodes (indices into cutsceneCommandHandlers array)"""
-    SET_ANIM_DATA_PTR_WITH_FLAG = 0
-    SET_ANIM_DATA_PTR = 1
-    SET_COORDINATES = 2
-    SET_FRAME_DELTA = 3
-    SET_WAIT_FRAMES = 4
-    DEACTIVATE_SELF = 5
-    EXECUTE_SUBROUTINE = 6
-    RETURN_FROM_SUBROUTINE = 7
-    BRANCH_ON_CURRENT_BUTTON = 8
-    BRANCH_ON_BUTTON_PRESSED = 9
-    BRANCH_ON_BUTTON_REPEAT = 10
-    SPAWN_EXECUTOR = 11
-    SET_OTHER_EXECUTOR_PTR = 12
-    DEACTIVATE_EXECUTOR = 13
-    DMA_SPRITE = 14
-    SET_ENTITY_ANIMATIONS = 15
-    DO_DMA = 16
-    SET_U8_VALUE = 17
-    SET_U16_VALUE = 18
-    SET_U32_VALUE = 19
-    BRANCH_U8_VAR_WITHIN_RANGE = 20
-    BRANCH_U16_VAR_WITHIN_RANGE = 21
-    BRANCH_U32_VAR_WITHIN_RANGE = 22
-    SET_SPECIAL_BIT = 23
-    CLEAR_SPECIAL_BIT = 24
-    BRANCH_ON_SPECIAL_BIT = 25
-    SET_ENTITY_OR_MAP_ROTATION = 26
-    SETUP_MAP_ASSET = 27
-    ENTITY_WALK = 28
-    SET_MAP_ROTATION = 29
-    SET_BEHAVIOR_FLAGS = 30
-    SET_ENTITY_WANDER = 31
-    INIT_MESSAGE_BOX_TYPE1 = 32
-    WAIT_MESSAGE_BOX = 33
-    SET_MESSAGE_BOX_POSITION = 34
-    CLEAR_MESSAGE_BOX_FLAG = 35
-    ENTITY_RUN = 36
-    SET_ENTITY_ANIMATION = 37
-    SET_ENTITY_DIRECTIONAL_ANIMATION = 38
-    SET_CALLBACK_ROUTINE = 39
-    PAUSE_ENTITY = 40
-    UNPAUSE_ENTITY = 41
-    FLIP_ENTITY_DIRECTION = 42
-    PAUSE_ENTITIES = 43
-    UNPAUSE_ENTITIES = 44
-    SET_ENTITY_IDLE_ANIMATION = 45
-    SET_ENTITY_NON_COLLIDABLE = 46
-    SETUP_ENTITY = 47
-    SET_ENTITY_MAP_SPACE_INDEPENDENT_FLAG = 48
-    LOAD_MAP = 49
-    SET_ENTITY_MAP_SPACE_INDEPENDENT = 50
-    SET_RGBA = 51
-    UPDATE_RGBA = 52
-    UPDATE_U8_VALUE = 53
-    UPDATE_U16_VALUE = 54
-    UPDATE_U32_VALUE = 55
-    DEACTIVATE_MAP_OBJECTS = 56
-    UPDATE_GLOBAL_RGBA = 57
-    DEACTIVATE_SPRITES = 58
-    DEACTIVATE_MAP_CONTROLLERS = 59
-    WAIT_RGBA_FINISHED = 60
-    CHECK_ENTITY_COLLISION = 61
-    INIT_DIALOGUE_SESSION = 62
-    WAIT_FOR_DIALOGUE = 63
-    BRANCH_ON_DIALOGUE = 64
-    WAIT_ENTITY_ANIMATION = 65
-    SET_MESSAGE_BOX_ASSETS = 66
-    SET_ENTITY_TRACKING_TARGET = 67
-    SET_HOLDING_ANIMATION_FLAG = 68
-    WAIT_MAP_ROTATION = 69
-    BRANCH_ON_ENTITY_DIR = 70
-    SET_ENTITY_PHYSICS_FLAGS = 71
-    SET_ENTITY_PALETTE = 72
-    SET_ENTITY_DIMENSIONS = 73
-    SET_SHADOW_FLAGS = 74
-    SET_SPRITE_SCALE = 75
-    SET_SPRITE_RENDERING_LAYER = 76
-    INIT_MESSAGE_BOX_TYPE2 = 77
-    INIT_MAP_ADDITION = 78
-    BRANCH_ON_RANDOM = 79
-    BRANCH_ON_U16_PTR_RANGE = 80
-    PAUSE_EXECUTOR = 81
-    UNPAUSE_EXECUTOR = 82
-    PAUSE_ALL_CHILD_EXECUTORS = 83
-    UNPAUSE_ALL_CHILD_EXECUTORS = 84
-    SET_SPRITE_PALETTE = 85
-    BRANCH_ON_U8_PTR_RANGE = 86
-    SET_AUDIO_SEQUENCE = 87
-    STOP_SEQUENCE_WITH_FADE = 88
-    SET_AUDIO_SEQUENCE_VOLUME = 89
-    SET_SFX = 90
-    IDLE_WHILE_SEQUENCE_PLAYING = 91
-    UPDATE_MESSAGE_BOX_RGBA = 92
-    WAIT_MESSAGE_BOX_READY = 93
-    SET_SPRITE_BILINEAR = 94
-    SET_MAP_ADDITION = 95
-    SET_MAP_GROUND_OBJECT = 96
-    SET_MESSAGE_INTERPOLATION = 97
+# Assembler directive for a value of each size
+DATA_DIRECTIVES: Dict[int, str] = {1: '.byte', 2: '.half', 4: '.word'}
 
-
-# =============================================================================
-# COMMAND SPECS - Single source of truth for both ASM-to-DSL and transpiler
-# =============================================================================
-# Format: opcode -> (name, size, [(param_name, param_type), ...])
-# Types: 'u8', 'u16', 'u32', 's8', 's16', 's32', 'rel16', 'addr32', 'pad8', 'pad16', 'rom_start32', 'rom_end32'
-
+# Format: opcode -> (name, size in bytes with the opcode, [(operand name, operand type), ...])
 COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     0: ("CMD_SET_ANIM_DATA_PTR_WITH_FLAG", 4, [('target', 'rel16')]),
     1: ("CMD_SET_ANIM_DATA_PTR", 4, [('target', 'rel16')]),
@@ -224,20 +132,20 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     97: ("CMD_SET_MESSAGE_INTERPOLATION", 8, [('rate', 's16'), ('message_box_index', 'u8'), ('flag', 'u8'), ('pad', 'pad16')]),
 }
 
+for _name, _size, _operands in COMMAND_SPECS.values():
+    assert _size == 2 + sum(OPERAND_SIZES[_type] for _, _type in _operands), f"{_name}: wrong size"
 
-# Build name-indexed COMMAND_SPECS_BY_NAME for transpiler use
-COMMAND_SPECS_BY_NAME: Dict[str, Tuple[int, int, List[Tuple[str, str]]]] = {
-    name: (opcode, size, params)
-    for opcode, (name, size, params) in COMMAND_SPECS.items()
-}
+# Format: name -> (opcode, size, operands), with and without the CMD_ prefix
+COMMAND_SPECS_BY_NAME: Dict[str, Tuple[int, int, List[Tuple[str, str]]]] = {}
+for _opcode, (_name, _size, _operands) in COMMAND_SPECS.items():
+    COMMAND_SPECS_BY_NAME[_name] = (_opcode, _size, _operands)
+    COMMAND_SPECS_BY_NAME[_name.removeprefix('CMD_')] = (_opcode, _size, _operands)
 
-# Also index without CMD_ prefix
-for opcode, (name, size, params) in COMMAND_SPECS.items():
-    if name.startswith('CMD_'):
-        COMMAND_SPECS_BY_NAME[name[4:]] = (opcode, size, params)
+# Opcodes the extractor and the ASM-to-DSL converter treat differently
+SET_ANIM_DATA_PTR_OPCODES = (0, 1)  # the target is animation data, not commands
+EXECUTE_SUBROUTINE_OPCODE = 6
+SPAWN_EXECUTOR_OPCODE = 11
 
-# Format: opcode -> (name, [types])
-ASM_COMMAND_SPECS: Dict[int, Tuple[str, List[str]]] = {
-    opcode: (name, [p[1] for p in params])
-    for opcode, (name, size, params) in COMMAND_SPECS.items()
-}
+# First word of an animation frame that ends the sequence or loops it
+ANIM_END = 0xFFFF
+ANIM_LOOP = 0xFFFE
