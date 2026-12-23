@@ -6,6 +6,11 @@
 #include <ultra64.h>
 #include <nusys.h>
 #include <libmus.h>
+#ifdef MODERN_GCC
+// Declares memcpy etc., which modern GCC requires. KMC GCC must not see this: with a
+// prototype in scope it calls memcpy where it otherwise copies structs inline.
+#include <string.h>
+#endif
 
 #include "structs.h"
 

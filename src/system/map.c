@@ -801,7 +801,7 @@ bool loadGroundObjects(u16 mapIndex, u8 x, u8 z, u32* textureIndex, u32* palette
 
     bool result = FALSE;
     
-    u32 assetIndex[8];
+    u32 assetIndex[8] __attribute__((aligned(8))); // DMA destination
 
     u32 offset1;
     u32 offset2;
@@ -894,7 +894,7 @@ inline u16 getTileIndexFromGrid(u16 mapIndex, u8 x, u8 z) {
 
     MainMap *mm = &mainMap[mapIndex];
 
-    return swap16TileIndex((&mm->mapGrid.gridToTileIndex[mm->mapGrid.mapWidth * z])[x]);
+    return swap16TileIndex((Swap16)(&mm->mapGrid.gridToTileIndex[mm->mapGrid.mapWidth * z])[x]);
 
 }
 
@@ -1931,7 +1931,7 @@ Gfx* renderTiles(Gfx* dl, MainMap* mainMap, u16 gridIndex, u8 textureIndex) {
                 textureIndex = MAX_TILE_TEXTURES;
             }
 
-            tileIndex = swap16TileIndex(mainMap->mapGrid.gridToTileIndex[gridIndex]);
+            tileIndex = swap16TileIndex((Swap16)mainMap->mapGrid.gridToTileIndex[gridIndex]);
             
             dl = appendTileToDL(dl, 
                     mainMap,

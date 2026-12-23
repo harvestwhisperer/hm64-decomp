@@ -1,3 +1,11 @@
+#ifdef MODERN_GCC
+/* With -mgp32, modern gas expands `sd reg` / `ld reg` into two 32-bit accesses of
+   reg and the next register, which corrupts the saved context on every interrupt.
+   Allow 64-bit registers here so they assemble to single 64-bit instructions.
+   This has to come before regdef.h, which defines gp as a macro. */
+.set gp=64
+#endif
+
 #include "PR/R4300.h"
 #include "sys/asm.h"
 #include "sys/regdef.h"

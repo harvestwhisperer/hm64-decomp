@@ -36,6 +36,12 @@ Note that you may run into performance issues when emulating non-matching builds
 
 This branch has been tested on real hardware and should be robust. If you run into any issues, please raise an issue.
 
+## Building with modern GCC
+
+`make -j4 MODERN_GCC=1` compiles the game and all the libraries with the system `mips-linux-gnu-gcc` instead of KMC GCC 2.7.2. Tested with GCC 14.2, in an emulator only.
+
+Object files from the two compilers don't mix, and `make` doesn't notice the switch. Run `rm -rf build/src build/lib` before changing from one to the other.
+
 ### Music
 
 See the README at `tools/modding/music` for more details for converting and inserting MIDI into existing song slots.

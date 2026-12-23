@@ -84,6 +84,20 @@ ifeq ($(MODERN_GCC),1)
   CFLAGS_COMMON += -march=vr4300 -mtune=vr4300 -mfix4300
   CFLAGS_COMMON += -mabi=32 -mno-abicalls -fno-PIC -mno-shared
   CFLAGS_COMMON += -ffreestanding -fno-builtin
+  # The code was written for a 1997 compiler and depends on behaviour that later
+  # GCCs treat as undefined, e.g. loops that run one past an array on purpose
+  # (gPlayer.toolSlots[8] is currentTool, belongingsSlots[8] is heldItem).
+  CFLAGS_COMMON += -fno-strict-aliasing -fwrapv -fno-aggressive-loop-optimizations
+  CFLAGS_COMMON += -fno-delete-null-pointer-checks
+  # Don't turn the loops in memcpy/bzero-style functions into calls to themselves
+  CFLAGS_COMMON += -fno-tree-loop-distribute-patterns
+  # Old GNU meaning of plain `inline`: also emit a callable external definition
+  CFLAGS_COMMON += -fgnu89-inline
+  # Give uninitialized locals a fixed value: the KMC build relies on what registers
+  # happen to hold. Falling off the end of a non-void function is the same problem.
+  CFLAGS_COMMON += -ftrivial-auto-var-init=zero -Werror=return-type
+  # Same division by zero check as KMC GCC (break instead of teq)
+  CFLAGS_COMMON += -mdivide-breaks
   CFLAGS_COMMON += -EB
   CFLAGS_COMMON += -Wall -Wno-unused-variable -Wno-unused-parameter -Wno-pointer-sign -Wno-incompatible-pointer-types -Wno-int-conversion
   MACROS += -DMODERN_GCC
@@ -275,6 +289,12 @@ $(BUILD_DIR)/lib/libkmc/src/%.o: lib/libkmc/src/%.c
 $(BUILD_DIR)/lib/libkmc/src/%.o: lib/libkmc/src/%.s
 	$(MKDIR)
 	$(CC) $(CC_FLAG) -c $(LIBKMC_CPP_FLAGS) $(HASM_AS_DEFINES) $(HASM_ASFLAGS) -x assembler-with-cpp -o $@ $<
+
+# Runtime support for modern GCC
+
+$(BUILD_DIR)/lib/gcc/%.o: lib/gcc/%.c
+	$(MKDIR)
+	$(CC) $(CC_FLAG) $(OPTFLAGS) $(CFLAGS) -c -o $@ $<
 
 # libultra
 
@@ -706,6 +726,11 @@ ALL_CODE_OBJECTS := \
 	$(NUSYS_OBJECTS) \
 	$(LIBULTRA_OBJECTS) \
 	$(LIBKMC_OBJECTS)
+
+# Runtime functions that modern GCC expects to exist
+ifeq ($(MODERN_GCC),1)
+  ALL_CODE_OBJECTS += $(BUILD_DIR)/lib/gcc/src/memfuncs.o
+endif
 
 # Single combined codesegment.o - equivalent to static linking
 $(BUILD_DIR)/codesegment.o: $(ALL_CODE_OBJECTS)

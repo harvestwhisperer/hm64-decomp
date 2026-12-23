@@ -950,13 +950,13 @@ void cutsceneHandlerSetWaitFrames(u16 index) {
     CutsceneWaitFramesCmd* ptr = (CutsceneWaitFramesCmd*)exec->bytecodePtr;
     u16 waitFrames;
 
-    (u16*)exec->bytecodePtr += 1;
+    exec->bytecodePtr += 2;
 
     waitFrames = ptr->frames;
     
     exec->waitFrames = waitFrames;
     
-    (u16*)exec->bytecodePtr += 1;
+    exec->bytecodePtr += 2;
 
 }
 
@@ -966,9 +966,9 @@ void cutsceneHandlerSetWaitFrames(u16 index) {
     CutsceneExecutor *exec = &cutsceneExecutors[index];
 
     
-    (u16*)exec->bytecodePtr += 1;
+    exec->bytecodePtr += 2;
     exec->waitFrames = *(u16*)exec->bytecodePtr;
-    (u16*)exec->bytecodePtr += 1;
+    exec->bytecodePtr += 2;
 
 }
 */

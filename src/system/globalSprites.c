@@ -82,7 +82,7 @@ bool dmaSprite(u16 index,
 
     SpriteObject *s = &globalSprites[index];
 
-    u32 assetIndex[8];
+    u32 assetIndex[8] __attribute__((aligned(8))); // DMA destination
     bool result = FALSE;
     
     u32 offset1;
