@@ -762,7 +762,7 @@ bool selectCharacterOrConfirm(void) {
             }
             
         } else {
-            return;
+            return FALSE;
         }
         
     }

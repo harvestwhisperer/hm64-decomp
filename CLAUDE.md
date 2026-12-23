@@ -75,7 +75,9 @@ hm64-decomp-master/
 
 ## Build System
 
-The project uses GNU Make with the MIPS Linux GNU cross-compiler toolchain. Uses KMC GCC 2.7.2 (`tools/gcc-2.7.2/`) to produce a byte-identical ROM.
+The project uses GNU Make with the MIPS Linux GNU cross-compiler toolchain. Two compiler modes:
+- **Default (matching)**: KMC GCC 2.7.2 (`tools/gcc-2.7.2/`) -- produces byte-identical ROM
+- **Modern GCC**: `MODERN_GCC=1` -- uses system `mips-linux-gnu-gcc` for the game and all libraries, non-matching but enables warnings. Run `rm -rf build/src build/lib` when switching compilers
 
 Key build targets:
 - `make` / `make all` -- build and verify ROM matches original

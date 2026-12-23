@@ -11,6 +11,9 @@ typedef unsigned size_t;
 
 // #include "memory.h"
 
+#ifdef MODERN_GCC
+void *memcpy(void *,const void *,size_t);
+#endif
 char *stpcpy(char *,const char *);
 char *strcat(char *,const char *);
 char *strchr(const char *,int);

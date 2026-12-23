@@ -54,25 +54,40 @@ bool interpolateToTarget(Interpolator* interpolator) {
 
 }
 
+// Message boxes pass interpolators that only have these three fields and are only
+// 2-byte aligned (MessageBoxInterpolator). Interpolator is 4-byte aligned, so using it
+// here lets modern GCC merge two s16 accesses into one misaligned 32-bit access.
+typedef struct {
+    s16 rate;
+    s16 frameRate;
+    s16 accumulatedValue;
+} StepInterpolator;
+
 void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameRate) {
-    interpolator->rate = rate;
-    interpolator->frameRate = frameRate;
-    interpolator->accumulatedValue = 0;
+
+    StepInterpolator* step = (StepInterpolator*)interpolator;
+
+    step->rate = rate;
+    step->frameRate = frameRate;
+    step->accumulatedValue = 0;
+
 }
 
 s16 calculateInterpolatorStep(Interpolator* interpolator) {
 
+    StepInterpolator* step = (StepInterpolator*)interpolator;
+
     // ??
     s16 temp = (s16)interpolator;
     
-    if (interpolator->rate < 0) {
-        temp = (interpolator->frameRate % (~(interpolator->rate) + 1)) == 0;
-        interpolator->frameRate += 1;
+    if (step->rate < 0) {
+        temp = (step->frameRate % (~(step->rate) + 1)) == 0;
+        step->frameRate += 1;
     } else {
-        temp = interpolator->rate;
+        temp = step->rate;
     }
     
-    interpolator->accumulatedValue += temp;
+    step->accumulatedValue += temp;
     
     return temp;
     
@@ -84,5 +99,5 @@ s16 calculateInterpolatorStep(Interpolator* interpolator) {
 // }
 
 s16 getInterpolatorValue(Interpolator* interpolator) {
-    return interpolator->accumulatedValue;
+    return ((StepInterpolator*)interpolator)->accumulatedValue;
 }

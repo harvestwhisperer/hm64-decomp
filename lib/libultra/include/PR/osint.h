@@ -26,6 +26,8 @@ extern OSTime __osInsertTimer(OSTimer *);
 extern void __osTimerInterrupt(void);
 extern u32 __osProbeTLB(void *);
 extern int     __osSpDeviceBusy(void);
+extern s32 __osAiDeviceBusy(void);
+extern void __osTimerServicesInit(void);
 
 extern OSThread *__osRunningThread;
 extern OSThread *__osActiveQueue;

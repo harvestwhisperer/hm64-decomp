@@ -302,7 +302,7 @@ void nuAuStlMgrInit(void* heap_ptr, u32 size, ALSynConfig* synConfig)
     synConfig->dmaproc    = auDmaNew;
     synConfig->heap	  = &nuAuHeap;
     synConfig->outputRate = osAiSetFrequency(synConfig->outputRate);
-    alInit(&auGlobal.drvr.pFreeList, synConfig);
+    alInit(&auGlobal, synConfig);
     
     /* Initialize the task structure */
     for(cnt = 0; cnt < 2; cnt++){
@@ -356,7 +356,7 @@ static void nuAuMgr(void)
     osCreateMesgQueue(&auRtnMesgQ, &auRtnMesgBuf, 1);
     nuScAddClient(&auClient, &auMesgQ, NU_SC_RETRACE_MSG | NU_SC_PRENMI_MSG );
     
-    temp = (nusched.retraceCount * auGlobal.drvr.maxOutSamples + 59) / 60;
+    temp = (nusched.retraceCount * auGlobal.drvr.outputRate + 59) / 60;
     
     FrameSize = ((s32)temp / NU_AU_NAUDIO_SAMPLES + 1) * NU_AU_NAUDIO_SAMPLES;
     

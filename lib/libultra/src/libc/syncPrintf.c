@@ -10,6 +10,7 @@ extern void* __printfunc;
 
 #ifndef _FINALROM
 extern u32 __kmc_pt_mode;
+extern u32 __osRdbSend(u8* buf, u32 size, u32 type);
 
 static void* proutSyncPrintf(void* str, const char* buf, size_t n) {
     size_t sent = 0;

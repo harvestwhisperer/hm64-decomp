@@ -465,7 +465,7 @@ bool handlePlayerAnimalInteraction(void) {
     Vec3f vec;
     
     bool set = FALSE;
-    u8 i;
+    u8 i = 0; // not initialized in the original, where the register happens to hold 0
     
     u16 textIndex;
     u16 tempFlags;
