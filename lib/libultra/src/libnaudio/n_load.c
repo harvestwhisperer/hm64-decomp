@@ -268,6 +268,8 @@ s32
   default:
     break;
   }
+
+  return 0;
 }
 
 Acmd *_n_decodeChunk(Acmd *ptr, N_PVoice *f, s32 tsam,

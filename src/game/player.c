@@ -1208,7 +1208,7 @@ void dismountHorse(void) {
 
     Vec3f vec1;
     Vec3f vec2;
-    u8 direction; // bug: not initialied
+    u8 direction = 0; // bug: not initialized in the original, where the register happens to hold 0
     bool set = FALSE;
     int groundObjectIndex;
     

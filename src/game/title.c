@@ -387,9 +387,11 @@ static inline bool handleFrameIncrement() {
 
         titleScreenContext.mode = 5;
 
-        return 1;
+        return TRUE;
 
     }
+
+    return FALSE;
     
 }
 

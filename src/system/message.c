@@ -2224,8 +2224,8 @@ static inline u8 updateMessageBoxRGBA(u16 i) {
 
     MessageBox *mb = &messageBoxes[i];
     
-    // bug: never initialized
-    u8 count;
+    // bug: never initialized in the original
+    u8 count = 0;
 
     if (mb->targetRGBA.r < mb->currentRGBA.r) {
 
