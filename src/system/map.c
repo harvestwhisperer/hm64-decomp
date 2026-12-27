@@ -67,7 +67,7 @@ Gfx groundObjectBitmapsDisplayList[2][4096] __attribute__((aligned(16)));
 
 static f32 groundObjectTerrainHeightCache[GROUND_OBJECT_GRID_SIZE];
 
-u16 previousGridPositionForTileTexture[MAX_TILE_TEXTURES];
+u16 previousGridPositionForTileTexture[MAX_TILE_TEXTURES + 1]; // the last entry is for tiles without a texture
 
 // data 
 

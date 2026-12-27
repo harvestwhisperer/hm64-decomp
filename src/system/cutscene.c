@@ -2987,7 +2987,7 @@ void cutsceneHandlerBranchOnRandom(u16 index) {
 
     if ((randomValue < min) ^ 1 && (max < randomValue) ^ 1) {
 
-        exec->returnPtr = exec->bytecodePtr + 4;
+        exec->returnPtr = exec->bytecodePtr + 2;
         exec->bytecodePtr += *(s16*)exec->bytecodePtr;
         
     } else {
@@ -3004,7 +3004,7 @@ void cutsceneHandlerBranchIfU16PtrInRange(u16 index) {
 
     u16* variablePtr;
     u16* minPtr;
-    u32 max;
+    u16* maxPtr;
 
     exec->bytecodePtr += 4;
 
@@ -3016,11 +3016,11 @@ void cutsceneHandlerBranchIfU16PtrInRange(u16 index) {
 
     exec->bytecodePtr += 4;
 
-    max = cmd->max;
+    maxPtr = cmd->maxPtr;
 
     exec->bytecodePtr += 4;
 
-    if (*variablePtr >= *minPtr && max >= *variablePtr) {
+    if (*variablePtr >= *minPtr && *maxPtr >= *variablePtr) {
 
         exec->returnPtr = exec->bytecodePtr + 4;
         exec->bytecodePtr += *(s16*)exec->bytecodePtr;
@@ -3138,7 +3138,7 @@ void cutsceneHandlerBranchIfU8PtrInRange(u16 index) {
 
     u8* variablePtr;
     u8* minPtr;
-    u32 max;
+    u8* maxPtr;
 
     exec->bytecodePtr += 4;
 
@@ -3150,13 +3150,13 @@ void cutsceneHandlerBranchIfU8PtrInRange(u16 index) {
 
     exec->bytecodePtr += 4;
 
-    max = cmd->max;
+    maxPtr = cmd->maxPtr;
 
     exec->bytecodePtr += 4;
 
     if (*variablePtr >= *minPtr) {
 
-        if (max >= *variablePtr) {
+        if (*maxPtr >= *variablePtr) {
             exec->returnPtr = (u16*)cmd + 10;
             exec->bytecodePtr += *(s16*)exec->bytecodePtr;
             return;

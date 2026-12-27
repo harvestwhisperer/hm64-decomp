@@ -544,14 +544,14 @@ typedef struct {
     u16 padding;
     u32 variablePtr;
     u32 minPtr;
-    u32 max;
+    u32 maxPtr;
 } CutsceneBranchIfU8PtrInRangeCmd;
 
 typedef struct {
     u16 functionIndex;
     u16* variablePtr;
     u16* minPtr;
-    u32 max;
+    u16* maxPtr;
 } CutsceneBranchIfU16PtrInRangeCmd;
 
 typedef struct {

@@ -409,7 +409,7 @@ void rotateVector3D(Vec3f inputVec, Vec3f* outputVec, Vec3f rotationAngles) {
     if (tempRadiansZ != 0.0f) {
         
         outputVec->x = (-tempY * sinZ) + (tempX * cosZ);
-        outputVec->y = (tempY * sinZ) + (tempX * sinZ);
+        outputVec->y = (tempY * cosZ) + (tempX * sinZ);
         outputVec->z = tempZ;
 
     }
@@ -649,7 +649,7 @@ Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffse
 
         if (radiansZ != 0.0f) {
             rotatedDisplacement.x = (-tempY * sinZ) + (tempX * cosZ);
-            rotatedDisplacement.y = (tempY * sinZ) + (tempX * sinZ);
+            rotatedDisplacement.y = (tempY * cosZ) + (tempX * sinZ);
             rotatedDisplacement.z = tempZ;
         }
 

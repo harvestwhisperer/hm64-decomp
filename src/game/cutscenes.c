@@ -3616,13 +3616,14 @@ u16 handleTimedDailyCutscenes(u8 mapIndex) {
                     set = TRUE;
                     gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 }
-                
-                if (gHour >= 16) {
-                    if (!checkDailyEventBit(COW_FESTIVAL_ENTRY_RESOLVED)) {
-                        setDailyEventBit(COW_FESTIVAL_ENTRY_RESOLVED);
-                    }
-                }
 
+            }
+
+            // same bits as when Doug leaves in farmBusiness.cutscene
+            if (gHour >= 16 && checkDailyEventBit(COW_FESTIVAL_ELIGIBLE)) {
+                clearDailyEventBit(COW_FESTIVAL_ELIGIBLE);
+                clearDailyEventBit(COW_FESTIVAL_ENTRY_DAILY);
+                setDailyEventBit(COW_FESTIVAL_ENTRY_RESOLVED);
             }
 
         }

@@ -1631,9 +1631,8 @@ void initializeDialogueVariables(void) {
     setDialogueVariable(VAR_AFFECTION_CARPENTER_2, &npcAffection[CARPENTER_2], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_MASTER_CARPENTER, &npcAffection[MASTER_CARPENTER], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_HARVEST_SPRITE_1, &npcAffection[HARVEST_SPRITE_1], UNSIGNED_CHAR, MAX_AFFECTION);
-    // bug: swapped, so talking to one changes the other's affection
-    setDialogueVariable(VAR_AFFECTION_SYDNEY, &npcAffection[BARLEY], UNSIGNED_CHAR, MAX_AFFECTION);
-    setDialogueVariable(VAR_AFFECTION_BARLEY, &npcAffection[SYDNEY], UNSIGNED_CHAR, MAX_AFFECTION);
+    setDialogueVariable(VAR_AFFECTION_SYDNEY, &npcAffection[SYDNEY], UNSIGNED_CHAR, MAX_AFFECTION);
+    setDialogueVariable(VAR_AFFECTION_BARLEY, &npcAffection[BARLEY], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_GREG, &npcAffection[GREG], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_BABY, &npcAffection[BABY], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_TOTAL_BACHELORETTE_AFFECTION, &gTotalBacheloretteAffection, UNSIGNED_SHORT, MAX_AFFECTION * 5);
