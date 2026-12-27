@@ -30,8 +30,8 @@ DialogueBytecodeAddressInfo dialogueBytecodeAddresses[MAX_DIALOGUE_BYTECODE_BANK
 u32 getDialogueBytecodeAddress(u16, u16);
 void cleanupDialogueOverlayBox(u16);
 void setOverlayMessageBoxSprite(u16 index);
-void updateDialogueButtonIcon2Display(u16 index);
-void updateDialogueButtonIcon3Display(u16 index);
+void showDialogueMenuUpArrow(u16 index);
+void showDialogueMenuDownArrow(u16 index);
 void handleMenuNavigation(u16);
 void updateCurrentDialogue(u16);
 
@@ -43,9 +43,9 @@ void initializeDialogueSessionManagers(void) {
         dialogues[i].sessionManager.dialogueIndex = 0;
         dialogues[i].sessionManager.dialogueBytecodeAddressesIndex = 0;
         dialogues[i].sessionManager.mainMessageBoxIndex = 0;
-        dialogues[i].sessionManager.scrollSfxIndex = 0xFF;
-        dialogues[i].sessionManager.closeSfxIndex = 0xFF;
-        dialogues[i].sessionManager.buttonPressSfxIndex = 0xFF;
+        dialogues[i].sessionManager.scrollSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[i].sessionManager.selectSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[i].sessionManager.menuOpenSfxIndex = MESSAGE_BOX_NO_SFX;
         dialogues[i].sessionManager.flags = 0;
     }
 
@@ -57,14 +57,14 @@ bool initializeDialogueSessionManager(u16 index, u16 mainMessageBoxIndex, u16 ov
  
     if (index == 0 && !(dialogues[index].sessionManager.flags & DIALOGUE_ACTIVE)) {
 
-        dialogues[index].sessionManager.scrollSfxIndex = 0xFF;
-        dialogues[index].sessionManager.closeSfxIndex = 0xFF;
-        dialogues[index].sessionManager.buttonPressSfxIndex = 0xFF;
+        dialogues[index].sessionManager.scrollSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[index].sessionManager.selectSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[index].sessionManager.menuOpenSfxIndex = MESSAGE_BOX_NO_SFX;
         dialogues[index].sessionManager.mainMessageBoxIndex = mainMessageBoxIndex;
         dialogues[index].sessionManager.overlayMessageBoxIndex = overlayMessageBoxIndex;
 
-        dialogues[index].sessionManager.flags = 1;
-        
+        dialogues[index].sessionManager.flags = DIALOGUE_ACTIVE;
+
         result = TRUE;
         
     }
@@ -119,19 +119,19 @@ bool setDialogueVariable(u16 index, void *value, u8 type, s32 max) {
 
 bool setSpecialDialogueBitsPointer(u32* dialogueBitsPointer) {
     specialDialogueBitsPointer = dialogueBitsPointer;
-    return 0;
+    return FALSE;
 }
 
-bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 closeSfxIndex, u32 sfxIndex) {
+bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 selectSfxIndex, u32 menuOpenSfxIndex) {
 
     bool result = FALSE;
 
     if (index == 0 && dialogues[index].sessionManager.flags & DIALOGUE_ACTIVE) {
         
         dialogues[index].sessionManager.scrollSfxIndex = scrollSfxIndex;
-        dialogues[index].sessionManager.closeSfxIndex = closeSfxIndex;
-        dialogues[index].sessionManager.buttonPressSfxIndex = sfxIndex;
-        
+        dialogues[index].sessionManager.selectSfxIndex = selectSfxIndex;
+        dialogues[index].sessionManager.menuOpenSfxIndex = menuOpenSfxIndex;
+
         result = TRUE;
 
     }
@@ -141,7 +141,7 @@ bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 closeSfxIndex, u32
 }
 
 bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, 
-    u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, 
+    u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex,
     u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
@@ -154,11 +154,11 @@ bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32
         dialogues[index].dialogueButtonIcon1.romIndexEnd = romIndexEnd;
   
         dialogues[index].dialogueButtonIcon1.vaddrTexture = vaddrTexture;
-        dialogues[index].dialogueButtonIcon1.vaddrPalette = vaddrTextureEnd;
+        dialogues[index].dialogueButtonIcon1.vaddrPalette = vaddrPalette;
         dialogues[index].dialogueButtonIcon1.vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         dialogues[index].dialogueButtonIcon1.vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
-        dialogues[index].dialogueButtonIcon1.unk_20 = argA;
- 
+        dialogues[index].dialogueButtonIcon1.vaddrSpritesheetIndex = vaddrSpritesheetIndex;
+
         dialogues[index].dialogueButtonIcon1.spriteIndex = spriteIndex;
         dialogues[index].dialogueButtonIcon1.spriteOffset = spriteOffset;
         dialogues[index].dialogueButtonIcon1.flag = flag;
@@ -176,7 +176,7 @@ bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32
 }
 
 bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, 
-    u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, 
+    u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex,
     u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
@@ -189,11 +189,11 @@ bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32
         dialogues[index].dialogueButtonIcon2.romIndexEnd = romIndexEnd;
   
         dialogues[index].dialogueButtonIcon2.vaddrTexture = vaddrTexture;
-        dialogues[index].dialogueButtonIcon2.vaddrPalette = vaddrTextureEnd;
+        dialogues[index].dialogueButtonIcon2.vaddrPalette = vaddrPalette;
         dialogues[index].dialogueButtonIcon2.vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         dialogues[index].dialogueButtonIcon2.vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
-        dialogues[index].dialogueButtonIcon2.unk_20 = argA;
- 
+        dialogues[index].dialogueButtonIcon2.vaddrSpritesheetIndex = vaddrSpritesheetIndex;
+
         dialogues[index].dialogueButtonIcon2.spriteIndex = spriteIndex;
         dialogues[index].dialogueButtonIcon2.spriteOffset = spriteOffset;
         dialogues[index].dialogueButtonIcon2.flag = flag;
@@ -211,7 +211,7 @@ bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32
 }
 
 bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, 
-    u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, 
+    u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex,
     u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
@@ -224,11 +224,11 @@ bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32
         dialogues[index].dialogueButtonIcon3.romIndexEnd = romIndexEnd;
   
         dialogues[index].dialogueButtonIcon3.vaddrTexture = vaddrTexture;
-        dialogues[index].dialogueButtonIcon3.vaddrPalette = vaddrTextureEnd;
+        dialogues[index].dialogueButtonIcon3.vaddrPalette = vaddrPalette;
         dialogues[index].dialogueButtonIcon3.vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         dialogues[index].dialogueButtonIcon3.vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
-        dialogues[index].dialogueButtonIcon3.unk_20 = argA;
- 
+        dialogues[index].dialogueButtonIcon3.vaddrSpritesheetIndex = vaddrSpritesheetIndex;
+
         dialogues[index].dialogueButtonIcon3.spriteIndex = spriteIndex;
         dialogues[index].dialogueButtonIcon3.spriteOffset = spriteOffset;
         dialogues[index].dialogueButtonIcon3.flag = flag;
@@ -242,7 +242,7 @@ bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32
     }
     
     return result;
-    
+
 }
 
 bool initializeDialogueSession(u16 index, u16 dialogueBytecodeAddressesIndex, u16 dialogueIndex, u16 flag) {
@@ -265,7 +265,7 @@ bool initializeDialogueSession(u16 index, u16 dialogueBytecodeAddressesIndex, u1
             dialogues[index].dialogueButtonIcon1.vaddrPalette,
             dialogues[index].dialogueButtonIcon1.vaddrAnimationFrameMetadata,
             dialogues[index].dialogueButtonIcon1.vaddrTextureToPaletteLookup,
-            dialogues[index].dialogueButtonIcon1.unk_20,
+            dialogues[index].dialogueButtonIcon1.vaddrSpritesheetIndex,
             0,
             0);
  
@@ -289,7 +289,7 @@ bool initializeDialogueSession(u16 index, u16 dialogueBytecodeAddressesIndex, u1
             dialogues[index].dialogueButtonIcon2.vaddrPalette,
             dialogues[index].dialogueButtonIcon2.vaddrAnimationFrameMetadata,
             dialogues[index].dialogueButtonIcon2.vaddrTextureToPaletteLookup,
-            dialogues[index].dialogueButtonIcon2.unk_20,
+            dialogues[index].dialogueButtonIcon2.vaddrSpritesheetIndex,
             0,
             0);
 
@@ -313,7 +313,7 @@ bool initializeDialogueSession(u16 index, u16 dialogueBytecodeAddressesIndex, u1
             dialogues[index].dialogueButtonIcon3.vaddrPalette,
             dialogues[index].dialogueButtonIcon3.vaddrAnimationFrameMetadata,
             dialogues[index].dialogueButtonIcon3.vaddrTextureToPaletteLookup,
-            dialogues[index].dialogueButtonIcon3.unk_20,
+            dialogues[index].dialogueButtonIcon3.vaddrSpritesheetIndex,
             0,
             0);
 
@@ -324,8 +324,8 @@ bool initializeDialogueSession(u16 index, u16 dialogueBytecodeAddressesIndex, u1
         setSpriteColor(dialogues[index].dialogueButtonIcon3.spriteIndex, 255, 255, 255, 255);
         setSpriteAnchorAlignment(dialogues[index].dialogueButtonIcon3.spriteIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
         setSpriteBlendMode(dialogues[index].dialogueButtonIcon3.spriteIndex, SPRITE_BLEND_ALPHA_DECAL);
-        
-        dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+
+        dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
         dialogues[index].sessionManager.dialogueBytecodeAddressesIndex = dialogueBytecodeAddressesIndex;
         dialogues[index].sessionManager.dialogueIndex = dialogueIndex;
 
@@ -355,20 +355,20 @@ bool initializeDialogueSession(u16 index, u16 dialogueBytecodeAddressesIndex, u1
         dialogues[index].bytecodeExecutor.unusedField = 0;
         dialogues[index].bytecodeExecutor.selectionMenuRowsCount = 0;
         dialogues[index].bytecodeExecutor.targetMenuRow = 0;
-        
-        dialogues[index].sessionManager.flags &= ~4;
+
+        dialogues[index].sessionManager.flags &= ~DIALOGUE_COMPLETED;
         dialogues[index].sessionManager.flags |= DIALOGUE_INITIALIZED;
 
-        if (flag == 0x40) {
-            dialogues[index].sessionManager.flags |= (DIALOGUE_INITIALIZED | 0x40);
+        if (flag == DIALOGUE_KEEP_MESSAGE_BOX_OPEN) {
+            dialogues[index].sessionManager.flags |= (DIALOGUE_INITIALIZED | DIALOGUE_KEEP_MESSAGE_BOX_OPEN);
         }  else {
-            dialogues[index].sessionManager.flags &= ~(0x40);
+            dialogues[index].sessionManager.flags &= ~(DIALOGUE_KEEP_MESSAGE_BOX_OPEN);
         }
 
-        if (flag == 0x80) {
-            dialogues[index].sessionManager.flags |= 0x80;
+        if (flag == DIALOGUE_MESSAGE_BOX_AUTO_RESET) {
+            dialogues[index].sessionManager.flags |= DIALOGUE_MESSAGE_BOX_AUTO_RESET;
         } else {
-            dialogues[index].sessionManager.flags &= ~0x80;
+            dialogues[index].sessionManager.flags &= ~DIALOGUE_MESSAGE_BOX_AUTO_RESET;
         }
 
         result = TRUE;
@@ -384,7 +384,7 @@ bool checkAllDialoguesCompleted(void) {
     bool result = FALSE;
     u16 i;
 
-    for (i = 0; i < 1; i++) {
+    for (i = 0; i < MAX_DIALOGUES; i++) {
         if (dialogues[i].sessionManager.flags & DIALOGUE_COMPLETED) {
             result = TRUE;
         }
@@ -400,7 +400,7 @@ bool closeDialogueSession(u16 index) {
 
     if (index == 0 && dialogues[index].sessionManager.flags & DIALOGUE_ACTIVE) {
 
-        if (!(dialogues[index].sessionManager.flags & 0x40)) {
+        if (!(dialogues[index].sessionManager.flags & DIALOGUE_KEEP_MESSAGE_BOX_OPEN)) {
             messageBoxes[dialogues[index].sessionManager.mainMessageBoxIndex].flags &= ~MESSAGE_BOX_MODE_NO_AUTO_RESET;
         }
 
@@ -437,10 +437,10 @@ u8 getSelectedMenuRow(u16 index) {
 
 u32 getDialogueBytecodeAddress(u16 index, u16 dialogueOffset) {
 
-    u32 ptr = dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].romStart;
-    
-    return ptr + dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].vaddrIndex[dialogueOffset];
-    
+    u32 romStart = dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].romStart;
+
+    return romStart + dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].vaddrIndex[dialogueOffset];
+
 }
 
 inline void setDialogueVariableValue(u16 index, u16 value) {
@@ -481,23 +481,23 @@ inline u32 getDialogueVariableValue(u16 index) {
 
 inline void setSpecialDialogueBitFromPointer(u16 bitIndex) {
 
-    u32 temp = bitIndex;
-    specialDialogueBitsPointer[temp >> 5] |= 1 << (temp & 0x1F);
-    
+    u32 bit = bitIndex;
+    specialDialogueBitsPointer[bit >> 5] |= 1 << (bit & 0x1F);
+
 }
 
 inline void clearSpecialDialogueBitFromPointer(u16 bitIndex) {
 
-    u32 temp = bitIndex;
-    specialDialogueBitsPointer[temp >> 5] &= ~(1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    specialDialogueBitsPointer[bit >> 5] &= ~(1 << (bit & 0x1F));
 
 }
 
 inline u32 checkSpecialDialogueBitFromPointer(u16 bitIndex) {
-    
-    u32 temp = bitIndex;
-    
-    return !(specialDialogueBitsPointer[temp >> 5] & (1 << (temp & 0x1F))) == 0;
+
+    u32 bit = bitIndex;
+
+    return !(specialDialogueBitsPointer[bit >> 5] & (1 << (bit & 0x1F))) == 0;
 
 }
 
@@ -690,10 +690,10 @@ void setOverlayMessageBoxSprite(u16 index) {
 
 }
 
-void updateDialogueButtonIcon2Display(u16 index) {
+void showDialogueMenuUpArrow(u16 index) {
 
-    f32 tempX = dialogues[index].dialogueButtonIcon2.coordinates.x;
-    f32 tempY = dialogues[index].dialogueButtonIcon2.coordinates.y;
+    f32 xPosition = dialogues[index].dialogueButtonIcon2.coordinates.x;
+    f32 yPosition = dialogues[index].dialogueButtonIcon2.coordinates.y;
 
     setSpriteScale(dialogueWindows[messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].dialogueWindowIndex].spriteIndex, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].maxCharsPerLine * 0.5f, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].textBoxVisibleRows * 0.6f, 1.0f);
     
@@ -701,30 +701,30 @@ void updateDialogueButtonIcon2Display(u16 index) {
     setBilinearFiltering(dialogueWindows[messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].dialogueWindowIndex].spriteIndex, TRUE);
 
     startSpriteAnimation(dialogues[index].dialogueButtonIcon2.spriteIndex, dialogues[index].dialogueButtonIcon2.spriteOffset, dialogues[index].dialogueButtonIcon2.flag);
-    setSpriteViewSpacePosition(dialogues[index].dialogueButtonIcon2.spriteIndex, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.x + tempX, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.y + tempY, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.z);
+    setSpriteViewSpacePosition(dialogues[index].dialogueButtonIcon2.spriteIndex, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.x + xPosition, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.y + yPosition, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.z);
 
 }
 
-void updateDialogueButtonIcon3Display(u16 index) {
- 
-    f32 tempX = dialogues[index].dialogueButtonIcon3.coordinates.x;
-    f32 tempY = dialogues[index].dialogueButtonIcon3.coordinates.y;
+void showDialogueMenuDownArrow(u16 index) {
+
+    f32 xPosition = dialogues[index].dialogueButtonIcon3.coordinates.x;
+    f32 yPosition = dialogues[index].dialogueButtonIcon3.coordinates.y;
 
     setSpriteBlendMode(dialogueWindows[messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].dialogueWindowIndex].spriteIndex, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(dialogueWindows[messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].dialogueWindowIndex].spriteIndex, 1);
+    setBilinearFiltering(dialogueWindows[messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].dialogueWindowIndex].spriteIndex, TRUE);
 
     startSpriteAnimation(dialogues[index].dialogueButtonIcon3.spriteIndex, dialogues[index].dialogueButtonIcon3.spriteOffset, dialogues[index].dialogueButtonIcon3.flag);
-    setSpriteViewSpacePosition(dialogues[index].dialogueButtonIcon3.spriteIndex, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.x + tempX, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.y + tempY, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.z);
+    setSpriteViewSpacePosition(dialogues[index].dialogueButtonIcon3.spriteIndex, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.x + xPosition, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.y + yPosition, messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].viewSpacePosition.z);
 
 }
 
 void handleMenuNavigation(u16 index) {
 
-    bool set = FALSE;
+    bool inputHandled = FALSE;
 
     if (!(messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].flags & (MESSAGE_BOX_SCROLLING_DOWN | MESSAGE_BOX_SCROLLING_UP))) { 
 
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
 
             if (dialogues[index].sessionManager.selectedMenuRow < (dialogues[index].sessionManager.totalMenuRows - 1)) {
 
@@ -738,20 +738,20 @@ void handleMenuNavigation(u16 index) {
                     dialogues[index].sessionManager.menuScrollOffset++;
                 }
 
-                if (dialogues[index].sessionManager.scrollSfxIndex != 0xFF) {
+                if (dialogues[index].sessionManager.scrollSfxIndex != MESSAGE_BOX_NO_SFX) {
                     setSfx(dialogues[index].sessionManager.scrollSfxIndex + 1);
                     setSfxVolume(dialogues[index].sessionManager.scrollSfxIndex + 1, DIALOGUE_SFX_VOLUME);
                 }
-                
-                set = TRUE;
-                
+
+                inputHandled = TRUE;
+
             }
 
         }
 
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
 
-            if (!set) {
+            if (!inputHandled) {
 
                 if (dialogues[index].sessionManager.selectedMenuRow) {
 
@@ -765,14 +765,14 @@ void handleMenuNavigation(u16 index) {
                         dialogues[index].sessionManager.menuScrollOffset--;
                     }
 
-                    if (dialogues[index].sessionManager.scrollSfxIndex != 0xFF) {
+                    if (dialogues[index].sessionManager.scrollSfxIndex != MESSAGE_BOX_NO_SFX) {
                         setSfx(dialogues[index].sessionManager.scrollSfxIndex + 1);
                         setSfxVolume(dialogues[index].sessionManager.scrollSfxIndex + 1, DIALOGUE_SFX_VOLUME);
                         
                     }
-                    
-                    set = TRUE;
-                
+
+                    inputHandled = TRUE;
+
                 }
 
             }
@@ -782,13 +782,13 @@ void handleMenuNavigation(u16 index) {
         if (dialogues[index].sessionManager.totalMenuRows > messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].textBoxVisibleRows) { 
 
             if (messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].textBoxVisibleRows < (dialogues[index].sessionManager.totalMenuRows - dialogues[index].sessionManager.menuScrollOffset)) {
-                updateDialogueButtonIcon3Display(index);
+                showDialogueMenuDownArrow(index);
             } else {
                 resetAnimationState(dialogues[index].dialogueButtonIcon3.spriteIndex);
             }
 
             if (dialogues[index].sessionManager.menuScrollOffset) {
-                updateDialogueButtonIcon2Display(index);
+                showDialogueMenuUpArrow(index);
             } else {
                 resetAnimationState(dialogues[index].dialogueButtonIcon2.spriteIndex);
             }
@@ -797,15 +797,15 @@ void handleMenuNavigation(u16 index) {
 
         if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-            if (!set) {
-                
+            if (!inputHandled) {
+
                 cleanupDialogueOverlayBox(index);
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
-                
-                if (dialogues[index].sessionManager.closeSfxIndex != 0xFF) {
-                    setSfx(dialogues[index].sessionManager.closeSfxIndex + 1);
-                    setSfxVolume(dialogues[index].sessionManager.closeSfxIndex + 1, DIALOGUE_SFX_VOLUME);
-                    set = TRUE;
+                dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
+
+                if (dialogues[index].sessionManager.selectSfxIndex != MESSAGE_BOX_NO_SFX) {
+                    setSfx(dialogues[index].sessionManager.selectSfxIndex + 1);
+                    setSfxVolume(dialogues[index].sessionManager.selectSfxIndex + 1, DIALOGUE_SFX_VOLUME);
+                    inputHandled = TRUE;
                 }
                 
             }
@@ -830,9 +830,9 @@ void updateCurrentDialogue(u16 index) {
 
     // loop and continue to process new opcodes unless marked as done
     while (!finishCurrentDialogueBlockProcessing) {
-        
-        // currentOpcode is reset to 0xFF after processing
-        if (dialogues[index].bytecodeExecutor.currentOpcode == 0xFF) {
+
+        // currentOpcode is reset to DIALOGUE_OPCODE_NONE after processing
+        if (dialogues[index].bytecodeExecutor.currentOpcode == DIALOGUE_OPCODE_NONE) {
             parseDialogueBytecode(index);
         }
         
@@ -840,7 +840,7 @@ void updateCurrentDialogue(u16 index) {
         
             case DIALOGUE_OPCODE_SHOW_TEXT:
 
-                if (dialogues[index].sessionManager.flags & 0x80) {
+                if (dialogues[index].sessionManager.flags & DIALOGUE_MESSAGE_BOX_AUTO_RESET) {
                     initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, dialogues[index].bytecodeExecutor.textIndex, 0);
                 } else {
                     initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, dialogues[index].bytecodeExecutor.textIndex, MESSAGE_BOX_MODE_NO_AUTO_RESET);
@@ -848,7 +848,7 @@ void updateCurrentDialogue(u16 index) {
                 
                 finishCurrentDialogueBlockProcessing = TRUE;
 
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 dialogues[index].sessionManager.flags |= DIALOGUE_WAIT_FOR_MESSAGE_BOX;
                 
                 break;
@@ -862,34 +862,34 @@ void updateCurrentDialogue(u16 index) {
                     textOrDialogueIndex = dialogues[index].bytecodeExecutor.textIndex;
                     
                     // if a specific text is set, branch to that; otherwise, branch to another bytecode segment
-                    if (textOrDialogueIndex != 0xFFFF) {
+                    if (textOrDialogueIndex != DIALOGUE_NO_TEXT) {
 
-                        if (dialogues[index].sessionManager.flags & 0x80) {
+                        if (dialogues[index].sessionManager.flags & DIALOGUE_MESSAGE_BOX_AUTO_RESET) {
                             initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, 0);
                         } else {
-                            initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, 0x8000);
+                            initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, MESSAGE_BOX_MODE_NO_AUTO_RESET);
                         }
                         
                         finishCurrentDialogueBlockProcessing = TRUE;
-                        
-                        dialogues[index].bytecodeExecutor.textIndex = 0xFFFF;
+
+                        dialogues[index].bytecodeExecutor.textIndex = DIALOGUE_NO_TEXT;
                         dialogues[index].sessionManager.flags |= DIALOGUE_WAIT_FOR_MESSAGE_BOX;
                         
                     // branch to another bytecode segment
                     } else {
                         
                         textOrDialogueIndex = dialogues[index].bytecodeExecutor.branchingDialogueIndex;
-                        
-                        if (textOrDialogueIndex != 0xFFFF) {
-                            initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, textOrDialogueIndex, dialogues[index].sessionManager.flags & (0x40 | 0x80));
+
+                        if (textOrDialogueIndex != DIALOGUE_NO_BRANCH) {
+                            initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, textOrDialogueIndex, dialogues[index].sessionManager.flags & (DIALOGUE_KEEP_MESSAGE_BOX_OPEN | DIALOGUE_MESSAGE_BOX_AUTO_RESET));
                         } else {
-                            dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                            dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                         }
                         
                     }
                     
                 } else {
-                    dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                    dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 }
                 
                 break;
@@ -897,16 +897,17 @@ void updateCurrentDialogue(u16 index) {
             case DIALOGUE_OPCODE_UPDATE_DIALOGUE_VARIABLE:
 
                 dialogueVariableValue = getDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex);
-                dialogueVariableValue += adjustValue(dialogueVariableValue, dialogues[index].bytecodeExecutor.updatedDialogueVariableAdjustment, dialogueVariables[dialogues[index].bytecodeExecutor.dialogueVariablesIndex].maxValue);
-                setDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex, dialogueVariableValue);
 
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                dialogueVariableValue += adjustValue(dialogueVariableValue, dialogues[index].bytecodeExecutor.updatedDialogueVariableAdjustment, dialogueVariables[dialogues[index].bytecodeExecutor.dialogueVariablesIndex].maxValue);
+
+                setDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex, dialogueVariableValue);
+                dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
 
                 break;
 
             case DIALOGUE_OPCODE_SET_DIALOGUE_VARIABLE:
                 setDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex, dialogues[index].bytecodeExecutor.dialogueVariableValue);
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 break;
 
             case DIALOGUE_OPCODE_SPECIAL_DIALOGUE_BIT_BRANCH:
@@ -916,16 +917,16 @@ void updateCurrentDialogue(u16 index) {
                     textOrDialogueIndex = dialogues[index].bytecodeExecutor.textIndex;
                 
                     // if specific text is set, branch to that; otherwise branch to another bytecode segment
-                    if (textOrDialogueIndex != 0xFFFF) {
-                        
-                        if (dialogues[index].sessionManager.flags & 0x80) {
+                    if (textOrDialogueIndex != DIALOGUE_NO_TEXT) {
+
+                        if (dialogues[index].sessionManager.flags & DIALOGUE_MESSAGE_BOX_AUTO_RESET) {
                             initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, 0);
                         } else {
-                            initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, 0x8000);
+                            initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, MESSAGE_BOX_MODE_NO_AUTO_RESET);
                         }
                         
                         finishCurrentDialogueBlockProcessing = TRUE;
-                        dialogues[index].bytecodeExecutor.textIndex = 0xFFFF;
+                        dialogues[index].bytecodeExecutor.textIndex = DIALOGUE_NO_TEXT;
                         dialogues[index].sessionManager.flags |= DIALOGUE_WAIT_FOR_MESSAGE_BOX;
                     
                     // branch to another bytecode segment
@@ -933,28 +934,28 @@ void updateCurrentDialogue(u16 index) {
                         
                         textOrDialogueIndex = dialogues[index].bytecodeExecutor.branchingDialogueIndex;
 
-                        if (textOrDialogueIndex != 0xFFFF) {
-                            initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, textOrDialogueIndex, dialogues[index].sessionManager.flags & (0x40 | 0x80));
+                        if (textOrDialogueIndex != DIALOGUE_NO_BRANCH) {
+                            initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, textOrDialogueIndex, dialogues[index].sessionManager.flags & (DIALOGUE_KEEP_MESSAGE_BOX_OPEN | DIALOGUE_MESSAGE_BOX_AUTO_RESET));
                         } else {
-                            dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                            dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                         }
 
                     }
                     
                 } else {
-                    dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                    dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 }
                 
                 break;
 
             case DIALOGUE_OPCODE_SET_SPECIAL_DIALOGUE_BIT:
                 setSpecialDialogueBitFromPointer(dialogues[index].bytecodeExecutor.specialDialogueBit);
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 break;
 
             case DIALOGUE_OPCODE_CLEAR_SPECIAL_DIALOGUE_BIT:
                 clearSpecialDialogueBitFromPointer(dialogues[index].bytecodeExecutor.specialDialogueBit);
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 break;
 
             case DIALOGUE_OPCODE_RANDOM_BRANCH:
@@ -964,44 +965,44 @@ void updateCurrentDialogue(u16 index) {
                 if ((randomValue >= dialogues[index].bytecodeExecutor.randomMinimumValue) && (dialogues[index].bytecodeExecutor.randomMaximumValue >= randomValue)) {
                 
                     textOrDialogueIndex = dialogues[index].bytecodeExecutor.textIndex;
-                    
-                    if (textOrDialogueIndex != 0xFFFF) {
 
-                        if (dialogues[index].sessionManager.flags & 0x80) {
+                    if (textOrDialogueIndex != DIALOGUE_NO_TEXT) {
+
+                        if (dialogues[index].sessionManager.flags & DIALOGUE_MESSAGE_BOX_AUTO_RESET) {
                             initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, 0);
                         } else {
-                            initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, 0x8000);
+                            initializeMessageBox(dialogues[index].sessionManager.mainMessageBoxIndex, dialogueBytecodeAddresses[dialogues[index].sessionManager.dialogueBytecodeAddressesIndex].textAddressesIndex, textOrDialogueIndex, MESSAGE_BOX_MODE_NO_AUTO_RESET);
                         }
                         
                         finishCurrentDialogueBlockProcessing = TRUE;
 
-                        dialogues[index].bytecodeExecutor.textIndex = 0xFFFF;
+                        dialogues[index].bytecodeExecutor.textIndex = DIALOGUE_NO_TEXT;
                         dialogues[index].sessionManager.flags |= DIALOGUE_WAIT_FOR_MESSAGE_BOX;
                         
                     } else {
                         
                         textOrDialogueIndex = dialogues[index].bytecodeExecutor.branchingDialogueIndex;
-                        
-                        if (textOrDialogueIndex != 0xFFFF) {
-                            initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, textOrDialogueIndex, dialogues[index].sessionManager.flags & (0x40 | 0x80));
+
+                        if (textOrDialogueIndex != DIALOGUE_NO_BRANCH) {
+                            initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, textOrDialogueIndex, dialogues[index].sessionManager.flags & (DIALOGUE_KEEP_MESSAGE_BOX_OPEN | DIALOGUE_MESSAGE_BOX_AUTO_RESET));
                         } else {
-                            dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                            dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                         }
                     }
                     
                 } else {
-                    dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                    dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 }
                 
                 break;
 
             case DIALOGUE_OPCODE_BRANCH:
-                initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, dialogues[index].bytecodeExecutor.branchingDialogueIndex, dialogues[index].sessionManager.flags & (0x40 | 0x80));
+                initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, dialogues[index].bytecodeExecutor.branchingDialogueIndex, dialogues[index].sessionManager.flags & (DIALOGUE_KEEP_MESSAGE_BOX_OPEN | DIALOGUE_MESSAGE_BOX_AUTO_RESET));
                 break;
 
             case DIALOGUE_OPCODE_SHOW_SELECTION_MENU:
-                
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+
+                dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 dialogues[index].sessionManager.selectedMenuRow = 0;
                 dialogues[index].sessionManager.visibleMenuCursorRow = 0;
                 dialogues[index].sessionManager.menuScrollOffset = 0;
@@ -1021,10 +1022,10 @@ void updateCurrentDialogue(u16 index) {
                 dialogues[index].sessionManager.totalMenuRows = messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].totalLines;
                 
                 setOverlayMessageBoxSprite(index);
-                
-                if (dialogues[index].sessionManager.buttonPressSfxIndex != 0xFF) {
-                    setSfx(dialogues[index].sessionManager.buttonPressSfxIndex + 1);
-                    setSfxVolume(dialogues[index].sessionManager.buttonPressSfxIndex + 1, DIALOGUE_SFX_VOLUME);
+
+                if (dialogues[index].sessionManager.menuOpenSfxIndex != MESSAGE_BOX_NO_SFX) {
+                    setSfx(dialogues[index].sessionManager.menuOpenSfxIndex + 1);
+                    setSfxVolume(dialogues[index].sessionManager.menuOpenSfxIndex + 1, DIALOGUE_SFX_VOLUME);
                 }
                 
                 finishCurrentDialogueBlockProcessing = TRUE;
@@ -1040,12 +1041,12 @@ void updateCurrentDialogue(u16 index) {
 
                 if (dialogues[index].bytecodeExecutor.targetMenuRow == selectedMenuRow) {
 
-                    initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, dialogues[index].bytecodeExecutor.branchingDialogueIndex, dialogues[index].sessionManager.flags & (0x40 | 0x80));
+                    initializeDialogueSession(index, dialogues[index].sessionManager.dialogueBytecodeAddressesIndex, dialogues[index].bytecodeExecutor.branchingDialogueIndex, dialogues[index].sessionManager.flags & (DIALOGUE_KEEP_MESSAGE_BOX_OPEN | DIALOGUE_MESSAGE_BOX_AUTO_RESET));
                     // preserve across session re-init
                     dialogues[index].sessionManager.selectedMenuRow = selectedMenuRow;
 
                 } else {
-                    dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
+                    dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 }
                 
                 break;

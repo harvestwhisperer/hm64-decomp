@@ -51,7 +51,7 @@ void handleTimeUpdates(void) {
 
         if (!checkDailyEventBit(DAY_START_6AM_GUARD)) {
 
-            setPlayerAction(254, ANIM_DEFAULT);
+            setPlayerAction(NO_ACTION, ANIM_DEFAULT);
             handleExitLevel(1, END_OF_DAY_2);
 
         }
@@ -128,7 +128,7 @@ void updateClock(u8 incrementSeconds) {
     }
 
     if (gSeason >= 5) {
-        gSeason = 1;
+        gSeason = SPRING;
         gYear++;
         setupNewYear();
     }
@@ -260,8 +260,8 @@ void setSeasonName(void) {
     gCurrentSeasonName[3] = gGlobalSeasonName[3];
     gCurrentSeasonName[4] = gGlobalSeasonName[4];
     gCurrentSeasonName[5] = gGlobalSeasonName[5];
-    
-    convertNumberToGameVariableString(21, gDayOfMonth, 1);
+
+    convertNumberToGameVariableString(21, gDayOfMonth, STANDALONE);
 
 }
 

@@ -11,7 +11,7 @@ inline OSPiHandle* sramInit(void) {
         return (&sramHandle);
     }
     
-    sramHandle.type = 3;
+    sramHandle.type = DEVICE_TYPE_SRAM;
     sramHandle.baseAddress = PHYS_TO_K1(SRAM_START_ADDR);
     sramHandle.latency = (u8)SRAM_LATENCY;
     sramHandle.pulse = (u8)SRAM_PULSE;
@@ -46,7 +46,7 @@ void sramLoad(void* devAddr, void* dramAddr, u32 size) {
     osIoMesg.size = size;
 
     osEPiStartDma(handle, &osIoMesg, OS_READ);
-    osRecvMesg(&queue, &mesg, 1);
+    osRecvMesg(&queue, &mesg, OS_MESG_BLOCK);
     
 }
 

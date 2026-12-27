@@ -3,9 +3,112 @@
 
 #include "common.h"
 
+// overlayScreenTable.screenState
+// shared by most screens
+#define OVERLAY_STATE_LOAD 0
+#define OVERLAY_STATE_FADE_IN 1
+#define OVERLAY_STATE_FADE_OUT 2
+#define OVERLAY_STATE_EXIT 3
+#define OVERLAY_STATE_WAIT_FOR_MESSAGE 4 // pause, toolbox, freezer, cabinet, kitchen picture, calendar, recipe book, album
+#define OVERLAY_STATE_DISPLAYED 4 // estimate, race results
+#define OVERLAY_STATE_SELECT 5 // kitchen picture, recipe book, album
+
+// pause screen
 #define TOOL_SLOTS 5
 #define BELONGINGS 6
 #define KEY_ITEMS 7
+#define PAUSE_SCREEN_FADE_OUT_TO_MAP 8
+#define PAUSE_SCREEN_LOAD_MAP 9
+
+// toolbox
+#define TOOLBOX_TOOL_SLOTS 5
+#define TOOLBOX_PLAYER_TOOL_SLOTS 6
+
+// freezer
+#define FREEZER_SLOTS 5
+#define FREEZER_BELONGINGS 6
+
+// cabinet
+#define CABINET_SLOTS 5
+#define CABINET_BELONGINGS 101
+
+// house extensions
+#define HOUSE_EXTENSIONS_CONFIRM_DIALOGUE 4
+#define HOUSE_EXTENSIONS_CONFIRM_RESULT 5
+#define HOUSE_EXTENSIONS_ALREADY_BUILT 6
+#define HOUSE_EXTENSIONS_SELECT 7
+
+// calendar
+#define CALENDAR_PICK_STICKER 5
+#define CALENDAR_PLACE_STICKER 6
+
+// village map (pause screen, Japanese version only)
+#define VILLAGE_MAP_START 0
+#define VILLAGE_MAP_FADE_IN 1
+#define VILLAGE_MAP_DISPLAYED 2
+#define VILLAGE_MAP_FADE_OUT 3
+#define VILLAGE_MAP_EXIT 4
+
+// race betting
+#define RACE_BETTING_PICK_RACER 4
+#define RACE_BETTING_CHANGE_BET 5
+#define RACE_BETTING_OK 6
+
+// race gifts
+#define RACE_GIFTS_LOAD_SPRITES 0
+#define RACE_GIFTS_FADE_IN 1
+#define RACE_GIFTS_FADE_OUT 2
+#define RACE_GIFTS_CLOSING_MESSAGE 3
+#define RACE_GIFTS_ALREADY_HAVE_MESSAGE 4
+#define RACE_GIFTS_OPENING_DIALOGUE 5
+#define RACE_GIFTS_EXIT 6
+#define RACE_GIFTS_CONFIRM_DIALOGUE 7
+#define RACE_GIFTS_BUY 8
+#define RACE_GIFTS_SELECT 9
+
+// lottery
+#define LOTTERY_LOAD_SPRITES 0
+#define LOTTERY_FADE_IN 1
+#define LOTTERY_FADE_OUT 2
+#define LOTTERY_CLOSING_MESSAGE 3
+#define LOTTERY_OPENING_DIALOGUE 4
+#define LOTTERY_EXIT 5
+#define LOTTERY_DRAW_PRIZE 6
+
+#define HORSE_RACE_PRIZE_STABLE 0
+#define HORSE_RACE_PRIZE_STUFFED_HORSE 1
+#define HORSE_RACE_PRIZE_STAMINA_CARROT 2
+
+#define DOG_RACE_PRIZE_DOG_HOUSE 0
+#define DOG_RACE_PRIZE_CUTE_CLOCK 1
+#define DOG_RACE_PRIZE_LUMBER 2
+
+#define FLOWER_SHOP_PRIZE_CUSHION 0
+#define FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS 1
+#define FLOWER_SHOP_PRIZE_CALENDAR_STICKERS 2
+#define FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS 3
+#define FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS 4
+
+#define BAKERY_PRIZE_TABLECLOTH 0
+#define BAKERY_PRIZE_MUG 1
+#define BAKERY_PRIZE_LUNCHEON_MAT 2
+#define BAKERY_PRIZE_HONEY 3
+#define BAKERY_PRIZE_COOKIES 4
+
+#define MAX_MEDALS 9999
+#define MAX_RACE_BET 99
+#define RACE_BET_COST 50
+
+#define NO_CELL_SELECTED 0xFF
+// cell of the tool or item in the player's hands; cells 0-7 are the slots
+#define CURRENT_ITEM_CELL 8
+
+#define CALENDAR_NO_STICKER 0xFF
+
+// setItemDescriptionVariable
+#define ITEM_DESCRIPTION_TOOL 0
+#define ITEM_DESCRIPTION_HELD_ITEM 1
+#define ITEM_DESCRIPTION_KEY_ITEM 2
 
 // =============================================================================
 // UI Coordinate System
@@ -95,15 +198,15 @@ typedef struct {
     u8 cellIndex;
     u8 previousCellIndex;
     u8 pageNumber;
-    u8 unk_3;
-    u8 unk_4;
-    u8 unk_5;
+    u8 selectedCellIndex;
+    u8 selectedPageNumber;
+    u8 selectedScreenState;
     u8 screenState;
-    u8 unk_7;
-    u8 unk_8;
-    u8 unk_9;
-    u8 unk_A;
-    u8 unk_B;
+    u8 returnScreenState;
+    u8 cursorColumn;
+    u8 cursorRow;
+    u8 calendarColumn;
+    u8 calendarRow;
     u8 unk_C;
 } OverlayScreenTable;
 
@@ -112,22 +215,22 @@ extern void loadTVCButtonIcons(void);
 extern void updateTVCButtonsByChannel(void);     
 extern void loadShopIcons(void);
 extern void updateShopBuyAnimation(void);
-extern void updateShopQuantityArrows(u8);
+extern void updateShopQuantityArrows(u8 maxQuantity);
 extern void loadDiarySelectScreen(void);    
 extern void fadeInLoadGameScreen(void);  
 extern void setLoadGameScreenFullAlpha(void);
 extern void fadeOutLoadGameScreen(void);
-extern void setDiaryCursorPosition(u8 arg0, u8 arg1, u8 arg2);
-extern void updateDiaryHighlighted(u8 arg0, u8 arg1, u8 arg2);
-extern void animateDiarySelected(u8 arg0, u8 arg1);
+extern void setDiaryCursorPosition(u8 cursorIndex, u8 diaryHighlighted, u8 actionColumnHighlighted);
+extern void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, u8 highlighted);
+extern void animateDiarySelected(u8 diaryHighlighted, u8 actionColumnHighlighted);
 extern void loadFarmRankingsListScreen(void);
-extern void loadIndividualRankingScreen(u8);
+extern void loadIndividualRankingScreen(u8 slot);
 extern void fadeInFarmRankingScreen(void);
 extern void fadeOutFarmRankingScreen(void);
 extern void hideUpArrow(void);
 extern void hideDownArrow(void);
 extern void setFarmRankingScreenFullAlpha(void);
-extern void setFarmRankingCursorPosition(u8 arg0);
+extern void setFarmRankingCursorPosition(u8 slot);
 extern void updateHorseRaceContext(void);
 extern void updateDogRaceContext(void);
 extern void initializeRaceContext(void); 

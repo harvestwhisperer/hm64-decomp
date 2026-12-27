@@ -65,8 +65,8 @@ void initializeMainMessageBoxes(void);
 
 static inline void setStartingTime() {
     gYear = 1;
-    gDayOfWeek = 3;
-    gSeason = 1;
+    gDayOfWeek = WEDNESDAY;
+    gSeason = SPRING;
     gDayOfMonth = 3;
     gHour = 6;
     gMinutes = 0;
@@ -91,7 +91,7 @@ static inline void initializePlayer() {
 
     gPlayer.fatigueCounter = 0;
     gPlayer.staminaExhaustionLevel = 0;
-    gPlayer.fatigueThreshold= 0;
+    gPlayer.fatigueLevel= 0;
     gPlayer.shopItemIndex = 0;
     gPlayer.direction = DIRECTION_S;
     gPlayer.groundObjectIndex = 0;
@@ -99,20 +99,20 @@ static inline void initializePlayer() {
     gPlayer.animationHandler = 0;
     gPlayer.actionPhaseFrameCounter = 0;
     gPlayer.actionPhase = 0;
-    gPlayer.fishingSpotType = 0;
+    gPlayer.fishingSpotType = FISHING_SPOT_MOUNTAIN_1_UPPER;
     gPlayer.flags = 0;
     gPlayer.velocity = 0.0f;
     gPlayer.toolHeldCounter = 0;
-    gPlayer.currentToolLevel = 0;
+    gPlayer.currentToolLevel = TOOL_LEVEL_BASIC;
     gPlayer.bottleContents = BOTTLE_CONTENTS_EMPTY;
-    gPlayer.toolLevels[0] = 0;
+    gPlayer.toolLevels[0] = TOOL_LEVEL_BASIC;
     gPlayer.toolSlots[0] = HOE;
     gPlayer.toolSlots[3] = HAMMER;
-    gPlayer.toolLevels[1] = 0;
-    gPlayer.toolLevels[2] = 0;
-    gPlayer.toolLevels[3] = 0;
-    gPlayer.toolLevels[4] = 0;
-    
+    gPlayer.toolLevels[1] = TOOL_LEVEL_BASIC;
+    gPlayer.toolLevels[2] = TOOL_LEVEL_BASIC;
+    gPlayer.toolLevels[3] = TOOL_LEVEL_BASIC;
+    gPlayer.toolLevels[4] = TOOL_LEVEL_BASIC;
+
     gPlayer.toolUseCounters[0] = 0;
     gPlayer.toolUseCounters[1] = 0;
     gPlayer.toolUseCounters[2] = 0;
@@ -204,7 +204,6 @@ static inline void setNPCIntroductionDialogueBits() {
 
 }
 
-// TODO: experiment with loop unrolling
 static inline void initializeToolboxSlots() {
 
     gToolboxSlots[0] = 0;
@@ -265,7 +264,6 @@ void initializeAll(void) {
 
 }
 
-// TODO: there might be some static inlines for each group being initialized
 void initializeGameVariables(void) {
 
     u8 i, j, k;
@@ -300,7 +298,7 @@ void initializeGameVariables(void) {
     gameLoopContext.delayedFramesCount = 0;
 
     gCutsceneBytecodeSegmentIndex = 0xFFFF;
-    gItemBeingHeld = 0xFF;
+    gItemBeingHeld = NO_ITEM_BEING_HELD;
 
     gCutsceneFlags = 0;
 
@@ -340,7 +338,7 @@ void initializeGameVariables(void) {
     toolUse.boulderHitCounter = 0;
     toolUse.boulderHitPositionX = 0;
     toolUse.boulderHitPositionZ = 0;
-    toolUse.toolUseState = 0;
+    toolUse.toolUseState = TOOL_USE_STATE_INACTIVE;
 
     for (i = 0; i < MAX_NPCS; i++) {
         npcs[i].entityIndex = 0;
@@ -418,12 +416,12 @@ void initializeGameVariables(void) {
         
         gChickens[i].flags = 0;
 
-        gChickens[i].name[0] = 0xFF;
-        gChickens[i].name[1] = 0xFF;
-        gChickens[i].name[2] = 0xFF;
-        gChickens[i].name[3] = 0xFF;
-        gChickens[i].name[4] = 0xFF;
-        gChickens[i].name[5] = 0xFF;
+        gChickens[i].name[0] = char_TERMINATOR;
+        gChickens[i].name[1] = char_TERMINATOR;
+        gChickens[i].name[2] = char_TERMINATOR;
+        gChickens[i].name[3] = char_TERMINATOR;
+        gChickens[i].name[4] = char_TERMINATOR;
+        gChickens[i].name[5] = char_TERMINATOR;
 
     }
 
@@ -454,18 +452,18 @@ void initializeGameVariables(void) {
         gFarmAnimals[i].name[3] = 0;
         gFarmAnimals[i].name[4] = 0;
         gFarmAnimals[i].name[5] = 0;
-          
-        gFarmAnimals[i].motherName[0] = 0xFF;
-        gFarmAnimals[i].motherName[1] = 0xFF;
-        gFarmAnimals[i].motherName[2] = 0xFF;
-        gFarmAnimals[i].motherName[3] = 0xFF;
-        gFarmAnimals[i].motherName[4] = 0xFF;
-        gFarmAnimals[i].motherName[5] = 0xFF;
-         
+
+        gFarmAnimals[i].motherName[0] = char_TERMINATOR;
+        gFarmAnimals[i].motherName[1] = char_TERMINATOR;
+        gFarmAnimals[i].motherName[2] = char_TERMINATOR;
+        gFarmAnimals[i].motherName[3] = char_TERMINATOR;
+        gFarmAnimals[i].motherName[4] = char_TERMINATOR;
+        gFarmAnimals[i].motherName[5] = char_TERMINATOR;
+
         gFarmAnimals[i].birthdaySeason = 0;
         gFarmAnimals[i].birthdayDayOfMonth = 0;
-         
-        gFarmAnimals[i].milkType = 0xFF;
+
+        gFarmAnimals[i].cowFestivalPlacement = 0xFF;
     }
 
     for (i = 0; i < MAX_MISC_ANIMALS; i++) {
@@ -474,7 +472,7 @@ void initializeGameVariables(void) {
         gMiscAnimals[i].mapIndex = 0;
         gMiscAnimals[i].actionState = 0;
         gMiscAnimals[i].direction = 0;
-        gMiscAnimals[i].zDisplacement = 0;
+        gMiscAnimals[i].speed = 0;
         gMiscAnimals[i].timer = 0;
         gMiscAnimals[i].unk_14 = 0;
         gMiscAnimals[i].coordinates.x = 0;
@@ -511,8 +509,8 @@ void initializeGameVariables(void) {
     
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
-    overlayScreenTable.unk_3 = 0;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = 0;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
 
     initializeTV();
 
@@ -602,7 +600,7 @@ void initializeGameVariables(void) {
 
     for (j = 0; j < 5; j++) {
         for (k = 0; k < 7; k++) {
-            calendarStickerGrid[j][k] = 0xFF;
+            calendarStickerGrid[j][k] = CALENDAR_NO_STICKER;
         }
     }
 
@@ -688,9 +686,9 @@ void registerMainLoopCallbacks(void) {
     registerMainLoopCallback(RECIPE_BOOK, recipeBookScreenCallback);
     registerMainLoopCallback(ALBUM, albumScreenCallback);
     // registerMainLoopCallback(PAUSE_SCREEN_MAP, pauseScreenMapCallback);
-    registerMainLoopCallback(HORSE_RACE_BETTING, raceBettingScreenCallback);
-    registerMainLoopCallback(HORSE_RACE_RESULTS, raceResultsScreenCallback);
-    registerMainLoopCallback(HORSE_RACE_GIFTS, raceGiftsScreenCallback);
+    registerMainLoopCallback(RACE_BETTING, raceBettingScreenCallback);
+    registerMainLoopCallback(RACE_RESULTS, raceResultsScreenCallback);
+    registerMainLoopCallback(RACE_GIFTS, raceGiftsScreenCallback);
     registerMainLoopCallback(LOTTERY, lotteryScreenCallback);
 
     // title
@@ -1008,28 +1006,28 @@ void initializeEntityAssets(void) {
     initializeEntityAsset(ENTITY_ASSET_CRAB, &_crabTextureSegmentRomStart, &_crabTextureSegmentRomEnd, &_crabAssetsIndexSegmentRomStart, &_crabAssetsIndexSegmentRomEnd, &_crabSpritesheetIndexSegmentRomStart, &_crabSpritesheetIndexSegmentRomEnd, 1, 0, &crabAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_CRAB, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_CRAB, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_HORNED_BEETLE, &_hornedBeetleTextureSegmentRomStart, &_hornedBeetleTextureSegmentRomEnd, &_hornedBeetleAssetsIndexSegmentRomStart, &_hornedBeetleAssetsIndexSegmentRomEnd, &_hornedBeetleSpritesheetIndexSegmentRomStart, &_hornedBeetleSpritesheetIndexSegmentRomEnd, 1, 0xFF, &hornedBeetleAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_HORNED_BEETLE, &_hornedBeetleTextureSegmentRomStart, &_hornedBeetleTextureSegmentRomEnd, &_hornedBeetleAssetsIndexSegmentRomStart, &_hornedBeetleAssetsIndexSegmentRomEnd, &_hornedBeetleSpritesheetIndexSegmentRomStart, &_hornedBeetleSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &hornedBeetleAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_HORNED_BEETLE, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_HORNED_BEETLE, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_STAG_BEETLE, &_stagBeetleTextureSegmentRomStart, &_stagBeetleTextureSegmentRomEnd, &_stagBeetleAssetsIndexSegmentRomStart, &_stagBeetleAssetsIndexSegmentRomEnd, &_stagBeetleSpritesheetIndexSegmentRomStart, &_stagBeetleSpritesheetIndexSegmentRomEnd, 1, 0xFF, &stagBeetleAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_STAG_BEETLE, &_stagBeetleTextureSegmentRomStart, &_stagBeetleTextureSegmentRomEnd, &_stagBeetleAssetsIndexSegmentRomStart, &_stagBeetleAssetsIndexSegmentRomEnd, &_stagBeetleSpritesheetIndexSegmentRomStart, &_stagBeetleSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &stagBeetleAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_STAG_BEETLE, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_STAG_BEETLE, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_BELL_RING_CRICKET, &_cricketTextureSegmentRomStart, &_cricketTextureSegmentRomEnd, &_cricketAssetsIndexSegmentRomStart, &_cricketAssetsIndexSegmentRomEnd, &_cricketSpritesheetIndexSegmentRomStart, &_cricketSpritesheetIndexSegmentRomEnd, 1, 0xFF, &cricketAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_BELL_RING_CRICKET, &_cricketTextureSegmentRomStart, &_cricketTextureSegmentRomEnd, &_cricketAssetsIndexSegmentRomStart, &_cricketAssetsIndexSegmentRomEnd, &_cricketSpritesheetIndexSegmentRomStart, &_cricketSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &cricketAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_BELL_RING_CRICKET, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_BELL_RING_CRICKET, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_CICADA, &_cicadaTextureSegmentRomStart, &_cicadaTextureSegmentRomEnd, &_cicadaAssetsIndexSegmentRomStart, &_cicadaAssetsIndexSegmentRomEnd, &_cicadaSpritesheetIndexSegmentRomStart, &_cicadaSpritesheetIndexSegmentRomEnd, 1, 0xFF, &cicadaAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_CICADA, &_cicadaTextureSegmentRomStart, &_cicadaTextureSegmentRomEnd, &_cicadaAssetsIndexSegmentRomStart, &_cicadaAssetsIndexSegmentRomEnd, &_cicadaSpritesheetIndexSegmentRomStart, &_cicadaSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &cicadaAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_CICADA, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_CICADA, 12, 12);
     
     initializeEntityAsset(ENTITY_ASSET_WHITE_BUTTERFLY, &_whiteButterflyTextureSegmentRomStart, &_whiteButterflyTextureSegmentRomEnd, &_whiteButterflyAssetsIndexSegmentRomStart, &_whiteButterflyAssetsIndexSegmentRomEnd, &_whiteButterflySpritesheetIndexSegmentRomStart, &_whiteButterflySpritesheetIndexSegmentRomEnd, 1, 2, &whiteButterflyAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_WHITE_BUTTERFLY, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_WHITE_BUTTERFLY, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_LADYBUG, &_ladybugTextureSegmentRomStart, &_ladybugTextureSegmentRomEnd, &_ladybugAssetsIndexSegmentRomStart, &_ladybugAssetsIndexSegmentRomEnd, &_ladybugSpritesheetIndexSegmentRomStart, &_ladybugSpritesheetIndexSegmentRomEnd, 1, 0xFF, &ladybugAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_LADYBUG, &_ladybugTextureSegmentRomStart, &_ladybugTextureSegmentRomEnd, &_ladybugAssetsIndexSegmentRomStart, &_ladybugAssetsIndexSegmentRomEnd, &_ladybugSpritesheetIndexSegmentRomStart, &_ladybugSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &ladybugAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_LADYBUG, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_LADYBUG, 12, 12);
     
@@ -1064,8 +1062,8 @@ void initializeEntityAssets(void) {
     initializeEntityAsset(ENTITY_ASSET_HORSE_RACER, &_horseRacerTextureSegmentRomStart, &_horseRacerTextureSegmentRomEnd, &_horseRacerAssetsIndexSegmentRomStart, &_horseRacerAssetsIndexSegmentRomEnd, &_horseRacerSpritesheetIndexSegmentRomStart, &_horseRacerSpritesheetIndexSegmentRomEnd, 1, 0, &playerAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_HORSE_RACER, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_HORSE_RACER, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_EXPRESSION_BUBBLES, &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 1, 0xFF, &expressionBubblesAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_EXPRESSION_BUBBLES, &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &expressionBubblesAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_EXPRESSION_BUBBLES, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_EXPRESSION_BUBBLES, 12, 12);
     
@@ -1076,16 +1074,16 @@ void initializeEntityAssets(void) {
     initializeEntityAsset(ENTITY_ASSET_STATIC_ITEM, &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 1, 2, &heldItemsAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_STATIC_ITEM, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_STATIC_ITEM, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_ITEM_IMPACT, &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 1, 0xFF, &thrownItemsAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_ITEM_IMPACT, &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &thrownItemsAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_ITEM_IMPACT, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_ITEM_IMPACT, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_TOOLS, &_toolsTextureSegmentRomStart, &_toolsTextureSegmentRomEnd, &_toolsAssetsIndexSegmentRomStart, &_toolsAssetsIndexSegmentRomEnd, &_toolsSpritesheetIndexSegmentRomStart, &_toolsSpritesheetIndexSegmentRomEnd, 1, 0xFF, &toolsAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_TOOLS, &_toolsTextureSegmentRomStart, &_toolsTextureSegmentRomEnd, &_toolsAssetsIndexSegmentRomStart, &_toolsAssetsIndexSegmentRomEnd, &_toolsSpritesheetIndexSegmentRomStart, &_toolsSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &toolsAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_TOOLS, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_TOOLS, 12, 12);
-    
-    initializeEntityAsset(ENTITY_ASSET_TOOL_EFFECTS, &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 1, 0xFF, &toolEffectsAnimationScripts);
+
+    initializeEntityAsset(ENTITY_ASSET_TOOL_EFFECTS, &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 1, NO_SHADOW_SPRITE, &toolEffectsAnimationScripts);
     setEntityCollisionBuffers(ENTITY_ASSET_TOOL_EFFECTS, 15, 15);
     setEntitySpriteDimensions(ENTITY_ASSET_TOOL_EFFECTS, 12, 12);
     
@@ -1131,7 +1129,7 @@ void loadMapAddresses(void) {
     setMapDataAddresses(BEACH_WINTER, &_beachWinterMapSegmentRomStart, &_beachWinterMapSegmentRomEnd);
 
     setMapDataAddresses(RACE_TRACK_SPRING, &_raceTrackSpringMapSegmentRomStart, &_raceTrackSpringMapSegmentRomEnd);
-    // no race track summer: 0xE
+    // no race track summer: 14
     // empty 4 words in rom
     setMapDataAddresses(RACE_TRACK_AUTUMN, &_raceTrackFallMapSegmentRomStart, &_raceTrackFallMapSegmentRomEnd);
     setMapDataAddresses(RACE_TRACK_WINTER, &_raceTrackWinterMapSegmentRomStart, &_raceTrackWinterMapSegmentRomEnd);
@@ -1251,36 +1249,36 @@ void loadMapAddresses(void) {
 
 void initializeMainMessageBoxes(void) {
 
-    u32 ptr = &_fontTextureSegmentRomStart;
-    u32 ptr2 = &_fontTextureSegmentRomEnd;
-    u32 ptr3 = &_fontPalette1SegmentRomStart;
-    u32 ptr4 = &_fontPalette1SegmentRomEnd;
-    u32 ptr5 = &_fontPalette2SegmentRomStart;
-    u32 ptr6 = &_fontPalette2SegmentRomEnd;
+    u32 fontTextureStart = &_fontTextureSegmentRomStart;
+    u32 fontTextureEnd = &_fontTextureSegmentRomEnd;
+    u32 fontPalette1Start = &_fontPalette1SegmentRomStart;
+    u32 fontPalette1End = &_fontPalette1SegmentRomEnd;
+    u32 fontPalette2Start = &_fontPalette2SegmentRomStart;
+    u32 fontPalette2End = &_fontPalette2SegmentRomEnd;
 
     initializeTextAddresses();
     initializeGameVariableStrings();
     setCharacterAvatarAnimationsPtr(characterAvatarCodesToAnimations);
 
-    nuPiReadRom(ptr, (u8*)FONT_TEXTURE_BUFFER, ptr2 - ptr);
-    nuPiReadRom(ptr3, (u16*)FONT_PALETTE_1_BUFFER, ptr4 - ptr3);
-    nuPiReadRom(ptr5, (u16*)FONT_PALETTE_2_BUFFER, ptr6 - ptr5);
+    nuPiReadRom(fontTextureStart, (u8*)FONT_TEXTURE_BUFFER, fontTextureEnd - fontTextureStart);
+    nuPiReadRom(fontPalette1Start, (u16*)FONT_PALETTE_1_BUFFER, fontPalette1End - fontPalette1Start);
+    nuPiReadRom(fontPalette2Start, (u16*)FONT_PALETTE_2_BUFFER, fontPalette2End - fontPalette2Start);
 
-    setDialogueWindowSprite(0, 0x76, &_messageBoxTextureSegmentRomStart, &_messageBoxTextureSegmentRomEnd, &_messageBoxAssetsIndexSegmentRomStart, &_messageBoxAssetsIndexSegmentRomEnd, (u8*)MESSAGE_BOX_TEXTURE_BUFFER, (u16*)MESSAGE_BOX_PALETTE_BUFFER, (u32*)MESSAGE_BOX_ANIMATION_FRAME_METADATA_BUFFER, (u32*)MESSAGE_BOX_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 0, 1, -24.0f, 0, 0);
-    setDialogueWindowSprite(1, 0x76, &_messageBoxTextureSegmentRomStart, &_messageBoxTextureSegmentRomEnd, &_messageBoxAssetsIndexSegmentRomStart, &_messageBoxAssetsIndexSegmentRomEnd, (u8*)MESSAGE_BOX_TEXTURE_BUFFER, (u16*)MESSAGE_BOX_PALETTE_BUFFER, (u32*)MESSAGE_BOX_ANIMATION_FRAME_METADATA_BUFFER, (u32*)MESSAGE_BOX_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 0, 0, 0, 0, 0);
-    setDialogueWindowSprite(2, 0x77, &_messageBoxTextureSegmentRomStart, &_messageBoxTextureSegmentRomEnd, &_messageBoxAssetsIndexSegmentRomStart, &_messageBoxAssetsIndexSegmentRomEnd, (u8*)MESSAGE_BOX_TEXTURE_BUFFER, (u16*)MESSAGE_BOX_PALETTE_BUFFER, (u32*)MESSAGE_BOX_ANIMATION_FRAME_METADATA_BUFFER, (u32*)MESSAGE_BOX_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, 0, 0, 0);
-  
-    setOverlayIconSprite(0, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0xFE, 106.0f, -15.0f, 0.0f);
-    setOverlayIconSprite(1, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 13, 0xFE, 106.0f, -15.0f, 0.0f);
-    
-    setCharacterAvatarSprite(0, 0x75, &_characterAvatarsTextureSegmentRomStart, &_characterAvatarsTextureSegmentRomEnd, &_characterAvatarsAssetsIndexSegmentRomStart, &_characterAvatarsAssetsIndexSegmentRomEnd, &_characterAvatarsSpritesheetIndexSegmentRomStart, &_characterAvatarsSpritesheetIndexSegmentRomEnd, (u8*)CHARACTER_AVATAR_TEXTURE_1_BUFFER, (u8*)CHARACTER_AVATAR_TEXTURE_2_BUFFER, (u16*)CHARACTER_AVATAR_PALETTE_BUFFER, (AnimationFrameMetadata*)CHARACTER_AVATAR_ANIMATION_FRAME_METADATA_BUFFER, (u32*)CHARACTER_AVATAR_SPRITESHEET_INDEX_BUFFER, (u32*)CHARACTER_AVATAR_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, -139.0f, 1.0f, 0);
- 
+    setDialogueWindowSprite(0, 118, &_messageBoxTextureSegmentRomStart, &_messageBoxTextureSegmentRomEnd, &_messageBoxAssetsIndexSegmentRomStart, &_messageBoxAssetsIndexSegmentRomEnd, (u8*)MESSAGE_BOX_TEXTURE_BUFFER, (u16*)MESSAGE_BOX_PALETTE_BUFFER, (u32*)MESSAGE_BOX_ANIMATION_FRAME_METADATA_BUFFER, (u32*)MESSAGE_BOX_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 0, 1, -24.0f, 0, 0);
+    setDialogueWindowSprite(1, 118, &_messageBoxTextureSegmentRomStart, &_messageBoxTextureSegmentRomEnd, &_messageBoxAssetsIndexSegmentRomStart, &_messageBoxAssetsIndexSegmentRomEnd, (u8*)MESSAGE_BOX_TEXTURE_BUFFER, (u16*)MESSAGE_BOX_PALETTE_BUFFER, (u32*)MESSAGE_BOX_ANIMATION_FRAME_METADATA_BUFFER, (u32*)MESSAGE_BOX_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 0, 0, 0, 0, 0);
+    setDialogueWindowSprite(2, 119, &_messageBoxTextureSegmentRomStart, &_messageBoxTextureSegmentRomEnd, &_messageBoxAssetsIndexSegmentRomStart, &_messageBoxAssetsIndexSegmentRomEnd, (u8*)MESSAGE_BOX_TEXTURE_BUFFER, (u16*)MESSAGE_BOX_PALETTE_BUFFER, (u32*)MESSAGE_BOX_ANIMATION_FRAME_METADATA_BUFFER, (u32*)MESSAGE_BOX_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, 0, 0, 0);
+
+    setOverlayIconSprite(0, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0.0f);
+    setOverlayIconSprite(1, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 13, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0.0f);
+
+    setCharacterAvatarSprite(0, 117, &_characterAvatarsTextureSegmentRomStart, &_characterAvatarsTextureSegmentRomEnd, &_characterAvatarsAssetsIndexSegmentRomStart, &_characterAvatarsAssetsIndexSegmentRomEnd, &_characterAvatarsSpritesheetIndexSegmentRomStart, &_characterAvatarsSpritesheetIndexSegmentRomEnd, (u8*)CHARACTER_AVATAR_TEXTURE_1_BUFFER, (u8*)CHARACTER_AVATAR_TEXTURE_2_BUFFER, (u16*)CHARACTER_AVATAR_PALETTE_BUFFER, (AnimationFrameMetadata*)CHARACTER_AVATAR_ANIMATION_FRAME_METADATA_BUFFER, (u32*)CHARACTER_AVATAR_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, (u32*)CHARACTER_AVATAR_SPRITESHEET_INDEX_BUFFER, -139.0f, 1.0f, 0);
+
     initializeEmptyMessageBox(MAIN_MESSAGE_BOX_INDEX, (u8*)MESSAGE_BOX_1_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
-    setMessageBoxLineAndRowSizes(MAIN_MESSAGE_BOX_INDEX, 0x10, 3);
+    setMessageBoxLineAndRowSizes(MAIN_MESSAGE_BOX_INDEX, 16, 3);
     setMessageBoxSpacing(MAIN_MESSAGE_BOX_INDEX, 0, 2);
     setMessageBoxFont(MAIN_MESSAGE_BOX_INDEX, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, 0);
+    setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
     setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
     setMessageBoxSfx(MAIN_MESSAGE_BOX_INDEX, TEXT_PRINT_SFX, OPEN_SFX, CLOSE_SFX);
     setMessageBoxButtonMask(MAIN_MESSAGE_BOX_INDEX, (BUTTON_B | BUTTON_A));
@@ -1290,13 +1288,13 @@ void initializeMainMessageBoxes(void) {
     setMessageBoxViewSpacePosition(1, 64.0f, 32.0f, 352.0f);
     setMessageBoxSpacing(1, 0, 2);
     setMessageBoxFont(1, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_2_BUFFER);
-    setMessageBoxLineAndRowSizes(1, 0xB, 4);
-    setMessageBoxInterpolationWithFlags(1, -4, 3);
+    setMessageBoxLineAndRowSizes(1, 11, 4);
+    setMessageBoxInterpolationWithFlags(1, -4, TEXT_RENDER_MODE_MANUAL_SCROLL);
     setMessageBoxButtonMask(1, (BUTTON_B | BUTTON_A));
     setMessageBoxScrollSpeed(1, 2);
-    setMessageBoxSpriteIndices(1, 2, 0xFF, 0xFF);
-    setMessageBoxSfx(1, 0xFF, 0xFF, 0xFF);
-    
+    setMessageBoxSpriteIndices(1, 2, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE);
+    setMessageBoxSfx(1, MESSAGE_BOX_NO_SFX, MESSAGE_BOX_NO_SFX, MESSAGE_BOX_NO_SFX);
+
 }
     
 
@@ -1406,87 +1404,87 @@ void initializeGameVariableStrings(void) {
     setGameVariableString(7, gFarmAnimals[2].name, 6);
     setGameVariableString(8, gFarmAnimals[3].name, 6);
     setGameVariableString(9, gFarmAnimals[4].name, 6);
-    setGameVariableString(0xA, gFarmAnimals[5].name, 6);
-    setGameVariableString(0xB, gFarmAnimals[6].name, 6);
-    setGameVariableString(0xC, gFarmAnimals[7].name, 6);
+    setGameVariableString(10, gFarmAnimals[5].name, 6);
+    setGameVariableString(11, gFarmAnimals[6].name, 6);
+    setGameVariableString(12, gFarmAnimals[7].name, 6);
 
     // 1-15 repurposed by gameFile.c
-    
-    // 0xD = chicken or farm animal name
+
+    // 13 = chicken or farm animal name
 
     // cow name
-    setGameVariableString(0xE, D_80237380, 6);
-    
-    setGameVariableString(0xF, gWifeName, 6);
-    
+    setGameVariableString(14, gCowNameString, 6);
+
+    setGameVariableString(15, gWifeName, 6);
+
     // unused
-    setGameVariableString(0x10, D_801FB5C4, 6);
+    setGameVariableString(16, D_801FB5C4, 6);
 
     // watering can use/seed use counter
-    setGameVariableString(0x11, D_801594E0, 3);
+    setGameVariableString(17, gItemUsesString, 3);
     // price
-    setGameVariableString(0x12, D_801A8B50, 8);
+    setGameVariableString(18, gPriceString, 8);
 
-    setGameVariableString(0x13, gDeadAnimalName, 6);
+    setGameVariableString(19, gDeadAnimalName, 6);
 
-    setGameVariableString(0x14, gCurrentSeasonName, 6);
-    
+    setGameVariableString(20, gCurrentSeasonName, 6);
+
     // anniversary date; animal birth countdown; animal death dat
-    setGameVariableString(0x15, D_801FC152, 2);
+    setGameVariableString(21, gDayNumberString, 2);
 
-    setGameVariableString(0x16, gWifeName, 6);
-    
+    setGameVariableString(22, gWifeName, 6);
+
     // fodder amount
-    setGameVariableString(0x17, D_80205210, 3);
+    setGameVariableString(23, gFodderQuantityString, 3);
     // lumber amount
-    setGameVariableString(0x18, D_80237418, 3);
-    
-    setGameVariableString(0x19, gChickens[0].name, 6);
-    setGameVariableString(0x1A, gChickens[1].name, 6);
-    setGameVariableString(0x1B, gChickens[2].name, 6);
-    setGameVariableString(0x1C, gChickens[3].name, 6);
-    setGameVariableString(0x1D, gChickens[4].name, 6);
-    setGameVariableString(0x1E, gChickens[5].name, 6);
-    
+    setGameVariableString(24, gLumberQuantityString, 3);
+
+    setGameVariableString(25, gChickens[0].name, 6);
+    setGameVariableString(26, gChickens[1].name, 6);
+    setGameVariableString(27, gChickens[2].name, 6);
+    setGameVariableString(28, gChickens[3].name, 6);
+    setGameVariableString(29, gChickens[4].name, 6);
+    setGameVariableString(30, gChickens[5].name, 6);
+
     // horse race medal pieces
-    setGameVariableString(0x1F, D_8020563B, 4);
+    setGameVariableString(31, gMedalBalanceString, 4);
 
-    setGameVariableString(0x20, gHarvestKingName, 6);
+    setGameVariableString(32, gHarvestKingName, 6);
 
-    setGameVariableString(0x21, D_801806C8, 2);
-
-    // unused
-    setGameVariableString(0x22, D_80170268, 6);
-    setGameVariableString(0x23, D_801FC156, 6);
-    setGameVariableString(0x24, D_80204B3C, 6);
-
-    setGameVariableString(0x25, gMilkTypeString, 1);
-
-    // 0x26 = farm animal mother name
+    setGameVariableString(33, D_801806C8, 2);
 
     // unused
-    setGameVariableString(0x27, D_801886D4, 6);
+    setGameVariableString(34, D_80170268, 6);
+    setGameVariableString(35, D_801FC156, 6);
+    setGameVariableString(36, D_80204B3C, 6);
 
-    // 0x2A-0x2F set by overlay screens (horse/dog race)
+    setGameVariableString(37, gMilkTypeString, 1);
+
+    // 38 = farm animal mother name
+
+    // unused
+    setGameVariableString(39, gCowFestivalPlacementString, 6);
+
+    // 42-47 set by overlay screens (horse/dog race)
 
     // flower card points
-    setGameVariableString(0x30, D_801594E6, 3);
+    setGameVariableString(48, gFlowerShopPointsString, 3);
     // bakery card points
-    setGameVariableString(0x31, D_8016F6E0, 3);
+    setGameVariableString(49, gBakeryCardPointsString, 3);
 
     // girls' and rivals' affection
-    setGameVariableString(0x32, D_80182D90[0], 3);
-    setGameVariableString(0x33, D_80182D90[1], 3);
-    setGameVariableString(0x34, D_80182D90[2], 3);
-    setGameVariableString(0x35, D_80182D90[3], 3);
-    setGameVariableString(0x36, D_80182D90[4], 3);
-    setGameVariableString(0x37, D_80182D90[5], 3);
-    setGameVariableString(0x38, D_80182D90[6], 3);
-    setGameVariableString(0x39, D_80182D90[7], 3);
-    setGameVariableString(0x3A, D_80182D90[8], 3);
-    setGameVariableString(0x3B, D_80182D90[9], 3);
-    setGameVariableString(0x3C, D_80182D90[10], 3);
-    
+    setGameVariableString(50, gAffectionStrings[0], 3);
+    setGameVariableString(51, gAffectionStrings[1], 3);
+    setGameVariableString(52, gAffectionStrings[2], 3);
+    setGameVariableString(53, gAffectionStrings[3], 3);
+    setGameVariableString(54, gAffectionStrings[4], 3);
+    setGameVariableString(55, gAffectionStrings[5], 3);
+    setGameVariableString(56, gAffectionStrings[6], 3);
+    setGameVariableString(57, gAffectionStrings[7], 3);
+    setGameVariableString(58, gAffectionStrings[8], 3);
+    setGameVariableString(59, gAffectionStrings[9], 3);
+    setGameVariableString(60, gAffectionStrings[10], 3);
+
 }
 
 
@@ -1501,10 +1499,10 @@ void initializeDialogueSystem(void) {
     initializeDialogueSessionManager(0, 0, 1);
 
     setDialogueButtonIcon1(0, DIALOGUE_ICONS_1, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, DIALOGUE_ICON_TEXTURE_BUFFER, DIALOGUE_ICON_PALETTE_BUFFER, DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 3, 0, 8.0f, -16.0f, 0);
-    setDialogueButtonIcon2(0, DIALOGUE_ICONS_2, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, DIALOGUE_ICON_TEXTURE_BUFFER, DIALOGUE_ICON_PALETTE_BUFFER, DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0xA, 0xFE, 0, 40.0f, 0);
-    setDialogueButtonIcon3(0, DIALOGUE_ICONS_3, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, DIALOGUE_ICON_TEXTURE_BUFFER, DIALOGUE_ICON_PALETTE_BUFFER, DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0xB, 0xFE, 0, -40.0f, 0);
-   
-    setDialogueSfxIndices(0, 2, 0, 8);
+    setDialogueButtonIcon2(0, DIALOGUE_ICONS_2, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, DIALOGUE_ICON_TEXTURE_BUFFER, DIALOGUE_ICON_PALETTE_BUFFER, DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 10, SPRITE_ANIMATION_MODE_LOOP, 0, 40.0f, 0);
+    setDialogueButtonIcon3(0, DIALOGUE_ICONS_3, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, DIALOGUE_ICON_TEXTURE_BUFFER, DIALOGUE_ICON_PALETTE_BUFFER, DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 11, SPRITE_ANIMATION_MODE_LOOP, 0, -40.0f, 0);
+
+    setDialogueSfxIndices(0, MOVE_CURSOR_SFX, SELECT_1_SFX, OPEN_SFX);
 
 }
  
@@ -1629,11 +1627,12 @@ void initializeDialogueVariables(void) {
     setDialogueVariable(VAR_AFFECTION_CARPENTER_2, &npcAffection[CARPENTER_2], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_MASTER_CARPENTER, &npcAffection[MASTER_CARPENTER], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_HARVEST_SPRITE_1, &npcAffection[HARVEST_SPRITE_1], UNSIGNED_CHAR, MAX_AFFECTION);
-    setDialogueVariable(VAR_AFFECTION_SYDNEY, &npcAffection[SYDNEY], UNSIGNED_CHAR, MAX_AFFECTION);
-    setDialogueVariable(VAR_AFFECTION_BARLEY, &npcAffection[BARLEY], UNSIGNED_CHAR, MAX_AFFECTION);
+    // bug: swapped, so talking to one changes the other's affection
+    setDialogueVariable(VAR_AFFECTION_SYDNEY, &npcAffection[BARLEY], UNSIGNED_CHAR, MAX_AFFECTION);
+    setDialogueVariable(VAR_AFFECTION_BARLEY, &npcAffection[SYDNEY], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_GREG, &npcAffection[GREG], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_BABY, &npcAffection[BABY], UNSIGNED_CHAR, MAX_AFFECTION);
-    setDialogueVariable(VAR_TOTAL_BACHELORETTE_AFFECTION, &D_80215DF0, UNSIGNED_SHORT, MAX_AFFECTION * 5);
+    setDialogueVariable(VAR_TOTAL_BACHELORETTE_AFFECTION, &gTotalBacheloretteAffection, UNSIGNED_SHORT, MAX_AFFECTION * 5);
 
     setDialogueVariable(VAR_DAY_OF_MONTH, &gDayOfMonth, UNSIGNED_CHAR, 30);
     setDialogueVariable(VAR_GOLD, &gGold, UNSIGNED_INT, MAX_GOLD);

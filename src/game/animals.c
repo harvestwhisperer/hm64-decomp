@@ -27,6 +27,7 @@
 #include "assetIndices/sfxs.h"
 #include "assetIndices/sprites.h"
 
+#include "data/animation/entityAnimationScripts/animationLabels/bunny.h"
 #include "data/animation/entityAnimationScripts/animationLabels/dog.h"
 #include "data/animation/entityAnimationScripts/animationLabels/horseGrown.h"
 
@@ -39,7 +40,6 @@ FarmAnimal gFarmAnimals[MAX_FARM_ANIMALS];
 Dog dogInfo;
 Horse horseInfo;
 
-// watched cow stalls
 u8 mrsManaCow1Index;
 u8 mrsManaCow2Index;
 u8 mrsManaCow3Index;
@@ -48,21 +48,15 @@ u8 mrsManaCow3Index;
 u8 bornChickenIndex;
 u8 bornAnimalIndex;
 u8 gCowFestivalEnteredCowIndex;
-// price
 u32 gAnimalSalePrice;
 
-// game variable strings
 u8 gMilkTypeString[2];
-u8 D_801886D4[6];
+u8 gCowFestivalPlacementString[6];
 u8 gDeadAnimalName[6];
 
 u8 bornChickenIndex;
-// newest animal index (generic)?
 u8 gSelectedAnimalIndex;
-// dead animal count
-// TODO: label
 u16 deadAnimalCount;
-// purchased animal type
 u8 selectedAnimalType;
 
 // data
@@ -165,7 +159,7 @@ void updateLadybug(u8);
 void updateCicada(u8);
 void updateHornedBeetle(u8);
 void updateStagBeetle(u8);
-void setgAnimalSalePrice(void);
+void setAnimalSalePrice(void);
 void updateDragonfly(u8);
 void updateCricket(u8);                
 void updateDogActionState(void);         
@@ -179,7 +173,7 @@ void deactivateAnimalEntities(void) {
         deactivateEntity(dogInfo.entityIndex);
     }
 
-    dogInfo.actionState = 0;
+    dogInfo.actionState = ANIMAL_ACTION_IDLE;
     dogInfo.stateTimer = 0;
     dogInfo.flags &= ~DOG_ENTITY_LOADED;
 
@@ -189,7 +183,7 @@ void deactivateAnimalEntities(void) {
             deactivateEntity(gChickens[i].entityIndex);
         }
 
-        gChickens[i].actionState = 0;
+        gChickens[i].actionState = ANIMAL_ACTION_IDLE;
         gChickens[i].stateTimer = 0;
         gChickens[i].flags &= ~CHICKEN_ENTITY_LOADED;
         
@@ -201,7 +195,7 @@ void deactivateAnimalEntities(void) {
             deactivateEntity(gFarmAnimals[i].entityIndex);
         }
 
-        gFarmAnimals[i].actionState = 0;
+        gFarmAnimals[i].actionState = ANIMAL_ACTION_IDLE;
         gFarmAnimals[i].stateTimer = 0;
         gFarmAnimals[i].flags &= ~FARM_ANIMAL_ENTITY_LOADED;
         
@@ -211,7 +205,7 @@ void deactivateAnimalEntities(void) {
         deactivateEntity(horseInfo.entityIndex);
     }
 
-    horseInfo.actionState = 0;
+    horseInfo.actionState = ANIMAL_ACTION_IDLE;
     horseInfo.stateTimer = 0;
     horseInfo.flags &= ~HORSE_ENTITY_LOADED;
 
@@ -222,7 +216,7 @@ void deactivateAnimalEntities(void) {
         }
         
         gMiscAnimals[i].flags = 0;
-        gMiscAnimals[i].actionState = 0;
+        gMiscAnimals[i].actionState = ANIMAL_ACTION_IDLE;
         gMiscAnimals[i].timer = 0;
         
     }
@@ -235,20 +229,20 @@ void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 actionSta
         
         case 0:
             break;
-        
-        case 1:
-            
-            if (type != 0xFF) {
+
+        case ANIMAL_CLASS_CHICKEN:
+
+            if (type != ANIMAL_STATE_UNCHANGED) {
                 gChickens[index].type = type;
                 gChickens[index].typeCounter = 0;
             }
-            
-            if (condition != 0xFF) {
+
+            if (condition != ANIMAL_STATE_UNCHANGED) {
                 gChickens[index].condition = condition;
                 gChickens[index].conditionCounter = 0;
             }
-            
-            if (actionState != 0xFF) {
+
+            if (actionState != ANIMAL_STATE_UNCHANGED) {
                 gChickens[index].actionState = actionState;
             }
 
@@ -257,20 +251,20 @@ void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 actionSta
             gChickens[index].unk_1B = 0;
         
             break;
-        
-        case 2:
-            
-            if (type != 0xFF) {
+
+        case ANIMAL_CLASS_FARM_ANIMAL:
+
+            if (type != ANIMAL_STATE_UNCHANGED) {
                 gFarmAnimals[index].type = type;
                 gFarmAnimals[index].typeCounter = 0;
             }
-            
-            if (condition != 0xFF) {
+
+            if (condition != ANIMAL_STATE_UNCHANGED) {
                 gFarmAnimals[index].condition = condition;
                 gFarmAnimals[index].conditionCounter = 0;
             }
-            
-            if (actionState != 0xFF) {
+
+            if (actionState != ANIMAL_STATE_UNCHANGED) {
                 gFarmAnimals[index].actionState = actionState;
             }
 
@@ -294,7 +288,7 @@ void adjustAllAnimalAffection(s8 amount) {
     adjustDogAffection(amount);
     adjustHorseAffection(amount);
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         adjustFarmAnimalAffection(i, amount);
     }
     
@@ -302,13 +296,13 @@ void adjustAllAnimalAffection(s8 amount) {
 
 inline void adjustDogAffection(s8 amount) {
     if (dogInfo.flags & DOG_ACTIVE) {
-        dogInfo.affection += adjustValue(dogInfo.affection, amount, 0xFF);
+        dogInfo.affection += adjustValue(dogInfo.affection, amount, MAX_AFFECTION);
     }
 }
 
 inline void adjustHorseAffection(s8 amount) {
     if (horseInfo.flags & HORSE_ACTIVE) {
-        horseInfo.affection += adjustValue(horseInfo.affection, amount, 0xFF);
+        horseInfo.affection += adjustValue(horseInfo.affection, amount, MAX_AFFECTION);
     }
 }
 
@@ -391,26 +385,26 @@ void adjustFarmAnimalAffection(u8 animalIndex, s8 amount) {
     
 }
 
-inline u16 getMilkHeldItemIndex(u8 animalIndex, u8 arg1) {
+inline u16 getMilkHeldItemIndex(u8 animalIndex, u8 infoIndex) {
 
     u16 res;
-    
-    if (gFarmAnimals[animalIndex].milkType == 0) {
 
-        res = goldenMilkInfo[arg1];
-        
+    if (gFarmAnimals[animalIndex].cowFestivalPlacement == 0) {
+
+        res = goldenMilkInfo[infoIndex];
+
     } else {
 
         if (gFarmAnimals[animalIndex].affection <= 150) {
-            res = smallMilkInfo[arg1];
+            res = smallMilkInfo[infoIndex];
         }
 
         if (150 < gFarmAnimals[animalIndex].affection && gFarmAnimals[animalIndex].affection < 221) {
-            res = mediumMilkInfo[arg1];
+            res = mediumMilkInfo[infoIndex];
         }
 
         if (gFarmAnimals[animalIndex].affection >= 221) {
-            res = largeMilkInfo[arg1];
+            res = largeMilkInfo[infoIndex];
         }
         
     }
@@ -419,20 +413,20 @@ inline u16 getMilkHeldItemIndex(u8 animalIndex, u8 arg1) {
 
 }
 
-inline u16 getWoolHeldItemIndex(u8 animalIndex, u8 arg1) {
+inline u16 getWoolHeldItemIndex(u8 animalIndex, u8 infoIndex) {
 
     u16 res;
 
     if (gFarmAnimals[animalIndex].affection < 100) {
-        res = sheepWoolInfo.arr[arg1];
+        res = sheepWoolInfo.lowAffection[infoIndex];
     }
 
     if (99 < gFarmAnimals[animalIndex].affection && gFarmAnimals[animalIndex].affection < 200) {
-        res = sheepWoolInfo.arr2[arg1];
+        res = sheepWoolInfo.mediumAffection[infoIndex];
     }
 
     if (gFarmAnimals[animalIndex].affection >= 200) {
-        res = sheepWoolInfo.arr3[arg1];
+        res = sheepWoolInfo.highAffection[infoIndex];
     }
     
     return res;
@@ -441,8 +435,8 @@ inline u16 getWoolHeldItemIndex(u8 animalIndex, u8 arg1) {
 
 bool handlePlayerAnimalInteraction(void) {
 
-    Vec3f vec;
-    
+    Vec3f projectedPosition;
+
     bool set = FALSE;
     u8 i;
     
@@ -494,11 +488,11 @@ bool handlePlayerAnimalInteraction(void) {
                             
                             selectedAnimalType = CHICKEN_TYPE;
                             gSelectedAnimalIndex = i;
-                            
-                            setgAnimalSalePrice();
+
+                            setAnimalSalePrice();
 
 } else {
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 92, 0, 2);
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 92, 0, TEXT_RENDER_MODE_INSTANT);
                         }
                         
                         set = TRUE;
@@ -568,11 +562,11 @@ bool handlePlayerAnimalInteraction(void) {
                                 }
                                 
                                 gSelectedAnimalIndex = i;
-                                
-                                setgAnimalSalePrice();
-                                
+
+                                setAnimalSalePrice();
+
                             }  else {
-                                showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 92, 0, 2);
+                                showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 92, 0, TEXT_RENDER_MODE_INSTANT);
                             }
                         
                         } else if (checkDailyEventBit(COW_FESTIVAL_ENTRY_DAILY)) {
@@ -585,41 +579,41 @@ bool handlePlayerAnimalInteraction(void) {
                                 gSelectedAnimalIndex = i;
                                 
                             }  else {
-                                showTextBox(0, FESTIVALS_TEXT_INDEX, 53, 0, 0);
+                                showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 53, 0, TEXT_RENDER_MODE_CHARACTER);
                             }
                             
                         } else {
-    
-                            setMessageBoxInterpolationWithFlags(0, -4, 2);
+
+                            setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
                             setMessageBoxViewSpacePosition(0, 0.0f, -64.0f, 352.0f);
                             setMessageBoxSpriteIndices(0, 1, 0, 0);
                             
                             setGameVariableString(13, gFarmAnimals[i].name, 6);
     
                             switch (gFarmAnimals[i].condition) {
-    
-                                case 0:
+
+                                case COW_NORMAL:
                                     textIndex = 0;
                                     break;
-                                
-                                case 1:
+
+                                case COW_HAPPY:
                                     textIndex = 2;
                                     break;
-    
-                                case 2:
+
+                                case COW_MAD:
                                     textIndex = 1;
                                     break;
-                                
-                                case 3:
+
+                                case COW_SICK:
                                     textIndex = 3;
                                     break;
                                 
                             }
     
                             if (gFarmAnimals[i].type == PREGNANT_COW) {
-    
-                                convertNumberToGameVariableString(21, 21 - gFarmAnimals[i].typeCounter, 1);
-    
+
+                                convertNumberToGameVariableString(21, COW_PREGNANCY_DURATION - gFarmAnimals[i].typeCounter, STANDALONE);
+
                                 switch (gFarmAnimals[i].typeCounter) {
                                     
                                     case 0:
@@ -635,20 +629,20 @@ bool handlePlayerAnimalInteraction(void) {
                                 }
     
                             }
-    
-                            showTextBox(1, ANIMAL_INTERACTIONS_TEXT_INDEX, textIndex, 0, 2);
-    
+
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, ANIMAL_INTERACTIONS_TEXT_INDEX, textIndex, 0, TEXT_RENDER_MODE_INSTANT);
+
                             gFarmAnimals[i].flags |= (FARM_ANIMAL_APPROACHING  | FARM_ANIMAL_FOLLOWING);
                             
                             if (!(gFarmAnimals[i].flags & FARM_ANIMAL_TALKED_TO)) {
                                 
                                 adjustFarmAnimalAffection(i, 1);
-                                setAnimalState(2, i, 0xFF, 0xFF, 17);
-    
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
+
                                 gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
-                                
-                                showAnimalExpressionBubble(COW_TYPE, i, 3);
-    
+
+                                showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_HEART);
+
                                 gFarmAnimals[i].flags |= FARM_ANIMAL_TALKED_TO;
                                 
                             }
@@ -673,13 +667,13 @@ bool handlePlayerAnimalInteraction(void) {
 
                         if (!checkTerrainCollisionInDirection(ENTITY_PLAYER, 24, convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex)) 
                             && !checkTerrainCollisionInDirection(ENTITY_PLAYER, 16, convertScreenDirectionToWorldDirection(gPlayer.direction, gMainMapIndex))) {
-                            
-                            vec = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(gPlayer.direction, MAIN_MAP_INDEX));
-                             
-                            groundObjectIndex = getGroundObjectIndexFromCoordinates(vec.x, vec.z);
 
-                            if (groundObjectIndex == 0xFF || (getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & 8)) {
-                                
+                            projectedPosition = projectEntityPosition(ENTITY_PLAYER, 32, convertScreenDirectionToWorldDirection(gPlayer.direction, MAIN_MAP_INDEX));
+
+                            groundObjectIndex = getGroundObjectIndexFromCoordinates(projectedPosition.x, projectedPosition.z);
+
+                            if (groundObjectIndex == OUTSIDE_OF_FIELD || (getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE)) {
+
                                 setPlayerAction(MOUNTING_HORSE, ANIM_MOUNT_HORSE);
 
                                 horseInfo.flags &= ~(HORSE_ENTITY_LOADED | HORSE_FOLLOWING);
@@ -697,22 +691,22 @@ bool handlePlayerAnimalInteraction(void) {
                         
                     } else {
 
-                        setMessageBoxInterpolationWithFlags(0, -4, 2);
+                        setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
                         setMessageBoxViewSpacePosition(0, 0.0f, -64.0f, 352.0f);
                         setMessageBoxSpriteIndices(0, 1, 0, 0);
                         setGameVariableString(3, horseInfo.name, 6);
                         
                         if (horseInfo.age == 0) {
-                            showTextBox(1, ANIMAL_INTERACTIONS_TEXT_INDEX, 7, 0, 2);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, ANIMAL_INTERACTIONS_TEXT_INDEX, 7, 0, TEXT_RENDER_MODE_INSTANT);
                         } else {
-                            showTextBox(1, ANIMAL_INTERACTIONS_TEXT_INDEX, 8, 0, 2);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, ANIMAL_INTERACTIONS_TEXT_INDEX, 8, 0, TEXT_RENDER_MODE_INSTANT);
                         }
 
                         horseInfo.flags |= HORSE_FOLLOWING;
                             
                         if (!(horseInfo.flags & HORSE_TALKED_TO_DAILY)) {
 
-                            horseInfo.actionState = 17;
+                            horseInfo.actionState = HORSE_ACTION_HAPPY;
 
                             if (checkHaveKeyItem(STAMINA_CARROT)) {
                                 adjustHorseAffection(2);
@@ -721,9 +715,9 @@ bool handlePlayerAnimalInteraction(void) {
                             }
 
                             horseInfo.flags |= (HORSE_COLLISION_WITH_PLAYER | HORSE_TALKED_TO_DAILY);
-                            
-                            showAnimalExpressionBubble(HORSE_TYPE, 0, 3);
-                            
+
+                            showAnimalExpressionBubble(HORSE_TYPE, 0, ANIMAL_EXPRESSION_HEART);
+
                         }
                     
                         set = TRUE;
@@ -742,32 +736,32 @@ bool handlePlayerAnimalInteraction(void) {
 
                         switch (gMiscAnimals[i].animalType) {
 
-                            case 0:
+                            case MISC_ANIMAL_PLAYER_DOG:
                                 gPlayer.heldItem = DOG_2_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
-                            case 1:
+
+                            case MISC_ANIMAL_NPC_DOG:
                                 gPlayer.heldItem = PUPPY_1_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
-                            case 2:
+
+                            case MISC_ANIMAL_CAT:
                                 gPlayer.heldItem = CAT_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
-                            case 7:
+
+                            case MISC_ANIMAL_FOX:
                                 gPlayer.heldItem = FOX_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
-                            case 8:
+
+                            case MISC_ANIMAL_BUNNY:
                                 gPlayer.heldItem = RABBIT_HELD_ITEM;
                                 set = TRUE;
                                 break;
-                            
-                            case 9:
+
+                            case MISC_ANIMAL_SQUIRREL:
 
                                 if (!(15 < gMiscAnimals[i].actionState && gMiscAnimals[i].actionState < 18)) {
                                     gPlayer.heldItem = SQUIRREL_HELD_ITEM;
@@ -775,9 +769,9 @@ bool handlePlayerAnimalInteraction(void) {
                                 }
                                 
                                 break;
-                            
-                            case 10:
-                                
+
+                            case MISC_ANIMAL_MONKEY:
+
                                 if (!(15 < gMiscAnimals[i].actionState && gMiscAnimals[i].actionState < 18)) {
                                     gPlayer.heldItem = MONKEY_HELD_ITEM;
                                     set = TRUE;
@@ -785,63 +779,63 @@ bool handlePlayerAnimalInteraction(void) {
                                 
                                 break;
 
-                            case 16:
+                            case MISC_ANIMAL_LADYBUG:
 
-                                if (gMiscAnimals[i].actionState != 1) {
+                                if (gMiscAnimals[i].actionState != INSECT_ACTION_RELEASED) {
                                     gPlayer.heldItem = LADYBUG_HELD_ITEM;
                                     set = TRUE;
                                 }
                                 
                                 break;
-                            
-                            case 17:
-                                                                
-                                if (gMiscAnimals[i].actionState != 1) {
+
+                            case MISC_ANIMAL_CICADA:
+
+                                if (gMiscAnimals[i].actionState != INSECT_ACTION_RELEASED) {
                                     gPlayer.heldItem = CICADA_HELD_ITEM;
                                     set = TRUE;
                                 }
                                 
                                 break;
-                            
-                            case 18:
-                                                                
-                                if (gMiscAnimals[i].actionState != 1) {
+
+                            case MISC_ANIMAL_HORNED_BEETLE:
+
+                                if (gMiscAnimals[i].actionState != INSECT_ACTION_RELEASED) {
                                     gPlayer.heldItem = HORNED_BEETLE_HELD_ITEM;
                                     set = TRUE;
                                 }
                                 
                                 break;
-                            
-                            case 19:
-                                                                
-                                if (gMiscAnimals[i].actionState != 1) {
+
+                            case MISC_ANIMAL_STAG_BEETLE:
+
+                                if (gMiscAnimals[i].actionState != INSECT_ACTION_RELEASED) {
                                     gPlayer.heldItem = STAG_BEETLE_HELD_ITEM;
                                     set = TRUE;
                                 }
                                 
                                 break;
-                            
-                            case 21:
-                                                                
-                                if (gMiscAnimals[i].actionState != 1) {
+
+                            case MISC_ANIMAL_CRICKET:
+
+                                if (gMiscAnimals[i].actionState != INSECT_ACTION_RELEASED) {
                                     gPlayer.heldItem = CRICKET_HELD_ITEM;
                                     set = TRUE;
                                 }
                                 
                                 break;
-                            
-                            case 15:
-                                                                
-                                if (gMiscAnimals[i].actionState != 1) {
+
+                            case MISC_ANIMAL_WHITE_BUTTERFLY:
+
+                                if (gMiscAnimals[i].actionState != INSECT_ACTION_RELEASED) {
                                     gPlayer.heldItem = BUTTERFLY_HELD_ITEM;
                                     set = TRUE;
                                 }
                                 
                                 break;
-                            
-                            case 20:
 
-                                if (gMiscAnimals[i].actionState != 1) {
+                            case MISC_ANIMAL_DRAGONFLY:
+
+                                if (gMiscAnimals[i].actionState != INSECT_ACTION_RELEASED) {
                                     gPlayer.heldItem = RED_DRAGONFLY_HELD_ITEM;
                                     set = TRUE;
                                 }
@@ -870,58 +864,58 @@ bool handlePlayerAnimalInteraction(void) {
                             
                     } else {
 
-                        if (entities[gMiscAnimals[i].entityIndex].unk_5E == 0) {
-                            
+                        if (entities[gMiscAnimals[i].entityIndex].proximityEntityIndex == ENTITY_PLAYER) {
+
                             switch (gMiscAnimals[i].animalType) {
 
-                                case 9:
+                                case MISC_ANIMAL_SQUIRREL:
 
                                     if (15 < gMiscAnimals[i].actionState && gMiscAnimals[i].actionState < 18) {
-                                        gMiscAnimals[i].actionState = 0x11;    
+                                        gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_ESCAPING_UPWARD;
                                     } else {
-                                        gMiscAnimals[i].actionState = 0x20;
+                                        gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                                         gMiscAnimals[i].flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     }
                                     
                                     break;
 
-                                case 10:
+                                case MISC_ANIMAL_MONKEY:
 
                                     if (15 < gMiscAnimals[i].actionState && gMiscAnimals[i].actionState < 18) {
-                                        gMiscAnimals[i].actionState = 0x11;
+                                        gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_ESCAPING_UPWARD;
                                     } else {
-                                        gMiscAnimals[i].actionState = 0x20;
+                                        gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                                         gMiscAnimals[i].flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     }
                                     
                                     break;
 
-                                case 7:
-                                    gMiscAnimals[i].actionState = 0x20;
+                                case MISC_ANIMAL_FOX:
+                                    gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                                     gMiscAnimals[i].flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     break;
 
-                                case 8:
-                                    gMiscAnimals[i].actionState = 0x20;
+                                case MISC_ANIMAL_BUNNY:
+                                    gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                                     gMiscAnimals[i].flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     break;
 
-                                case 11:
-                                    gMiscAnimals[i].actionState = 0x20;
+                                case MISC_ANIMAL_SPARROW:
+                                    gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                                     gMiscAnimals[i].flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     break;
 
-                                case 12:
-                                    gMiscAnimals[i].actionState = 0x20;
+                                case MISC_ANIMAL_BIRD:
+                                    gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                                     gMiscAnimals[i].flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     break;
 
-                                case 13:
-                                    gMiscAnimals[i].actionState = 0x20;
+                                case MISC_ANIMAL_CRAB:
+                                    gMiscAnimals[i].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                                     gMiscAnimals[i].flags |= MISC_ANIMAL_RUNNING_AWAY;
                                     break;
 
-                                case 14:
+                                case MISC_ANIMAL_SNAKE:
                                     break;
                                 
                             }
@@ -970,8 +964,8 @@ void initializeAnimalEntities(void) {
     }
 
     // other animals
-    for (i = 0; i < 7; i++) {
-        initializeMiscAnimalEntity(i, 0);
+    for (i = 0; i < MAX_MISC_ANIMALS; i++) {
+        initializeMiscAnimalEntity(i, ANIMAL_ACTION_IDLE);
     }
     
 }
@@ -1078,8 +1072,8 @@ void updateAnimals(void) {
     }
 
     updateHorse();
-    
-    for (i = 0; i < 7; i++) {
+
+    for (i = 0; i < MAX_MISC_ANIMALS; i++) {
         updateMiscAnimal(i);
     }
     
@@ -1107,7 +1101,7 @@ void resetAnimalStatuses(void) {
 
     dogInfo.flags &= ~(DOG_HELD_DAILY | DOG_WHISTLED_FOR_DAILY);
 
-    for (i = 6; i < MAX_CHICKENS; i++) {
+    for (i = TOTAL_CHICKEN_STALLS; i < MAX_CHICKENS; i++) {
         if (!(gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
             gChickens[i].flags = 0;
         }
@@ -1115,12 +1109,12 @@ void resetAnimalStatuses(void) {
 
     for (i = 0; i < MAX_CHICKENS; i++) {
         updateChickenStartOfDay(i);
-        gChickens[i].flags &= ~(CHICKEN_FED| 0x80);
+        gChickens[i].flags &= ~(CHICKEN_FED | CHICKEN_RAINED_ON);
     }
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) { 
         updateFarmAnimalStartOfDay(i);
-        gFarmAnimals[i].flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS | FARM_ANIMAL_BRUSHED | FARM_ANIMAL_MILKED | FARM_ANIMAL_PREGNANT | FARM_ANIMAL_SHEARED | FARM_ANIMAL_TALKED_TO | 0x4000);
+        gFarmAnimals[i].flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS | FARM_ANIMAL_BRUSHED | FARM_ANIMAL_MILKED | FARM_ANIMAL_PREGNANT | FARM_ANIMAL_SHEARED | FARM_ANIMAL_TALKED_TO | FARM_ANIMAL_RAINED_ON);
     }
 
     updateHorseAge();
@@ -1128,59 +1122,59 @@ void resetAnimalStatuses(void) {
     horseInfo.flags &= ~(HORSE_BRUSHED_DAILY | HORSE_WHISTLED_DAILY | HORSE_RODE_DAILY | HORSE_TALKED_TO_DAILY);
 }
 
-u8 initializeNewChicken(u8 animalType, u8 arg1) {
+u8 initializeNewChicken(u8 animalType, u8 parentIndex) {
 
-    u8 found;
+    u8 chickenIndex;
     u8 i;
-    u8 temp;
+    u8 firstSlot;
 
-    found = 0xFF;
-    temp = animalType != 0 ? 0 : 6;
-    
-    for (i = 0; i < 6 && found == 0xFF; i++) {
+    chickenIndex = 0xFF;
+    firstSlot = animalType != CHICKEN_EGG ? 0 : TOTAL_CHICKEN_STALLS;
 
-        if (!(gChickens[i + temp].flags & CHICKEN_ACTIVE)) {
-            found = i + temp;
+    for (i = 0; i < TOTAL_CHICKEN_STALLS && chickenIndex == 0xFF; i++) {
+
+        if (!(gChickens[i + firstSlot].flags & CHICKEN_ACTIVE)) {
+            chickenIndex = i + firstSlot;
         }
         
     }
 
-    if (found != 0xFF) {
+    if (chickenIndex != 0xFF) {
 
-        if (arg1 == 0xFF) {
+        if (parentIndex == 0xFF) {
 
-            gChickens[found].location = COOP;
+            gChickens[chickenIndex].location = COOP;
 
-            gChickens[found].coordinates.x = chickenStartingCoordinates[found].x;
-            gChickens[found].coordinates.y = chickenStartingCoordinates[found].y;
-            gChickens[found].coordinates.z = chickenStartingCoordinates[found].z;
-            
+            gChickens[chickenIndex].coordinates.x = chickenStartingCoordinates[chickenIndex].x;
+            gChickens[chickenIndex].coordinates.y = chickenStartingCoordinates[chickenIndex].y;
+            gChickens[chickenIndex].coordinates.z = chickenStartingCoordinates[chickenIndex].z;
+
         } else {
 
-            gChickens[found].location = gChickens[arg1].location;
+            gChickens[chickenIndex].location = gChickens[parentIndex].location;
 
-            gChickens[found].coordinates.x = gChickens[arg1].coordinates.x;
-            gChickens[found].coordinates.y = gChickens[arg1].coordinates.y;
-            gChickens[found].coordinates.z = gChickens[arg1].coordinates.z;
-            
+            gChickens[chickenIndex].coordinates.x = gChickens[parentIndex].coordinates.x;
+            gChickens[chickenIndex].coordinates.y = gChickens[parentIndex].coordinates.y;
+            gChickens[chickenIndex].coordinates.z = gChickens[parentIndex].coordinates.z;
+
         }
 
-        setAnimalState(1, found, animalType, 0, 0);
+        setAnimalState(ANIMAL_CLASS_CHICKEN, chickenIndex, animalType, CHICKEN_NORMAL, ANIMAL_ACTION_IDLE);
 
-        gChickens[found].direction = 2;
-        gChickens[found].flags = CHICKEN_ACTIVE;
-        
+        gChickens[chickenIndex].direction = DIRECTION_W;
+        gChickens[chickenIndex].flags = CHICKEN_ACTIVE;
+
     }
 
-    return found;
-    
+    return chickenIndex;
+
 }
 
 void initializeChicken(u8 chickenIndex) {
 
     gChickens[chickenIndex].location = 0;
-    
-    gChickens[chickenIndex].actionState = 0;
+
+    gChickens[chickenIndex].actionState = ANIMAL_ACTION_IDLE;
     gChickens[chickenIndex].direction = 0;
     gChickens[chickenIndex].speed = 0;
     gChickens[chickenIndex].stateTimer = 0;
@@ -1206,7 +1200,7 @@ void initializeChicken(u8 chickenIndex) {
     
 }
 
-u8 initializeNewFarmAnimal(u8 animalType, u8 arg1) {
+u8 initializeNewFarmAnimal(u8 animalType, u8 motherIndex) {
 
     u8 index = 0xFF;
     u8 i = 0;
@@ -1223,25 +1217,25 @@ u8 initializeNewFarmAnimal(u8 animalType, u8 arg1) {
     } while (i < MAX_FARM_ANIMALS && index == 0xFF);
 
     if (index != 0xFF) {
-        
-        setAnimalState(2, index, animalType, 0, 0);
+
+        setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, animalType, COW_NORMAL, ANIMAL_ACTION_IDLE);
         setFarmAnimalLocation(index);
 
         gFarmAnimals[index].birthdaySeason = gSeason;
         gFarmAnimals[index].flags = FARM_ANIMAL_ACTIVE;
         gFarmAnimals[index].birthdayDayOfMonth = gDayOfMonth;
-        gFarmAnimals[index].milkType = 0xFF;
+        gFarmAnimals[index].cowFestivalPlacement = 0xFF;
         gFarmAnimals[index].affection = 0;
 
-        if (animalType == 0) {
+        if (animalType == BABY_COW) {
 
-            gFarmAnimals[index].motherName[0] = gFarmAnimals[arg1].name[0];
-            gFarmAnimals[index].motherName[1] = gFarmAnimals[arg1].name[1];
-            gFarmAnimals[index].motherName[2] = gFarmAnimals[arg1].name[2];
-            gFarmAnimals[index].motherName[3] = gFarmAnimals[arg1].name[3];
-            gFarmAnimals[index].motherName[4] = gFarmAnimals[arg1].name[4];
-            gFarmAnimals[index].motherName[5] = gFarmAnimals[arg1].name[5];
-            
+            gFarmAnimals[index].motherName[0] = gFarmAnimals[motherIndex].name[0];
+            gFarmAnimals[index].motherName[1] = gFarmAnimals[motherIndex].name[1];
+            gFarmAnimals[index].motherName[2] = gFarmAnimals[motherIndex].name[2];
+            gFarmAnimals[index].motherName[3] = gFarmAnimals[motherIndex].name[3];
+            gFarmAnimals[index].motherName[4] = gFarmAnimals[motherIndex].name[4];
+            gFarmAnimals[index].motherName[5] = gFarmAnimals[motherIndex].name[5];
+
         } else {
 
             gFarmAnimals[index].motherName[0] = 0xF6;
@@ -1259,12 +1253,11 @@ u8 initializeNewFarmAnimal(u8 animalType, u8 arg1) {
     
 }
 
-void setMrsManaCowsNames(void) {
+void initializeMrsManaCows(void) {
 
-    mrsManaCow1Index = initializeNewFarmAnimal(1, 0);
-    mrsManaCow2Index = initializeNewFarmAnimal(1, 0);
-    mrsManaCow3Index = initializeNewFarmAnimal(1, 0);
-
+    mrsManaCow1Index = initializeNewFarmAnimal(CALF, 0);
+    mrsManaCow2Index = initializeNewFarmAnimal(CALF, 0);
+    mrsManaCow3Index = initializeNewFarmAnimal(CALF, 0);
 
     gFarmAnimals[mrsManaCow1Index].name[0] = char_M;
     gFarmAnimals[mrsManaCow1Index].name[1] = char_o;
@@ -1278,16 +1271,15 @@ void setMrsManaCowsNames(void) {
     gFarmAnimals[mrsManaCow2Index].name[2] = char_i;
     gFarmAnimals[mrsManaCow2Index].name[3] = char_t;
     gFarmAnimals[mrsManaCow2Index].name[4] = char_i;
-    gFarmAnimals[mrsManaCow2Index].name[5] = 0xFF;
+    gFarmAnimals[mrsManaCow2Index].name[5] = char_TERMINATOR;
 
     gFarmAnimals[mrsManaCow3Index].name[0] = char_M;
     gFarmAnimals[mrsManaCow3Index].name[1] = char_o;
     gFarmAnimals[mrsManaCow3Index].name[2] = char_t;
     gFarmAnimals[mrsManaCow3Index].name[3] = char_a;
-    gFarmAnimals[mrsManaCow3Index].name[4] = 0xFF;
-    gFarmAnimals[mrsManaCow3Index].name[5] = 0xFF;
+    gFarmAnimals[mrsManaCow3Index].name[4] = char_TERMINATOR;
+    gFarmAnimals[mrsManaCow3Index].name[5] = char_TERMINATOR;
 
-    
 }
 
 // initialize watched cows from Doug
@@ -1326,8 +1318,8 @@ void setFarmAnimalLocation(u8 animalIndex) {
 void initializeFarmAnimal(u8 animalIndex) {
 
     gFarmAnimals[animalIndex].location = 0;
-    
-    gFarmAnimals[animalIndex].actionState = 0;
+
+    gFarmAnimals[animalIndex].actionState = ANIMAL_ACTION_IDLE;
     gFarmAnimals[animalIndex].direction = 0;
     gFarmAnimals[animalIndex].speed = 0;
     gFarmAnimals[animalIndex].stateTimer = 0;
@@ -1357,7 +1349,7 @@ void initializeDog(void) {
 
     dogInfo.location = FARM;
     dogInfo.coordinates.y = 0.0f;
-    dogInfo.actionState = 0;
+    dogInfo.actionState = ANIMAL_ACTION_IDLE;
     dogInfo.direction = DIRECTION_S;
     dogInfo.affection = 0; 
     dogInfo.speed = 0;
@@ -1373,12 +1365,12 @@ void initializeHorse(void) {
     
     horseInfo.location = FARM;
     horseInfo.coordinates.y = 0.0f;
-    horseInfo.actionState = 0;
+    horseInfo.actionState = ANIMAL_ACTION_IDLE;
     horseInfo.direction = DIRECTION_S;
     horseInfo.speed = 0;
     horseInfo.stateTimer = 0;
     horseInfo.unk_1B = 0;
-    horseInfo.grown = 0;
+    horseInfo.grown = FALSE;
     horseInfo.age = 0;
     horseInfo.affection = 0;
     horseInfo.flags = HORSE_ACTIVE;
@@ -1439,7 +1431,7 @@ void resetFarmAnimalLocation(u8 mapIndex, u8 animalIndex) {
 
 void resetChickenLocation(u8 mapIndex, u8 chickenIndex) {
 
-    if ((gChickens[chickenIndex].flags & FARM_ANIMAL_ACTIVE) && (mapIndex == 0xFF || gChickens[chickenIndex].location == mapIndex)) {
+    if ((gChickens[chickenIndex].flags & CHICKEN_ACTIVE) && (mapIndex == 0xFF || gChickens[chickenIndex].location == mapIndex)) {
 
         gChickens[chickenIndex].location = COOP;
 
@@ -1488,23 +1480,23 @@ void spawnWildAnimals(void) {
         case POND:
 
             if (gSeason == AUTUMN && 12 < gHour && gHour < 22 && gMiscAnimals[0].spawnVariant >= 2 && (u8)(gPlayer.heldItem + 0x75) >= 8) {
-                spawnMiscAnimal(MISC_ANIMAL_FOX, 6, -192.0f, 0.0f, -64.0f);
+                spawnMiscAnimal(MISC_ANIMAL_FOX, DIRECTION_E, -192.0f, 0.0f, -64.0f);
             }
 
             if (gSeason == WINTER && 12 < gHour && gHour < 22 && gMiscAnimals[0].spawnVariant == 1 && (u8)(gPlayer.heldItem + 0x75) >= 8) {
-                spawnMiscAnimal(MISC_ANIMAL_FOX, 6, -192.0f, 0.0f, -64.0f);
+                spawnMiscAnimal(MISC_ANIMAL_FOX, DIRECTION_E, -192.0f, 0.0f, -64.0f);
             }
             
             if (gSeason == SPRING && 8 < gHour && gHour < 15 && gMiscAnimals[1].spawnVariant == 1 && (u8)(gPlayer.heldItem + 0x65) >= 8) {
-                spawnMiscAnimal(MISC_ANIMAL_BUNNY, 4, -192.0f, 0.0f, -160.0f);
+                spawnMiscAnimal(MISC_ANIMAL_BUNNY, DIRECTION_N, -192.0f, 0.0f, -160.0f);
             }
 
             if (gSeason == SUMMER && 10 < gHour && gHour < 17 && !(gMiscAnimals[1].spawnVariant < 2) && (u8)(gPlayer.heldItem + 0x65) >= 8) {
-                spawnMiscAnimal(MISC_ANIMAL_BUNNY, 4, -192.0f, 0.0f, -160.0f);
+                spawnMiscAnimal(MISC_ANIMAL_BUNNY, DIRECTION_N, -192.0f, 0.0f, -160.0f);
             }
 
             if (gSeason == SUMMER && 10 < gHour && gHour < 17 && gMiscAnimals[2].spawnVariant == 1 && (u8)(gPlayer.heldItem + 0x6D) >= 8) {
-                gMiscAnimals[spawnMiscAnimal(MISC_ANIMAL_SQUIRREL, DIRECTION_S, 144.0f, 0.0f, -256.0f)].actionState = 0x10;
+                gMiscAnimals[spawnMiscAnimal(MISC_ANIMAL_SQUIRREL, DIRECTION_S, 144.0f, 0.0f, -256.0f)].actionState = 16;
             }
 
             if (gSeason == WINTER && 10 < gHour && gHour < 17 && gMiscAnimals[3].spawnVariant >= 2 && (u8)(gPlayer.heldItem + 0x5D) >= 8) {
@@ -1552,11 +1544,11 @@ void spawnWildAnimals(void) {
         case MOUNTAIN_2:
 
             if (gSeason == AUTUMN && 12 < gHour && gHour < 22 && gMiscAnimals[0].spawnVariant < 2 && (u8)(gPlayer.heldItem + 0x75) >= 8) {
-                spawnMiscAnimal(MISC_ANIMAL_FOX, 6, -128.0f, 0.0f, 224.0f);
+                spawnMiscAnimal(MISC_ANIMAL_FOX, DIRECTION_E, -128.0f, 0.0f, 224.0f);
             }
 
             if (gSeason == WINTER && 12 < gHour && gHour < 22 && gMiscAnimals[0].spawnVariant == 0 && (u8)(gPlayer.heldItem + 0x75) >= 8) {
-                spawnMiscAnimal(MISC_ANIMAL_FOX, 6, -128.0f, 0.0f, 224.0f);
+                spawnMiscAnimal(MISC_ANIMAL_FOX, DIRECTION_E, -128.0f, 0.0f, 224.0f);
             }
             
             if (gSeason == SPRING && 8 < gHour && gHour < 15 && gMiscAnimals[1].spawnVariant < 1 && (u8)(gPlayer.heldItem + 0x65) >= 8) {
@@ -1576,7 +1568,7 @@ void spawnWildAnimals(void) {
             }
 
             if (gSeason == AUTUMN && 10 < gHour && gHour < 17 && gMiscAnimals[3].spawnVariant == 0 && (u8)(gPlayer.heldItem + 0x5D) >= 8) {
-                gMiscAnimals[spawnMiscAnimal(MISC_ANIMAL_MONKEY, DIRECTION_S, -112.0f, 0.0f, -160.0f)].actionState = 0x10;
+                gMiscAnimals[spawnMiscAnimal(MISC_ANIMAL_MONKEY, DIRECTION_S, -112.0f, 0.0f, -160.0f)].actionState = 16;
             }
 
             if (gSeason != WINTER && gWeather != RAIN && 7 < gHour && gHour < 16 && gMiscAnimals[4].spawnVariant < 2) {
@@ -1584,7 +1576,7 @@ void spawnWildAnimals(void) {
                 spawnMiscAnimal(MISC_ANIMAL_BIRD, DIRECTION_E, -96.0f, 0.0f, 64.0f);
             }
 
-            if (gSeason < AUTUMN && gWeather != RAIN && 8 < gHour && gHour < 16 && gPlayer.heldItem < 0xB4) {
+            if (gSeason < AUTUMN && gWeather != RAIN && 8 < gHour && gHour < 16 && gPlayer.heldItem < LADYBUG_HELD_ITEM) {
                 spawnMiscAnimal(MISC_ANIMAL_LADYBUG, DIRECTION_S, 96.0f, 0.0f, -96.0f);
             }
 
@@ -1659,23 +1651,23 @@ void spawnWildAnimals(void) {
                 if (gWeather != RAIN && gSeason != WINTER) {
                     
                     if ((u8)(gPlayer.heldItem + 0x55) >= 8) {
-                        spawnMiscAnimal(0, DIRECTION_S, 400.0f, 0.0f, -160.0f);
+                        spawnMiscAnimal(MISC_ANIMAL_PLAYER_DOG, DIRECTION_S, 400.0f, 0.0f, -160.0f);
                     }
     
                     if (checkLifeEventBit(PUPPIES) && (u8)(gPlayer.heldItem - 0x7B) >= 8) {
-                        spawnMiscAnimal(1, DIRECTION_S, 432.0f, 0.0f, -160.0f);
+                        spawnMiscAnimal(MISC_ANIMAL_NPC_DOG, DIRECTION_S, 432.0f, 0.0f, -160.0f);
                     }
                     
                 }
 
-                if (8 < gHour && gHour < 18 && !(SUNNY < gWeather && gWeather < 4)) {
-                    
+                if (8 < gHour && gHour < 18 && !(SUNNY < gWeather && gWeather < UNUSED_RAIN)) {
+
                     if ((u8)(gPlayer.heldItem + 0x7D) >= 8) {
-                        spawnMiscAnimal(2, DIRECTION_S, 32.0f, 0.0f, -96.0f);
+                        spawnMiscAnimal(MISC_ANIMAL_CAT, DIRECTION_S, 32.0f, 0.0f, -96.0f);
                     }
-                
-                    spawnMiscAnimal(2, DIRECTION_S, 0.0f, 0.0f, -64.0f);
-                
+
+                    spawnMiscAnimal(MISC_ANIMAL_CAT, DIRECTION_S, 0.0f, 0.0f, -64.0f);
+
                 }
                 
             }
@@ -1687,11 +1679,11 @@ void spawnWildAnimals(void) {
             if (gWeather == RAIN || gSeason == WINTER)  {
 
                 if ((u8)(gPlayer.heldItem + 0x55) >= 8) {
-                    spawnMiscAnimal(0, DIRECTION_S, -64.0f, 0.0f, -64.0f);
+                    spawnMiscAnimal(MISC_ANIMAL_PLAYER_DOG, DIRECTION_S, -64.0f, 0.0f, -64.0f);
                 }
 
                 if (checkLifeEventBit(PUPPIES) && (u8)(gPlayer.heldItem - 0x7B) >= 8) {
-                    spawnMiscAnimal(1, DIRECTION_S, -96.0f, 0.0f, -64.0f);
+                    spawnMiscAnimal(MISC_ANIMAL_NPC_DOG, DIRECTION_S, -96.0f, 0.0f, -64.0f);
                 }
                 
             }
@@ -1701,23 +1693,23 @@ void spawnWildAnimals(void) {
         case RANCH:
 
             if (gMiscAnimals[0].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
-                spawnMiscAnimal(4, DIRECTION_N, -384.0f, 0.0f, 32.0f);
+                spawnMiscAnimal(MISC_ANIMAL_HORSE_2, DIRECTION_N, -384.0f, 0.0f, 32.0f);
             }
 
             if (gMiscAnimals[1].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
-                spawnMiscAnimal(3, DIRECTION_E, -320.0f, 0.0f, 0.0f);
+                spawnMiscAnimal(MISC_ANIMAL_HORSE, DIRECTION_E, -320.0f, 0.0f, 0.0f);
             }
    
             if (gMiscAnimals[2].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
-                spawnMiscAnimal(3, DIRECTION_S, -288.0f, 0.0f, 96.0f);
+                spawnMiscAnimal(MISC_ANIMAL_HORSE, DIRECTION_S, -288.0f, 0.0f, 96.0f);
             }         
    
             if (gMiscAnimals[3].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
-                spawnMiscAnimal(6, DIRECTION_N, -288.0f, 0.0f, 128.0f);
+                spawnMiscAnimal(MISC_ANIMAL_SHEEP, DIRECTION_N, -288.0f, 0.0f, 128.0f);
             }         
    
             if (gMiscAnimals[4].spawnVariant < 2 && gWeather != RAIN && gSeason != WINTER) {
-                spawnMiscAnimal(5, DIRECTION_E, -352.0f, 0.0f, 80.0f);
+                spawnMiscAnimal(MISC_ANIMAL_COW, DIRECTION_E, -352.0f, 0.0f, 80.0f);
             }         
 
             break;
@@ -1725,23 +1717,23 @@ void spawnWildAnimals(void) {
         case RANCH_BARN:
 
             if (gMiscAnimals[0].spawnVariant >= 2 || gWeather == RAIN || gSeason == WINTER) {
-                spawnMiscAnimal(4, DIRECTION_W, -96.0f, 0.0f, -192.0f);
+                spawnMiscAnimal(MISC_ANIMAL_HORSE_2, DIRECTION_W, -96.0f, 0.0f, -192.0f);
             }
 
             if (gMiscAnimals[1].spawnVariant >= 2 || gWeather == RAIN || gSeason == WINTER) {
-                spawnMiscAnimal(3, DIRECTION_W, -96.0f, 0.0f, -128.0f);
+                spawnMiscAnimal(MISC_ANIMAL_HORSE, DIRECTION_W, -96.0f, 0.0f, -128.0f);
             }
 
             if (gMiscAnimals[2].spawnVariant >= 2 || gWeather == RAIN || gSeason == WINTER) {
-                spawnMiscAnimal(3, DIRECTION_W, -96.0f, 0.0f, 64.0f);
+                spawnMiscAnimal(MISC_ANIMAL_HORSE, DIRECTION_W, -96.0f, 0.0f, 64.0f);
             }
 
             if (gMiscAnimals[3].spawnVariant >= 2 || gWeather == RAIN || gSeason == WINTER) {
-                spawnMiscAnimal(6, DIRECTION_E, 0.0f, 0.0f, 64.0f);
+                spawnMiscAnimal(MISC_ANIMAL_SHEEP, DIRECTION_E, 0.0f, 0.0f, 64.0f);
             }
 
             if (gMiscAnimals[4].spawnVariant >= 2 || gWeather == RAIN || gSeason == WINTER) {
-                spawnMiscAnimal(5, DIRECTION_E, 0.0f, 0.0f, 128.0f);
+                spawnMiscAnimal(MISC_ANIMAL_COW, DIRECTION_E, 0.0f, 0.0f, 128.0f);
             }
             
             break;
@@ -1753,40 +1745,40 @@ void spawnWildAnimals(void) {
 u8 spawnMiscAnimal(u8 animalType, u8 direction, f32 x, f32 y, f32 z) {
 
     u8 i = 0;
-    u8 found = (animalType != MISC_ANIMAL_PLAYER_DOG) ? 0xFF : 6;
+    u8 slotIndex = (animalType != MISC_ANIMAL_PLAYER_DOG) ? 0xFF : 6;
     u8 temp;
 
     if (animalType == MISC_ANIMAL_COW) {
-        found = 5;
+        slotIndex = 5;
     }
 
-    while (i < 5 && found == 0xFF) {
+    while (i < 5 && slotIndex == 0xFF) {
 
         if (!(gMiscAnimals[i].flags & MISC_ANIMAL_ACTIVE)) {
-            found = i;
+            slotIndex = i;
         }
         
         i++;
         
     }
-        
-    if (found != 0xFF) {
 
-        gMiscAnimals[found].animalType = animalType;
-        gMiscAnimals[found].direction = direction;
-        gMiscAnimals[found].actionState = 0;
-        gMiscAnimals[found].yDisplacement = 0;
-        gMiscAnimals[found].flags = MISC_ANIMAL_ACTIVE;
-        gMiscAnimals[found].coordinates.x = x;
-        gMiscAnimals[found].coordinates.y = y;
-        gMiscAnimals[found].coordinates.z = z;
-        gMiscAnimals[found].entityIndex = ENTITY_MISC_ANIMAL_BASE_INDEX + found;
-        gMiscAnimals[found].mapIndex = gBaseMapIndex;
-        
+    if (slotIndex != 0xFF) {
+
+        gMiscAnimals[slotIndex].animalType = animalType;
+        gMiscAnimals[slotIndex].direction = direction;
+        gMiscAnimals[slotIndex].actionState = ANIMAL_ACTION_IDLE;
+        gMiscAnimals[slotIndex].verticalSpeed = 0;
+        gMiscAnimals[slotIndex].flags = MISC_ANIMAL_ACTIVE;
+        gMiscAnimals[slotIndex].coordinates.x = x;
+        gMiscAnimals[slotIndex].coordinates.y = y;
+        gMiscAnimals[slotIndex].coordinates.z = z;
+        gMiscAnimals[slotIndex].entityIndex = ENTITY_MISC_ANIMAL_BASE_INDEX + slotIndex;
+        gMiscAnimals[slotIndex].mapIndex = gBaseMapIndex;
+
     }
 
-    return found;
-    
+    return slotIndex;
+
 }
 
 void updateDogAffectionIfFed(void) {
@@ -1800,9 +1792,9 @@ void updateDogAffectionIfFed(void) {
 void updateChickenStartOfDay(u8 index) {
     
     if ((gChickens[index].flags & CHICKEN_ACTIVE) && !(gChickens[index].flags & CHICKEN_NEWBORN)) {
-        
-        if (gChickens[index].flags & 0x80) {
-            
+
+        if (gChickens[index].flags & CHICKEN_RAINED_ON) {
+
             gChickens[index].flags &= ~CHICKEN_FED;
 
         } else {
@@ -1830,9 +1822,9 @@ void updateChickenStartOfDay(u8 index) {
                     gChickens[index].typeCounter++;
                     
                     if (gChickens[index].typeCounter == CHICKEN_EGG_INCUBATION_DURATION) {
-                        
-                        bornChickenIndex = initializeNewChicken(1, 0xFF);
-                        
+
+                        bornChickenIndex = initializeNewChicken(CHICK, 0xFF);
+
                         if (bornChickenIndex != 0xFF) {
 
                             gChickens[bornChickenIndex].flags |= CHICKEN_NEWBORN;
@@ -1855,7 +1847,7 @@ void updateChickenStartOfDay(u8 index) {
                 gChickens[index].typeCounter++;
                 
                 if (gChickens[index].typeCounter == CHICK_DURATION) {
-                    setAnimalState(1, index, ADULT_CHICKEN, 0, 0);
+                    setAnimalState(ANIMAL_CLASS_CHICKEN, index, ADULT_CHICKEN, CHICKEN_NORMAL, ANIMAL_ACTION_IDLE);
                 }
                 
                 break;
@@ -1867,9 +1859,9 @@ void updateChickenStartOfDay(u8 index) {
                     case CHICKEN_NORMAL:
                         
                         if ((gChickens[index].flags & CHICKEN_FED)) {
-                            initializeNewChicken(0, index);
+                            initializeNewChicken(CHICKEN_EGG, index);
                         } else {
-                            setAnimalState(1, index, 0xFF, CHICKEN_STARVED, 0);
+                            setAnimalState(ANIMAL_CLASS_CHICKEN, index, ANIMAL_STATE_UNCHANGED, CHICKEN_STARVED, ANIMAL_ACTION_IDLE);
                         }
                         
                         break;
@@ -1877,15 +1869,15 @@ void updateChickenStartOfDay(u8 index) {
                     case CHICKEN_STARVED:
                         
                         if (gChickens[index].flags & CHICKEN_FED) {
-                            setAnimalState(1, index, 0xFF, CHICKEN_NORMAL, 0);
+                            setAnimalState(ANIMAL_CLASS_CHICKEN, index, ANIMAL_STATE_UNCHANGED, CHICKEN_NORMAL, ANIMAL_ACTION_IDLE);
                         } else {
                             
                             gChickens[index].conditionCounter++;
                             
                             if (gChickens[index].conditionCounter == 3) {
-                                
-                                setAnimalState(1, index, 0xFF, CHICKEN_DEAD, 0xFF);
-                                
+
+                                setAnimalState(ANIMAL_CLASS_CHICKEN, index, ANIMAL_STATE_UNCHANGED, CHICKEN_DEAD, ANIMAL_STATE_UNCHANGED);
+
                                 gChickens[index].flags = 0;
 
                                 setLifeEventBit(ANIMAL_DIED);
@@ -1916,16 +1908,16 @@ void updateChickenStartOfDay(u8 index) {
 void updateFarmAnimalStartOfDay(u8 index) {
     
     if ((gFarmAnimals[index].flags & FARM_ANIMAL_ACTIVE) && !(gFarmAnimals[index].flags & FARM_ANIMAL_NEWBORN)) {
-        
-        if (gFarmAnimals[index].flags & 0x4000) {
-            
+
+        if (gFarmAnimals[index].flags & FARM_ANIMAL_RAINED_ON) {
+
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
 
         } else if (gFarmAnimals[index].location == FARM) {
             
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
-            
-            if (checkAnimalCanEatGrass()) {
+
+            if (handleAnimalEatGrass()) {
                 gFarmAnimals[index].flags |= (FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
             }
             
@@ -1933,9 +1925,9 @@ void updateFarmAnimalStartOfDay(u8 index) {
             adjustFarmAnimalAffection(index, -1);
         }
 
-        if (gCowFestivalEnteredCowIndex!= 0xFF) {
-            
-            if (gCowFestivalEnteredCowIndex== index) {
+        if (gCowFestivalEnteredCowIndex != 0xFF) {
+
+            if (gCowFestivalEnteredCowIndex == index) {
                 gFarmAnimals[gCowFestivalEnteredCowIndex].flags |= (FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
             }
             
@@ -1947,7 +1939,7 @@ void updateFarmAnimalStartOfDay(u8 index) {
                 gFarmAnimals[index].typeCounter++;
                 
                 if (gFarmAnimals[index].typeCounter == COW_INFANCY_DURATION) {
-                    setAnimalState(2, index, CALF, 0xFF, 0);
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, CALF, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
                 }
                 
                 break;
@@ -1956,7 +1948,7 @@ void updateFarmAnimalStartOfDay(u8 index) {
                 gFarmAnimals[index].typeCounter++;
                 
                 if (gFarmAnimals[index].typeCounter == COW_YOUTH_DURATION) {
-                    setAnimalState(2, index, ADULT_COW, 0xFF, 0);
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ADULT_COW, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
                 }
                 
                 break;
@@ -1972,23 +1964,23 @@ void updateFarmAnimalStartOfDay(u8 index) {
                             adjustFarmAnimalAffection(index, -8);
                             
                             if (!(getRandomNumberInRange(0, 1))) {
-                                setAnimalState(2, index, 0xFF, COW_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, COW_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(index, -30);
-                                gHappiness += adjustValue(gHappiness, -10, 0xFF);
+                                gHappiness += adjustValue(gHappiness, -10, MAX_HAPPINESS);
                             }
         
                         } else if (gFarmAnimals[index].location == FARM) {
                             
                             if (!(getRandomNumberInRange(0, 3))) {
-                                setAnimalState(2, index, 0xFF, COW_HAPPY, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, COW_HAPPY, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(index, 30);
-                                gHappiness += adjustValue(gHappiness, 5, 0xFF);
+                                gHappiness += adjustValue(gHappiness, 5, MAX_HAPPINESS);
                             }
                             
                         }
                         
                         if (gFarmAnimals[index].flags & FARM_ANIMAL_PREGNANT) {
-                            setAnimalState(2, index, PREGNANT_COW, 0xFF, 0);
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, PREGNANT_COW, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
                         }
                         
                         break;
@@ -1998,7 +1990,7 @@ void updateFarmAnimalStartOfDay(u8 index) {
                         gFarmAnimals[index].conditionCounter++;
                             
                         if (gFarmAnimals[index].conditionCounter == 3) {
-                            setAnimalState(2, index, 0xFF, COW_NORMAL, 0);
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, COW_NORMAL, ANIMAL_ACTION_IDLE);
                         }
                         
                         break;
@@ -2012,7 +2004,7 @@ void updateFarmAnimalStartOfDay(u8 index) {
                             gFarmAnimals[index].conditionCounter++;
                             
                             if (gFarmAnimals[index].conditionCounter == 3) {
-                                setAnimalState(2, index, 0xFF, COW_NORMAL, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, COW_NORMAL, ANIMAL_ACTION_IDLE);
                             }
                             
                         }
@@ -2024,8 +2016,8 @@ void updateFarmAnimalStartOfDay(u8 index) {
                         gFarmAnimals[index].conditionCounter++;
                         
                         if (gFarmAnimals[index].conditionCounter == ANIMAL_DEATH_COUNT) {
-                            
-                            setAnimalState(2, index, 0xFF, COW_DEAD, 0xFF);
+
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, COW_DEAD, ANIMAL_STATE_UNCHANGED);
 
                             gFarmAnimals[index].flags = 0;
                             
@@ -2051,15 +2043,15 @@ void updateFarmAnimalStartOfDay(u8 index) {
                 gFarmAnimals[index].typeCounter++;
                 
                 if (gFarmAnimals[index].typeCounter == COW_PREGNANCY_DURATION) {
-                    
-                    bornAnimalIndex = initializeNewFarmAnimal(0, index);
-                    
+
+                    bornAnimalIndex = initializeNewFarmAnimal(BABY_COW, index);
+
                     if (bornAnimalIndex != 0xFF) {
     
                         gFarmAnimals[bornAnimalIndex].flags |= FARM_ANIMAL_NEWBORN;
                         gFarmAnimals[bornAnimalIndex].affection = gFarmAnimals[index].affection / 2;
-                        
-                        setAnimalState(2, index, ADULT_COW, 0xFF, 0);
+
+                        setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ADULT_COW, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
                         setLifeEventBit(FARM_ANIMAL_BORN);
                     
                     } else {
@@ -2075,7 +2067,7 @@ void updateFarmAnimalStartOfDay(u8 index) {
                 gFarmAnimals[index].typeCounter++;
                 
                 if (gFarmAnimals[index].typeCounter == SHEEP_YOUTH_DURATION) {
-                    setAnimalState(2, index, ADULT_SHEEP, 0xFF, 0);
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ADULT_SHEEP, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
                 }
     
                 break;
@@ -2085,7 +2077,7 @@ void updateFarmAnimalStartOfDay(u8 index) {
                 gFarmAnimals[index].typeCounter++;
                 
                 if (gFarmAnimals[index].typeCounter == WOOL_REGROW_DURATION) {
-                    setAnimalState(2, index, ADULT_SHEEP, 0xFF, 0);
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ADULT_SHEEP, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
                 }
                 
                 switch (gFarmAnimals[index].condition) {
@@ -2097,12 +2089,12 @@ void updateFarmAnimalStartOfDay(u8 index) {
                             adjustFarmAnimalAffection(index, -8);
                             
                             if (!(getRandomNumberInRange(0, 1))) {
-                                
-                                setAnimalState(2, index, 0xFF, SHEEP_SICK, 0);
+
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(index, -30);
-                                
-                                gHappiness += adjustValue(gHappiness, -10, 0xFF);
-                                
+
+                                gHappiness += adjustValue(gHappiness, -10, MAX_HAPPINESS);
+
                             }
                             
                         }
@@ -2114,8 +2106,8 @@ void updateFarmAnimalStartOfDay(u8 index) {
                         gFarmAnimals[index].conditionCounter++;
                         
                         if (gFarmAnimals[index].conditionCounter == ANIMAL_DEATH_COUNT) {
-                            
-                            setAnimalState(2, index, 0xFF, SHEEP_DEAD, 0xFF);
+
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, SHEEP_DEAD, ANIMAL_STATE_UNCHANGED);
                             gFarmAnimals[index].flags = 0;
                             
                             setLifeEventBit(ANIMAL_DIED);
@@ -2146,11 +2138,11 @@ void updateFarmAnimalStartOfDay(u8 index) {
                             adjustFarmAnimalAffection(index, -8);
                             
                             if (!(getRandomNumberInRange(0, 1))) {
-                                
-                                setAnimalState(2, index, 0xFF, SHEEP_SICK, 0);
+
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(index, -30);
-                                gHappiness += adjustValue(gHappiness, -10, 0xFF);
-                                
+                                gHappiness += adjustValue(gHappiness, -10, MAX_HAPPINESS);
+
                             }
                         }
                         
@@ -2161,8 +2153,8 @@ void updateFarmAnimalStartOfDay(u8 index) {
                         gFarmAnimals[index].conditionCounter++;
                         
                         if (gFarmAnimals[index].conditionCounter == ANIMAL_DEATH_COUNT) {
-                            
-                            setAnimalState(2, index, 0xFF, SHEEP_DEAD, 0xFF);
+
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, SHEEP_DEAD, ANIMAL_STATE_UNCHANGED);
                             gFarmAnimals[index].flags = 0;
                             
                             setLifeEventBit(ANIMAL_DIED);
@@ -2193,8 +2185,8 @@ void updateHorseAge(void) {
     if ((horseInfo.flags & HORSE_ACTIVE) && horseInfo.grown == FALSE) {
         
         horseInfo.age++;
-    
-        if (horseInfo.age == 20) {
+
+        if (horseInfo.age == HORSE_YOUTH_DURATION) {
             horseInfo.grown = TRUE;
             setLifeEventBit(HORSE_GROWN);
         }
@@ -2206,18 +2198,18 @@ void updateHorseAge(void) {
 void initializeDogEntity(void) {
     
     if ((dogInfo.flags & DOG_ACTIVE) && (dogInfo.location == gBaseMapIndex) && !(dogInfo.flags & DOG_HELD)) {
-        
-        dogInfo.entityIndex = 1;
-        
-        loadEntity(1, ENTITY_ASSET_PLAYER_DOG, TRUE);
+
+        dogInfo.entityIndex = ENTITY_DOG;
+
+        loadEntity(ENTITY_DOG, ENTITY_ASSET_PLAYER_DOG, TRUE);
         setEntityCollidable(dogInfo.entityIndex, TRUE);
         setEntityYMovement(dogInfo.entityIndex, TRUE);
         setCameraTrackingEntity(dogInfo.entityIndex, FALSE);
         
         setEntityDirection(dogInfo.entityIndex, convertWorldDirectionToScreenDirection(dogInfo.direction, MAIN_MAP_INDEX));
         setEntityCoordinates(dogInfo.entityIndex, dogInfo.coordinates.x, dogInfo.coordinates.y, dogInfo.coordinates.z);
-        
-        dogInfo.actionState = 0;
+
+        dogInfo.actionState = ANIMAL_ACTION_IDLE;
         dogInfo.stateTimer = 0;
         dogInfo.flags |= DOG_ENTITY_LOADED;
         
@@ -2230,24 +2222,24 @@ void initializeDogEntity(void) {
 void initializeChickenEntity(u8 chickenIndex) {
 
     if ((gChickens[chickenIndex].flags & CHICKEN_ACTIVE) && (gChickens[chickenIndex].location == gBaseMapIndex) && !(gChickens[chickenIndex].flags & CHICKEN_HELD)) {
-    
-        gChickens[chickenIndex].entityIndex = chickenIndex + 2;
-        
+
+        gChickens[chickenIndex].entityIndex = chickenIndex + ENTITY_CHICKEN_BASE_INDEX;
+
         switch (gChickens[chickenIndex].type) {
 
             case ADULT_CHICKEN:
-                initializeAnimalEntity(chickenIndex + 2, (u16*)ENTITY_SLOTS_2_7_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_2_7_ANIM_METADATA, (u32*)ENTITY_SLOTS_2_7_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_2_7_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gChickens[chickenIndex].entityIndex, 0x44, TRUE);
+                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_SLOTS_2_7_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_2_7_ANIM_METADATA, (u32*)ENTITY_SLOTS_2_7_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_2_7_SPRITESHEET_INDEX);
+                loadEntity(gChickens[chickenIndex].entityIndex, ENTITY_ASSET_CHICKEN, TRUE);
                 break;         
             
             case CHICK:
-                initializeAnimalEntity(chickenIndex + 2, (u16*)ENTITY_CHICK_PALETTE, (AnimationFrameMetadata*)ENTITY_CHICK_ANIM_METADATA, (u32*)ENTITY_CHICK_SPRITESHEET_INDEX, (u32*)ENTITY_CHICK_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gChickens[chickenIndex].entityIndex, 0x43, TRUE);
+                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_CHICK_PALETTE, (AnimationFrameMetadata*)ENTITY_CHICK_ANIM_METADATA, (u32*)ENTITY_CHICK_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_CHICK_SPRITESHEET_INDEX);
+                loadEntity(gChickens[chickenIndex].entityIndex, ENTITY_ASSET_CHICK, TRUE);
                 break;
             
             case CHICKEN_EGG:
-                initializeAnimalEntity(chickenIndex + 2, (u16*)ENTITY_SLOTS_8_13_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_8_13_ANIM_METADATA, (u32*)ENTITY_SLOTS_8_13_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gChickens[chickenIndex].entityIndex, 0x5D, TRUE);
+                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_SLOTS_8_13_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_8_13_ANIM_METADATA, (u32*)ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_8_13_SPRITESHEET_INDEX);
+                loadEntity(gChickens[chickenIndex].entityIndex, ENTITY_ASSET_STATIC_ITEM, TRUE);
                 break;
             
             default:
@@ -2261,8 +2253,8 @@ void initializeChickenEntity(u8 chickenIndex) {
 
         setEntityDirection(gChickens[chickenIndex].entityIndex, convertWorldDirectionToScreenDirection(gChickens[chickenIndex].direction, MAIN_MAP_INDEX));        
         setEntityCoordinates(gChickens[chickenIndex].entityIndex, gChickens[chickenIndex].coordinates.x, gChickens[chickenIndex].coordinates.y, gChickens[chickenIndex].coordinates.z);
-        
-        gChickens[chickenIndex].actionState = 0;
+
+        gChickens[chickenIndex].actionState = ANIMAL_ACTION_IDLE;
         gChickens[chickenIndex].flags |= CHICKEN_ENTITY_LOADED;
         
     }
@@ -2273,36 +2265,36 @@ void initializeChickenEntity(u8 chickenIndex) {
 
 void initializeFarmAnimalEntity(u8 index) {
 
-    if ((gFarmAnimals[index].flags & FARM_ANIMAL_ACTIVE) && (gCowFestivalEnteredCowIndex!= index) && (gFarmAnimals[index].location == gBaseMapIndex)) {
-        
-        gFarmAnimals[index].entityIndex = index + 21;
-        
+    if ((gFarmAnimals[index].flags & FARM_ANIMAL_ACTIVE) && (gCowFestivalEnteredCowIndex != index) && (gFarmAnimals[index].location == gBaseMapIndex)) {
+
+        gFarmAnimals[index].entityIndex = index + ENTITY_FARM_ANIMAL_BASE_INDEX;
+
         switch (gFarmAnimals[index].type) {
 
             case BABY_COW:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_COW_ANIM_METADATA, (u32*)ENTITY_BABY_COW_SPRITESHEET_INDEX, (u32*)ENTITY_BABY_COW_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gFarmAnimals[index].entityIndex, 0x45, TRUE);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_COW_ANIM_METADATA, (u32*)ENTITY_BABY_COW_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_BABY_COW_SPRITESHEET_INDEX);
+                loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_CALF, TRUE);
                 break;
             case CALF:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_CALF_PALETTE, (AnimationFrameMetadata*)ENTITY_CALF_ANIM_METADATA, (u32*)ENTITY_CALF_SPRITESHEET_INDEX, (u32*)ENTITY_CALF_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gFarmAnimals[index].entityIndex, 0x46, TRUE);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_CALF_PALETTE, (AnimationFrameMetadata*)ENTITY_CALF_ANIM_METADATA, (u32*)ENTITY_CALF_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_CALF_SPRITESHEET_INDEX);
+                loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_YOUNG_COW, TRUE);
                 break;
             case ADULT_COW:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gFarmAnimals[index].entityIndex, 0x47, TRUE);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX);
+                loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_COW, TRUE);
                 break;
             case PREGNANT_COW:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_PREGNANT_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_PREGNANT_COW_ANIM_METADATA, (u32*)ENTITY_PREGNANT_COW_SPRITESHEET_INDEX, (u32*)ENTITY_PREGNANT_COW_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gFarmAnimals[index].entityIndex, 0x57, TRUE);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_PREGNANT_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_PREGNANT_COW_ANIM_METADATA, (u32*)ENTITY_PREGNANT_COW_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_PREGNANT_COW_SPRITESHEET_INDEX);
+                loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_COW_INDOORS, TRUE);
                 break;
             case BABY_SHEEP:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_SHEEP_ANIM_METADATA, (u32*)ENTITY_BABY_SHEEP_SPRITESHEET_INDEX, (u32*)ENTITY_BABY_SHEEP_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gFarmAnimals[index].entityIndex, 0x48, TRUE);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_SHEEP_ANIM_METADATA, (u32*)ENTITY_BABY_SHEEP_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_BABY_SHEEP_SPRITESHEET_INDEX);
+                loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_LAMB, TRUE);
                 break;
             case ADULT_SHEEP:
             case SHEARED_SHEEP:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_ADULT_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_ADULT_SHEEP_ANIM_METADATA, (u32*)ENTITY_ADULT_SHEEP_SPRITESHEET_INDEX, (u32*)ENTITY_ADULT_SHEEP_TEXTURE_TO_PALETTE_LOOKUP);
-                loadEntity(gFarmAnimals[index].entityIndex, 0x49, TRUE);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_ADULT_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_ADULT_SHEEP_ANIM_METADATA, (u32*)ENTITY_ADULT_SHEEP_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_ADULT_SHEEP_SPRITESHEET_INDEX);
+                loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_SHEEP, TRUE);
                 break;
 
         }
@@ -2324,9 +2316,9 @@ void initializeFarmAnimalEntity(u8 index) {
         gFarmAnimals[index].flags &= ~(FARM_ANIMAL_APPROACHING | FARM_ANIMAL_LINGERING);
         
         if ((gWeather == SUNNY) || !(getLevelFlags(gFarmAnimals[index].location) & LEVEL_OUTDOORS)) {
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
         } else {
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
         }
     
     }
@@ -2337,16 +2329,16 @@ void initializeFarmAnimalEntity(u8 index) {
 
 void initializeHorseEntity(void) {
 
-    if ((horseInfo.flags & HORSE_ACTIVE) && (horseInfo.location == gBaseMapIndex) && !(horseInfo.flags & 8)) {
-        
-        horseInfo.entityIndex = 38;
-        
+    if ((horseInfo.flags & HORSE_ACTIVE) && (horseInfo.location == gBaseMapIndex) && !(horseInfo.flags & HORSE_BEING_RODE)) {
+
+        horseInfo.entityIndex = ENTITY_HORSE;
+
         switch (horseInfo.grown) {                      
             case FALSE:
-                loadEntity(38, ENTITY_ASSET_HORSE_PONY, TRUE);
+                loadEntity(ENTITY_HORSE, ENTITY_ASSET_HORSE_PONY, TRUE);
                 break;
             case TRUE:
-                loadEntity(38, ENTITY_ASSET_HORSE_GROWN, TRUE);
+                loadEntity(ENTITY_HORSE, ENTITY_ASSET_HORSE_GROWN, TRUE);
                 break;
         }
         
@@ -2356,8 +2348,8 @@ void initializeHorseEntity(void) {
         
         setEntityDirection(horseInfo.entityIndex, convertWorldDirectionToScreenDirection(horseInfo.direction, MAIN_MAP_INDEX));
         setEntityCoordinates(horseInfo.entityIndex, horseInfo.coordinates.x, horseInfo.coordinates.y, horseInfo.coordinates.z);
-        
-        horseInfo.actionState = 0;
+
+        horseInfo.actionState = ANIMAL_ACTION_IDLE;
         horseInfo.flags |= HORSE_ENTITY_LOADED;
 
     }
@@ -2366,20 +2358,20 @@ void initializeHorseEntity(void) {
 
 }
 
-void initializeMiscAnimalEntity(u8 index, u8 arg1) {
+void initializeMiscAnimalEntity(u8 index, u8 actionState) {
 
-    if ((gMiscAnimals[index].flags & MISC_ANIMAL_ACTIVE) && (index < 7)) {
-        
+    if ((gMiscAnimals[index].flags & MISC_ANIMAL_ACTIVE) && (index < MAX_MISC_ANIMALS)) {
+
         // initialize entity objects if needed
         switch (gMiscAnimals[index].animalType) {
 
             case MISC_ANIMAL_PLAYER_DOG:
-                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_1_20_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_1_20_ANIM_METADATA, (u32*)ENTITY_SLOTS_1_20_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_1_20_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_1_20_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_1_20_ANIM_METADATA, (u32*)ENTITY_SLOTS_1_20_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_1_20_SPRITESHEET_INDEX);
                 setEntityPaletteIndex(gMiscAnimals[index].entityIndex, 2);
                 break;
 
             case MISC_ANIMAL_COW:
-                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX);
                 break;
 
             default:
@@ -2387,19 +2379,19 @@ void initializeMiscAnimalEntity(u8 index, u8 arg1) {
                 switch (index) {
 
                     case 0:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_14_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_14_ANIM_METADATA, (u32*)ENTITY_SLOT_14_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_14_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_14_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_14_ANIM_METADATA, (u32*)ENTITY_SLOT_14_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_14_SPRITESHEET_INDEX);
                         break;
                     case 1:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_15_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_15_ANIM_METADATA, (u32*)ENTITY_SLOT_15_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_15_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_15_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_15_ANIM_METADATA, (u32*)ENTITY_SLOT_15_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_15_SPRITESHEET_INDEX);
                         break;
                     case 2:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_16_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_16_ANIM_METADATA, (u32*)ENTITY_SLOT_16_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_16_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_16_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_16_ANIM_METADATA, (u32*)ENTITY_SLOT_16_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_16_SPRITESHEET_INDEX);
                         break;
                     case 3:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_17_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_17_ANIM_METADATA, (u32*)ENTITY_SLOT_17_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_17_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_17_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_17_ANIM_METADATA, (u32*)ENTITY_SLOT_17_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_17_SPRITESHEET_INDEX);
                         break;
                     case 4:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_18_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_18_ANIM_METADATA, (u32*)ENTITY_SLOT_18_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_18_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_18_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_18_ANIM_METADATA, (u32*)ENTITY_SLOT_18_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_18_SPRITESHEET_INDEX);
                         break;
 
                 }
@@ -2489,8 +2481,8 @@ void initializeMiscAnimalEntity(u8 index, u8 arg1) {
         setEntityDirection(gMiscAnimals[index].entityIndex, convertWorldDirectionToScreenDirection(gMiscAnimals[index].direction, MAIN_MAP_INDEX));
         setEntityCoordinates(gMiscAnimals[index].entityIndex, gMiscAnimals[index].coordinates.x, gMiscAnimals[index].coordinates.y, gMiscAnimals[index].coordinates.z);
         setEntityHandlesMultipleCollisions(gMiscAnimals[index].entityIndex, FALSE);
-        
-        gMiscAnimals[index].actionState = arg1;
+
+        gMiscAnimals[index].actionState = actionState;
         gMiscAnimals[index].flags |= MISC_ANIMAL_ENTITY_LOADED;
     
     }
@@ -2501,7 +2493,7 @@ void initializeMiscAnimalEntity(u8 index, u8 arg1) {
 
 void updateDog(void) {
 
-    Vec3f vec;
+    Vec3f movementVector;
 
     if ((dogInfo.flags & DOG_ACTIVE) && (dogInfo.flags & DOG_ENTITY_LOADED)) {
         
@@ -2518,8 +2510,8 @@ void updateDog(void) {
         }
         
         setEntityDirection(dogInfo.entityIndex, convertWorldDirectionToScreenDirection(dogInfo.direction, MAIN_MAP_INDEX));
-        vec = getMovementVectorFromDirection(dogInfo.speed, dogInfo.direction, 0.0f);
-        setEntityMovementVector(dogInfo.entityIndex, vec.x, vec.y, vec.z, dogInfo.speed);
+        movementVector = getMovementVectorFromDirection(dogInfo.speed, dogInfo.direction, 0.0f);
+        setEntityMovementVector(dogInfo.entityIndex, movementVector.x, movementVector.y, movementVector.z, dogInfo.speed);
 
     } 
     
@@ -2527,12 +2519,12 @@ void updateDog(void) {
 
 void updateDogActionState(void) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (dogInfo.actionState) {
 
-        case 0:
-            
+        case ANIMAL_ACTION_IDLE:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
@@ -2542,54 +2534,54 @@ void updateDogActionState(void) {
             if (dogInfo.flags & DOG_FOLLOWING) {
                 
                 dogInfo.direction = calculateAnimalDirectionToPlayer(entities[dogInfo.entityIndex].coordinates.x, entities[dogInfo.entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                dogInfo.actionState = 4;
-                
+                dogInfo.actionState = DOG_ACTION_RUNNING;
+
             } else {
 
                 if (getRandomNumberInRange(0, 60) < 40) {
-                    dogInfo.actionState = 0;
+                    dogInfo.actionState = ANIMAL_ACTION_IDLE;
                 } else {
-    
-                    temp = getRandomNumberInRange(0, 20);
-                    
-                    if (temp < 7) {
-                        dogInfo.direction = temp;
+
+                    randomValue = getRandomNumberInRange(0, 20);
+
+                    if (randomValue < 7) {
+                        dogInfo.direction = randomValue;
                     }
-                    
-                    temp = getRandomNumberInRange(0, 10);
-    
-                    if (temp == 0) {
-                        dogInfo.actionState = 1;
+
+                    randomValue = getRandomNumberInRange(0, 10);
+
+                    if (randomValue == 0) {
+                        dogInfo.actionState = ANIMAL_ACTION_WALKING;
                     }
-                    if (temp == 1) {
-                        dogInfo.actionState = 2;
+                    if (randomValue == 1) {
+                        dogInfo.actionState = DOG_ACTION_SITTING_DOWN;
                     }
-                    if (temp == 2) {
-                        dogInfo.actionState = 3;
+                    if (randomValue == 2) {
+                        dogInfo.actionState = DOG_ACTION_STANDING_2;
                     }
-                    if (temp == 3) {
-                        dogInfo.actionState = 4;
+                    if (randomValue == 3) {
+                        dogInfo.actionState = DOG_ACTION_RUNNING;
                     }
-                    if (temp == 4) {
-                        dogInfo.actionState = 5;
+                    if (randomValue == 4) {
+                        dogInfo.actionState = DOG_ACTION_BARKING_1;
                     }
-                    if (temp == 5) {
-                        dogInfo.actionState = 6;
+                    if (randomValue == 5) {
+                        dogInfo.actionState = DOG_ACTION_EATING;
                     }
-                    if (temp == 6) {
-                        dogInfo.actionState = 7;
+                    if (randomValue == 6) {
+                        dogInfo.actionState = DOG_ACTION_SNIFFING;
                     }
-                    if (temp == 7) {
-                        dogInfo.actionState = 8;
+                    if (randomValue == 7) {
+                        dogInfo.actionState = DOG_ACTION_URINATING;
                     }
-                    if (temp == 8) {
-                        dogInfo.actionState = 10;
+                    if (randomValue == 8) {
+                        dogInfo.actionState = DOG_ACTION_DIGGING;
                     }
-                    if (temp == 9) {
-                        dogInfo.actionState = 24;
+                    if (randomValue == 9) {
+                        dogInfo.actionState = DOG_ACTION_LOOKING;
                     }
-                    if (temp == 10) {
-                        dogInfo.actionState = 25;
+                    if (randomValue == 10) {
+                        dogInfo.actionState = DOG_ACTION_BARKING_2;
                     }
                     
                 }
@@ -2600,75 +2592,75 @@ void updateDogActionState(void) {
             
             break;
 
-        case 1:
-    
+        case ANIMAL_ACTION_WALKING:
+
             dogInfo.speed = 1;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_WALKING_DIRECTIONAL);
-            
-            temp = getRandomNumberInRange(0, 19);
-            
-            if (temp < 10) {
-                dogInfo.actionState = 1;
-            } else if (temp >= 15) {
-                dogInfo.actionState = 4;
+
+            randomValue = getRandomNumberInRange(0, 19);
+
+            if (randomValue < 10) {
+                dogInfo.actionState = ANIMAL_ACTION_WALKING;
+            } else if (randomValue >= 15) {
+                dogInfo.actionState = DOG_ACTION_RUNNING;
             } else {
-                dogInfo.actionState = 0;
+                dogInfo.actionState = ANIMAL_ACTION_IDLE;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
 
-        case 2:
+        case DOG_ACTION_SITTING_DOWN:
 
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SITTING_2_DIRECTIONAL);
-            dogInfo.actionState = 16;
-            
+            dogInfo.actionState = DOG_ACTION_SITTING;
+
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
 
-        case 3:
+        case DOG_ACTION_STANDING_2:
 
             dogInfo.speed = 0;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
 
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_STANDING_2_DIRECTIONAL);
-    
-            temp = getRandomNumberInRange(0, 20);
-            
-            if (temp < 10) {
-                
-                dogInfo.actionState = 3;
-                
+
+            randomValue = getRandomNumberInRange(0, 20);
+
+            if (randomValue < 10) {
+
+                dogInfo.actionState = DOG_ACTION_STANDING_2;
+
             } else {
 
-                if (9 < temp && temp < 12) {
-                    dogInfo.actionState = 0;
+                if (9 < randomValue && randomValue < 12) {
+                    dogInfo.actionState = ANIMAL_ACTION_IDLE;
                 }
 
-                if (11 < temp && temp < 14) {
-                    dogInfo.actionState = 11;
+                if (11 < randomValue && randomValue < 14) {
+                    dogInfo.actionState = DOG_ACTION_SITTING_BRIEFLY;
                 }
 
-                if (13 < temp && temp < 16) {
-                    dogInfo.actionState = 12;
+                if (13 < randomValue && randomValue < 16) {
+                    dogInfo.actionState = DOG_ACTION_ON_BELLY;
                 }
-                
-                if (15 < temp && temp < 18) {
-                    dogInfo.actionState = 13;
+
+                if (15 < randomValue && randomValue < 18) {
+                    dogInfo.actionState = DOG_ACTION_EAR_FLAPPING;
                 }
-                
-                if (17 < temp && temp < 20) {
-                    dogInfo.actionState = 14;
+
+                if (17 < randomValue && randomValue < 20) {
+                    dogInfo.actionState = DOG_ACTION_SITTING_SNIFFING;
                 }
                
             }
@@ -2676,9 +2668,9 @@ void updateDogActionState(void) {
             dogInfo.flags |= DOG_STATE_CHANGED;
 
             break;
-        
-        case 4:
-            
+
+        case DOG_ACTION_RUNNING:
+
             dogInfo.speed = 2;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -2695,24 +2687,24 @@ void updateDogActionState(void) {
                 
             } else {
 
-                temp = getRandomNumberInRange(0, 19);
+                randomValue = getRandomNumberInRange(0, 19);
 
-                if (temp < 10) {
-                    
-                    dogInfo.actionState = 4;
-                    
+                if (randomValue < 10) {
+
+                    dogInfo.actionState = DOG_ACTION_RUNNING;
+
                 } else {
-    
-                    if (9 < temp && temp < 13) {
-                        dogInfo.actionState = 0;
+
+                    if (9 < randomValue && randomValue < 13) {
+                        dogInfo.actionState = ANIMAL_ACTION_IDLE;
                     }
-    
-                    if (12 < temp && temp < 16) {
-                        dogInfo.actionState = 1;
+
+                    if (12 < randomValue && randomValue < 16) {
+                        dogInfo.actionState = ANIMAL_ACTION_WALKING;
                     }
-    
-                    if (15 < temp && temp < 19) {
-                        dogInfo.actionState = 21;
+
+                    if (15 < randomValue && randomValue < 19) {
+                        dogInfo.actionState = DOG_ACTION_JUMPING_1;
                     }
                    
                 }
@@ -2723,8 +2715,8 @@ void updateDogActionState(void) {
 
             break;
 
-        case 5:
-            
+        case DOG_ACTION_BARKING_1:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -2732,16 +2724,16 @@ void updateDogActionState(void) {
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_BARKING_1_DIRECTIONAL);
             
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 5;
+                dogInfo.actionState = DOG_ACTION_BARKING_1;
             } else {
-                dogInfo.actionState = 3;
+                dogInfo.actionState = DOG_ACTION_STANDING_2;
             }
     
             dogInfo.flags |= DOG_STATE_CHANGED;
 
             break;
 
-case 6:
+case DOG_ACTION_EATING:
 
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
@@ -2750,16 +2742,16 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_EATING_DIRECTIONAL);
             
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 6;
+                dogInfo.actionState = DOG_ACTION_EATING;
             } else {
-                dogInfo.actionState = 0;
+                dogInfo.actionState = ANIMAL_ACTION_IDLE;
             }
     
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
 
-        case 7:
+        case DOG_ACTION_SNIFFING:
 
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
@@ -2768,16 +2760,16 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SNIFFING_DIRECTIONAL);
             
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 7;
+                dogInfo.actionState = DOG_ACTION_SNIFFING;
             } else {
-                dogInfo.actionState = 0;
+                dogInfo.actionState = ANIMAL_ACTION_IDLE;
             }
     
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-        
-        case 8:
+
+        case DOG_ACTION_URINATING:
 
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
@@ -2786,9 +2778,9 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_URINATING_DIRECTIONAL);
             
             if (getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 0;
+                dogInfo.actionState = ANIMAL_ACTION_IDLE;
             } else {
-                dogInfo.actionState = 8;
+                dogInfo.actionState = DOG_ACTION_URINATING;
             }
     
             dogInfo.flags |= DOG_STATE_CHANGED;
@@ -2807,9 +2799,9 @@ case 6:
             dogInfo.actionState = 26;
             
             break;
-        
-        case 10:
-            
+
+        case DOG_ACTION_DIGGING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
@@ -2817,17 +2809,17 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_DIGGING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 10;
+                dogInfo.actionState = DOG_ACTION_DIGGING;
             } else {
-                dogInfo.actionState = 0;
+                dogInfo.actionState = ANIMAL_ACTION_IDLE;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-                
-        case 11:
-            
+
+        case DOG_ACTION_SITTING_BRIEFLY:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
@@ -2835,17 +2827,17 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SITTING_1_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 11;
+                dogInfo.actionState = DOG_ACTION_SITTING_BRIEFLY;
             } else {
-                dogInfo.actionState = 3;
+                dogInfo.actionState = DOG_ACTION_STANDING_2;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-                        
-        case 12:
-            
+
+        case DOG_ACTION_ON_BELLY:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
@@ -2853,17 +2845,17 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_ON_BELLY_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 12;
+                dogInfo.actionState = DOG_ACTION_ON_BELLY;
             } else {
-                dogInfo.actionState = 3;
+                dogInfo.actionState = DOG_ACTION_STANDING_2;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-                        
-        case 13:
-            
+
+        case DOG_ACTION_EAR_FLAPPING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -2871,17 +2863,17 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_EAR_FLAPPING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 13;
+                dogInfo.actionState = DOG_ACTION_EAR_FLAPPING;
             } else {
-                dogInfo.actionState = 3;
+                dogInfo.actionState = DOG_ACTION_STANDING_2;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-                        
-        case 14:
-            
+
+        case DOG_ACTION_SITTING_SNIFFING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -2889,50 +2881,50 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SITTING_SNIFFING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 14;
+                dogInfo.actionState = DOG_ACTION_SITTING_SNIFFING;
             } else {
-                dogInfo.actionState = 3;
+                dogInfo.actionState = DOG_ACTION_STANDING_2;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
 
-        case 16:
-            
+        case DOG_ACTION_SITTING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SITTING_1_DIRECTIONAL);
 
-            temp = getRandomNumberInRange(0, 14);
+            randomValue = getRandomNumberInRange(0, 14);
 
-            if (temp < 10) {
-                dogInfo.actionState = 16;
+            if (randomValue < 10) {
+                dogInfo.actionState = DOG_ACTION_SITTING;
             }
-            if (temp == 10) {
-                dogInfo.actionState = 27;
+            if (randomValue == 10) {
+                dogInfo.actionState = DOG_ACTION_STANDING_UP;
             }
-            if (temp == 11) {
-                dogInfo.actionState = 17;
+            if (randomValue == 11) {
+                dogInfo.actionState = DOG_ACTION_SITTING_HAPPY;
             }
-            if (temp == 12) {
-                dogInfo.actionState = 18;
+            if (randomValue == 12) {
+                dogInfo.actionState = DOG_ACTION_SLEEPING;
             }
-            if (temp == 13) {
-                dogInfo.actionState = 19;
+            if (randomValue == 13) {
+                dogInfo.actionState = DOG_ACTION_SCRATCHING;
             }
-            if (temp == 14) {
-                dogInfo.actionState = 20;
+            if (randomValue == 14) {
+                dogInfo.actionState = DOG_ACTION_SITTING_LOOKING;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-                        
-        case 17:
-            
+
+        case DOG_ACTION_SITTING_HAPPY:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -2940,17 +2932,17 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SITTING_HAPPY_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 17;
+                dogInfo.actionState = DOG_ACTION_SITTING_HAPPY;
             } else {
-                dogInfo.actionState = 16;
+                dogInfo.actionState = DOG_ACTION_SITTING;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-                        
-        case 18:
-            
+
+        case DOG_ACTION_SLEEPING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -2958,17 +2950,17 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SLEEPING_2_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 18;
+                dogInfo.actionState = DOG_ACTION_SLEEPING;
             } else {
-                dogInfo.actionState = 16;
+                dogInfo.actionState = DOG_ACTION_SITTING;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
 
-        case 19:
-            
+        case DOG_ACTION_SCRATCHING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -2976,17 +2968,17 @@ case 6:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SCRATCHING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 19;
+                dogInfo.actionState = DOG_ACTION_SCRATCHING;
             } else {
-                dogInfo.actionState = 16;
+                dogInfo.actionState = DOG_ACTION_SITTING;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
 
-case 20:
-            
+case DOG_ACTION_SITTING_LOOKING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 10;
             dogInfo.unk_1B = 0;
@@ -2994,56 +2986,56 @@ case 20:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SITTING_LOOKING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 20;
+                dogInfo.actionState = DOG_ACTION_SITTING_LOOKING;
             } else {
-                dogInfo.actionState = 16;
+                dogInfo.actionState = DOG_ACTION_SITTING;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
 
-        case 21:
-            
+        case DOG_ACTION_JUMPING_1:
+
             dogInfo.speed = 1;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_JUMPING_1_DIRECTIONAL);
-            
-            dogInfo.actionState = 22;
+
+            dogInfo.actionState = DOG_ACTION_JUMPING_2;
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;        
-        
-        case 22:
-            
+
+        case DOG_ACTION_JUMPING_2:
+
             dogInfo.speed = 2;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_JUMPING_2_DIRECTIONAL);
-            
-            dogInfo.actionState = 23;
+
+            dogInfo.actionState = DOG_ACTION_RUNNING_2;
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;     
-        
-        case 23:
-            
+
+        case DOG_ACTION_RUNNING_2:
+
             dogInfo.speed = 1;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_RUNNING_2_DIRECTIONAL);
-            
-            dogInfo.actionState = 0;
+
+            dogInfo.actionState = ANIMAL_ACTION_IDLE;
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;     
-                                
-        case 24:
-            
+
+        case DOG_ACTION_LOOKING:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -3051,17 +3043,17 @@ case 20:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_LOOKING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 24;
+                dogInfo.actionState = DOG_ACTION_LOOKING;
             } else {
-                dogInfo.actionState = 0;
+                dogInfo.actionState = ANIMAL_ACTION_IDLE;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;
-                                
-        case 25:
-            
+
+        case DOG_ACTION_BARKING_2:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -3069,9 +3061,9 @@ case 20:
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_BARKING_2_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                dogInfo.actionState = 25;
+                dogInfo.actionState = DOG_ACTION_BARKING_2;
             } else {
-                dogInfo.actionState = 0;
+                dogInfo.actionState = ANIMAL_ACTION_IDLE;
             }
 
             dogInfo.flags |= DOG_STATE_CHANGED;
@@ -3086,27 +3078,27 @@ case 20:
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_192_DIRECTIONAL);
-            
-            dogInfo.actionState = 0;
+
+            dogInfo.actionState = ANIMAL_ACTION_IDLE;
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;     
-        
-        case 27:
-            
+
+        case DOG_ACTION_STANDING_UP:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_SITTING_2_DIRECTIONAL);
-            
-            dogInfo.actionState = 0;
+
+            dogInfo.actionState = ANIMAL_ACTION_IDLE;
             dogInfo.flags |= DOG_STATE_CHANGED;
             
             break;     
-        
-        case 32:
-            
+
+        case DOG_ACTION_COLLISION:
+
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
@@ -3117,18 +3109,18 @@ case 20:
             
             break;     
 
-        case 34:
+        case DOG_ACTION_HIT:
             dogInfo.speed = 0;
             dogInfo.stateTimer = 0;
             dogInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(dogInfo.entityIndex, DOG_ANIMATION_BARKING_2_DIRECTIONAL);
-            
-            dogInfo.actionState = 0;
+
+            dogInfo.actionState = ANIMAL_ACTION_IDLE;
             dogInfo.flags |= DOG_STATE_CHANGED;
-            
-            playSfx(60);
-            
+
+            playSfx(DOG_HIT_SFX);
+
             break;
         
     }
@@ -3136,8 +3128,8 @@ case 20:
 }
 
 void updateChicken(u8 index) {
-    
-    Vec3f vec;
+
+    Vec3f movementVector;
 
     if (gChickens[index].flags & CHICKEN_ACTIVE && gChickens[index].flags & CHICKEN_ENTITY_LOADED) {
     
@@ -3173,22 +3165,22 @@ void updateChicken(u8 index) {
         }
 
         setEntityDirection(gChickens[index].entityIndex, convertWorldDirectionToScreenDirection(gChickens[index].direction, MAIN_MAP_INDEX));
-        
-        vec = getMovementVectorFromDirection(gChickens[index].speed, gChickens[index].direction, 0);
-        setEntityMovementVector(gChickens[index].entityIndex, vec.x, vec.y, vec.z, gChickens[index].speed);
-    
+
+        movementVector = getMovementVectorFromDirection(gChickens[index].speed, gChickens[index].direction, 0);
+        setEntityMovementVector(gChickens[index].entityIndex, movementVector.x, movementVector.y, movementVector.z, gChickens[index].speed);
+
     }
 
 }
 
 void updateAdultChickenNormal(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
 
     switch (gChickens[index].actionState) {
-        
-        case 0:
-            
+
+        case ANIMAL_ACTION_IDLE:
+
             gChickens[index].speed = 0;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
@@ -3196,24 +3188,24 @@ void updateAdultChickenNormal(u8 index) {
             setEntityDirectionalAnimation(gChickens[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 100) < 40) {
-                gChickens[index].actionState = 0;
+                gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
 
-                temp = getRandomNumberInRange(0, 10);
-                
-                if (temp < 7) {
-                    gChickens[index].direction = temp;
+                randomValue = getRandomNumberInRange(0, 10);
+
+                if (randomValue < 7) {
+                    gChickens[index].direction = randomValue;
                 }
-                
-                temp = getRandomNumberInRange(0, 60);
-                
-                if (temp < 20) {
-                    gChickens[index].actionState = 1;
+
+                randomValue = getRandomNumberInRange(0, 60);
+
+                if (randomValue < 20) {
+                    gChickens[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                if (19 < temp && temp < 40) {
+                if (19 < randomValue && randomValue < 40) {
                     gChickens[index].actionState = 2;
                 }
-                if (39 < temp && temp < 60) {
+                if (39 < randomValue && randomValue < 60) {
                     gChickens[index].actionState = 3;
                 }
             
@@ -3222,8 +3214,8 @@ void updateAdultChickenNormal(u8 index) {
             gChickens[index].flags |= CHICKEN_STATE_CHANGED;
             
             break;
-            
-        case 1:
+
+        case ANIMAL_ACTION_WALKING:
             gChickens[index].speed  = 1;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
@@ -3231,24 +3223,24 @@ void updateAdultChickenNormal(u8 index) {
             setEntityDirectionalAnimation(gChickens[index].entityIndex, 8);
             
             if (getRandomNumberInRange(0, 20) < 10) {
-                gChickens[index].actionState = 1;
+                gChickens[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gChickens[index].actionState = 0;
+                gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gChickens[index].flags |= CHICKEN_STATE_CHANGED;
-            playSfx(64);
-            
+            playSfx(CHICKEN_CLUCK);
+
             break;
 
         case 2:
             gChickens[index].speed = 0;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
-            
-            setEntityDirectionalAnimation(gChickens[index].entityIndex, 0x10);
 
-            gChickens[index].actionState = 0;
+            setEntityDirectionalAnimation(gChickens[index].entityIndex, 16);
+
+            gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             gChickens[index].flags |= CHICKEN_STATE_CHANGED;
             
             break;
@@ -3259,10 +3251,10 @@ void updateAdultChickenNormal(u8 index) {
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
 
-            setEntityDirectionalAnimation(gChickens[index].entityIndex, 0x20);
-        
+            setEntityDirectionalAnimation(gChickens[index].entityIndex, 32);
+
             if (getRandomNumberInRange(0,19) < 10) {
-                gChickens[index].actionState = 0;      
+                gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
                 gChickens[index].actionState = 4;
             }
@@ -3276,8 +3268,8 @@ void updateAdultChickenNormal(u8 index) {
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
 
-            setEntityDirectionalAnimation(gChickens[index].entityIndex, 0x18);
-            
+            setEntityDirectionalAnimation(gChickens[index].entityIndex, 24);
+
             if (getRandomNumberInRange(0, 19) < 10) {
                 gChickens[index].actionState = 4;
             } else {
@@ -3287,8 +3279,8 @@ void updateAdultChickenNormal(u8 index) {
             gChickens[index].flags |= CHICKEN_STATE_CHANGED;
             
             break;
-        
-        case 16:
+
+        case CHICKEN_ACTION_COLLISION:
             gChickens[index].speed = 0;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
@@ -3299,18 +3291,18 @@ void updateAdultChickenNormal(u8 index) {
 
             break;
 
-        case 17:
+        case CHICKEN_ACTION_HIT:
             gChickens[index].speed = 0;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
 
             setEntityDirectionalAnimation(gChickens[index].entityIndex, 48);
-            
-            gChickens[index].actionState = 0;
+
+            gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             gChickens[index].flags |= CHICKEN_STATE_CHANGED;
-            
-            playSfx(65);
-            
+
+            playSfx(CHICKEN_HIT_SFX);
+
             break;
         
     }
@@ -3319,32 +3311,32 @@ void updateAdultChickenNormal(u8 index) {
 
 void updateAdultChickenStarved(u8 chickenIndex) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     gChickens[chickenIndex].speed = 0;
     gChickens[chickenIndex].stateTimer = 0;
     gChickens[chickenIndex].unk_1B = 0;
 
-    setEntityDirectionalAnimation(gChickens[chickenIndex].entityIndex, 0x28);
+    setEntityDirectionalAnimation(gChickens[chickenIndex].entityIndex, 40);
 
-    temp = getRandomNumberInRange(0, 1000);
-    
-    if (temp < 7) {
-        gChickens[chickenIndex].direction = temp;
+    randomValue = getRandomNumberInRange(0, 1000);
+
+    if (randomValue < 7) {
+        gChickens[chickenIndex].direction = randomValue;
     }
-    
-    gChickens[chickenIndex].actionState = 0;
+
+    gChickens[chickenIndex].actionState = ANIMAL_ACTION_IDLE;
     gChickens[chickenIndex].flags |= CHICKEN_STATE_CHANGED;
     
 }
 
 void updateChick(u8 index) {
 
-    u16 temp ;
+    u16 randomValue ;
 
     switch (gChickens[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
             gChickens[index].speed = 0;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
@@ -3352,21 +3344,21 @@ void updateChick(u8 index) {
             setEntityDirectionalAnimation(gChickens[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 100) < 40) {
-                gChickens[index].actionState = 0;
+                gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                
-                temp = getRandomNumberInRange(0, 10);
-                
-                if (temp  < 7) {
-                    gChickens[index].direction = temp;
-                }
-                
-                temp = getRandomNumberInRange(0, 40);
 
-                if (temp  < 20) {
-                    gChickens[index].actionState = 1;
+                randomValue = getRandomNumberInRange(0, 10);
+
+                if (randomValue  < 7) {
+                    gChickens[index].direction = randomValue;
                 }
-                if (19 < temp  && temp  < 40) {
+
+                randomValue = getRandomNumberInRange(0, 40);
+
+                if (randomValue  < 20) {
+                    gChickens[index].actionState = ANIMAL_ACTION_WALKING;
+                }
+                if (19 < randomValue  && randomValue  < 40) {
                     gChickens[index].actionState = 2;
                 }
             }
@@ -3375,7 +3367,7 @@ void updateChick(u8 index) {
 
             break;
 
-        case 1:
+        case ANIMAL_ACTION_WALKING:
             gChickens[index].speed = 1;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
@@ -3383,15 +3375,15 @@ void updateChick(u8 index) {
             setEntityDirectionalAnimation(gChickens[index].entityIndex, 8);
             
             if (getRandomNumberInRange(0, 20) < 10) {
-                gChickens[index].actionState = 1;
+                gChickens[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gChickens[index].actionState = 0;
+                gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gChickens[index].flags |= CHICKEN_STATE_CHANGED;
-            
-            playSfx(66);
-            
+
+            playSfx(BIRD_CHIRP);
+
             break;
 
         case 2:
@@ -3400,13 +3392,13 @@ void updateChick(u8 index) {
             gChickens[index].unk_1B = 0;
         
             setEntityDirectionalAnimation(gChickens[index].entityIndex, 16);
-        
-            gChickens[index].actionState = 0;
+
+            gChickens[index].actionState = ANIMAL_ACTION_IDLE;
             gChickens[index].flags |= CHICKEN_STATE_CHANGED;
         
             break;
 
-        case 16:
+        case CHICKEN_ACTION_COLLISION:
             gChickens[index].speed = 0;
             gChickens[index].stateTimer = 0;
             gChickens[index].unk_1B = 0;
@@ -3425,12 +3417,12 @@ void updateChickenEgg(u8 chickenIndex) {
 
     switch (gChickens[chickenIndex].actionState) {
 
-        case 0:
-        case 16:
+        case ANIMAL_ACTION_IDLE:
+        case CHICKEN_ACTION_COLLISION:
             gChickens[chickenIndex].speed = 0;
             gChickens[chickenIndex].stateTimer = 0;
             gChickens[chickenIndex].unk_1B = 0;
-            setEntityAnimation(gChickens[chickenIndex].entityIndex, 0x13);
+            setEntityAnimation(gChickens[chickenIndex].entityIndex, 19);
             gChickens[chickenIndex].flags |= CHICKEN_STATE_CHANGED;
             
     }
@@ -3439,14 +3431,14 @@ void updateChickenEgg(u8 chickenIndex) {
 
 void updateFarmAnimal(u8 index) {
 
-    Vec3f vec;
+    Vec3f movementVector;
     u8 levelInteractionIndex;
 
     if ((gFarmAnimals[index].flags & FARM_ANIMAL_ACTIVE) && (gFarmAnimals[index].flags & FARM_ANIMAL_ENTITY_LOADED)) {
 
         if ((checkEntityAnimationStateChanged(gFarmAnimals[index].entityIndex)) || (gFarmAnimals[index].flags & FARM_ANIMAL_COLLISION_WITH_PLAYER)) {
-            
-            if (entities[gFarmAnimals[index].entityIndex].unk_5E == 0) {
+
+            if (entities[gFarmAnimals[index].entityIndex].proximityEntityIndex == ENTITY_PLAYER) {
 
                 if (!(gFarmAnimals[index].flags & FARM_ANIMAL_FOLLOWING)) {
 
@@ -3541,10 +3533,10 @@ void updateFarmAnimal(u8 index) {
         }
        
         setEntityDirection(gFarmAnimals[index].entityIndex, convertWorldDirectionToScreenDirection(gFarmAnimals[index].direction, MAIN_MAP_INDEX));
-        
-        vec = getMovementVectorFromDirection(gFarmAnimals[index].speed, gFarmAnimals[index].direction, 0.0f);
-        setEntityMovementVector(gFarmAnimals[index].entityIndex, vec.x, vec.y, vec.z, gFarmAnimals[index].speed);
-       
+
+        movementVector = getMovementVectorFromDirection(gFarmAnimals[index].speed, gFarmAnimals[index].direction, 0.0f);
+        setEntityMovementVector(gFarmAnimals[index].entityIndex, movementVector.x, movementVector.y, movementVector.z, gFarmAnimals[index].speed);
+
         levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(gFarmAnimals[index].entityIndex, 0, 32);
         
         switch(gFarmAnimals[index].location) {
@@ -3557,7 +3549,7 @@ void updateFarmAnimal(u8 index) {
                     deactivateEntity(gFarmAnimals[index].entityIndex);
 
                     gFarmAnimals[index].flags &= ~FARM_ANIMAL_ENTITY_LOADED;
-                    activateMapAddition(MAIN_MAP_INDEX, 0x1B, 0);  
+                    activateMapAddition(MAIN_MAP_INDEX, 27, 0);
 
                 }
                 
@@ -3586,13 +3578,13 @@ void updateFarmAnimal(u8 index) {
 }
 
 void updateAdultCowNormal(u8 index) {
-    
-    u16 temp;
+
+    u16 randomValue;
 
     switch (gFarmAnimals[index].actionState) {
-        
-        case 0:
-        
+
+        case ANIMAL_ACTION_IDLE:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
@@ -3602,43 +3594,43 @@ void updateAdultCowNormal(u8 index) {
             if ((gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) || (gFarmAnimals[index].flags & FARM_ANIMAL_LINGERING)) {
                 
                 gFarmAnimals[index].direction = calculateAnimalDirectionToPlayer(entities[gFarmAnimals[index].entityIndex].coordinates.x, entities[gFarmAnimals[index].entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
                 
                 if (getRandomNumberInRange(0, 60) < 40) {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 } else {
-                    
-                    temp = getRandomNumberInRange(0, 20);
-                    
-                    if (temp < 7) {
-                        gFarmAnimals[index].direction = temp;
+
+                    randomValue = getRandomNumberInRange(0, 20);
+
+                    if (randomValue < 7) {
+                        gFarmAnimals[index].direction = randomValue;
                     }
-        
-                    temp = getRandomNumberInRange(0, 5);
-                    
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+
+                    randomValue = getRandomNumberInRange(0, 5);
+
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
-                    
-                    if (temp == 2) {
+
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
-                    
-                    if (temp == 3) {
+
+                    if (randomValue == 3) {
                         gFarmAnimals[index].actionState = 4;
                     }
-                    
-                    if (temp == 4) {
+
+                    if (randomValue == 4) {
                         gFarmAnimals[index].actionState = 5;
                     }
-                    
-                    if (temp == 5) {
+
+                    if (randomValue == 5) {
                         gFarmAnimals[index].actionState = 6;
                     }
                     
@@ -3649,9 +3641,9 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
                 
             break;
-            
-        case 1:
-            
+
+        case ANIMAL_ACTION_WALKING:
+
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
             gFarmAnimals[index].speed = 1.0f;
@@ -3676,9 +3668,9 @@ void updateAdultCowNormal(u8 index) {
             } else {
                 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
             
             }
@@ -3694,18 +3686,18 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].unk_1E = 0;
             
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 32);
-            
-            temp = getRandomNumberInRange(0, 2);
-            
-            if (temp == 0) {
+
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 2;
             }
-            
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            
-            if (temp == 2) {
+
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 9;
             }
             
@@ -3718,9 +3710,9 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x10);
-            
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 16);
+
             gFarmAnimals[index].actionState = 7;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
@@ -3733,8 +3725,8 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].unk_1E = 0;
             
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 56);
-            
-            gFarmAnimals[index].actionState = 0;
+
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
@@ -3744,10 +3736,10 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x40);
-            
-            gFarmAnimals[index].actionState = 0;
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 64);
+
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
@@ -3757,10 +3749,10 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x48);
-            
-            gFarmAnimals[index].actionState = 0;
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 72);
+
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
@@ -3770,18 +3762,18 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x18);
-            
-            temp = getRandomNumberInRange(0, 11);
-            
-            if (temp < 10) {
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 24);
+
+            randomValue = getRandomNumberInRange(0, 11);
+
+            if (randomValue < 10) {
                 gFarmAnimals[index].actionState = 7;
             }
-            if (temp == 10) {
+            if (randomValue == 10) {
                 gFarmAnimals[index].actionState = 8;
             }
-            if (temp == 11) {
+            if (randomValue == 11) {
                 gFarmAnimals[index].actionState = 10;
             }
             
@@ -3794,9 +3786,9 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x28);
-            
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 40);
+
             if (getRandomNumberInRange(0, 4) < 4) {
                 gFarmAnimals[index].actionState = 8;
             } else {
@@ -3825,16 +3817,16 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x10);
-            
-            gFarmAnimals[index].actionState = 0;
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 16);
+
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
-            
-        case 16:
-            
+
+        case FARM_ANIMAL_ACTION_COLLISION:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
@@ -3845,49 +3837,49 @@ void updateAdultCowNormal(u8 index) {
             gFarmAnimals[index].flags &= ~FARM_ANIMAL_LINGERING;
             
             break;
-        
-        case 17:
-            
+
+        case FARM_ANIMAL_ACTION_HAPPY:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
-            
-            gFarmAnimals[index].actionState = 0;
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
+
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~FARM_ANIMAL_LINGERING;
-            
-            playSfx(54);
-            
+
+            playSfx(COW_HAPPY_SFX);
+
             break;
-            
-        case 18:
-            
+
+        case FARM_ANIMAL_ACTION_HIT:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x58);
-            
-            gFarmAnimals[index].actionState = 0;
-            
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 88);
+
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~FARM_ANIMAL_LINGERING;
-            
-            playSfx(55);
-            
+
+            playSfx(COW_HIT_SFX);
+
             break;
-            
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x60);
-            
-            gFarmAnimals[index].actionState = 19;
+
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 96);
+
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~FARM_ANIMAL_LINGERING;
             
@@ -3899,18 +3891,18 @@ void updateAdultCowNormal(u8 index) {
 
 void updateAdultCowHappy(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u16 tempDirection;
     
     switch (gFarmAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xB0);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 176);
 
             if ((gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) || (gFarmAnimals[index].flags & FARM_ANIMAL_LINGERING)) {
 
@@ -3920,13 +3912,13 @@ void updateAdultCowHappy(u8 index) {
                     entities[ENTITY_PLAYER].coordinates.x, 
                     entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
         
                 if (getRandomNumberInRange(0, 60) < 40) {
-                
-                    gFarmAnimals[index].actionState = 0;
+
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
                 } else {
 
@@ -3936,29 +3928,29 @@ void updateAdultCowHappy(u8 index) {
                         gFarmAnimals[index].direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
 
-                    if (temp == 3) {
+                    if (randomValue == 3) {
                         gFarmAnimals[index].actionState = 4;
                     }
 
-                    if (temp == 4) {
+                    if (randomValue == 4) {
                         gFarmAnimals[index].actionState = 5;
                     }
 
-                    if (temp == 5) {
+                    if (randomValue == 5) {
                         gFarmAnimals[index].actionState = 6;
                     }
 
@@ -3968,14 +3960,14 @@ void updateAdultCowHappy(u8 index) {
         
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-        
-        case 1:
+
+        case ANIMAL_ACTION_WALKING:
 
             gFarmAnimals[index].speed = 1.0f;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xB8);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 184);
 
             if (gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) {
 
@@ -4000,9 +3992,9 @@ void updateAdultCowHappy(u8 index) {
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -4016,17 +4008,17 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xD0);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 208);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 2;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 9;
             }
 
@@ -4039,8 +4031,8 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xC0);
-            
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 192);
+
             gFarmAnimals[index].actionState = 7;
             
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
@@ -4052,9 +4044,9 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xE8);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 232);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
             break;
@@ -4065,9 +4057,9 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xF0);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 240);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -4078,9 +4070,9 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xF8);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 248);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -4091,19 +4083,19 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xC8);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 200);
 
-            temp = getRandomNumberInRange(0, 11);
+            randomValue = getRandomNumberInRange(0, 11);
 
-            if (temp < 10) {
+            if (randomValue < 10) {
                 gFarmAnimals[index].actionState = 7;
             }
 
-            if (temp == 10) {
+            if (randomValue == 10) {
                 gFarmAnimals[index].actionState = 8;
             }
 
-            if (temp == 11) {
+            if (randomValue == 11) {
                 gFarmAnimals[index].actionState = 10;
             }
 
@@ -4116,7 +4108,7 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xD8);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 216);
 
             if (getRandomNumberInRange(0, 4) >= 4) {
                 gFarmAnimals[index].actionState = 7;
@@ -4134,7 +4126,7 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xE0);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 224);
 
             gFarmAnimals[index].actionState = 2;
 
@@ -4147,69 +4139,69 @@ void updateAdultCowHappy(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xC0);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 192);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-        
-        case 16:
+
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xB0);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 176);
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(54);
-            
+            playSfx(COW_HAPPY_SFX);
+
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x100);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 256);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(55);
+            playSfx(COW_HIT_SFX);
 
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 96);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -4222,20 +4214,20 @@ void updateAdultCowHappy(u8 index) {
 
 void updateAdultCowMad(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u16 tempDirection;
     
     switch (gFarmAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x68);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 104);
 
-            temp = getRandomNumberInRange(0, 60);
+            randomValue = getRandomNumberInRange(0, 60);
 
             if ((gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) || (gFarmAnimals[index].flags & FARM_ANIMAL_LINGERING)) {
 
@@ -4245,13 +4237,13 @@ void updateAdultCowMad(u8 index) {
                     entities[ENTITY_PLAYER].coordinates.x, 
                     entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
-        
-                if (temp < 40) {
-                
-                    gFarmAnimals[index].actionState = 0;
+
+                if (randomValue < 40) {
+
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
                 } else {
 
@@ -4261,21 +4253,21 @@ void updateAdultCowMad(u8 index) {
                         gFarmAnimals[index].direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
 
-                    if (temp == 3) {
+                    if (randomValue == 3) {
                         gFarmAnimals[index].actionState = 4;
                     }
 
@@ -4286,13 +4278,13 @@ void updateAdultCowMad(u8 index) {
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
-case 1:
+case ANIMAL_ACTION_WALKING:
 
             gFarmAnimals[index].speed = 0.5f;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x70);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 112);
 
             if (gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) {
 
@@ -4317,9 +4309,9 @@ case 1:
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -4333,17 +4325,17 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x88);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 136);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 2;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 7;
             }
 
@@ -4356,8 +4348,8 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x78);
-            
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 120);
+
             gFarmAnimals[index].actionState = 5;
             
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
@@ -4369,9 +4361,9 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xA8);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 168);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
             break;
@@ -4382,19 +4374,19 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x80);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 128);
 
-            temp = getRandomNumberInRange(0, 11);
+            randomValue = getRandomNumberInRange(0, 11);
 
-            if (temp < 10) {
+            if (randomValue < 10) {
                 gFarmAnimals[index].actionState = 5;
             }
 
-            if (temp == 10) {
+            if (randomValue == 10) {
                 gFarmAnimals[index].actionState = 6;
             }
 
-            if (temp == 11) {
+            if (randomValue == 11) {
                 gFarmAnimals[index].actionState = 8;
             }
 
@@ -4407,7 +4399,7 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x90);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 144);
 
             if (getRandomNumberInRange(0, 4) >= 4) {
                 gFarmAnimals[index].actionState = 5;
@@ -4424,7 +4416,7 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x98);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 152);
 
             gFarmAnimals[index].actionState = 2;
 
@@ -4437,70 +4429,70 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x78);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 120);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
 
-        case 16:
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x68);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 104);
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(54);
-            
+            playSfx(COW_HAPPY_SFX);
+
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0xA0);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 160);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(55);
+            playSfx(COW_HIT_SFX);
 
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 96);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -4513,18 +4505,18 @@ case 1:
 
 void updateAdultCowSick(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u16 tempDirection;
     
     switch (gFarmAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x108);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 264);
 
             if ((gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) || (gFarmAnimals[index].flags & FARM_ANIMAL_LINGERING)) {
 
@@ -4534,13 +4526,13 @@ void updateAdultCowSick(u8 index) {
                     entities[ENTITY_PLAYER].coordinates.x, 
                     entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
         
                 if (getRandomNumberInRange(0, 60) < 40) {
-                
-                    gFarmAnimals[index].actionState = 0;
+
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
                 } else {
 
@@ -4550,21 +4542,21 @@ void updateAdultCowSick(u8 index) {
                         gFarmAnimals[index].direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
 
-                    if (temp == 3) {
+                    if (randomValue == 3) {
                         gFarmAnimals[index].actionState = 4;
                     }
 
@@ -4575,13 +4567,13 @@ void updateAdultCowSick(u8 index) {
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
-case 1:
+case ANIMAL_ACTION_WALKING:
 
             gFarmAnimals[index].speed = 0.5f;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x110);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 272);
 
             if (gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) {
 
@@ -4606,9 +4598,9 @@ case 1:
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -4622,17 +4614,17 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x128);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 296);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 2;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 6;
             }
 
@@ -4645,8 +4637,8 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x118);
-            
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 280);
+
             gFarmAnimals[index].actionState = 5;
             
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
@@ -4659,9 +4651,9 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x138);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 312);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
             break;
@@ -4672,19 +4664,19 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x120);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 288);
 
-            temp = getRandomNumberInRange(0, 11);
+            randomValue = getRandomNumberInRange(0, 11);
 
-            if (temp < 10) {
+            if (randomValue < 10) {
                 gFarmAnimals[index].actionState = 5;
             }
 
-            if (temp == 10) {
+            if (randomValue == 10) {
                 gFarmAnimals[index].actionState = 6;
             }
 
-            if (temp == 11) {
+            if (randomValue == 11) {
                 gFarmAnimals[index].actionState = 7;
             }
 
@@ -4697,7 +4689,7 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x130);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 304);
 
             gFarmAnimals[index].actionState = 2;
 
@@ -4710,67 +4702,67 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x118);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 280);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
-        case 16:
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x108);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 264);
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(54);
-            
+            playSfx(COW_HAPPY_SFX);
+
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x108);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 264);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 96);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -4782,13 +4774,13 @@ case 1:
 }
 
 void updateCalf(u8 index) {
-    
-    u16 temp;
+
+    u16 randomValue;
     u16 tempDirection;
     
     switch (gFarmAnimals[index].actionState) {
-        
-        case 0:
+
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -4804,12 +4796,12 @@ void updateCalf(u8 index) {
                     entities[ENTITY_PLAYER].coordinates.x, 
                     entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
         
                 if (getRandomNumberInRange(0, 60) < 40) {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 } else {
 
                     tempDirection = getRandomNumberInRange(0, 20);
@@ -4818,29 +4810,29 @@ void updateCalf(u8 index) {
                         gFarmAnimals[index].direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
 
-                    if (temp == 3) {
+                    if (randomValue == 3) {
                         gFarmAnimals[index].actionState = 4;
                     }
-                    
-                    if (temp == 4) {
+
+                    if (randomValue == 4) {
                         gFarmAnimals[index].actionState = 5;
                     }
 
-                    if (temp == 5) {
+                    if (randomValue == 5) {
                         gFarmAnimals[index].actionState = 6;
                     }
 
@@ -4851,7 +4843,7 @@ void updateCalf(u8 index) {
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
-case 1:
+case ANIMAL_ACTION_WALKING:
 
             gFarmAnimals[index].speed = 1.0f;
             gFarmAnimals[index].stateTimer = 0;
@@ -4882,9 +4874,9 @@ case 1:
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -4898,17 +4890,17 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 16);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 2;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 8;
             }
 
@@ -4921,17 +4913,17 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 24);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 3;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 7;
             }
             
@@ -4947,7 +4939,7 @@ case 1:
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 48);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
             break;
@@ -4960,7 +4952,7 @@ case 1:
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 56);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -4971,9 +4963,9 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x40);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 64);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -4984,7 +4976,7 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 32);
 
             if (getRandomNumberInRange(0, 4) >= 4) {
                 gFarmAnimals[index].actionState = 3;
@@ -5001,14 +4993,14 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 40);
 
             gFarmAnimals[index].actionState = 2;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
-        case 16:
+
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5020,50 +5012,50 @@ case 1:
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x48);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 72);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(54);
-            
+            playSfx(COW_HAPPY_SFX);
+
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(55);
-            
+            playSfx(COW_HIT_SFX);
+
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x58);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 88);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -5076,12 +5068,12 @@ case 1:
 
 void updateBabyCow(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u16 tempDirection;
     
     switch (gFarmAnimals[index].actionState) {
-        
-        case 0:
+
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5097,12 +5089,12 @@ void updateBabyCow(u8 index) {
                     entities[ENTITY_PLAYER].coordinates.x, 
                     entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
         
                 if (getRandomNumberInRange(0, 60) < 40) {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 } else {
 
                     tempDirection = getRandomNumberInRange(0, 20);
@@ -5111,29 +5103,29 @@ void updateBabyCow(u8 index) {
                         gFarmAnimals[index].direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
 
-                    if (temp == 3) {
+                    if (randomValue == 3) {
                         gFarmAnimals[index].actionState = 4;
                     }
-                    
-                    if (temp == 4) {
+
+                    if (randomValue == 4) {
                         gFarmAnimals[index].actionState = 5;
                     }
 
-                    if (temp == 5) {
+                    if (randomValue == 5) {
                         gFarmAnimals[index].actionState = 6;
                     }
 
@@ -5144,7 +5136,7 @@ void updateBabyCow(u8 index) {
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
-case 1:
+case ANIMAL_ACTION_WALKING:
 
             gFarmAnimals[index].speed = 1.0f;
             gFarmAnimals[index].stateTimer = 0;
@@ -5175,9 +5167,9 @@ case 1:
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -5191,17 +5183,17 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 16);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 2;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 8;
             }
 
@@ -5214,17 +5206,17 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 24);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 3;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 7;
             }
             
@@ -5240,7 +5232,7 @@ case 1:
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 48);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
             break;
@@ -5253,7 +5245,7 @@ case 1:
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 56);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -5264,9 +5256,9 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x40);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 64);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -5277,7 +5269,7 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 32);
 
             if (getRandomNumberInRange(0, 4) >= 4) {
                 gFarmAnimals[index].actionState = 3;
@@ -5294,14 +5286,14 @@ case 1:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 40);
 
             gFarmAnimals[index].actionState = 2;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
-        case 16:
+
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5313,50 +5305,50 @@ case 1:
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x48);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 72);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(54);
-            
+            playSfx(COW_HAPPY_SFX);
+
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(55);
-            
+            playSfx(COW_HIT_SFX);
+
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x58);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 88);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -5369,12 +5361,12 @@ case 1:
 
 void updatePregnantCow(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u16 tempDirection;
     
     switch (gFarmAnimals[index].actionState) {
-        
-        case 0:
+
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5390,12 +5382,12 @@ void updatePregnantCow(u8 index) {
                     entities[ENTITY_PLAYER].coordinates.x, 
                     entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
         
                 if (getRandomNumberInRange(0, 60) < 40) {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 } else {
 
                     tempDirection = getRandomNumberInRange(0, 20);
@@ -5404,29 +5396,29 @@ void updatePregnantCow(u8 index) {
                         gFarmAnimals[index].direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
 
-                    if (temp == 3) {
+                    if (randomValue == 3) {
                         gFarmAnimals[index].actionState = 4;
                     }
-                    
-                    if (temp == 4) {
+
+                    if (randomValue == 4) {
                         gFarmAnimals[index].actionState = 5;
                     }
 
-                    if (temp == 5) {
+                    if (randomValue == 5) {
                         gFarmAnimals[index].actionState = 6;
                     }
 
@@ -5436,8 +5428,8 @@ void updatePregnantCow(u8 index) {
         
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-        
-        case 1:
+
+        case ANIMAL_ACTION_WALKING:
 
             gFarmAnimals[index].speed = 0.5f;
             gFarmAnimals[index].stateTimer = 0;
@@ -5468,9 +5460,9 @@ void updatePregnantCow(u8 index) {
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -5484,17 +5476,17 @@ void updatePregnantCow(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 32);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 2;
             } 
-            if (temp == 1) {
-                gFarmAnimals[index].actionState = 0;
+            if (randomValue == 1) {
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 8;
             }
 
@@ -5507,7 +5499,7 @@ void updatePregnantCow(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 16);
 
             gFarmAnimals[index].actionState = 9;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
@@ -5522,7 +5514,7 @@ void updatePregnantCow(u8 index) {
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 56);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
             break;
@@ -5533,9 +5525,9 @@ void updatePregnantCow(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x40);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 64);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -5546,9 +5538,9 @@ void updatePregnantCow(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x48);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 72);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -5559,7 +5551,7 @@ void updatePregnantCow(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 40);
 
             if (getRandomNumberInRange(0, 4) >= 4) {
                 gFarmAnimals[index].actionState = 3;
@@ -5589,24 +5581,24 @@ void updatePregnantCow(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 24);
 
-            temp = getRandomNumberInRange(0, 2); 
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gFarmAnimals[index].actionState = 9;
             } 
-            if (temp == 1) {
+            if (randomValue == 1) {
                 gFarmAnimals[index].actionState = 3;
             }
-            if (temp == 2) {
+            if (randomValue == 2) {
                 gFarmAnimals[index].actionState = 7;
             }
             
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
-        case 16:
+
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5618,50 +5610,50 @@ void updatePregnantCow(u8 index) {
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(54);
-            
+            playSfx(COW_HAPPY_SFX);
+
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x58);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 88);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(55);
-            
+            playSfx(COW_HIT_SFX);
+
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 96);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -5674,12 +5666,12 @@ void updatePregnantCow(u8 index) {
 
 void updateAdultSheepNormal(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u16 tempDirection;
     
     switch (gFarmAnimals[index].actionState) {
-        
-        case 0:
+
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5695,12 +5687,12 @@ void updateAdultSheepNormal(u8 index) {
                     entities[ENTITY_PLAYER].coordinates.x, 
                     entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[index].actionState = 1;
-                
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
         
                 if (getRandomNumberInRange(0, 60) < 40) {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 } else {
 
                     tempDirection = getRandomNumberInRange(0, 20);
@@ -5709,17 +5701,17 @@ void updateAdultSheepNormal(u8 index) {
                         gFarmAnimals[index].direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 2);
+                    randomValue = getRandomNumberInRange(0, 2);
 
-                    if (temp == 0) {
-                        gFarmAnimals[index].actionState = 1;
+                    if (randomValue == 0) {
+                        gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         gFarmAnimals[index].actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         gFarmAnimals[index].actionState = 3;
                     }
 
@@ -5730,7 +5722,7 @@ void updateAdultSheepNormal(u8 index) {
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
 
-        case 1:
+        case ANIMAL_ACTION_WALKING:
 
             gFarmAnimals[index].speed = 1.0f;
             gFarmAnimals[index].stateTimer = 0;
@@ -5761,9 +5753,9 @@ void updateAdultSheepNormal(u8 index) {
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -5777,12 +5769,12 @@ void updateAdultSheepNormal(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 16);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 gFarmAnimals[index].actionState = 2;
             } else {
-                gFarmAnimals[index].actionState = 0;
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;  
@@ -5795,7 +5787,7 @@ void updateAdultSheepNormal(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 24);
 
             gFarmAnimals[index].actionState = 4;
 
@@ -5809,19 +5801,19 @@ case 4:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 32);
 
-            temp = getRandomNumberInRange(0, 11);
+            randomValue = getRandomNumberInRange(0, 11);
 
-            if (temp < 10) {
+            if (randomValue < 10) {
                 gFarmAnimals[index].actionState = 4;
             }
 
-            if (temp == 10) {
+            if (randomValue == 10) {
                 gFarmAnimals[index].actionState = 4;
             }
 
-            if (temp == 11) {
+            if (randomValue == 11) {
                 gFarmAnimals[index].actionState = 6;
             }
 
@@ -5834,7 +5826,7 @@ case 4:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 40);
 
             if (getRandomNumberInRange(0, 4) >= 4) {
                 gFarmAnimals[index].actionState = 4;
@@ -5851,14 +5843,14 @@ case 4:
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 24);
 
-            gFarmAnimals[index].actionState = 0;
-            
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
-    
-        case 16:
+
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5870,8 +5862,8 @@ case 4:
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5879,16 +5871,16 @@ case 4:
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(58);
-            
+            playSfx(SHEEP_SFX);
+
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5896,24 +5888,24 @@ case 4:
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 48);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
 
-            playSfx(58);
-            
+            playSfx(SHEEP_SFX);
+
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 48);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -5927,20 +5919,20 @@ case 4:
 void updateAdultSheepSick(u8 index) {
 
     switch (gFarmAnimals[index].actionState) {
-        
-        case 0:
+
+        case ANIMAL_ACTION_IDLE:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 40);
 
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
-    
-        case 16:
+
+        case FARM_ANIMAL_ACTION_COLLISION:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5952,8 +5944,8 @@ void updateAdultSheepSick(u8 index) {
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 17:
+
+        case FARM_ANIMAL_ACTION_HAPPY:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5961,14 +5953,14 @@ void updateAdultSheepSick(u8 index) {
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 18:
+
+        case FARM_ANIMAL_ACTION_HIT:
 
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
@@ -5976,22 +5968,22 @@ void updateAdultSheepSick(u8 index) {
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 48);
 
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
             
             break;
-        
-        case 19:
-            
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
 
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 48);
 
-            gFarmAnimals[index].actionState = 19;
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_LINGERING);
@@ -6004,7 +5996,7 @@ void updateAdultSheepSick(u8 index) {
 
 void updateShearedSheepNormal(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
 
     switch(gFarmAnimals[index].actionState) {
         
@@ -6018,31 +6010,31 @@ void updateShearedSheepNormal(u8 index) {
             if (gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING || gFarmAnimals[index].flags & FARM_ANIMAL_LINGERING) {
                 
                 gFarmAnimals[index].direction = calculateAnimalDirectionToPlayer(entities[gFarmAnimals[index].entityIndex].coordinates.x, entities[gFarmAnimals[index].entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                gFarmAnimals[index].actionState = 1;
-            
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else if (getRandomNumberInRange(0, 60) < 40) {
-            
-                gFarmAnimals[index].actionState = 0;
-                    
+
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             } else {
-                
-                temp = getRandomNumberInRange(0, 20);
-                
-                if (temp < 7) {
-                    gFarmAnimals[index].direction = temp;
+
+                randomValue = getRandomNumberInRange(0, 20);
+
+                if (randomValue < 7) {
+                    gFarmAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 2);
+                randomValue = getRandomNumberInRange(0, 2);
 
-                if (temp == 0) {
-                    gFarmAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } 
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gFarmAnimals[index].actionState = 2;
                 } 
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gFarmAnimals[index].actionState = 3;
                 }
                 
@@ -6057,7 +6049,7 @@ void updateShearedSheepNormal(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
             gFarmAnimals[index].speed = 1.0f;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x40);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 64);
 
             if (gFarmAnimals[index].flags & FARM_ANIMAL_APPROACHING) {
 
@@ -6076,9 +6068,9 @@ void updateShearedSheepNormal(u8 index) {
                 
             } else {
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[index].actionState = 1;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[index].actionState = 0;
+                    gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
             }
 
@@ -6090,12 +6082,12 @@ void updateShearedSheepNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x48);
-            
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 72);
+
             if (!getRandomNumberInRange(0, 2)) {
                 gFarmAnimals[index].actionState = 2;
             } else {
-                gFarmAnimals[index].actionState = 0;
+                gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
@@ -6106,7 +6098,7 @@ void updateShearedSheepNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
             gFarmAnimals[index].actionState = 4;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             break;
@@ -6116,19 +6108,19 @@ void updateShearedSheepNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x58);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 88);
 
-            temp = getRandomNumberInRange(0, 11);
+            randomValue = getRandomNumberInRange(0, 11);
 
-            if (temp < 10) {
+            if (randomValue < 10) {
                 gFarmAnimals[index].actionState = 4;
             } 
-            
-            if (temp == 10) {
+
+            if (randomValue == 10) {
                 gFarmAnimals[index].actionState = 4;
             } 
-            
-            if (temp == 11) {
+
+            if (randomValue == 11) {
                 gFarmAnimals[index].actionState = 6;
             }
 
@@ -6141,7 +6133,7 @@ void updateShearedSheepNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 96);
 
             if (getRandomNumberInRange(0, 4) >= 4) {
                 gFarmAnimals[index].actionState = 4;
@@ -6158,8 +6150,8 @@ void updateShearedSheepNormal(u8 index) {
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x50);
-            gFarmAnimals[index].actionState = 0;
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 80);
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
@@ -6180,30 +6172,30 @@ void updateShearedSheepNormal(u8 index) {
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
             setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 56);
-            gFarmAnimals[index].actionState = 0;
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~FARM_ANIMAL_LINGERING;
-            playSfx(58);
-        
+            playSfx(SHEEP_SFX);
+
             break;
 
         case 18:
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x68);
-            gFarmAnimals[index].actionState = 0;
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 104);
+            gFarmAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~FARM_ANIMAL_LINGERING;
-            playSfx(58);
+            playSfx(SHEEP_SFX);
             break;
 
         case 19:
             gFarmAnimals[index].speed = 0;
             gFarmAnimals[index].stateTimer = 0;
             gFarmAnimals[index].unk_1E = 0;
-            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 0x68);
-            gFarmAnimals[index].actionState = 19;
+            setEntityDirectionalAnimation(gFarmAnimals[index].entityIndex, 104);
+            gFarmAnimals[index].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
             gFarmAnimals[index].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[index].flags &= ~FARM_ANIMAL_LINGERING;
             break;
@@ -6214,69 +6206,69 @@ void updateShearedSheepNormal(u8 index) {
 
 void updateShearedSheepSick(u8 farmAnimalIndex) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (gFarmAnimals[farmAnimalIndex].actionState) {
-        
-        case 0:
+
+        case ANIMAL_ACTION_IDLE:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
 
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 96);
 
             gFarmAnimals[farmAnimalIndex].flags |= FARM_ANIMAL_STATE_CHANGED;
 
             break;
 
-        case 16:    
+        case FARM_ANIMAL_ACTION_COLLISION:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x60);
+
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 96);
 
             gFarmAnimals[farmAnimalIndex].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[farmAnimalIndex].flags &= ~FARM_ANIMAL_LINGERING;
             
             break;
 
-        case 17:
+        case FARM_ANIMAL_ACTION_HAPPY:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x60);
 
-            gFarmAnimals[farmAnimalIndex].actionState = 0;
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 96);
 
-            gFarmAnimals[farmAnimalIndex].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
-            gFarmAnimals[farmAnimalIndex].flags &= ~FARM_ANIMAL_LINGERING;
-            
-            break;
-        
-        case 18:
-            gFarmAnimals[farmAnimalIndex].speed = 0;
-            gFarmAnimals[farmAnimalIndex].stateTimer = 0;
-            gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x68);
-
-            gFarmAnimals[farmAnimalIndex].actionState = 0;
+            gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[farmAnimalIndex].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[farmAnimalIndex].flags &= ~FARM_ANIMAL_LINGERING;
             
             break;
 
-        case 19:    
+        case FARM_ANIMAL_ACTION_HIT:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x68);
 
-            gFarmAnimals[farmAnimalIndex].actionState = 19;
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 104);
+
+            gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_IDLE;
+
+            gFarmAnimals[farmAnimalIndex].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
+            gFarmAnimals[farmAnimalIndex].flags &= ~FARM_ANIMAL_LINGERING;
+            
+            break;
+
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
+            gFarmAnimals[farmAnimalIndex].speed = 0;
+            gFarmAnimals[farmAnimalIndex].stateTimer = 0;
+            gFarmAnimals[farmAnimalIndex].unk_1E = 0;
+
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 104);
+
+            gFarmAnimals[farmAnimalIndex].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[farmAnimalIndex].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[farmAnimalIndex].flags &= ~FARM_ANIMAL_LINGERING;
@@ -6289,11 +6281,11 @@ void updateShearedSheepSick(u8 farmAnimalIndex) {
 
 void updateBabySheep(u8 farmAnimalIndex) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (gFarmAnimals[farmAnimalIndex].actionState) {
-        
-        case 0:
+
+        case ANIMAL_ACTION_IDLE:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
@@ -6305,31 +6297,31 @@ void updateBabySheep(u8 farmAnimalIndex) {
                 gFarmAnimals[farmAnimalIndex].direction = calculateAnimalDirectionToPlayer(entities[gFarmAnimals[farmAnimalIndex].entityIndex].coordinates.x, 
                                    entities[gFarmAnimals[farmAnimalIndex].entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
-                gFarmAnimals[farmAnimalIndex].actionState = 1;
-                
+                gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_WALKING;
+
             } else if (getRandomNumberInRange(0, 60) < 40) {
 
-                gFarmAnimals[farmAnimalIndex].actionState = 0;
-                
+                gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_IDLE;
+
             } else {
 
-                temp = getRandomNumberInRange(0, 20);
+                randomValue = getRandomNumberInRange(0, 20);
 
-                if (temp < 7) {
-                    gFarmAnimals[farmAnimalIndex].direction = temp;
+                if (randomValue < 7) {
+                    gFarmAnimals[farmAnimalIndex].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 2);
+                randomValue = getRandomNumberInRange(0, 2);
 
-                if (temp == 0) {
-                    gFarmAnimals[farmAnimalIndex].actionState = 1;
+                if (randomValue == 0) {
+                    gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_WALKING;
                 }
 
-                if (temp == 1) {
+                if (randomValue == 1) {
                     gFarmAnimals[farmAnimalIndex].actionState = 2;
                 }
 
-                if (temp == 2) {
+                if (randomValue == 2) {
                     gFarmAnimals[farmAnimalIndex].actionState = 3;
                 }
                 
@@ -6339,7 +6331,7 @@ void updateBabySheep(u8 farmAnimalIndex) {
 
             break;
 
-        case 1:
+        case ANIMAL_ACTION_WALKING:
             gFarmAnimals[farmAnimalIndex].speed = 1.0f;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
@@ -6366,9 +6358,9 @@ void updateBabySheep(u8 farmAnimalIndex) {
             } else {
 
                 if (getRandomNumberInRange(0, 20) < 10) {
-                    gFarmAnimals[farmAnimalIndex].actionState = 1;
+                    gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_WALKING;
                 } else {
-                    gFarmAnimals[farmAnimalIndex].actionState = 0;
+                    gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -6381,13 +6373,13 @@ void updateBabySheep(u8 farmAnimalIndex) {
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x10);
+
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 16);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gFarmAnimals[farmAnimalIndex].actionState = 2;
             } else {
-                gFarmAnimals[farmAnimalIndex].actionState = 0;
+                gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_IDLE;
             }
 
             gFarmAnimals[farmAnimalIndex].flags |= FARM_ANIMAL_STATE_CHANGED;
@@ -6398,8 +6390,8 @@ void updateBabySheep(u8 farmAnimalIndex) {
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x20);
+
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 32);
 
             gFarmAnimals[farmAnimalIndex].actionState = 4;
 
@@ -6411,20 +6403,20 @@ void updateBabySheep(u8 farmAnimalIndex) {
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x28);
 
-            temp = getRandomNumberInRange(0, 11); 
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 40);
 
-            if (temp < 10) {
+            randomValue = getRandomNumberInRange(0, 11);
+
+            if (randomValue < 10) {
                 gFarmAnimals[farmAnimalIndex].actionState = 4;
             } 
-            
-            if (temp == 10) {
+
+            if (randomValue == 10) {
                 gFarmAnimals[farmAnimalIndex].actionState = 4;
             } 
-            
-            if (temp == 11) {
+
+            if (randomValue == 11) {
                 gFarmAnimals[farmAnimalIndex].actionState = 6;
             } 
 
@@ -6436,8 +6428,8 @@ void updateBabySheep(u8 farmAnimalIndex) {
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x18);
+
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 24);
 
             if (getRandomNumberInRange(0, 4) < 4) {
                 gFarmAnimals[farmAnimalIndex].actionState = 5;
@@ -6453,16 +6445,16 @@ void updateBabySheep(u8 farmAnimalIndex) {
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
-    
-            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0x20);
 
-            gFarmAnimals[farmAnimalIndex].actionState = 0;
+            setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 32);
+
+            gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[farmAnimalIndex].flags |= FARM_ANIMAL_STATE_CHANGED;
             
             break;
 
-        case 16:    
+        case FARM_ANIMAL_ACTION_COLLISION:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
@@ -6474,30 +6466,30 @@ void updateBabySheep(u8 farmAnimalIndex) {
             
             break;
 
-        case 17:
-        case 18:
+        case FARM_ANIMAL_ACTION_HAPPY:
+        case FARM_ANIMAL_ACTION_HIT:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
     
             setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0);
 
-            gFarmAnimals[farmAnimalIndex].actionState = 0;
+            gFarmAnimals[farmAnimalIndex].actionState = ANIMAL_ACTION_IDLE;
 
             gFarmAnimals[farmAnimalIndex].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[farmAnimalIndex].flags &= ~FARM_ANIMAL_LINGERING;
-            playSfx(58);
-            
+            playSfx(SHEEP_SFX);
+
             break;
 
-        case 19:    
+        case FARM_ANIMAL_ACTION_BAD_WEATHER:
             gFarmAnimals[farmAnimalIndex].speed = 0;
             gFarmAnimals[farmAnimalIndex].stateTimer = 0;
             gFarmAnimals[farmAnimalIndex].unk_1E = 0;
     
             setEntityDirectionalAnimation(gFarmAnimals[farmAnimalIndex].entityIndex, 0);
 
-            gFarmAnimals[farmAnimalIndex].actionState = 19;
+            gFarmAnimals[farmAnimalIndex].actionState = FARM_ANIMAL_ACTION_BAD_WEATHER;
 
             gFarmAnimals[farmAnimalIndex].flags |= (FARM_ANIMAL_STATE_CHANGED | FARM_ANIMAL_FOLLOWING);
             gFarmAnimals[farmAnimalIndex].flags &= ~FARM_ANIMAL_LINGERING;
@@ -6510,7 +6502,7 @@ void updateBabySheep(u8 farmAnimalIndex) {
 
 void updateHorse(void) {
 
-    Vec3f vec;
+    Vec3f movementVector;
 
     if ((horseInfo.flags & HORSE_ACTIVE) && (horseInfo.flags & HORSE_ENTITY_LOADED)) {
 
@@ -6530,8 +6522,8 @@ void updateHorse(void) {
         }
         
         setEntityDirection(horseInfo.entityIndex, convertWorldDirectionToScreenDirection(horseInfo.direction, MAIN_MAP_INDEX));
-        vec = getMovementVectorFromDirection(horseInfo.speed, horseInfo.direction, 0.0f);
-        setEntityMovementVector(horseInfo.entityIndex, vec.x, vec.y, vec.z, horseInfo.speed);
+        movementVector = getMovementVectorFromDirection(horseInfo.speed, horseInfo.direction, 0.0f);
+        setEntityMovementVector(horseInfo.entityIndex, movementVector.x, movementVector.y, movementVector.z, horseInfo.speed);
 
     } 
 }
@@ -6539,12 +6531,12 @@ void updateHorse(void) {
 void updateHorseGrown(void) {
 
     u16 tempDirection;
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (horseInfo.actionState) {
 
-        case 0:
-            
+        case ANIMAL_ACTION_IDLE:
+
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
@@ -6554,14 +6546,14 @@ void updateHorseGrown(void) {
             if (horseInfo.flags & HORSE_FOLLOWING) {
 
                 horseInfo.direction = calculateAnimalDirectionToPlayer(entities[horseInfo.entityIndex].coordinates.x, entities[horseInfo.entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                horseInfo.actionState = 4;
-                
+                horseInfo.actionState = HORSE_ACTION_RUNNING;
+
             } else {
 
                 if (getRandomNumberInRange(0, 60) < 40)  {
-                    
-                    horseInfo.actionState = 0;
-                    
+
+                    horseInfo.actionState = ANIMAL_ACTION_IDLE;
+
                 } else {
                         
                     tempDirection = getRandomNumberInRange(0, 20);
@@ -6570,30 +6562,30 @@ void updateHorseGrown(void) {
                         horseInfo.direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        horseInfo.actionState = 1;
-                    }
-                    
-                    if (temp == 1) {
-                        horseInfo.actionState = 2;
+                    if (randomValue == 0) {
+                        horseInfo.actionState = ANIMAL_ACTION_WALKING;
                     }
 
-                    if (temp == 2) {
-                        horseInfo.actionState = 3;
+                    if (randomValue == 1) {
+                        horseInfo.actionState = HORSE_GROWN_ACTION_EATING;
                     }
 
-                    if (temp == 3) {
-                        horseInfo.actionState = 4;
+                    if (randomValue == 2) {
+                        horseInfo.actionState = HORSE_GROWN_ACTION_LOWERING_HEAD;
                     }
 
-                    if (temp == 4) {
-                        horseInfo.actionState = 5;
+                    if (randomValue == 3) {
+                        horseInfo.actionState = HORSE_ACTION_RUNNING;
                     }
 
-                    if (temp == 5) {
-                        horseInfo.actionState = 6;
+                    if (randomValue == 4) {
+                        horseInfo.actionState = HORSE_GROWN_ACTION_STANDING_2;
+                    }
+
+                    if (randomValue == 5) {
+                        horseInfo.actionState = HORSE_GROWN_ACTION_CHEWING;
                     }
                     
                 }
@@ -6603,7 +6595,7 @@ void updateHorseGrown(void) {
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-        case 1:
+        case ANIMAL_ACTION_WALKING:
 
             horseInfo.speed = 1;
             horseInfo.stateTimer = 0;
@@ -6612,15 +6604,15 @@ void updateHorseGrown(void) {
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_WALKING_DIRECTIONAL);
             
             if (getRandomNumberInRange(0, 20) < 10) {
-                horseInfo.actionState = 1;
+                horseInfo.actionState = ANIMAL_ACTION_WALKING;
             } else {
-                horseInfo.actionState = 0;
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
 
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-        case 2:
+        case HORSE_GROWN_ACTION_EATING:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
@@ -6629,28 +6621,28 @@ void updateHorseGrown(void) {
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_EATING_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 2) == 0) {
-                horseInfo.actionState = 2;
+                horseInfo.actionState = HORSE_GROWN_ACTION_EATING;
             } else {   
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }       
             
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-        case 3:
+        case HORSE_GROWN_ACTION_LOWERING_HEAD:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_LOWERING_HEAD_DIRECTIONAL);
-            
-            horseInfo.actionState = 7;
+
+            horseInfo.actionState = HORSE_GROWN_ACTION_EATING_2;
             horseInfo.flags |= HORSE_STATE_CHANGED;
             
             break;
 
-        case 4:
+        case HORSE_ACTION_RUNNING:
 
             horseInfo.speed = 2;
             horseInfo.stateTimer = 0;
@@ -6669,9 +6661,9 @@ void updateHorseGrown(void) {
             } else {
                 
                 if (getRandomNumberInRange(0, 19) < 10) {
-                    horseInfo.actionState = 4;
+                    horseInfo.actionState = HORSE_ACTION_RUNNING;
                 } else {                
-                    horseInfo.actionState = 0;    
+                    horseInfo.actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -6679,7 +6671,7 @@ void updateHorseGrown(void) {
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-        case 5:
+        case HORSE_GROWN_ACTION_STANDING_2:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
@@ -6688,15 +6680,15 @@ void updateHorseGrown(void) {
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_STANDING_2_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 2) == 0) {
-                horseInfo.actionState = 5;
+                horseInfo.actionState = HORSE_GROWN_ACTION_STANDING_2;
             } else {   
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
            
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-        case 6:
+        case HORSE_GROWN_ACTION_CHEWING:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
@@ -6705,15 +6697,15 @@ void updateHorseGrown(void) {
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_CHEWING_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 2) == 0) {
-                horseInfo.actionState = 6;
+                horseInfo.actionState = HORSE_GROWN_ACTION_CHEWING;
             } else {
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
            
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-        case 7:
+        case HORSE_GROWN_ACTION_EATING_2:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
@@ -6722,9 +6714,9 @@ void updateHorseGrown(void) {
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_EATING_2_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 2) == 0) {
-                horseInfo.actionState = 7;
+                horseInfo.actionState = HORSE_GROWN_ACTION_EATING_2;
             } else {
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
            
             horseInfo.flags |= HORSE_STATE_CHANGED;
@@ -6742,14 +6734,14 @@ void updateHorseGrown(void) {
             if (getRandomNumberInRange(0, 2) == 0) {
                 horseInfo.actionState = 8;
             } else {
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
            
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-case 16:
-            
+case HORSE_ACTION_COLLISION:
+
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
@@ -6761,36 +6753,36 @@ case 16:
             
             break;
 
-        case 17:
+        case HORSE_ACTION_HAPPY:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_STANDING_2_DIRECTIONAL);
-            
-            horseInfo.actionState = 0;
+
+            horseInfo.actionState = ANIMAL_ACTION_IDLE;
             horseInfo.flags |= (HORSE_STATE_CHANGED | 0x80); 
             horseInfo.flags &= ~(0x40);
-            
-            playSfx(57);
-            
+
+            playSfx(HORSE_HAPPY_SFX);
+
             break;
 
-        case 18:
+        case HORSE_ACTION_HIT:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(horseInfo.entityIndex, HORSE_GROWN_ANIMATION_STANDING_DIRECTIONAL);
-            
-            horseInfo.actionState = 0;
+
+            horseInfo.actionState = ANIMAL_ACTION_IDLE;
             horseInfo.flags |= (HORSE_STATE_CHANGED | 0x80); 
             horseInfo.flags &= ~(0x40);
-            
-            playSfx(56);
-            
+
+            playSfx(HORSE_NEIGH);
+
             break;
 
         default:
@@ -6803,12 +6795,12 @@ case 16:
 void updateHorseNotGrown(void) {
 
     u16 tempDirection;
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (horseInfo.actionState) {
 
-        case 0:
-            
+        case ANIMAL_ACTION_IDLE:
+
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
@@ -6818,14 +6810,14 @@ void updateHorseNotGrown(void) {
             if (horseInfo.flags & HORSE_FOLLOWING) {
 
                 horseInfo.direction = calculateAnimalDirectionToPlayer(entities[horseInfo.entityIndex].coordinates.x, entities[horseInfo.entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
-                horseInfo.actionState = 4;
-                
+                horseInfo.actionState = HORSE_ACTION_RUNNING;
+
             } else {
 
                 if (getRandomNumberInRange(0, 60) < 40)  {
-                    
-                    horseInfo.actionState = 0;
-                    
+
+                    horseInfo.actionState = ANIMAL_ACTION_IDLE;
+
                 } else {
                         
                     tempDirection = getRandomNumberInRange(0, 20);
@@ -6834,25 +6826,25 @@ void updateHorseNotGrown(void) {
                         horseInfo.direction = tempDirection;
                     }
 
-                    temp = getRandomNumberInRange(0, 5);
+                    randomValue = getRandomNumberInRange(0, 5);
 
-                    if (temp == 0) {
-                        horseInfo.actionState = 1;
+                    if (randomValue == 0) {
+                        horseInfo.actionState = ANIMAL_ACTION_WALKING;
                     }
-                    
-                    if (temp == 1) {
+
+                    if (randomValue == 1) {
                         horseInfo.actionState = 2;
                     }
 
-                    if (temp == 2) {
+                    if (randomValue == 2) {
                         horseInfo.actionState = 3;
                     }
 
-                    if (temp == 3) {
-                        horseInfo.actionState = 4;
+                    if (randomValue == 3) {
+                        horseInfo.actionState = HORSE_ACTION_RUNNING;
                     }
 
-                    if (temp == 4) {
+                    if (randomValue == 4) {
                         horseInfo.actionState = 5;
                     }
                     
@@ -6863,7 +6855,7 @@ void updateHorseNotGrown(void) {
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
 
-        case 1:
+        case ANIMAL_ACTION_WALKING:
 
             horseInfo.speed = 1;
             horseInfo.stateTimer = 0;
@@ -6872,9 +6864,9 @@ void updateHorseNotGrown(void) {
             setEntityDirectionalAnimation(horseInfo.entityIndex, 8);
             
             if (getRandomNumberInRange(0, 20) < 10) {
-                horseInfo.actionState = 1;
+                horseInfo.actionState = ANIMAL_ACTION_WALKING;
             } else {
-                horseInfo.actionState = 0;
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
 
             horseInfo.flags |= HORSE_STATE_CHANGED;
@@ -6885,13 +6877,13 @@ void updateHorseNotGrown(void) {
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
-            
-            setEntityDirectionalAnimation(horseInfo.entityIndex, 0x20U);
+
+            setEntityDirectionalAnimation(horseInfo.entityIndex, 32);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horseInfo.actionState = 2;
             } else {   
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }       
             
             horseInfo.flags |= HORSE_STATE_CHANGED;
@@ -6902,21 +6894,21 @@ void updateHorseNotGrown(void) {
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
-            
-            setEntityDirectionalAnimation(horseInfo.entityIndex, 0x18);
-            
+
+            setEntityDirectionalAnimation(horseInfo.entityIndex, 24);
+
             horseInfo.actionState = 6;
             horseInfo.flags |= HORSE_STATE_CHANGED;
             
             break;
 
-        case 4:
+        case HORSE_ACTION_RUNNING:
 
             horseInfo.speed = 2;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
-            
-            setEntityDirectionalAnimation(horseInfo.entityIndex, 0x10);
+
+            setEntityDirectionalAnimation(horseInfo.entityIndex, 16);
 
             if (horseInfo.flags & HORSE_FOLLOWING) {
                 
@@ -6929,9 +6921,9 @@ void updateHorseNotGrown(void) {
             } else {
                 
                 if (getRandomNumberInRange(0, 2) == 0) {
-                    horseInfo.actionState = 4;
+                    horseInfo.actionState = HORSE_ACTION_RUNNING;
                 } else {                
-                    horseInfo.actionState = 0;    
+                    horseInfo.actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             }
@@ -6950,7 +6942,7 @@ void updateHorseNotGrown(void) {
             if (getRandomNumberInRange(0, 2) == 0) {
                 horseInfo.actionState = 5;
             } else {   
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
            
             horseInfo.flags |= HORSE_STATE_CHANGED;
@@ -6961,20 +6953,20 @@ void updateHorseNotGrown(void) {
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
-            
-            setEntityDirectionalAnimation(horseInfo.entityIndex, 0x28);
+
+            setEntityDirectionalAnimation(horseInfo.entityIndex, 40);
 
             if (getRandomNumberInRange(0, 2) == 0) {
                 horseInfo.actionState = 6;
             } else {
-                horseInfo.actionState = 0;    
+                horseInfo.actionState = ANIMAL_ACTION_IDLE;
             }
            
             horseInfo.flags |= HORSE_STATE_CHANGED;
             break;
-        
-        case 16:
-            
+
+        case HORSE_ACTION_COLLISION:
+
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
@@ -6986,36 +6978,36 @@ void updateHorseNotGrown(void) {
             
             break;
 
-        case 17:
+        case HORSE_ACTION_HAPPY:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(horseInfo.entityIndex, 48);
-            
-            horseInfo.actionState = 0;
+
+            horseInfo.actionState = ANIMAL_ACTION_IDLE;
             horseInfo.flags |= (HORSE_STATE_CHANGED | 0x80); 
             horseInfo.flags &= ~(0x40);
-            
-            playSfx(57);
-            
+
+            playSfx(HORSE_HAPPY_SFX);
+
             break;
 
-        case 18:
+        case HORSE_ACTION_HIT:
 
             horseInfo.speed = 0;
             horseInfo.stateTimer = 0;
             horseInfo.unk_1B = 0;
             
             setEntityDirectionalAnimation(horseInfo.entityIndex, 0);
-            
-            horseInfo.actionState = 0;
+
+            horseInfo.actionState = ANIMAL_ACTION_IDLE;
             horseInfo.flags |= (HORSE_STATE_CHANGED | 0x80); 
             horseInfo.flags &= ~(0x40);
-            
-            playSfx(56);
-            
+
+            playSfx(HORSE_NEIGH);
+
             break;
 
         default:
@@ -7027,11 +7019,11 @@ void updateHorseNotGrown(void) {
 
 void updateMiscAnimal(u8 index) {
 
-    Vec3f vec;
+    Vec3f movementVector;
 
     if ((gMiscAnimals[index].flags & MISC_ANIMAL_ACTIVE) && (gMiscAnimals[index].flags & MISC_ANIMAL_ENTITY_LOADED)) {
 
-        if (checkEntityAnimationStateChanged(gMiscAnimals[index].entityIndex) || gMiscAnimals[index].actionState == 0x20) {
+        if (checkEntityAnimationStateChanged(gMiscAnimals[index].entityIndex) || gMiscAnimals[index].actionState == MISC_ANIMAL_ACTION_RUNNING_AWAY) {
 
             switch (gMiscAnimals[index].animalType) {
 
@@ -7110,80 +7102,80 @@ void updateMiscAnimal(u8 index) {
         }
          
         setEntityDirection(gMiscAnimals[index].entityIndex, convertWorldDirectionToScreenDirection(gMiscAnimals[index].direction, MAIN_MAP_INDEX));
-        
-        vec = getMovementVectorFromDirection(gMiscAnimals[index].zDisplacement, gMiscAnimals[index].direction, 0.0f);
-        vec.y = gMiscAnimals[index].yDisplacement;
-        
-        setEntityMovementVector(gMiscAnimals[index].entityIndex, vec.x, vec.y, vec.z, gMiscAnimals[index].zDisplacement);
-        
+
+        movementVector = getMovementVectorFromDirection(gMiscAnimals[index].speed, gMiscAnimals[index].direction, 0.0f);
+        movementVector.y = gMiscAnimals[index].verticalSpeed;
+
+        setEntityMovementVector(gMiscAnimals[index].entityIndex, movementVector.x, movementVector.y, movementVector.z, gMiscAnimals[index].speed);
+
     }
     
 }
 
 void updateMiscDog(u8 index) {
-    
-    u16 temp;
-    
+
+    u16 randomValue;
+
     switch (gMiscAnimals[index].actionState) {
 
-         case 0:
+         case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 10;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_STANDING_1_DIRECTIONAL);
 
              if (getRandomNumberInRange(0, 60) < 40) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                 
-                temp = getRandomNumberInRange(0, 20);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
-                }
+                randomValue = getRandomNumberInRange(0, 20);
 
-                temp = getRandomNumberInRange(0, 11);
-
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
-                }
-                
-                if (temp == 1) {
-                    gMiscAnimals[index].actionState = 2;
-                }
-                
-                if (temp == 2) {
-                    gMiscAnimals[index].actionState = 3;
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                if (temp == 3) {
-                    gMiscAnimals[index].actionState = 4;
-                }
-                 
-                if (temp == 4) {
-                    gMiscAnimals[index].actionState = 5;
-                }
-                
-                if (temp == 5) {
-                    gMiscAnimals[index].actionState = 6;
-                }
-                
-                if (temp == 6) {
-                    gMiscAnimals[index].actionState = 7;
+                randomValue = getRandomNumberInRange(0, 11);
+
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
 
-                if (temp == 9) {
-                    gMiscAnimals[index].actionState = 10;
+                if (randomValue == 1) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_SITTING_DOWN;
                 }
-                 
-                if (temp == 10) {
-                    gMiscAnimals[index].actionState = 24;
+
+                if (randomValue == 2) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_STANDING_2;
                 }
-                 
-                if (temp == 11) {
-                    gMiscAnimals[index].actionState = 25;
+
+                if (randomValue == 3) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_RUNNING;
+                }
+
+                if (randomValue == 4) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_BARKING_1;
+                }
+
+                if (randomValue == 5) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_EATING;
+                }
+
+                if (randomValue == 6) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_SNIFFING;
+                }
+
+                if (randomValue == 9) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_DIGGING;
+                }
+
+                if (randomValue == 10) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_LOOKING;
+                }
+
+                if (randomValue == 11) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_BARKING_2;
                 }             
                  
             }
@@ -7192,526 +7184,526 @@ void updateMiscDog(u8 index) {
         
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 10;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_WALKING_DIRECTIONAL);
 
-            temp = getRandomNumberInRange(0, 19);
-            
-            if (temp < 10) {
-                gMiscAnimals[index].actionState = 1;
-            } else if (temp < 15) {
-                gMiscAnimals[index].actionState = 0;
+            randomValue = getRandomNumberInRange(0, 19);
+
+            if (randomValue < 10) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+            } else if (randomValue < 15) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                gMiscAnimals[index].actionState = 4;
+                gMiscAnimals[index].actionState = DOG_ACTION_RUNNING;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
-        case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+
+        case DOG_ACTION_SITTING_DOWN:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 48);
-            
-            gMiscAnimals[index].actionState = 16;
-            
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SITTING_2_DIRECTIONAL);
+
+            gMiscAnimals[index].actionState = DOG_ACTION_SITTING;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
-        case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_STANDING_2:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 10;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_STANDING_2_DIRECTIONAL);
 
-            temp = getRandomNumberInRange(0, 20);
-            
-            if (temp < 10) {
+            randomValue = getRandomNumberInRange(0, 20);
 
-                gMiscAnimals[index].actionState = 3;
+            if (randomValue < 10) {
+
+                gMiscAnimals[index].actionState = DOG_ACTION_STANDING_2;
 
             } else {
 
-                if (9 < temp && temp < 12) {
-                    gMiscAnimals[index].actionState = 0;
-                } 
-                if (11 < temp && temp < 14) {
-                    gMiscAnimals[index].actionState = 11;
+                if (9 < randomValue && randomValue < 12) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
-                if (13 < temp && temp < 16) {
-                    gMiscAnimals[index].actionState = 12;   
+                if (11 < randomValue && randomValue < 14) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_SITTING_BRIEFLY;
                 }
-                if (15 < temp && temp < 18) {
-                    gMiscAnimals[index].actionState = 13;   
+                if (13 < randomValue && randomValue < 16) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_ON_BELLY;
                 }
-                if (17 < temp && temp < 20) {
-                    gMiscAnimals[index].actionState = 14;   
+                if (15 < randomValue && randomValue < 18) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_EAR_FLAPPING;
+                }
+                if (17 < randomValue && randomValue < 20) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_SITTING_SNIFFING;
                 }
 
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 4:
-            gMiscAnimals[index].zDisplacement = 2;
+        case DOG_ACTION_RUNNING:
+            gMiscAnimals[index].speed = 2;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_RUNNING_DIRECTIONAL);
 
-            temp = getRandomNumberInRange(0, 19);
-            
-            if (temp >= 10) {
+            randomValue = getRandomNumberInRange(0, 19);
 
-                if (9 < temp && temp < 13) {
-                    gMiscAnimals[index].actionState = 0;
-                } 
-                if (12 < temp && temp < 16) {
-                    gMiscAnimals[index].actionState = 1;
+            if (randomValue >= 10) {
+
+                if (9 < randomValue && randomValue < 13) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
-                if (15 < temp && temp < 19) {
-                    gMiscAnimals[index].actionState = 21;   
+                if (12 < randomValue && randomValue < 16) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+                }
+                if (15 < randomValue && randomValue < 19) {
+                    gMiscAnimals[index].actionState = DOG_ACTION_JUMPING_1;
                 }
 
             } else {
-                gMiscAnimals[index].actionState = 4;
+                gMiscAnimals[index].actionState = DOG_ACTION_RUNNING;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
 
-        case 5:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_BARKING_1:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x90);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_BARKING_1_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 5;
+                gMiscAnimals[index].actionState = DOG_ACTION_BARKING_1;
             } else {
-                gMiscAnimals[index].actionState = 3;
+                gMiscAnimals[index].actionState = DOG_ACTION_STANDING_2;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 6:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_EATING:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0xA0);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_EATING_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                gMiscAnimals[index].actionState = 6;
+                gMiscAnimals[index].actionState = DOG_ACTION_EATING;
             }
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;
-        
-        case 7:
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].timer = 0;
-            gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0xA8);
-
-            if (getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 0;
-            } else {
-                gMiscAnimals[index].actionState = 7;
-            }
-            
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 8:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_SNIFFING:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0xB0);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SNIFFING_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                gMiscAnimals[index].actionState = 8;
+                gMiscAnimals[index].actionState = DOG_ACTION_SNIFFING;
             }
-            
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_URINATING:
+            gMiscAnimals[index].speed = 0;
+            gMiscAnimals[index].timer = 0;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_URINATING_DIRECTIONAL);
+
+            if (getRandomNumberInRange(0, 2)) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+            } else {
+                gMiscAnimals[index].actionState = DOG_ACTION_URINATING;
+            }
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
         case 9:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0xB8);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_184_DIRECTIONAL);
 
             gMiscAnimals[index].actionState = 26;
-            
+
             break;
 
-        case 10:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_DIGGING:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 10;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0xC8);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_DIGGING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 10;
+                gMiscAnimals[index].actionState = DOG_ACTION_DIGGING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 11:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_SITTING_BRIEFLY:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 10;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SITTING_1_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 11;
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING_BRIEFLY;
             } else {
-                gMiscAnimals[index].actionState = 3;
+                gMiscAnimals[index].actionState = DOG_ACTION_STANDING_2;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 12:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_ON_BELLY:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 10;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_ON_BELLY_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 12;
+                gMiscAnimals[index].actionState = DOG_ACTION_ON_BELLY;
             } else {
-                gMiscAnimals[index].actionState = 3;
+                gMiscAnimals[index].actionState = DOG_ACTION_STANDING_2;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-     
-        case 13:
-            gMiscAnimals[index].zDisplacement = 0;
+
+        case DOG_ACTION_EAR_FLAPPING:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x58);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_EAR_FLAPPING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 13;
+                gMiscAnimals[index].actionState = DOG_ACTION_EAR_FLAPPING;
             } else {
-                gMiscAnimals[index].actionState = 3;
+                gMiscAnimals[index].actionState = DOG_ACTION_STANDING_2;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-        
-        case 14:
-            gMiscAnimals[index].zDisplacement = 0;
+
+        case DOG_ACTION_SITTING_SNIFFING:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SITTING_SNIFFING_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 14;
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING_SNIFFING;
             } else {
-                gMiscAnimals[index].actionState = 3;
+                gMiscAnimals[index].actionState = DOG_ACTION_STANDING_2;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 16:
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].timer = 10;
-            gMiscAnimals[index].unk_14 = 0;
-
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x28);
-
-            temp = getRandomNumberInRange(0, 14);
-            
-            if (temp < 10) {
-                gMiscAnimals[index].actionState = 16;
-            } 
-            if (temp == 10) {
-                gMiscAnimals[index].actionState = 27;
-            } 
-            if (temp == 11) {
-                gMiscAnimals[index].actionState = 17;
-            }  
-            if (temp == 12) {
-                gMiscAnimals[index].actionState = 18;
-            }
-            if (temp == 13) {
-                gMiscAnimals[index].actionState = 19;
-            }
-            if (temp == 14) {
-                gMiscAnimals[index].actionState = 20;
-            }
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;
-        
-        case 17:
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].timer = 0;
-            gMiscAnimals[index].unk_14 = 0;
-
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x68);
-
-            if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 17;
-            } else {
-                gMiscAnimals[index].actionState = 16;
-            }
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;
-                
-        case 18:
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].timer = 0;
-            gMiscAnimals[index].unk_14 = 0;
-
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x70);
-
-            if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 18;
-            } else {
-                gMiscAnimals[index].actionState = 16;
-            }
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;
-                
-        case 19:
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].timer = 0;
-            gMiscAnimals[index].unk_14 = 0;
-
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x78);
-
-            if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 19;
-            } else {
-                gMiscAnimals[index].actionState = 16;
-            }
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;
-                
-        case 20:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_SITTING:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 10;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x80);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SITTING_1_DIRECTIONAL);
 
-            if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 20;
-            } else {
-                gMiscAnimals[index].actionState = 16;
+            randomValue = getRandomNumberInRange(0, 14);
+
+            if (randomValue < 10) {
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING;
             }
-            
+            if (randomValue == 10) {
+                gMiscAnimals[index].actionState = DOG_ACTION_STANDING_UP;
+            }
+            if (randomValue == 11) {
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING_HAPPY;
+            }
+            if (randomValue == 12) {
+                gMiscAnimals[index].actionState = DOG_ACTION_SLEEPING;
+            }
+            if (randomValue == 13) {
+                gMiscAnimals[index].actionState = DOG_ACTION_SCRATCHING;
+            }
+            if (randomValue == 14) {
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING_LOOKING;
+            }
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
-                 
-        case 21:
-            gMiscAnimals[index].zDisplacement = 1;
+
+        case DOG_ACTION_SITTING_HAPPY:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 56);
-
-            gMiscAnimals[index].actionState = 22;
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;       
-                 
-        case 22:
-            gMiscAnimals[index].zDisplacement = 2;
-            gMiscAnimals[index].timer = 0;
-            gMiscAnimals[index].unk_14 = 0;
-
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x40);
-
-            gMiscAnimals[index].actionState = 23;
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;       
-
-        case 23:
-            gMiscAnimals[index].zDisplacement = 1;
-            gMiscAnimals[index].timer = 0;
-            gMiscAnimals[index].unk_14 = 0;
-
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x48);
-
-            gMiscAnimals[index].actionState = 0;
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
-
-        case 24:
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].timer = 0;
-            gMiscAnimals[index].unk_14 = 0;
-
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x88);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SITTING_HAPPY_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 24;
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING_HAPPY;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING;
             }
-            
-            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
 
-        case 25:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_SLEEPING:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x98);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SLEEPING_2_DIRECTIONAL);
 
             if (!getRandomNumberInRange(0, 2)) {
-                gMiscAnimals[index].actionState = 25;
+                gMiscAnimals[index].actionState = DOG_ACTION_SLEEPING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING;
             }
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
+            break;
+
+        case DOG_ACTION_SCRATCHING:
+            gMiscAnimals[index].speed = 0;
+            gMiscAnimals[index].timer = 0;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SCRATCHING_DIRECTIONAL);
+
+            if (!getRandomNumberInRange(0, 2)) {
+                gMiscAnimals[index].actionState = DOG_ACTION_SCRATCHING;
+            } else {
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING;
+            }
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_SITTING_LOOKING:
+            gMiscAnimals[index].speed = 0;
+            gMiscAnimals[index].timer = 10;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SITTING_LOOKING_DIRECTIONAL);
+
+            if (!getRandomNumberInRange(0, 2)) {
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING_LOOKING;
+            } else {
+                gMiscAnimals[index].actionState = DOG_ACTION_SITTING;
+            }
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_JUMPING_1:
+            gMiscAnimals[index].speed = 1;
+            gMiscAnimals[index].timer = 0;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_JUMPING_1_DIRECTIONAL);
+
+            gMiscAnimals[index].actionState = DOG_ACTION_JUMPING_2;
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_JUMPING_2:
+            gMiscAnimals[index].speed = 2;
+            gMiscAnimals[index].timer = 0;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_JUMPING_2_DIRECTIONAL);
+
+            gMiscAnimals[index].actionState = DOG_ACTION_RUNNING_2;
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_RUNNING_2:
+            gMiscAnimals[index].speed = 1;
+            gMiscAnimals[index].timer = 0;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_RUNNING_2_DIRECTIONAL);
+
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_LOOKING:
+            gMiscAnimals[index].speed = 0;
+            gMiscAnimals[index].timer = 0;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_LOOKING_DIRECTIONAL);
+
+            if (!getRandomNumberInRange(0, 2)) {
+                gMiscAnimals[index].actionState = DOG_ACTION_LOOKING;
+            } else {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+            }
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
+
+        case DOG_ACTION_BARKING_2:
+            gMiscAnimals[index].speed = 0;
+            gMiscAnimals[index].timer = 0;
+            gMiscAnimals[index].unk_14 = 0;
+
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_BARKING_2_DIRECTIONAL);
+
+            if (!getRandomNumberInRange(0, 2)) {
+                gMiscAnimals[index].actionState = DOG_ACTION_BARKING_2;
+            } else {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+            }
+
+            gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
+            break;
 
         case 26:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0xC0);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_192_DIRECTIONAL);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
+            break;
 
-        case 27:
-            gMiscAnimals[index].zDisplacement = 0;
+        case DOG_ACTION_STANDING_UP:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 48);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, DOG_ANIMATION_SITTING_2_DIRECTIONAL);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            break;      
-        
+            break;
+
      }
-    
+
 }
 
 void updateVillageDog(u8 index) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (gMiscAnimals[index].actionState) {
 
-         case 0:
+         case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
              if (getRandomNumberInRange(0, 60) < 40) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                 
-                temp = getRandomNumberInRange(0, 20);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                randomValue = getRandomNumberInRange(0, 20);
+
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 8);
+                randomValue = getRandomNumberInRange(0, 8);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gMiscAnimals[index].actionState = 3;
                 }
 
-                if (temp == 3) {
+                if (randomValue == 3) {
                     gMiscAnimals[index].actionState = 4;
                 }
-                 
-                if (temp == 4) {
+
+                if (randomValue == 4) {
                     gMiscAnimals[index].actionState = 5;
                 }
-                
-                if (temp == 5) {
+
+                if (randomValue == 5) {
                     gMiscAnimals[index].actionState = 6;
                 }
-                
-                if (temp == 6) {
+
+                if (randomValue == 6) {
                     gMiscAnimals[index].actionState = 7;
                 }
 
-                if (temp == 7) {
+                if (randomValue == 7) {
                     gMiscAnimals[index].actionState = 8;
                 }
-                 
-                if (temp == 8) {
+
+                if (randomValue == 8) {
                     gMiscAnimals[index].actionState = 9;
                 }
-                 
+
             }
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-        
+
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
-            temp = getRandomNumberInRange(0, 19);
-            
-            if (temp < 10) {
-                gMiscAnimals[index].actionState = 1;
-            } else if (temp < 15) {
-                gMiscAnimals[index].actionState = 0;
+            randomValue = getRandomNumberInRange(0, 19);
+
+            if (randomValue < 10) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+            } else if (randomValue < 15) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
                 gMiscAnimals[index].actionState = 4;
             }
@@ -7721,37 +7713,37 @@ void updateVillageDog(u8 index) {
             break;
         
         case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 48);
-            
+
             gMiscAnimals[index].actionState = 12;
-            
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
         
             break;
 
         case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 32);
 
-            temp = getRandomNumberInRange(0, 20);
-            
-            if (temp >= 10) {
+            randomValue = getRandomNumberInRange(0, 20);
 
-                if (9 < temp && temp < 13) {
-                    gMiscAnimals[index].actionState = 0;
+            if (randomValue >= 10) {
+
+                if (9 < randomValue && randomValue < 13) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 } 
-                if (13 < temp && temp < 17) {
+                if (13 < randomValue && randomValue < 17) {
                     gMiscAnimals[index].actionState = 10;
                 }
-                if (16 < temp && temp < 20) {
-                    gMiscAnimals[index].actionState = 11;   
+                if (16 < randomValue && randomValue < 20) {
+                    gMiscAnimals[index].actionState = 11;
                 }
-                
+
             } else {
                 gMiscAnimals[index].actionState = 3;
             }
@@ -7760,19 +7752,19 @@ void updateVillageDog(u8 index) {
             break;
 
         case 4:
-            gMiscAnimals[index].zDisplacement = 2;
+            gMiscAnimals[index].speed = 2;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
-            temp = getRandomNumberInRange(0, 19);
-            
-            if (temp < 10) {
+            randomValue = getRandomNumberInRange(0, 19);
+
+            if (randomValue < 10) {
                 gMiscAnimals[index].actionState = 4;
-            } else if (temp < 15) {
-                gMiscAnimals[index].actionState = 0;
+            } else if (randomValue < 15) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -7780,11 +7772,11 @@ void updateVillageDog(u8 index) {
             break;
 
         case 5:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x50);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 80);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 5;
@@ -7796,75 +7788,75 @@ void updateVillageDog(u8 index) {
             break;
 
         case 6:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x58);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 88);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 6;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
         case 7:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x60);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 96);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 7;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
         case 8:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x70);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 112);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 8;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
         case 9:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x68);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 104);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 9;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
         case 10:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 24);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 10;
@@ -7876,7 +7868,7 @@ void updateVillageDog(u8 index) {
             break;
 
         case 11:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -7892,23 +7884,23 @@ void updateVillageDog(u8 index) {
             break;
 
         case 12:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 40);
 
-            temp = getRandomNumberInRange(0, 12);
-            
-            if (temp < 10) {
+            randomValue = getRandomNumberInRange(0, 12);
+
+            if (randomValue < 10) {
                 gMiscAnimals[index].actionState = 12;
             } 
-            if (temp == 10) {
+            if (randomValue == 10) {
                 gMiscAnimals[index].actionState = 15;
             } 
-            if (temp == 11) {
+            if (randomValue == 11) {
                 gMiscAnimals[index].actionState = 13;
             }  
-            if (temp == 12) {
+            if (randomValue == 12) {
                 gMiscAnimals[index].actionState = 14;
             }
             
@@ -7917,11 +7909,11 @@ void updateVillageDog(u8 index) {
             break;
      
         case 13:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x40);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 64);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 13;
@@ -7933,11 +7925,11 @@ void updateVillageDog(u8 index) {
             break;
         
         case 14:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x48);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 72);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 14;
@@ -7949,14 +7941,14 @@ void updateVillageDog(u8 index) {
             break;
 
         case 15:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 48);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
@@ -7965,47 +7957,47 @@ void updateVillageDog(u8 index) {
 }
 
 void updateCat(u8 index) {
-    
-    u32 temp;
-    u16 temp2;
-    u16 temp3;
+
+    u32 randomValue;
+    u16 randomValue2;
+    u16 randomValue3;
     u8 tempDirection;
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-            gMiscAnimals[index].zDisplacement = 0;
+        case ANIMAL_ACTION_IDLE:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
 
-                temp = getRandomNumberInRange(0, 10);
+                randomValue = getRandomNumberInRange(0, 10);
 
-                if (temp < 7) {
-                    temp &= 0xFFFE;
-                    temp2 = temp;
-                    gMiscAnimals[index].direction = temp2;
+                if (randomValue < 7) {
+                    randomValue &= 0xFFFE;
+                    randomValue2 = randomValue;
+                    gMiscAnimals[index].direction = randomValue2;
                 }
 
-                temp = getRandomNumberInRange(0, 4);
+                randomValue = getRandomNumberInRange(0, 4);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gMiscAnimals[index].actionState = 3;
                 }
 
-                if (temp == 3) {
+                if (randomValue == 3) {
                     gMiscAnimals[index].actionState = 4;
                 }
 
@@ -8015,44 +8007,44 @@ void updateCat(u8 index) {
         
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
-            temp2 = getRandomNumberInRange(0, 19);
-            
-            if (temp2 < 10) {
-                gMiscAnimals[index].actionState = 1;
-            } else if (temp2 < 15) {
-                gMiscAnimals[index].actionState = 0;
+            randomValue2 = getRandomNumberInRange(0, 19);
+
+            if (randomValue2 < 10) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+            } else if (randomValue2 < 15) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
                 gMiscAnimals[index].actionState = 5;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
-            playSfx(67);
+            playSfx(CAT_MEOW);
             break;
 
         case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 32);
 
-            temp3 = getRandomNumberInRange(0, 20);
-            
-            if (temp3 >= 10) {
+            randomValue3 = getRandomNumberInRange(0, 20);
 
-                if (9 < temp3 && temp3 < 13) {
-                    gMiscAnimals[index].actionState = 0;
+            if (randomValue3 >= 10) {
+
+                if (9 < randomValue3 && randomValue3 < 13) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 } 
-                if (13 < temp3 && temp3 < 17) {
+                if (13 < randomValue3 && randomValue3 < 17) {
                     gMiscAnimals[index].actionState = 6;
                 }
-                if (16 < temp3 && temp3 < 20) {
+                if (16 < randomValue3 && randomValue3 < 20) {
                     gMiscAnimals[index].actionState = 7;   
                 }
                 
@@ -8064,20 +8056,20 @@ void updateCat(u8 index) {
             break;
 
         case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 24);
 
-            temp = getRandomNumberInRange(0, 19);
+            randomValue = getRandomNumberInRange(0, 19);
 
-            if (temp >= 10) {
+            if (randomValue >= 10) {
 
-                if (temp >= 15) {
+                if (randomValue >= 15) {
                     gMiscAnimals[index].actionState = 2;
                 } else {
-                    gMiscAnimals[index].actionState = 0;
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
                 }
                 
             } else {
@@ -8088,7 +8080,7 @@ void updateCat(u8 index) {
             break;
         
         case 4:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -8097,30 +8089,30 @@ void updateCat(u8 index) {
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 4;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
         case 5:
-            gMiscAnimals[index].zDisplacement = 1;
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 5;
             } else {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
        case 6:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -8136,7 +8128,7 @@ void updateCat(u8 index) {
             break;     
 
         case 7:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -8157,45 +8149,45 @@ void updateCat(u8 index) {
 
 void updateRanchHorse(u8 index) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (gMiscAnimals[index].actionState) {
 
-         case 0:
+         case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
              if (getRandomNumberInRange(0, 60) < 56) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
-                 
-                temp = getRandomNumberInRange(0, 8);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                randomValue = getRandomNumberInRange(0, 8);
+
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                 gMiscAnimals[index].actionState = 1;
-                 
+                 gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             }
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
         
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
             
             if (getRandomNumberInRange(0, 19) < 4) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -8208,38 +8200,38 @@ void updateRanchHorse(u8 index) {
 
 void updateRanchSheep(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u8 tempDirection;
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-            gMiscAnimals[index].zDisplacement = 0;
+        case ANIMAL_ACTION_IDLE:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
 
-                temp = getRandomNumberInRange(0, 20);
+                randomValue = getRandomNumberInRange(0, 20);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 2);
+                randomValue = getRandomNumberInRange(0, 2);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gMiscAnimals[index].actionState = 3;
                 }
 
@@ -8249,16 +8241,16 @@ void updateRanchSheep(u8 index) {
         
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             if (getRandomNumberInRange(0, 20) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -8266,26 +8258,26 @@ void updateRanchSheep(u8 index) {
             break;
 
         case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
             if (!getRandomNumberInRange(0, 2)) {
                 gMiscAnimals[index].actionState = 2;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 24);
 
             gMiscAnimals[index].actionState = 4;
             
@@ -8293,23 +8285,23 @@ void updateRanchSheep(u8 index) {
             break;
         
         case 4:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 32);
 
-            temp = getRandomNumberInRange(0, 11);
-            
-            if (temp < 10) {
+            randomValue = getRandomNumberInRange(0, 11);
+
+            if (randomValue < 10) {
                 gMiscAnimals[index].actionState = 4;
             }
-            
-            if (temp == 10) {
+
+            if (randomValue == 10) {
                 gMiscAnimals[index].actionState = 4;
             }
-            
-            if (temp == 11) {
+
+            if (randomValue == 11) {
                 gMiscAnimals[index].actionState = 6;
             }
 
@@ -8317,11 +8309,11 @@ gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
         case 5:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 40);
 
             if (getRandomNumberInRange(0, 4) < 4) {
                 gMiscAnimals[index].actionState = 5;
@@ -8333,14 +8325,14 @@ gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
        case 6:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 24);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;     
 
@@ -8350,50 +8342,50 @@ gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
 void updateRanchCow(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u8 tempDirection;
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-            gMiscAnimals[index].zDisplacement = 0;
+        case ANIMAL_ACTION_IDLE:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
 
-                temp = getRandomNumberInRange(0, 20);
+                randomValue = getRandomNumberInRange(0, 20);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 5);
+                randomValue = getRandomNumberInRange(0, 5);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gMiscAnimals[index].actionState = 3;
                 }
-                
-                if (temp == 3) {
+
+                if (randomValue == 3) {
                     gMiscAnimals[index].actionState = 4;
                 }
 
-                if (temp == 4) {
+                if (randomValue == 4) {
                     gMiscAnimals[index].actionState = 5;
                 }
-                
-                if (temp == 5) {
+
+                if (randomValue == 5) {
                     gMiscAnimals[index].actionState = 6;
                 }
             }
@@ -8402,16 +8394,16 @@ void updateRanchCow(u8 index) {
         
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             if (getRandomNumberInRange(0, 20) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -8419,22 +8411,22 @@ void updateRanchCow(u8 index) {
             break;
 
         case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x20);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 32);
 
-            temp = getRandomNumberInRange(0, 2);
-            
-            if (temp == 0) {
+            randomValue = getRandomNumberInRange(0, 2);
+
+            if (randomValue == 0) {
                 gMiscAnimals[index].actionState = 2;
             }
-            
-            if (temp == 1) {
-                gMiscAnimals[index].actionState = 0;
+
+            if (randomValue == 1) {
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
-            
-            if (temp == 2) {
+
+            if (randomValue == 2) {
                 gMiscAnimals[index].actionState = 9;
             }
             
@@ -8442,11 +8434,11 @@ void updateRanchCow(u8 index) {
             break;
 
         case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
             gMiscAnimals[index].actionState = 7;
             
@@ -8454,59 +8446,59 @@ void updateRanchCow(u8 index) {
             break;
         
         case 4:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 56);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
         case 5:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x40);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 64);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
         
        case 6:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x48);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 72);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;     
 
         case 7:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x18);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 24);
 
-            temp = getRandomNumberInRange(0, 11);
-            
-            if (temp < 10) {
+            randomValue = getRandomNumberInRange(0, 11);
+
+            if (randomValue < 10) {
                 gMiscAnimals[index].actionState = 7;
             }
-            
-            if (temp == 10) {
+
+            if (randomValue == 10) {
                 gMiscAnimals[index].actionState = 8;
             }
-            
-            if (temp == 11) {
+
+            if (randomValue == 11) {
                 gMiscAnimals[index].actionState = 10;
             }
 
@@ -8515,11 +8507,11 @@ void updateRanchCow(u8 index) {
             break;
 
         case 8:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x28);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 40);
 
             if (getRandomNumberInRange(0, 4) < 4) {
                  gMiscAnimals[index].actionState = 8;
@@ -8531,7 +8523,7 @@ void updateRanchCow(u8 index) {
             break;
        
         case 9:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -8543,14 +8535,14 @@ void updateRanchCow(u8 index) {
             break;
 
         case 10:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
@@ -8559,40 +8551,40 @@ void updateRanchCow(u8 index) {
 }
 
 void updateFox(u8 index) {
-    
-    u16 temp;
+
+    u16 randomValue;
     u8 tempDirection;
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-            gMiscAnimals[index].zDisplacement = 0;
+        case ANIMAL_ACTION_IDLE:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                
-                gMiscAnimals[index].actionState = 0;
-                
+
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             } else {
-                temp = getRandomNumberInRange(0, 10);
+                randomValue = getRandomNumberInRange(0, 10);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 2);
+                randomValue = getRandomNumberInRange(0, 2);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gMiscAnimals[index].actionState = 3;
                 }
                 
@@ -8602,16 +8594,16 @@ void updateFox(u8 index) {
         
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             if (getRandomNumberInRange(0, 19) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -8619,38 +8611,38 @@ void updateFox(u8 index) {
             break;
 
         case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
             if (getRandomNumberInRange(0, 20) < 10) {
                 gMiscAnimals[index].actionState = 2;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x18);
-            
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 24);
+
             if (getRandomNumberInRange(0, 19) < 10) {
                 gMiscAnimals[index].actionState = 3;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 32:
-            gMiscAnimals[index].zDisplacement = 4;
+        case MISC_ANIMAL_ACTION_RUNNING_AWAY:
+            gMiscAnimals[index].speed = 4;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -8674,38 +8666,38 @@ void updateFox(u8 index) {
 
 void updateBunny(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u8 tempDirection;
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-            gMiscAnimals[index].zDisplacement = 0;
+        case ANIMAL_ACTION_IDLE:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, BUNNY_ANIMATION_STANDING_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             } else {
 
-                temp = getRandomNumberInRange(0, 10);
+                randomValue = getRandomNumberInRange(0, 10);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 2);
+                randomValue = getRandomNumberInRange(0, 2);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gMiscAnimals[index].actionState = 3;
                 }
                 
@@ -8715,16 +8707,16 @@ void updateBunny(u8 index) {
         
             break;
 
-        case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+        case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, BUNNY_ANIMATION_HOPPING_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 19) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -8732,42 +8724,42 @@ void updateBunny(u8 index) {
             break;
 
         case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, BUNNY_ANIMATION_STANDING_2_DIRECTIONAL);
 
             if (getRandomNumberInRange(0, 20) < 10) {
                 gMiscAnimals[index].actionState = 2;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
         case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
             if (getRandomNumberInRange(0, 1)) {
-                setEntityAnimation(gMiscAnimals[index].entityIndex, 0x18);
+                setEntityAnimation(gMiscAnimals[index].entityIndex, BUNNY_ANIMATION_LOOK_AROUND_SW);
             } else {
-                setEntityAnimation(gMiscAnimals[index].entityIndex, 0x19);
+                setEntityAnimation(gMiscAnimals[index].entityIndex, BUNNY_ANIMATION_LOOK_AROUND_SE);
             }
 
-            gMiscAnimals[index].actionState = 0;
-            
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
-        case 32:
-            gMiscAnimals[index].zDisplacement = 4;
+        case MISC_ANIMAL_ACTION_RUNNING_AWAY:
+            gMiscAnimals[index].speed = 4;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, BUNNY_ANIMATION_HOPPING_DIRECTIONAL);
 
             tempDirection = calculateAnimalDirectionToPlayer(entities[gMiscAnimals[index].entityIndex].coordinates.x, entities[gMiscAnimals[index].entityIndex].coordinates.z, entities[ENTITY_PLAYER].coordinates.x, entities[ENTITY_PLAYER].coordinates.z);
 
@@ -8787,36 +8779,36 @@ void updateBunny(u8 index) {
 
 void updateSquirrel(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u8 tempDirection;
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-            gMiscAnimals[index].zDisplacement = 0;
+        case ANIMAL_ACTION_IDLE:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) < 40) {
-                
-                gMiscAnimals[index].actionState = 0;
-                
+
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             } else {
-                
-                temp = getRandomNumberInRange(0, 10);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                randomValue = getRandomNumberInRange(0, 10);
+
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 1);
+                randomValue = getRandomNumberInRange(0, 1);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
                 
@@ -8826,16 +8818,16 @@ void updateSquirrel(u8 index) {
         
             break;
 
-case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             if (getRandomNumberInRange(0, 19) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -8843,40 +8835,40 @@ case 1:
             break;
         
         case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
             if (getRandomNumberInRange(0, 20) < 10) {
                 gMiscAnimals[index].actionState = 2;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
 case 16:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
-            gMiscAnimals[index].actionState = 0x10;
+            gMiscAnimals[index].actionState = 16;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             
             break;
 
-        case 17:
-            setEntityCollidable(gMiscAnimals[index].entityIndex, 0);
-            setEntityYMovement(gMiscAnimals[index].entityIndex, 0);
-            setEntityShadow(gMiscAnimals[index].entityIndex, 0xFF);
+        case MISC_ANIMAL_ACTION_ESCAPING_UPWARD:
+            setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
+            setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
+            setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
 
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].speed = 0;
+            gMiscAnimals[index].verticalSpeed = 2;
 
-            setEntityAnimation(gMiscAnimals[index].entityIndex, 0x19);
+            setEntityAnimation(gMiscAnimals[index].entityIndex, 25);
 
             gMiscAnimals[index].timer++;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -8887,9 +8879,9 @@ case 16:
             }
             
             break;
-        
-       case 32:
-            gMiscAnimals[index].zDisplacement = 4;
+
+       case MISC_ANIMAL_ACTION_RUNNING_AWAY:
+            gMiscAnimals[index].speed = 4;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
@@ -8911,110 +8903,110 @@ case 16:
 
 void updateMonkey(u8 index) {
 
-    u16 temp;
+    u16 randomValue;
     u8 tempDirection;
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-            gMiscAnimals[index].zDisplacement = 0;
+        case ANIMAL_ACTION_IDLE:
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
             if (getRandomNumberInRange(0, 60) >= 40) {
 
-                temp = getRandomNumberInRange(0, 10);
+                randomValue = getRandomNumberInRange(0, 10);
 
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
-                temp = getRandomNumberInRange(0, 2);
+                randomValue = getRandomNumberInRange(0, 2);
 
-                if (temp == 0) {
-                    gMiscAnimals[index].actionState = 1;
+                if (randomValue == 0) {
+                    gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
                 }
-                
-                if (temp == 1) {
+
+                if (randomValue == 1) {
                     gMiscAnimals[index].actionState = 2;
                 }
-                
-                if (temp == 2) {
+
+                if (randomValue == 2) {
                     gMiscAnimals[index].actionState = 3;
                 }
                 
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
         
             break;
 
-case 1:
-            gMiscAnimals[index].zDisplacement = 1;
+case ANIMAL_ACTION_WALKING:
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             if (getRandomNumberInRange(0, 19) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
 
 case 2:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0x10);
+            setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 16);
 
             if (getRandomNumberInRange(0, 20) < 10) {
                 gMiscAnimals[index].actionState = 2;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
-            playSfx(77);
-            
+            playSfx(MONKEY_SFX);
+
             break;
 
 case 3:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
-            setEntityAnimation(gMiscAnimals[index].entityIndex, 0x22);
+            setEntityAnimation(gMiscAnimals[index].entityIndex, 34);
 
-            gMiscAnimals[index].actionState = 0;
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             break;
     
         case 16:
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
 
-            gMiscAnimals[index].actionState = 0x10;
+            gMiscAnimals[index].actionState = 16;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             
             break;
 
-        case 17:
+        case MISC_ANIMAL_ACTION_ESCAPING_UPWARD:
 
-            setEntityCollidable(gMiscAnimals[index].entityIndex, 0);
-            setEntityYMovement(gMiscAnimals[index].entityIndex, 0);
-            setEntityShadow(gMiscAnimals[index].entityIndex, 0xFF);
+            setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
+            setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
+            setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
 
-            gMiscAnimals[index].zDisplacement = 0;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].speed = 0;
+            gMiscAnimals[index].verticalSpeed = 2;
 
-            setEntityAnimation(gMiscAnimals[index].entityIndex, 0x1D);
+            setEntityAnimation(gMiscAnimals[index].entityIndex, 29);
 
             gMiscAnimals[index].timer++;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
@@ -9025,9 +9017,9 @@ case 3:
             }
             
             break;
-        
-       case 32:
-            gMiscAnimals[index].zDisplacement = 4;
+
+       case MISC_ANIMAL_ACTION_RUNNING_AWAY:
+            gMiscAnimals[index].speed = 4;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
@@ -9049,13 +9041,13 @@ case 3:
 
 void updateSparrow(u8 index) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             
@@ -9063,18 +9055,18 @@ void updateSparrow(u8 index) {
             
             if (getRandomNumberInRange(0, 60) < 40) {
 
-                gMiscAnimals[index].actionState = 0;
-            
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             } else {
-                
-                temp = getRandomNumberInRange(0, 10);
-                
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+
+                randomValue = getRandomNumberInRange(0, 10);
+
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
                 if (getRandomNumberInRange(0, 30) >= 28) {
-                    gMiscAnimals[index].actionState = 32;
+                    gMiscAnimals[index].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                 } else {
                     gMiscAnimals[index].actionState = 1;
                 }
@@ -9087,49 +9079,49 @@ void updateSparrow(u8 index) {
 
         case 1:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            temp = getRandomNumberInRange(0, 3); 
+            randomValue = getRandomNumberInRange(0, 3);
 
-            switch (temp) {
+            switch (randomValue) {
 
                 case 0:
-                    setEntityAnimation(gMiscAnimals[index].entityIndex, 0x10);
+                    setEntityAnimation(gMiscAnimals[index].entityIndex, 16);
                     break;
                 case 1:
                     setEntityAnimation(gMiscAnimals[index].entityIndex, 17);
                     break;
                 case 2:
-                    setEntityAnimation(gMiscAnimals[index].entityIndex, 0x12);
+                    setEntityAnimation(gMiscAnimals[index].entityIndex, 18);
                     break;
                 
                 case 3:
-                    setEntityAnimation(gMiscAnimals[index].entityIndex, 0x13);
+                    setEntityAnimation(gMiscAnimals[index].entityIndex, 19);
                     break;
             } 
                 
             if (getRandomNumberInRange(0, 60) < 40) {
                 gMiscAnimals[index].actionState = 1;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
-            playSfx(70);
-            
+            playSfx(BIRD_CHIRP_2);
+
             break;
 
-        case 32:
+        case MISC_ANIMAL_ACTION_RUNNING_AWAY:
 
             setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
             setEntityTracksCollisions(gMiscAnimals[index].entityIndex, FALSE);
             enableEntityMovement(gMiscAnimals[index].entityIndex, FALSE);
             setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
-            setEntityShadow(gMiscAnimals[index].entityIndex, 0xFF);
-            
+            setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
+
             entities[gMiscAnimals[index].entityIndex].yOffset = 0;
             
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
@@ -9137,8 +9129,8 @@ void updateSparrow(u8 index) {
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (gMiscAnimals[index].timer < 129) {
-                gMiscAnimals[index].zDisplacement = 4;
-                gMiscAnimals[index].yDisplacement = 2;
+                gMiscAnimals[index].speed = 4;
+                gMiscAnimals[index].verticalSpeed = 2;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -9150,14 +9142,14 @@ void updateSparrow(u8 index) {
 }
 
 void updateBird(u8 index) {
-    
-    u16 temp;
-    
+
+    u16 randomValue;
+
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             
@@ -9165,18 +9157,18 @@ void updateBird(u8 index) {
             
             if (getRandomNumberInRange(0, 60) < 40) {
 
-                gMiscAnimals[index].actionState = 0;
-            
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
+
             } else {
-                
-                temp = getRandomNumberInRange(0, 10);
-                
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+
+                randomValue = getRandomNumberInRange(0, 10);
+
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
 
                 if (getRandomNumberInRange(0, 30) >= 28) {
-                    gMiscAnimals[index].actionState = 32;
+                    gMiscAnimals[index].actionState = MISC_ANIMAL_ACTION_RUNNING_AWAY;
                 } else {
                     gMiscAnimals[index].actionState = 1;
                 }
@@ -9189,58 +9181,58 @@ void updateBird(u8 index) {
 
         case 1:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
-            temp = getRandomNumberInRange(0, 3); 
+            randomValue = getRandomNumberInRange(0, 3);
 
-            switch (temp) {
+            switch (randomValue) {
 
                 case 0:
-                    setEntityAnimation(gMiscAnimals[index].entityIndex, 0x10);
+                    setEntityAnimation(gMiscAnimals[index].entityIndex, 16);
                     break;
                 case 1:
                     setEntityAnimation(gMiscAnimals[index].entityIndex, 17);
                     break;
                 case 2:
-                    setEntityAnimation(gMiscAnimals[index].entityIndex, 0x12);
+                    setEntityAnimation(gMiscAnimals[index].entityIndex, 18);
                     break;
                 
                 case 3:
-                    setEntityAnimation(gMiscAnimals[index].entityIndex, 0x13);
+                    setEntityAnimation(gMiscAnimals[index].entityIndex, 19);
                     break;
             } 
                 
             if (getRandomNumberInRange(0, 60) < 40) {
                 gMiscAnimals[index].actionState = 1;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (!getRandomNumberInRange(0, 1)) {
-                playSfx(72);
+                playSfx(BIRD_1_SFX);
             } else {
-                playSfx(73);
+                playSfx(BIRD_2_SFX);
             }
             
             break;
 
-        case 32:
+        case MISC_ANIMAL_ACTION_RUNNING_AWAY:
 
             setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
             setEntityTracksCollisions(gMiscAnimals[index].entityIndex, FALSE);
             enableEntityMovement(gMiscAnimals[index].entityIndex, FALSE);
             setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
-            setEntityShadow(gMiscAnimals[index].entityIndex, 0xFF);
+            setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
             entities[gMiscAnimals[index].entityIndex].yOffset = 0;
             
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
-            gMiscAnimals[index].zDisplacement = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].speed = 4;
+            gMiscAnimals[index].verticalSpeed = 2;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             gMiscAnimals[index].timer++;
                     
@@ -9251,15 +9243,15 @@ void updateBird(u8 index) {
 }
 
 void updateCrab(u8 index) {
-    
-    u32 temp;
-    u16 temp2;
-    
+
+    u32 randomValue;
+    u16 randomValue2;
+
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             
@@ -9267,55 +9259,55 @@ void updateCrab(u8 index) {
             
             if (getRandomNumberInRange(0, 60) >= 40) {
 
-                temp = getRandomNumberInRange(0, 10);
+                randomValue = getRandomNumberInRange(0, 10);
 
-                if (temp < 7) {
+                if (randomValue < 7) {
                     // ???
-                    temp &= ~3;
-                    temp2 = temp;
-                    gMiscAnimals[index].direction = temp2;
+                    randomValue &= ~3;
+                    randomValue2 = randomValue;
+                    gMiscAnimals[index].direction = randomValue2;
                 } 
-                
-                gMiscAnimals[index].actionState = 1;
-            
+
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
 
-        case 1:
+        case ANIMAL_ACTION_WALKING:
 
-            gMiscAnimals[index].zDisplacement = 1;
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             if (getRandomNumberInRange(0, 19) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
 
-        case 32:
+        case MISC_ANIMAL_ACTION_RUNNING_AWAY:
 
-            setEntityCollidable(gMiscAnimals[index].entityIndex, 0);
-            setEntityYMovement(gMiscAnimals[index].entityIndex, 0);
+            setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
+            setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
             gMiscAnimals[index].direction = DIRECTION_E;
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (gMiscAnimals[index].timer < 17) {
-                gMiscAnimals[index].zDisplacement = 4;
-                gMiscAnimals[index].yDisplacement = 0;
+                gMiscAnimals[index].speed = 4;
+                gMiscAnimals[index].verticalSpeed = 0;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -9329,63 +9321,63 @@ void updateCrab(u8 index) {
 
 void updateSnake(u8 index) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 0);
             
             if (getRandomNumberInRange(0, 60) >= 40) {
-                
-                temp = getRandomNumberInRange(0, 10);
-                
-                if (temp < 7) {
-                    gMiscAnimals[index].direction = temp;
+
+                randomValue = getRandomNumberInRange(0, 10);
+
+                if (randomValue < 7) {
+                    gMiscAnimals[index].direction = randomValue;
                 }
-                
-                gMiscAnimals[index].actionState = 1;
-            
+
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
+
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
 
-        case 1:
+        case ANIMAL_ACTION_WALKING:
 
-            gMiscAnimals[index].zDisplacement = 1;
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
             
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             if (getRandomNumberInRange(0, 19) < 10) {
-                gMiscAnimals[index].actionState = 1;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_WALKING;
             } else {
-                gMiscAnimals[index].actionState = 0;
+                gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             }
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
 
-        case 32:
+        case MISC_ANIMAL_ACTION_RUNNING_AWAY:
 
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
             
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (gMiscAnimals[index].timer < 33) {
-                gMiscAnimals[index].zDisplacement = 4;
-                gMiscAnimals[index].yDisplacement = 0;
+                gMiscAnimals[index].speed = 4;
+                gMiscAnimals[index].verticalSpeed = 0;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -9402,22 +9394,22 @@ void updateWhiteButterfly(u8 index) {
 
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-        case 1:
+        case ANIMAL_ACTION_IDLE:
+        case INSECT_ACTION_RELEASED:
 
             setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
             setEntityTracksCollisions(gMiscAnimals[index].entityIndex, FALSE);
-    
-            entities[gMiscAnimals[index].entityIndex].yOffset = 0x20;
-    
-            gMiscAnimals[index].zDisplacement = 1;
+
+            entities[gMiscAnimals[index].entityIndex].yOffset = 32;
+
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
     
             setEntityAnimation(gMiscAnimals[index].entityIndex, 2);
     
             gMiscAnimals[index].direction = getRandomNumberInRange(0, 7);
-            gMiscAnimals[index].actionState = 0;
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             
             break;
@@ -9433,16 +9425,16 @@ void updateLadybug(u8 index) {
 
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-        case 1:
+        case ANIMAL_ACTION_IDLE:
+        case INSECT_ACTION_RELEASED:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
     
             setEntityAnimation(gMiscAnimals[index].entityIndex, 0);
 
-            gMiscAnimals[index].actionState = 0;
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
@@ -9458,9 +9450,9 @@ void updateCicada(u8 index) {
 
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -9471,27 +9463,27 @@ void updateCicada(u8 index) {
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (!(5 < gHour && gHour < 16)) {
-                playSfx(81);
+                playSfx(CICADA_2_SFX);
             } else {
-                playSfx(78);
+                playSfx(CICADA_1_SFX);
             }
             
             break;
-        
-        case 1:
+
+        case INSECT_ACTION_RELEASED:
 
             setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
             setEntityTracksCollisions(gMiscAnimals[index].entityIndex, FALSE);
             enableEntityMovement(gMiscAnimals[index].entityIndex, FALSE);
             setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
-            setEntityShadow(gMiscAnimals[index].entityIndex, 0xFF);
+            setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
 
             entities[gMiscAnimals[index].entityIndex].yOffset = 0;
 
             setEntityAnimation(gMiscAnimals[index].entityIndex, 2);
 
-            gMiscAnimals[index].zDisplacement = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].speed = 4;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
@@ -9507,9 +9499,9 @@ void updateHornedBeetle(u8 index) {
 
      switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -9518,21 +9510,21 @@ void updateHornedBeetle(u8 index) {
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
-        case 1:
+
+        case INSECT_ACTION_RELEASED:
 
             setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
             setEntityTracksCollisions(gMiscAnimals[index].entityIndex, FALSE);
             enableEntityMovement(gMiscAnimals[index].entityIndex, FALSE);
             setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
-            setEntityShadow(gMiscAnimals[index].entityIndex, 0xFF);
+            setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
 
             entities[gMiscAnimals[index].entityIndex].yOffset = 0;
 
             setEntityAnimation(gMiscAnimals[index].entityIndex, 4);
 
-            gMiscAnimals[index].zDisplacement = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].speed = 4;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
@@ -9548,9 +9540,9 @@ void updateStagBeetle(u8 index) {
 
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -9559,21 +9551,21 @@ void updateStagBeetle(u8 index) {
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
-        case 1:
+
+        case INSECT_ACTION_RELEASED:
 
             setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
             setEntityTracksCollisions(gMiscAnimals[index].entityIndex, FALSE);
             enableEntityMovement(gMiscAnimals[index].entityIndex, FALSE);
             setEntityYMovement(gMiscAnimals[index].entityIndex, FALSE);
-            setEntityShadow(gMiscAnimals[index].entityIndex, 0xFF);
+            setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
 
             entities[gMiscAnimals[index].entityIndex].yOffset = 0;
 
             setEntityAnimation(gMiscAnimals[index].entityIndex, 4);
 
-            gMiscAnimals[index].zDisplacement = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].speed = 4;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
@@ -9587,31 +9579,31 @@ void updateStagBeetle(u8 index) {
 
 void updateDragonfly(u8 index) {
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
-        case 1:
+        case ANIMAL_ACTION_IDLE:
+        case INSECT_ACTION_RELEASED:
 
             setEntityCollidable(gMiscAnimals[index].entityIndex, FALSE);
             setEntityTracksCollisions(gMiscAnimals[index].entityIndex, FALSE);
-                        
-            entities[gMiscAnimals[index].entityIndex].yOffset = 0x20;
 
-            gMiscAnimals[index].zDisplacement = 1;
+            entities[gMiscAnimals[index].entityIndex].yOffset = 32;
+
+            gMiscAnimals[index].speed = 1;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
             setEntityAnimation(gMiscAnimals[index].entityIndex, 2);
 
-            temp = getRandomNumberInRange(0, 20);
+            randomValue = getRandomNumberInRange(0, 20);
 
-            if (temp < 7) {
-                gMiscAnimals[index].direction = temp;
+            if (randomValue < 7) {
+                gMiscAnimals[index].direction = randomValue;
             }
-            
-            gMiscAnimals[index].actionState = 0;
+
+            gMiscAnimals[index].actionState = ANIMAL_ACTION_IDLE;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             
             break;    
@@ -9624,9 +9616,9 @@ void updateCricket(u8 index) {
     
     switch (gMiscAnimals[index].actionState) {
 
-        case 0:
+        case ANIMAL_ACTION_IDLE:
 
-            gMiscAnimals[index].zDisplacement = 0;
+            gMiscAnimals[index].speed = 0;
             gMiscAnimals[index].timer = 0;
             gMiscAnimals[index].unk_14 = 0;
 
@@ -9635,15 +9627,15 @@ void updateCricket(u8 index) {
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             break;
-        
-        case 1:
+
+        case INSECT_ACTION_RELEASED:
 
             setEntityAnimation(gMiscAnimals[index].entityIndex, 2);
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
             if (gMiscAnimals[index].timer < 33) {
-                gMiscAnimals[index].zDisplacement = 2;
-                gMiscAnimals[index].yDisplacement = 0;
+                gMiscAnimals[index].speed = 2;
+                gMiscAnimals[index].verticalSpeed = 0;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -9666,7 +9658,7 @@ void handleFarmAnimalPlayerCollision(void) {
     while (i < MAX_FARM_ANIMALS && !set) {
         
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && (entities[gFarmAnimals[i].entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
-            setAnimalState(2, i, 0xFF, 0xFF, 16);
+            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_COLLISION);
             set = TRUE;
             gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER; 
         }
@@ -9688,7 +9680,7 @@ void handleChickenPlayerCollision(void) {
 
         if ((gChickens[i].flags & CHICKEN_ENTITY_LOADED) && entities[gChickens[i].entityIndex].entityCollidedWithIndex == ENTITY_PLAYER) {
 
-            setAnimalState(1, i, 0xFF, 0xFF, 16);
+            setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, CHICKEN_ACTION_COLLISION);
             set = TRUE;
             gChickens[i].flags |= CHICKEN_COLLISION_WITH_PLAYER;
 
@@ -9705,7 +9697,7 @@ void handleDogPlayerCollision(void) {
     checkEntityProximity(ENTITY_PLAYER, 0.0f, 8.0f, 0);
     
     if ((dogInfo.flags & DOG_ENTITY_LOADED) && (entities[dogInfo.entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
-        dogInfo.actionState = 0x20;
+        dogInfo.actionState = DOG_ACTION_COLLISION;
         dogInfo.flags |= DOG_COLLISION_WITH_PLAYER;
     }
     
@@ -9721,7 +9713,7 @@ bool handleHorsePlayerInteraction(void) {
 
     if ((horseInfo.flags & HORSE_ENTITY_LOADED) && (entities[horseInfo.entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
         result = TRUE;
-        horseInfo.actionState = 16;
+        horseInfo.actionState = HORSE_ACTION_COLLISION;
         horseInfo.flags |= HORSE_COLLISION_WITH_PLAYER;
     }
     
@@ -9734,7 +9726,7 @@ bool handleHorseGrownPlayerInteraction(void) {
     bool result = FALSE;
 
     if ((horseInfo.flags & HORSE_ENTITY_LOADED) && (horseInfo.grown == TRUE) && (entities[horseInfo.entityIndex].entityCollidedWithIndex == ENTITY_PLAYER)) {
-        horseInfo.actionState = 16;
+        horseInfo.actionState = HORSE_ACTION_COLLISION;
         horseInfo.flags |=  HORSE_COLLISION_WITH_PLAYER;
         result = TRUE;
     }
@@ -9750,9 +9742,9 @@ bool handleBrushFarmAnimal(void) {
 
     while (i < MAX_FARM_ANIMALS && !set) {
 
-        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
+        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == FARM_ANIMAL_ACTION_COLLISION) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
 
             if (!(gFarmAnimals[i].flags & FARM_ANIMAL_BRUSHED)) {
 
@@ -9760,17 +9752,17 @@ bool handleBrushFarmAnimal(void) {
 
                     case BABY_COW ... PREGNANT_COW:
                         adjustFarmAnimalAffection(i, 2);
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
                         gFarmAnimals[i].flags |= (FARM_ANIMAL_BRUSHED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
-                        showAnimalExpressionBubble(COW_TYPE, i, 3);
+                        showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_HEART);
                         set = TRUE;
                         break;
 
                     case BABY_SHEEP ... SHEARED_SHEEP:
                         adjustFarmAnimalAffection(i, 2);
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
                         gFarmAnimals[i].flags |= (FARM_ANIMAL_BRUSHED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
-                        showAnimalExpressionBubble(COW_TYPE, i, 3);
+                        showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_HEART);
                         set = TRUE;
                         break;
                     
@@ -9797,18 +9789,18 @@ bool handleBrushHorse(void) {
     
     if (horseInfo.flags & HORSE_ENTITY_LOADED) {
 
-        if (horseInfo.actionState == 16) {
-            
-            horseInfo.actionState = 0;
-            
+        if (horseInfo.actionState == HORSE_ACTION_COLLISION) {
+
+            horseInfo.actionState = ANIMAL_ACTION_IDLE;
+
             if (!(horseInfo.flags & HORSE_BRUSHED_DAILY)) {
-                
-                horseInfo.actionState = 17;
-                
+
+                horseInfo.actionState = HORSE_ACTION_HAPPY;
+
                 adjustHorseAffection(2);
             
                 horseInfo.flags |= (HORSE_COLLISION_WITH_PLAYER | HORSE_BRUSHED_DAILY);
-                showAnimalExpressionBubble(HORSE_TYPE, 0, 3);
+                showAnimalExpressionBubble(HORSE_TYPE, 0, ANIMAL_EXPRESSION_HEART);
                 result = TRUE;
             
             }
@@ -9823,13 +9815,13 @@ bool handleBrushHorse(void) {
 bool handleHorseShippingItem(void) {
 
     bool result = FALSE;
-    
-    if ((horseInfo.flags & HORSE_ENTITY_LOADED) && (horseInfo.actionState == 16)) {
-        
-        horseInfo.actionState = 0;
+
+    if ((horseInfo.flags & HORSE_ENTITY_LOADED) && (horseInfo.actionState == HORSE_ACTION_COLLISION)) {
+
+        horseInfo.actionState = ANIMAL_ACTION_IDLE;
         horseInfo.flags |= HORSE_COLLISION_WITH_PLAYER;
-        showAnimalExpressionBubble(HORSE_TYPE, 0, 1);
-        
+        showAnimalExpressionBubble(HORSE_TYPE, 0, ANIMAL_EXPRESSION_EXCLAMATION);
+
         result = TRUE;
     
     }
@@ -9845,16 +9837,16 @@ bool handleAnimalMedicineUse(void) {
 
     while (i < MAX_FARM_ANIMALS && !set) {
 
-        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
+        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == FARM_ANIMAL_ACTION_COLLISION) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
 
             switch (gFarmAnimals[i].type) {
 
                 case ADULT_COW:
                 case ADULT_SHEEP ... SHEARED_SHEEP:
-                    if (gFarmAnimals[i].condition == 3) {
-                        setAnimalState(2, i, 0xFF, 0, 0);
+                    if (gFarmAnimals[i].condition == COW_SICK) {
+                        setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_NORMAL, ANIMAL_ACTION_IDLE);
                         set = TRUE;
                     } 
                     break;
@@ -9878,9 +9870,9 @@ bool handleMilkCow(void) {
 
     while (i < MAX_FARM_ANIMALS && !set) {
 
-        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
+        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == FARM_ANIMAL_ACTION_COLLISION) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
 
             if (!(gFarmAnimals[i].flags & FARM_ANIMAL_MILKED)) {
 
@@ -9890,10 +9882,10 @@ bool handleMilkCow(void) {
                         
                         if (gFarmAnimals[i].condition < COW_MAD) {
                             adjustFarmAnimalAffection(i, 1);
-                            setAnimalState(2, i, 0xFF, 0xFF, 17);
-                            gPlayer.heldItem = getMilkHeldItemIndex(i, 0);
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
+                            gPlayer.heldItem = getMilkHeldItemIndex(i, ANIMAL_INFO_HELD_ITEM);
                             gFarmAnimals[i].flags |= (FARM_ANIMAL_MILKED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
-                            showAnimalExpressionBubble(COW_TYPE, i, 3);
+                            showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_HEART);
                             set = TRUE;
                         }
                         
@@ -9902,16 +9894,16 @@ bool handleMilkCow(void) {
                     case PREGNANT_COW:
 
                         adjustFarmAnimalAffection(i, 1);
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
 
-                        gPlayer.heldItem = getMilkHeldItemIndex(i, 0);
+                        gPlayer.heldItem = getMilkHeldItemIndex(i, ANIMAL_INFO_HELD_ITEM);
 
                         if (gPlayer.heldItem != SMALL_MILK_HELD_ITEM) {
                             gPlayer.heldItem--;
                         }
 
                         gFarmAnimals[i].flags |= (FARM_ANIMAL_MILKED | FARM_ANIMAL_COLLISION_WITH_PLAYER);
-                        showAnimalExpressionBubble(COW_TYPE, i, 3);
+                        showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_HEART);
                         set = TRUE;
                         
                         break;
@@ -9935,22 +9927,22 @@ u8 handleUseMiraclePotion(void) {
     u8 i = 0;
     bool set = FALSE;
 
-    if (getTotalFarmAnimalsCount() < 8) {
-        
+    if (getTotalFarmAnimalsCount() < MAX_FARM_ANIMALS) {
+
         while (i < MAX_FARM_ANIMALS && !set) {
-    
-            if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
-    
-                setAnimalState(2, i, 0xFF, 0xFF, 0);
-                
+
+            if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == FARM_ANIMAL_ACTION_COLLISION) {
+
+                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
+
                 if (!(gFarmAnimals[i].flags & FARM_ANIMAL_PREGNANT) && gFarmAnimals[i].type == ADULT_COW) {
                 
                     adjustFarmAnimalAffection(i, 10);
-                    setAnimalState(2, i, 0xFF, COW_NORMAL, 17);
-                    
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_NORMAL, FARM_ANIMAL_ACTION_HAPPY);
+
                     gFarmAnimals[i].flags |= (FARM_ANIMAL_PREGNANT | FARM_ANIMAL_COLLISION_WITH_PLAYER);
-                    
-                    showAnimalExpressionBubble(COW_TYPE, i, 3);
+
+                    showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_HEART);
                     set = TRUE;
                     
                 }
@@ -9974,16 +9966,16 @@ bool handleGetMilkWithBottle(void) {
 
     while (i < MAX_FARM_ANIMALS && !set) {
 
-        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
+        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == FARM_ANIMAL_ACTION_COLLISION) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
 
             switch (gFarmAnimals[i].type) {
 
                 case ADULT_COW:
                     
                     if (gFarmAnimals[i].condition < COW_MAD) {
-                        setAnimalState(2, i, 0xFF, 0xFF, 17);
+                        setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
                         set = TRUE;
                         gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
                         gPlayer.bottleContents = BOTTLE_CONTENTS_MILK;
@@ -9993,7 +9985,7 @@ bool handleGetMilkWithBottle(void) {
 
                 case PREGNANT_COW:
 
-                    setAnimalState(2, i, 0xFF, 0xFF, 17);
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
                     set = TRUE;
                     gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
                     gPlayer.bottleContents = BOTTLE_CONTENTS_MILK;
@@ -10019,19 +10011,19 @@ void handleShearSheep(void) {
 
     while (i < MAX_FARM_ANIMALS && !set) {
 
-        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
+        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == FARM_ANIMAL_ACTION_COLLISION) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
 
             if (!(gFarmAnimals[i].flags & FARM_ANIMAL_SHEARED) && gFarmAnimals[i].type == ADULT_SHEEP) {
                 
                 adjustFarmAnimalAffection(i, 2);
-                setAnimalState(2, i, SHEARED_SHEEP, 0xFF, 17);
-                
-                gPlayer.heldItem = getWoolHeldItemIndex(i, 0);
+                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, SHEARED_SHEEP, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HAPPY);
+
+                gPlayer.heldItem = getWoolHeldItemIndex(i, ANIMAL_INFO_HELD_ITEM);
                 gFarmAnimals[i].flags |= FARM_ANIMAL_SHEARED;
-                
-                showAnimalExpressionBubble(COW_TYPE, i, 3);
+
+                showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_HEART);
                 set = TRUE;
                 
             }
@@ -10051,27 +10043,27 @@ bool handleHitFarmAnimalWithTool(void) {
 
     do {
 
-        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == 16) {
+        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) && gFarmAnimals[i].actionState == FARM_ANIMAL_ACTION_COLLISION) {
 
-            setAnimalState(2, i, 0xFF, 0xFF, 0);
+            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
 
             switch (gFarmAnimals[i].type) {
 
                 case BABY_COW ... PREGNANT_COW:
                     
                     adjustFarmAnimalAffection(i, -10);
-                    setAnimalState(2, i, 0xFF, 0xFF, 0x12);
-                    
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HIT);
+
                     gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
-                    
-                    showAnimalExpressionBubble(COW_TYPE, i, 0);
+
+                    showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_ANGER);
 
                     if (gFarmAnimals[i].type == ADULT_COW) {
                         
                         if (!(getRandomNumberInRange(0, 7))) {
-                            setAnimalState(2, i, 0xFF, 2, 0xFFU);
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_MAD, ANIMAL_STATE_UNCHANGED);
                             adjustFarmAnimalAffection(i, -20);
-                            gHappiness += adjustValue(gHappiness, -5, 0xFF);
+                            gHappiness += adjustValue(gHappiness, -5, MAX_HAPPINESS);
                         }
                         
                     }
@@ -10083,12 +10075,12 @@ bool handleHitFarmAnimalWithTool(void) {
                 case BABY_SHEEP ... SHEARED_SHEEP:
                     
                     adjustFarmAnimalAffection(i, -10);
-                    setAnimalState(2, i, 0xFF, 0xFF, 0x12);
-                    
+                    setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, FARM_ANIMAL_ACTION_HIT);
+
                     gFarmAnimals[i].flags |= FARM_ANIMAL_COLLISION_WITH_PLAYER;
-                    
-                    showAnimalExpressionBubble(COW_TYPE, i, 0);
-                    
+
+                    showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_ANGER);
+
                     result = TRUE;
                     
                     break;                    
@@ -10112,22 +10104,22 @@ bool handleHitChickenWithTool(void) {
 
     while (i < MAX_CHICKENS && !set) {
 
-        if ((gChickens[i].flags & CHICKEN_ENTITY_LOADED) && gChickens[i].actionState == 16) {
+        if ((gChickens[i].flags & CHICKEN_ENTITY_LOADED) && gChickens[i].actionState == CHICKEN_ACTION_COLLISION) {
 
-            setAnimalState(1, i, 0xFF, 0xFF, 0);
+            setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, ANIMAL_ACTION_IDLE);
 
              switch (gChickens[i].type) { 
 
                  case ADULT_CHICKEN:
-                    setAnimalState(1, i, 0xFF, 0xFF, 17);
+                    setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, ANIMAL_STATE_UNCHANGED, CHICKEN_ACTION_HIT);
                     gChickens[i].flags |= CHICKEN_COLLISION_WITH_PLAYER;
-                    showAnimalExpressionBubble(CHICKEN_TYPE, i, 0);
+                    showAnimalExpressionBubble(CHICKEN_TYPE, i, ANIMAL_EXPRESSION_ANGER);
                     set = TRUE;
                     break;
                  
                  case CHICK:
                     gChickens[i].flags |= CHICKEN_COLLISION_WITH_PLAYER;
-                    showAnimalExpressionBubble(CHICKEN_TYPE, i, 0);
+                    showAnimalExpressionBubble(CHICKEN_TYPE, i, ANIMAL_EXPRESSION_ANGER);
                     set = TRUE;
                     break;
 
@@ -10152,14 +10144,14 @@ bool handleHitDogWithTool(void) {
     
     if (dogInfo.flags & DOG_ENTITY_LOADED) {
 
-        if (dogInfo.actionState == 0x20) {
+        if (dogInfo.actionState == DOG_ACTION_COLLISION) {
 
-            dogInfo.actionState = 34;
+            dogInfo.actionState = DOG_ACTION_HIT;
 
             adjustDogAffection(-8);
 
             dogInfo.flags |= DOG_COLLISION_WITH_PLAYER;
-            showAnimalExpressionBubble(DOG_TYPE, 0, 0);
+            showAnimalExpressionBubble(DOG_TYPE, 0, ANIMAL_EXPRESSION_ANGER);
             result = TRUE;
             
         }
@@ -10176,14 +10168,14 @@ bool handleHitHorseWithTool(void) {
     
     if (horseInfo.flags & HORSE_ENTITY_LOADED) {
 
-        if (horseInfo.actionState == 16) {
+        if (horseInfo.actionState == HORSE_ACTION_COLLISION) {
 
-            horseInfo.actionState = 18;
+            horseInfo.actionState = HORSE_ACTION_HIT;
 
             adjustHorseAffection(-8);
 
             horseInfo.flags |= HORSE_COLLISION_WITH_PLAYER;
-            showAnimalExpressionBubble(HORSE_TYPE, 0, 0);
+            showAnimalExpressionBubble(HORSE_TYPE, 0, ANIMAL_EXPRESSION_ANGER);
             result = TRUE;
             
         }
@@ -10198,7 +10190,7 @@ void handleWhistleForDog(void) {
 
     if (dogInfo.flags & DOG_ENTITY_LOADED) {
         dogInfo.flags |= DOG_FOLLOWING;
-        dogInfo.actionState = 0;
+        dogInfo.actionState = ANIMAL_ACTION_IDLE;
         playSfx(DOG_BARK_1_SFX);
     }
 
@@ -10213,7 +10205,7 @@ void handleWhistleForHorse(void) {
     
     if (horseInfo.flags & HORSE_ENTITY_LOADED) {
         horseInfo.flags |= HORSE_FOLLOWING;
-        horseInfo.actionState = 0;
+        horseInfo.actionState = ANIMAL_ACTION_IDLE;
         playSfx(HORSE_NEIGH);
     }
     
@@ -10232,7 +10224,7 @@ void handleCallFarmAnimalsWithCowBell(void) {
 
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ENTITY_LOADED) {
             gFarmAnimals[i].flags |= (FARM_ANIMAL_APPROACHING | FARM_ANIMAL_FOLLOWING);
-            gFarmAnimals[i].actionState = 0;
+            gFarmAnimals[i].actionState = ANIMAL_ACTION_IDLE;
         }
         
     }
@@ -10256,7 +10248,7 @@ u8 getTotalFarmAnimalsByType(u8 type) {
     
 }
 
-u8 getTotalPregnantFamAnimals(void) {
+u8 getTotalPregnantFarmAnimals(void) {
 
     u8 i;
     u8 count = 0;
@@ -10306,13 +10298,8 @@ u8 getTotalCowsCount(void) {
         
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
 
-            switch (gFarmAnimals[i].type) {
-                case BABY_COW:
-                case CALF:
-                case ADULT_COW:
-                case PREGNANT_COW:
-                    count++;
-                    break;
+            if (gFarmAnimals[i].type == CALF || gFarmAnimals[i].type == ADULT_COW || gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW) {
+                count++;
             }
 
         }
@@ -10325,23 +10312,23 @@ u8 getTotalCowsCount(void) {
 u8 getCowWithHighestAffection(void) {
 
     u8 i;
-    u8 found = 0xFF;
-    u8 temp = 0;
+    u8 cowIndex = 0xFF;
+    u8 highestAffection = 0;
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
         
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) && gFarmAnimals[i].type == ADULT_COW) {
 
-            if (gFarmAnimals[i].affection >= temp) {
-                found = i;
-                temp = gFarmAnimals[i].affection;
+            if (gFarmAnimals[i].affection >= highestAffection) {
+                cowIndex = i;
+                highestAffection = gFarmAnimals[i].affection;
             }
     
         }
     }
-    
-    return found;
-    
+
+    return cowIndex;
+
 }
 
 u8 getTotalSheepCount(void) {
@@ -10372,8 +10359,8 @@ u8 getTotalChickenCount(void) {
     for (i = 0; i < MAX_CHICKENS; i++) {
 
         if (gChickens[i].flags & CHICKEN_ACTIVE) {
-            
-            if (0 < gChickens[i].type && gChickens[i].type < 3) {
+
+            if (gChickens[i].type == CHICK || gChickens[i].type == ADULT_CHICKEN) {
                 count++;
             }
 
@@ -10423,7 +10410,7 @@ u8 getChickenEggCount(void) {
     
 }
 
-void handleHatchChicken() {
+void removeLooseEgg() {
 
     u8 i;
     bool found = FALSE;
@@ -10479,7 +10466,7 @@ u8 getIncubatingEggCount(void) {
     
 }
 
-u8 func_8009B828(u8 arg0) {
+u8 checkCowOnFarmWithGrass(u8 festivalWinnersOnly) {
 
     u8 i;
     u8 count = 0;
@@ -10488,15 +10475,18 @@ u8 func_8009B828(u8 arg0) {
 
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
 
-            switch (gFarmAnimals[i].type) {
-                case BABY_COW:
-                case CALF:
-                case ADULT_COW:
-                case PREGNANT_COW:
-                    if (gFarmAnimals[i].location == FARM && (arg0 == 0 || gFarmAnimals[i].milkType == 0)) {
+            if (gFarmAnimals[i].type == CALF || gFarmAnimals[i].type == ADULT_COW || gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW) {
+
+                if (gFarmAnimals[i].location == FARM) {
+
+                    if (festivalWinnersOnly == FALSE) {
+                        count++;
+                    } else if (gFarmAnimals[i].cowFestivalPlacement == 0) {
                         count++;
                     }
-                    break;
+
+                }
+
             }
 
         }
@@ -10511,63 +10501,63 @@ u8 func_8009B828(u8 arg0) {
     
 }
 
-void setgAnimalSalePrice() {
+void setAnimalSalePrice() {
 
-    u8 temp;
-    u16 temp2;
-    u16 temp3;
-    
+    u8 affection;
+    u16 cowSalePrice;
+    u16 sheepSalePrice;
+
     switch (selectedAnimalType) {
 
-        case 2:
-            
-            if (gFarmAnimals[gSelectedAnimalIndex].milkType == 0) {
-                
-                temp2 = goldenMilkInfo[2];
-                
+        case COW_TYPE:
+
+            if (gFarmAnimals[gSelectedAnimalIndex].cowFestivalPlacement == 0) {
+
+                cowSalePrice = goldenMilkInfo[ANIMAL_INFO_SALE_PRICE];
+
             } else {
 
-                temp = gFarmAnimals[gSelectedAnimalIndex].affection; 
+                affection = gFarmAnimals[gSelectedAnimalIndex].affection;
 
-                if (temp < 151) {
-                    temp2 = smallMilkInfo[2];
+                if (affection < 151) {
+                    cowSalePrice = smallMilkInfo[ANIMAL_INFO_SALE_PRICE];
                 }
-                
-                if (150 < temp && temp < 221) {
-                    temp2 = mediumMilkInfo[2];
+
+                if (150 < affection && affection < 221) {
+                    cowSalePrice = mediumMilkInfo[ANIMAL_INFO_SALE_PRICE];
                 }
-    
-                if (temp >= 221) {
-                    temp2 = largeMilkInfo[2];
+
+                if (affection >= 221) {
+                    cowSalePrice = largeMilkInfo[ANIMAL_INFO_SALE_PRICE];
                 }
                     
             }
 
-            gAnimalSalePrice = temp2;
-            
+            gAnimalSalePrice = cowSalePrice;
+
             break;
 
-        case 3:
+        case SHEEP_TYPE:
 
-            temp = gFarmAnimals[gSelectedAnimalIndex].affection; 
-            
-            if (temp < 100) {
-                temp3 = sheepWoolInfo.arr[2];
-            }
-            
-            if (99 < temp && temp < 200) {
-                temp3 = sheepWoolInfo.arr2[2];
+            affection = gFarmAnimals[gSelectedAnimalIndex].affection;
+
+            if (affection < 100) {
+                sheepSalePrice = sheepWoolInfo.lowAffection[ANIMAL_INFO_SALE_PRICE];
             }
 
-            if (temp >= 200) {
-                temp3 = sheepWoolInfo.arr3[2];
+            if (99 < affection && affection < 200) {
+                sheepSalePrice = sheepWoolInfo.mediumAffection[ANIMAL_INFO_SALE_PRICE];
             }
 
-            gAnimalSalePrice = temp3;
-            
+            if (affection >= 200) {
+                sheepSalePrice = sheepWoolInfo.highAffection[ANIMAL_INFO_SALE_PRICE];
+            }
+
+            gAnimalSalePrice = sheepSalePrice;
+
             break;
-        
-        case 4:
+
+        case CHICKEN_TYPE:
             gAnimalSalePrice = 500;
             break;
 
@@ -10576,48 +10566,48 @@ void setgAnimalSalePrice() {
 
     }
 
-    convertNumberToGameVariableString(18, gAnimalSalePrice, 0);
-    
+    convertNumberToGameVariableString(18, gAnimalSalePrice, INLINE_TEXT);
+
 }
 
 void generateMilkTypeString(u8 index) {
 
-    u16 temp;
+    u16 milkHeldItem;
 
     if (CALF < gFarmAnimals[index].type && gFarmAnimals[index].type < BABY_SHEEP) {
 
-        if (gFarmAnimals[index].milkType == 0) {
-            
-            temp = goldenMilkInfo[0];
-            
+        if (gFarmAnimals[index].cowFestivalPlacement == 0) {
+
+            milkHeldItem = goldenMilkInfo[ANIMAL_INFO_HELD_ITEM];
+
         } else {
 
             if (gFarmAnimals[index].affection < 151) {
-                temp = smallMilkInfo[0];
+                milkHeldItem = smallMilkInfo[ANIMAL_INFO_HELD_ITEM];
             }
             
             if (150 < gFarmAnimals[index].affection && gFarmAnimals[index].affection < 221) {
-                temp = mediumMilkInfo[0];
+                milkHeldItem = mediumMilkInfo[ANIMAL_INFO_HELD_ITEM];
             }
 
             if (gFarmAnimals[index].affection >= 221) {
-                temp = largeMilkInfo[0];
+                milkHeldItem = largeMilkInfo[ANIMAL_INFO_HELD_ITEM];
             }
             
         }
 
-        switch (temp) {
+        switch (milkHeldItem) {
 
-            case 0x15:
+            case SMALL_MILK_HELD_ITEM:
                 gMilkTypeString[0] = char_S;
                 break;
-            case 0x16:
+            case MEDIUM_MILK_HELD_ITEM:
                 gMilkTypeString[0] = char_M;
                 break;
-            case 0x17:
+            case LARGE_MILK_HELD_ITEM:
                 gMilkTypeString[0] = char_L;
                 break;
-            case 0x18:
+            case GOLDEN_MILK_HELD_ITEM:
                 gMilkTypeString[0] = char_G;
                 break;
             default:
@@ -10631,46 +10621,43 @@ void generateMilkTypeString(u8 index) {
 
 }
 
-// same as func_80061690
+// same as setCowFestivalPlacementString
 // unused
-// void func_8009BB70(void) {
-//     D_801886D4[0] = 0xF6;
-//     D_801886D4[1] = 0xF6;
-//     D_801886D4[2] = 0xF6;
-//     D_801886D4[3] = 0xF6;
-//     D_801886D4[4] = 0xF6;
-//     D_801886D4[5] = 0xF6;
+// void clearCowFestivalPlacementString(void) {
+//     gCowFestivalPlacementString[0] = 0xF6;
+//     gCowFestivalPlacementString[1] = 0xF6;
+//     gCowFestivalPlacementString[2] = 0xF6;
+//     gCowFestivalPlacementString[3] = 0xF6;
+//     gCowFestivalPlacementString[4] = 0xF6;
+//     gCowFestivalPlacementString[5] = 0xF6;
 // }
 
-u8 getBestCowMilkType(void) {
+u8 getBestCowFestivalPlacement(void) {
 
-    u8 temp;
-    u8 found = 0xFF;
+    u8 placement;
+    u8 bestPlacement = 0xFF;
     u8 i = 0;
 
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
 
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
 
-            switch (gFarmAnimals[i].type) {
-                case BABY_COW:
-                case CALF:
-                case ADULT_COW:
-                case PREGNANT_COW:
-                    temp = gFarmAnimals[i].milkType;
+            if (gFarmAnimals[i].type == CALF || gFarmAnimals[i].type == ADULT_COW || gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW) {
 
-                    if (temp < found) {
-                        found = temp;
-                    }
-                    break;
+                placement = gFarmAnimals[i].cowFestivalPlacement;
+
+                if (placement < bestPlacement) {
+                    bestPlacement = placement;
+                }
+
             }
 
         }
         
     }
 
-    return found;
-    
+    return bestPlacement;
+
 }
 
 u8 getDogBestRacePlacement(void) {
@@ -10691,32 +10678,32 @@ void randomizeMiscAnimalSpawnVariants(void) {
     
 }
 
-void showAnimalExpressionBubble(u8 animalType, u8 animalIndex, u8 arg2) {
+void showAnimalExpressionBubble(u8 animalType, u8 animalIndex, u8 expression) {
 
-    deactivateEntity(48);
-    loadEntity(48, ENTITY_ASSET_EXPRESSION_BUBBLES, TRUE);
-    setCameraTrackingEntity(48, FALSE);
+    deactivateEntity(ENTITY_EXPRESSION_BUBBLE);
+    loadEntity(ENTITY_EXPRESSION_BUBBLE, ENTITY_ASSET_EXPRESSION_BUBBLES, TRUE);
+    setCameraTrackingEntity(ENTITY_EXPRESSION_BUBBLE, FALSE);
 
     switch (animalType) {
 
         case DOG_TYPE:
-            setEntityTrackingTarget(48, dogInfo.entityIndex, 0xFF);
+            setEntityTrackingTarget(ENTITY_EXPRESSION_BUBBLE, dogInfo.entityIndex, TRACKING_MODE_ROTATE_OFFSET);
             break;
 
         case HORSE_TYPE:
-            setEntityTrackingTarget(48, horseInfo.entityIndex, 0xFF);
+            setEntityTrackingTarget(ENTITY_EXPRESSION_BUBBLE, horseInfo.entityIndex, TRACKING_MODE_ROTATE_OFFSET);
             break;
 
         case COW_TYPE:
-            setEntityTrackingTarget(48, gFarmAnimals[animalIndex].entityIndex, 0xFF);
+            setEntityTrackingTarget(ENTITY_EXPRESSION_BUBBLE, gFarmAnimals[animalIndex].entityIndex, TRACKING_MODE_ROTATE_OFFSET);
             break;
         
         case SHEEP_TYPE:
-            setEntityTrackingTarget(48, gFarmAnimals[animalIndex].entityIndex, 0xFF);
+            setEntityTrackingTarget(ENTITY_EXPRESSION_BUBBLE, gFarmAnimals[animalIndex].entityIndex, TRACKING_MODE_ROTATE_OFFSET);
             break;
 
         case CHICKEN_TYPE:
-            setEntityTrackingTarget(48, gChickens[animalIndex].entityIndex, 0xFF);
+            setEntityTrackingTarget(ENTITY_EXPRESSION_BUBBLE, gChickens[animalIndex].entityIndex, TRACKING_MODE_ROTATE_OFFSET);
             break;
 
         default:
@@ -10724,13 +10711,13 @@ void showAnimalExpressionBubble(u8 animalType, u8 animalIndex, u8 arg2) {
         
     }
 
-    setEntityCollidable(48, FALSE);
-    setEntityYMovement(48, FALSE);
-    setEntityTracksCollisions(48, FALSE);
-    enableEntityMovement(48, FALSE);
+    setEntityCollidable(ENTITY_EXPRESSION_BUBBLE, FALSE);
+    setEntityYMovement(ENTITY_EXPRESSION_BUBBLE, FALSE);
+    setEntityTracksCollisions(ENTITY_EXPRESSION_BUBBLE, FALSE);
+    enableEntityMovement(ENTITY_EXPRESSION_BUBBLE, FALSE);
 
-    setEntityColor(48, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.r, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.g, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.b, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.a);
-    setEntityAttachmentOffset(48, 0, 48, 0);
-    setEntityAnimation(48, arg2);
-    
+    setEntityColor(ENTITY_EXPRESSION_BUBBLE, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.r, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.g, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.b, mainMap[MAIN_MAP_INDEX].mapGlobals.currentRGBA.a);
+    setEntityAttachmentOffset(ENTITY_EXPRESSION_BUBBLE, 0, 48, 0);
+    setEntityAnimation(ENTITY_EXPRESSION_BUBBLE, expression);
+
 }

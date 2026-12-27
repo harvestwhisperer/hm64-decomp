@@ -173,7 +173,7 @@
 #define WEATHER_WISH 68 // via Harvest Goddess offering or wife farm new year cutscene
 #define SMASHED_MOUNTAIN_BOULDER 69
 #define HAVE_TURTLE_FIGURINE 70
-#define HAVE_INVINCILE_KATORI 71
+#define HAVE_INVINCIBLE_KATORI 71
 #define BRIDGE_COMPLETED 72
 #define BOUGHT_SUPER_HIGH_GRADE_CHICKEN_FEED 73
 #define BOUGHT_NECTAR_FRUIT_SEEDS 74
@@ -614,8 +614,8 @@
 #define MARIA_AT_MOUNTAIN_DIALOGUE 310
 #define KENT_AT_MOUNTAIN_DIALOGUE 311
 #define SPIRIT_FESTIVAL_RECRUITING_MARIA_DIALOGUE 312
-#define SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE 313
-#define SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE 314
+#define SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE 313
+#define SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE 314
 #define SPIRIT_FESTIVAL_RECRUITING_ANN_DIALOGUE 315
 #define SPIRIT_FESTIVAL_RECRUITING_KAREN_DIALOGUE 316
 #define SPIRIT_FESTIVAL_RECRUITING_HARRIS_DIALOGUE 317
@@ -807,19 +807,19 @@ extern u32 checkDailyEventBit(u16 bitIndex);
 extern void setDailyEventBit(u16 bitIndex);
 extern void clearDailyEventBit(u16 bitIndex);
 
-extern void setLifeEventBit(u16);
-extern void clearLifeEventBit(u16);
+extern void setLifeEventBit(u16 bitIndex);
+extern void clearLifeEventBit(u16 bitIndex);
 extern u32 checkLifeEventBit(u16 bitIndex);
 
 extern u32 checkSpecialDialogueBit(u16 bitIndex);
 extern void setSpecialDialogueBit(u16 bitIndex);
 extern void clearSpecialDialogueBit(u16 bitIndex);
 
-extern u32 checkMailRead(u16);
-extern void setMail(u16);
-extern void clearReadLetterBit(u16);
+extern u32 checkMailRead(u16 bitIndex);
+extern void setMail(u16 bitIndex);
+extern void clearReadLetterBit(u16 bitIndex);
 
-void setAlbumPictureFromLetter(u8 pictureBitIndex);
+void setAlbumPictureFromLetter(u8 letterIndex);
 extern void setRecipes(void);
 
 extern void handleWifeMorningHelp(void);
@@ -829,7 +829,7 @@ extern void updateFarmStatusRain(void);
 extern void updateFarmStatusSnow(void);
 extern void updateFarmStatusTyphoon(void);
 extern s32 getSumNpcAffection(void);
-extern void func_80064CF0(void);
+extern void updateFarmStatusEarthquake(void);
 
 extern void func_800657C4();
 

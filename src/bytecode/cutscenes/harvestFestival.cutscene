@@ -145,7 +145,7 @@
     SET_WAIT_FRAMES 1
     UPDATE_GLOBAL_RGBA 255, 255, 255, 255, 8
     SET_WAIT_FRAMES 32
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 41, .executor_41_roll_for_coin
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
     DEACTIVATE_SELF
@@ -174,8 +174,8 @@
 .executor_41_roll_for_coin:
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT 6, var0, .executor_41_roll_for_coin
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, D_80189824, .executor_41_trigger_cake_delivery
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, gCutsceneVariable1, .executor_41_trigger_cake_delivery
     EXECUTE_SUBROUTINE .executor_41_roll_for_coin
 
 .executor_41_trigger_cake_delivery:
@@ -371,7 +371,7 @@
 
 .executor_0_coin_found:
     UPDATE_U8_VALUE 5, 255, gHappiness
-    SET_ENTITY_ANIMATION PLAYER_ANIMATION_TOOL_ACQUISTION_POSE
+    SET_ENTITY_ANIMATION PLAYER_ANIMATION_TOOL_ACQUISITION_POSE
     SPAWN_EXECUTOR 40, .executor_40_coin_on_player
     SET_MESSAGE_INTERPOLATION -4, 0, 0
     SET_MESSAGE_BOX_ASSETS 0, 1, 0, 0

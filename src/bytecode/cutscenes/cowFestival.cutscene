@@ -139,7 +139,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 41, .interaction_loop
     DEACTIVATE_SELF
 
@@ -284,10 +284,10 @@
     EXECUTE_SUBROUTINE .gray_wait
 
 .gray_has_cow:
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 50, D_801886D2, .gray_talk_bummer
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 159, D_801886D2, .gray_talk_still_a_ways
-    BRANCH_U16_VAR_WITHIN_RANGE 160, 244, D_801886D2, .gray_talk_not_bad
-    BRANCH_U16_VAR_WITHIN_RANGE 245, 255, D_801886D2, .gray_talk_good_job
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 50, gCutsceneVariable2, .gray_talk_bummer
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 159, gCutsceneVariable2, .gray_talk_still_a_ways
+    BRANCH_U16_VAR_WITHIN_RANGE 160, 244, gCutsceneVariable2, .gray_talk_not_bad
+    BRANCH_U16_VAR_WITHIN_RANGE 245, 255, gCutsceneVariable2, .gray_talk_good_job
     EXECUTE_SUBROUTINE .gray_talk_still_a_ways
 
 .gray_talk_bummer:
@@ -847,8 +847,8 @@
 .interaction_loop:
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT 0, var0, .interaction_loop
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, D_80189824, .judging_phase
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, gCutsceneVariable1, .judging_phase
     BRANCH_U8_VAR_WITHIN_RANGE 32, 32, cutsceneLevelInteractionIndex, .try_leave_festival
     BRANCH_U8_VAR_WITHIN_RANGE 33, 33, interactedWithLevelInteractionIndex, .player_receive_prize
     EXECUTE_SUBROUTINE .interaction_loop
@@ -950,7 +950,7 @@
     BRANCH_ON_SPECIAL_BIT 9, dailyEventBits[2], .determine_winner
 
 .no_prize:
-    SET_U16_VALUE 255, D_80180710
+    SET_U16_VALUE 255, gCutsceneVariable3
     UNPAUSE_ENTITY 0
     SPAWN_EXECUTOR 0, .executor_player_audience
     SET_OTHER_EXECUTOR_PTR 2, .reposition_doug_audience
@@ -1108,16 +1108,16 @@
     EXECUTE_SUBROUTINE .wait_loop
 
 .determine_winner:
-    BRANCH_U16_VAR_WITHIN_RANGE 160, 189, D_801886D2, .cow_affection_low
-    BRANCH_U16_VAR_WITHIN_RANGE 190, 239, D_801886D2, .cow_affection_mid
-    BRANCH_U16_VAR_WITHIN_RANGE 240, 255, D_801886D2, .first_prize
+    BRANCH_U16_VAR_WITHIN_RANGE 160, 189, gCutsceneVariable2, .cow_affection_low
+    BRANCH_U16_VAR_WITHIN_RANGE 190, 239, gCutsceneVariable2, .cow_affection_mid
+    BRANCH_U16_VAR_WITHIN_RANGE 240, 255, gCutsceneVariable2, .first_prize
     EXECUTE_SUBROUTINE .cow_affection_low
 
 .cow_affection_low:
     BRANCH_U32_VAR_WITHIN_RANGE 0, 19, gTotalMilkShipped, .no_prize
 
 .third_prize:
-    SET_U16_VALUE 2, D_80180710
+    SET_U16_VALUE 2, gCutsceneVariable3
     UNPAUSE_ENTITY 0
     SPAWN_EXECUTOR 0, .executor_player_audience
     SET_OTHER_EXECUTOR_PTR 2, .reposition_doug_audience
@@ -1144,7 +1144,7 @@
     BRANCH_U32_VAR_WITHIN_RANGE 20, 39, gTotalMilkShipped, .third_prize
 
 .second_prize:
-    SET_U16_VALUE 1, D_80180710
+    SET_U16_VALUE 1, gCutsceneVariable3
     UNPAUSE_ENTITY 0
     SPAWN_EXECUTOR 0, .executor_player_audience
     SET_OTHER_EXECUTOR_PTR 2, .reposition_doug_audience
@@ -1170,7 +1170,7 @@
     BRANCH_U32_VAR_WITHIN_RANGE 0, 19, gTotalMilkShipped, .no_prize
     BRANCH_U32_VAR_WITHIN_RANGE 20, 39, gTotalMilkShipped, .third_prize
     BRANCH_U32_VAR_WITHIN_RANGE 40, 59, gTotalMilkShipped, .second_prize
-    SET_U16_VALUE 0, D_80180710
+    SET_U16_VALUE 0, gCutsceneVariable3
     UNPAUSE_ENTITY 0
     SPAWN_EXECUTOR 0, .executor_player_winner
     SET_OTHER_EXECUTOR_PTR 2, .reposition_doug_winner

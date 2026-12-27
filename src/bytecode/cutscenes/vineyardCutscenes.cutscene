@@ -894,7 +894,7 @@
 ; ============================================
 ; Cutscene 707 - Cellar hidden area
 ;   Karen wanders. Player interacts (dialogue 2). Waiting long enough
-;   (D_80189824 reaches 900) triggers Gotz (text 43). Exit via
+;   (gCutsceneVariable1 reaches 900) triggers Gotz (text 43). Exit via
 ;   interaction index 3 (text 35 is the initial "will not open"). Level
 ;   interaction 32 = locked door (text 46).
 ; ============================================
@@ -916,7 +916,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     SET_OTHER_EXECUTOR_PTR 1, .cutscene_707_karen_wander
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 41, .cutscene_707_exit_watcher
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
     DEACTIVATE_SELF
@@ -975,8 +975,8 @@
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT 0, var0, .cutscene_707_exit_watcher
     BRANCH_ON_BUTTON_PRESSED 0, 32768, .cutscene_707_button_dispatch
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 900, 9999, D_80189824, .cutscene_707_timeout
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 900, 9999, gCutsceneVariable1, .cutscene_707_timeout
     EXECUTE_SUBROUTINE .cutscene_707_exit_watcher
 
 .cutscene_707_timeout:
@@ -1022,7 +1022,7 @@
     SPAWN_EXECUTOR 1, .cutscene_707_karen_spawn
     SET_WAIT_FRAMES 32
     SET_OTHER_EXECUTOR_PTR 1, .cutscene_707_karen_wander
-    SET_U16_VALUE 150, D_80189824
+    SET_U16_VALUE 150, gCutsceneVariable1
     SPAWN_EXECUTOR 41, .cutscene_707_exit_watcher
     DEACTIVATE_SELF
 

@@ -35,9 +35,9 @@ void initializeEntities(void) {
         entities[i].animationIndices.animationIndex = 0;
         entities[i].animationIndices.nextAnimationIndex = 0xFFFF;
         entities[i].direction = 0;
-        entities[i].entityCollidedWithIndex = 0xFFFF;
+        entities[i].entityCollidedWithIndex = NO_ENTITY;
         entities[i].buttonPressed = 0;
-        entities[i].collision = 0xFFFF;
+        entities[i].collision = NO_ENTITY;
         entities[i].coordinates.x = 0;
         entities[i].coordinates.y = 0;
         entities[i].coordinates.z = 0;
@@ -128,7 +128,7 @@ bool initializeEntity(u16 entityIndex, u16 globalSpriteIndex, u16 shadowSpriteIn
 
             entities[entityIndex].speed = 0;
 
-            entities[entityIndex].entityCollidedWithIndex = 0xFFFF;
+            entities[entityIndex].entityCollidedWithIndex = NO_ENTITY;
 
             entities[entityIndex].yOffset = 0;
         
@@ -151,7 +151,7 @@ bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata
 
         entities[index].vaddrSpritesheetIndex = vaddrSpritesheetIndex;
 
-        entities[index].flags = 1;
+        entities[index].flags = ENTITY_ACTIVE;
 
         entities[index].vaddrPalette = vaddrPalette;
         entities[index].vaddrAnimationMetadata = vaddrAnimationMetadata;
@@ -166,7 +166,7 @@ bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata
         entities[index].movementVector.z = 0;
 
         entities[index].speed = 0.0f;
-        entities[index].entityCollidedWithIndex = 0xFFFF;
+        entities[index].entityCollidedWithIndex = NO_ENTITY;
         entities[index].yOffset = 0;
         
     }
@@ -185,8 +185,8 @@ bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata
 //         entities[index].flags = 0;
 
 //         deactivateSprite(entities[index].globalSpriteIndex);
-        
-//         if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+//         if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
 //             deactivateSprite(entities[index].shadowSpriteIndex);
 //         }
         
@@ -212,8 +212,8 @@ void deactivateSprites(void) {
             entities[i].flags = 0;
         
             deactivateSprite(entities[i].globalSpriteIndex);
-            
-            if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+            if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                 deactivateSprite(entities[i].shadowSpriteIndex);
             } 
         }
@@ -223,7 +223,7 @@ void deactivateSprites(void) {
     }
 }
 
-bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
+bool loadEntity(u16 index, u16 entityAssetIndex, bool applyWorldTransform) {
 
     bool result = FALSE;
     
@@ -232,7 +232,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
         if (entities[index].flags & ENTITY_ACTIVE) {
 
             entities[index].entityAssetIndex = entityAssetIndex;
-            entities[index].transformExempt = transformExempt;
+            entities[index].applyWorldTransform = applyWorldTransform;
 
             if (entityAssetDescriptors[entities[index].entityAssetIndex].flags & ENTITY_ASSET_IS_TYPE_1_SPRITE) {
 
@@ -250,7 +250,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     entities[index].vaddrTextureToPaletteLookup,
                     entities[index].vaddrSpritesheetIndex,
                     1,
-                    entities[index].transformExempt                    
+                    entities[index].applyWorldTransform
                     );
                 
             } else {
@@ -269,13 +269,13 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     entities[index].vaddrTextureToPaletteLookup,
                     NULL,
                     entityAssetDescriptors[entities[index].entityAssetIndex].flags & ENTITY_ASSET_IS_TYPE_1_SPRITE == TRUE,
-                    entities[index].transformExempt                    
+                    entities[index].applyWorldTransform
                     );
                 
             }
 
-            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != 0xFF) {
-                
+            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
+
                 dmaSprite(entities[index].shadowSpriteIndex, 
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].romTextureStart, 
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].romTextureEnd, 
@@ -286,11 +286,11 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrSpritesheet, 
                     NULL, 
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrPalette, 
-                    shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrUnknownAssetSheet, 
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrAnimationMetadata, 
+                    shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrTextureToPaletteLookup,
                     NULL, 
                     NULL, 
-                    entities[index].transformExempt
+                    entities[index].applyWorldTransform
                     );
 
                 setSpriteBlendMode(entities[index].shadowSpriteIndex, SPRITE_BLEND_ALPHA_MODULATED);
@@ -324,7 +324,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
     
 }
 
-bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, u16* vaddrUnknownAssetSheet, u16* vaddrAnimationMetadata, u16 animationIndex, u8 frameIndex) {
+bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u16 animationIndex, u8 frameIndex) {
 
     bool result = FALSE;
     
@@ -336,8 +336,8 @@ bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u
         shadowSpriteDescriptors[index].romAssetsIndexEnd = romAssetsIndexEnd;
         shadowSpriteDescriptors[index].vaddrSpritesheet = vaddrSpritesheet;
         shadowSpriteDescriptors[index].vaddrPalette = vaddrPalette;
-        shadowSpriteDescriptors[index].vaddrUnknownAssetSheet = vaddrUnknownAssetSheet;
         shadowSpriteDescriptors[index].vaddrAnimationMetadata = vaddrAnimationMetadata;
+        shadowSpriteDescriptors[index].vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
         shadowSpriteDescriptors[index].animationIndex = animationIndex;
         shadowSpriteDescriptors[index].frameIndex = frameIndex;
     }
@@ -357,7 +357,7 @@ bool setEntityTrackingTarget(u16 index, u16 targetEntityIndex, u16 trackingMode)
             entities[index].targetEntityIndex = targetEntityIndex;
             entities[index].trackingMode = trackingMode;
 
-            if (targetEntityIndex == 0xFFFF) {
+            if (targetEntityIndex == NO_ENTITY) {
                 entities[index].flags &= ~ENTITY_TRACKING_ACTIVE;
             } else {
                 entities[index].flags |= ENTITY_TRACKING_ACTIVE;
@@ -461,8 +461,8 @@ bool setEntityColor(u16 index, u8 r, u8 g, u8 b, u8 a) {
         if ((entities[index].flags & ENTITY_ACTIVE) && (entities[index].flags & ENTITY_INITIALIZED)) {
             
             setSpriteColor(entities[index].globalSpriteIndex, r, g, b, a);
-            
-            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
 
                 setSpriteColor(entities[index].shadowSpriteIndex, r, g, b, SHADOW_ALPHA);
                 
@@ -486,7 +486,7 @@ bool setEntityShadow(u16 index, u8 shadowSpriteIndex) {
             
             entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex = shadowSpriteIndex;
 
-            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex == 0xFF) {
+            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex == NO_SHADOW_SPRITE) {
 
                 resetAnimationState(entities[index].shadowSpriteIndex);
 
@@ -510,7 +510,7 @@ bool updateEntityRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate) {
 
             updateSpriteRGBA(entities[index].globalSpriteIndex, r, g, b, a, rate);
 
-            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                 updateSpriteRGBA(entities[index].shadowSpriteIndex, r, g, b, SHADOW_ALPHA, rate);
             }
             
@@ -579,8 +579,8 @@ bool loadPendingEntity(u16 index) {
     if (index < MAX_ENTITIES) {
 
         if ((entities[index].flags & ENTITY_ACTIVE) && (entities[index].flags & ENTITY_INITIALIZED) && (entities[index].flags & ENTITY_LOAD_PENDING)) {
-            
-            loadEntity(index, entities[index].entityAssetIndex, entities[index].transformExempt);
+
+            loadEntity(index, entities[index].entityAssetIndex, entities[index].applyWorldTransform);
 
             entities[index].flags |= ENTITY_IS_CURRENTLY_ANIMATED;
             entities[index].flags &= ~ENTITY_LOAD_PENDING;
@@ -598,7 +598,7 @@ bool loadPendingEntity(u16 index) {
 bool pauseEntityLoad(u16 index) {
 
     bool result = FALSE;
-    u16 temp;
+    u16 paletteSetFlag;
 
     if (index < MAX_ENTITIES) {
 
@@ -607,14 +607,14 @@ bool pauseEntityLoad(u16 index) {
             if (entities[index].flags & ENTITY_IS_CURRENTLY_ANIMATED) {
 
                 setEntityMovementVector(index, 0.0f, 0.0f, 0.0f, 0.0f);
-                
-                temp = entities[index].flags & ENTITY_PALETTE_SET;
+
+                paletteSetFlag = entities[index].flags & ENTITY_PALETTE_SET;
                 entities[index].flags |= ENTITY_LOAD_PENDING;
 
                 deactivateEntity(index);
-                
-                entities[index].flags |= temp;
-                
+
+                entities[index].flags |= paletteSetFlag;
+
                 result = TRUE;
         
             } else {
@@ -668,12 +668,12 @@ void unpauseEntities(void) {
 }
 
 // increment/decrement rotation; used by map controller
-void rotateAllEntities(s16 arg0) {
+void rotateAllEntities(s16 rotationDelta) {
 
     u16 i;
 
     for (i = 0; i < MAX_ENTITIES; i++) {
-        entities[i].direction += arg0;
+        entities[i].direction += rotationDelta;
         entities[i].direction &= MAX_DIRECTIONS;
     }
 
@@ -691,7 +691,7 @@ void setEntitiesRGBA(u8 r, u8 g, u8 b, u8 a) {
 
                 setSpriteColor(entities[i].globalSpriteIndex, r, g, b, a);
 
-                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                     setSpriteColor(entities[i].shadowSpriteIndex, r, g, b, SHADOW_ALPHA);
                 }
 
@@ -703,7 +703,7 @@ void setEntitiesRGBA(u8 r, u8 g, u8 b, u8 a) {
 
 }
 
-void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16 arg4) {
+void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16 rate) {
 
     u16 i;
 
@@ -712,11 +712,11 @@ void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16 arg4) {
         if ((entities[i].flags & ENTITY_ACTIVE) && (entities[i].flags & ENTITY_IS_CURRENTLY_ANIMATED)) {
         
             if (i < MAX_ENTITIES && entities[i].flags & ENTITY_INITIALIZED) {
-        
-                updateSpriteRGBA(entities[i].globalSpriteIndex, r, g, b, a, arg4);
-        
-                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != 0xFF) {
-                    updateSpriteRGBA(entities[i].shadowSpriteIndex, r, g, b, SHADOW_ALPHA, arg4);
+
+                updateSpriteRGBA(entities[i].globalSpriteIndex, r, g, b, a, rate);
+
+                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
+                    updateSpriteRGBA(entities[i].shadowSpriteIndex, r, g, b, SHADOW_ALPHA, rate);
                 }
         
             }
@@ -734,11 +734,11 @@ bool deactivateEntity(u16 index) {
     if (index < MAX_ENTITIES) {
 
         if ((entities[index].flags & ENTITY_ACTIVE) && (entities[index].flags & ENTITY_IS_CURRENTLY_ANIMATED)) {
-            
-            entities[index].flags &= ~( 0x8 | ENTITY_PALETTE_SET);
+
+            entities[index].flags &= ~(ENTITY_IS_CURRENTLY_ANIMATED | ENTITY_PALETTE_SET);
             deactivateSprite(entities[index].globalSpriteIndex);
-            
-            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+            if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                 deactivateSprite(entities[index].shadowSpriteIndex);
             }
 
@@ -854,13 +854,13 @@ bool setEntityMapSpaceIndependent(u16 index, bool flag) {
 bool checkEntityMapSpaceDependent(u16 index) {
     
     bool result = FALSE;
-    u16 temp;
+    u16 mapSpaceIndependent;
 
     if (index < MAX_ENTITIES) {
 
         if ((entities[index].flags & ENTITY_ACTIVE) && (entities[index].flags & ENTITY_IS_CURRENTLY_ANIMATED)) {
-            temp = entities[index].flags & ENTITY_MAP_SPACE_INDEPENDENT;
-            result = !temp;
+            mapSpaceIndependent = entities[index].flags & ENTITY_MAP_SPACE_INDEPENDENT;
+            result = !mapSpaceIndependent;
         }
 
     }
@@ -892,7 +892,7 @@ bool setEntityCoordinates(u16 entityIndex, f32 x, f32 y, f32 z) {
 
 // manually set movement vector 
 // animals, player, item handlers, cutscene
-bool setEntityMovementVector(u16 entityIndex, f32 x, f32 y, f32 z, f32 arg4) {
+bool setEntityMovementVector(u16 entityIndex, f32 x, f32 y, f32 z, f32 speed) {
 
     bool result = FALSE;
     
@@ -903,8 +903,8 @@ bool setEntityMovementVector(u16 entityIndex, f32 x, f32 y, f32 z, f32 arg4) {
             entities[entityIndex].movementVector.x = x;
             entities[entityIndex].movementVector.y = y;
             entities[entityIndex].movementVector.z = z;
-            entities[entityIndex].speed = arg4 / 2.0f;
-            
+            entities[entityIndex].speed = speed / 2.0f;
+
             result = TRUE;
 
         }
@@ -1129,10 +1129,10 @@ u16 checkEntityToEntityCollision(u16 entityIndex, f32 x, f32 z, u16 buttonPresse
                             
                         } else {
 
-                            entities[i].entityCollidedWithIndex = 0xFFFF;
+                            entities[i].entityCollidedWithIndex = NO_ENTITY;
                             entities[i].buttonPressed = 0;
-                            entities[entityIndex].collision = 0xFFFF;
-                            
+                            entities[entityIndex].collision = NO_ENTITY;
+
                         }
 
                     }
@@ -1157,7 +1157,7 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
     
     u16 result = 0;
     bool set = FALSE;
-    u32 temp;
+    u32 overlap;
     u16 i;
 
     if (index < MAX_ENTITIES) {
@@ -1171,8 +1171,7 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                 worldCoordinates.z = z;
 
                 rotationAngles.x = 0;
-                // FIXME: macro not working; should be convertScreenDirectionToWorldDirection(entities[index].direction, gMainMapIndex)
-                rotationAngles.y = getSpriteYValueFromDirection((entities[index].direction + getCurrentMapRotation(gMainMapIndex)) % 8);
+                rotationAngles.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(entities[index].direction, gMainMapIndex));
                 rotationAngles.z = 0;
 
                 rotateVector3D(worldCoordinates, &rotatedPosition, rotationAngles);
@@ -1180,11 +1179,11 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                 for (i = 0; i < MAX_ENTITIES; i++) {
 
                     if (i != index && !(entities[i].flags & ENTITY_TRACKING_ACTIVE)) {
-                        
-                        if (temp = detectEntityOverlap(&entities[index], i, rotatedPosition.x, rotatedPosition.z, entityAssetDescriptors[entities[index].entityAssetIndex].spriteWidth, entityAssetDescriptors[entities[index].entityAssetIndex].spriteHeight)) {
-                           
-                            result |= temp;
-                            
+
+                        if (overlap = detectEntityOverlap(&entities[index], i, rotatedPosition.x, rotatedPosition.z, entityAssetDescriptors[entities[index].entityAssetIndex].spriteWidth, entityAssetDescriptors[entities[index].entityAssetIndex].spriteHeight)) {
+
+                            result |= overlap;
+
                             if (checkButtonPressed(CONTROLLER_1, buttonPressed) || !buttonPressed) {
 
                                 if (!set) {
@@ -1195,10 +1194,10 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                                     if (!(entities[i].flags & ENTITY_COLLISION_EXEMPT)) {
                                         entities[index].collision = i;    
                                     } else {
-                                        entities[index].collision = 0xFFFF;
+                                        entities[index].collision = NO_ENTITY;
                                     }
 
-                                    entities[i].unk_5E = 0xFFFF;
+                                    entities[i].proximityEntityIndex = NO_ENTITY;
                                     set = TRUE;
                                     
                                     continue;
@@ -1206,16 +1205,16 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                                 }
                             }
 
-                            entities[i].unk_5E = index;
-                            
+                            entities[i].proximityEntityIndex = index;
+
                         } else {
 
-                            entities[i].unk_5E = 0xFFFF;
-                            entities[i].entityCollidedWithIndex = 0xFFFF;
+                            entities[i].proximityEntityIndex = NO_ENTITY;
+                            entities[i].entityCollidedWithIndex = NO_ENTITY;
                             entities[i].buttonPressed = 0;
                             
                             if (!set) {
-                                entities[index].collision = 0xFFFF;
+                                entities[index].collision = NO_ENTITY;
                             }
                             
                         }       
@@ -1235,14 +1234,14 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
 }
 
 // unused; check if position has level interaction
-bool checkEntityInteractionAtPosition(u16 entityIndex, f32 arg1, f32 arg2) {
-    
+bool checkEntityInteractionAtPosition(u16 entityIndex, f32 deltaX, f32 deltaZ) {
+
     bool result = FALSE; 
 
     if (entityIndex < MAX_ENTITIES) {
 
         if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED)) {
-            result = getLevelInteractionIndexFromPosition(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x + arg1, entities[entityIndex].coordinates.z + arg2);
+            result = getLevelInteractionIndexFromPosition(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x + deltaX, entities[entityIndex].coordinates.z + deltaZ);
         }
 
     }
@@ -1293,7 +1292,7 @@ inline u16 getEntityAnimationOffset(u16 entityIndex, u16 offset) {
 
     if (entityIndex < MAX_ENTITIES) {
         if (entities[entityIndex].flags & ENTITY_ACTIVE) {
-            animationIndex = entityAssetDescriptors[entities[entityIndex].entityAssetIndex].animationScripts[offset] & 0x1FFF;
+            animationIndex = entityAssetDescriptors[entities[entityIndex].entityAssetIndex].animationScripts[offset] & ENTITY_ANIMATION_OFFSET_MASK;
         }
     }
     
@@ -1304,7 +1303,7 @@ inline u16 getEntityAnimationOffset(u16 entityIndex, u16 offset) {
 // alternate get animation offset from animation scripts
 // used by shop and overlay screens
 u16 getAnimationOffsetFromScript(u16* vaddr, u16 offset) {
-    return vaddr[offset] & 0x1FFF;
+    return vaddr[offset] & ENTITY_ANIMATION_OFFSET_MASK;
 }
 
 inline u16 getEntityAnimationType(u16 entityIndex, u16 offset) {
@@ -1313,7 +1312,7 @@ inline u16 getEntityAnimationType(u16 entityIndex, u16 offset) {
 
     if (entityIndex < MAX_ENTITIES) {
         if (entities[entityIndex].flags & ENTITY_ACTIVE) {
-            flags = entityAssetDescriptors[entities[entityIndex].entityAssetIndex].animationScripts[offset] & 0x6000;
+            flags = entityAssetDescriptors[entities[entityIndex].entityAssetIndex].animationScripts[offset] & ENTITY_ANIMATION_TYPE_MASK;
         }
     }
     
@@ -1327,7 +1326,7 @@ inline u16 getEntityAnimationHorizontalFlip(u16 entityIndex, u16 offset) {
 
     if (entityIndex < MAX_ENTITIES) {
         if (entities[entityIndex].flags & ENTITY_ACTIVE) {
-            flipHorizontal = entityAssetDescriptors[entities[entityIndex].entityAssetIndex].animationScripts[offset] & 0x8000;
+            flipHorizontal = entityAssetDescriptors[entities[entityIndex].entityAssetIndex].animationScripts[offset] & FLIP_HORIZONTAL;
         }
     }
     
@@ -1340,78 +1339,81 @@ inline u16 getEntityAnimationHorizontalFlip(u16 entityIndex, u16 offset) {
 
 //     Vec3f vec;
 
-//     u16 index = 0xFFFF;
+//     Vec3f groundObjectCoordinates;
 
-//     if (entityIndex < MAX_ENTITIES) {
-        
+//     u16 spriteIndex = 0xFFFF;
+
 //         if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
             
 //             vec = getEntityRelativeGroundObjectCoords(entityIndex, x, z);
 
-//             if (vec.y != 65535.0f) {
-//                 index = getMapGroundObjectSpriteIndex(mapControllers[gMainMapIndex].mainMapIndex, vec.x, vec.z);
-//             }
-            
-//         }
+//             groundObjectCoordinates = getEntityRelativeGroundObjectCoords(entityIndex, x, z);
+
+//             if (groundObjectCoordinates.y != MAP_POSITION_INVALID_Y) {
+//                 spriteIndex = getMapGroundObjectSpriteIndex(mapControllers[gMainMapIndex].mainMapIndex, groundObjectCoordinates.x, groundObjectCoordinates.z);
 //     }
     
 //     return index;
+
+//     return spriteIndex;
 
 // }
 
 // unused or inline
 // map ground objects
-// bool setGroundObjectAtEntityPosition(u16 entityIndex, f32 arg1, f32 arg2, u16 spriteIndex) {
+// bool setGroundObjectAtEntityPosition(u16 entityIndex, f32 x, f32 z, u16 spriteIndex) {
 
-//     Vec3f vec;
-    
+//     // FIXME: shouldn't be necessary
+//     Vec3f padding[4];
+//     Vec3f groundObjectCoordinates;
+
 //     if ((entityIndex < MAX_ENTITIES) && (entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
-            
-//         vec = getEntityRelativeGroundObjectCoords(entityIndex, arg1, arg2);
-        
-//         if (vec.y != 65535.0f) {
-//             setMapGroundObjectSpriteIndexFromFloat(mapControllers[gMainMapIndex].mainMapIndex, spriteIndex, vec.x, vec.z);
+
+//         groundObjectCoordinates = getEntityRelativeGroundObjectCoords(entityIndex, x, z);
+
+//         if (groundObjectCoordinates.y != MAP_POSITION_INVALID_Y) {
+//             setMapGroundObjectSpriteIndexFromFloat(mapControllers[gMainMapIndex].mainMapIndex, spriteIndex, groundObjectCoordinates.x, groundObjectCoordinates.z);
 //         }
         
 //     }
-    
-//     return 0;
+
+//     return FALSE;
 
 // }
 
-Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
+Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 x, f32 z) {
 
-    Vec3f vec;
+    Vec3f offset;
     Vec3f rotatedPosition;
     Vec3f rotation;
-    Vec3f vec4;
+    Vec3f groundObjectCoordinates;
 
-    vec4.x = 0.0f;
-    vec4.y = 65535.0f;
-    vec4.z = 0.0f;
+    groundObjectCoordinates.x = 0.0f;
+    groundObjectCoordinates.y = MAP_POSITION_INVALID_Y;
+    groundObjectCoordinates.z = 0.0f;
 
     if (entityIndex < MAX_ENTITIES) {
 
         if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
 
-            vec.x = arg2;
-            vec.y = 0;
-            vec.z = arg3;
+            offset.x = x;
+            offset.y = 0;
+            offset.z = z;
 
             rotation.x = 0;
             rotation.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(entities[entityIndex].direction, gMainMapIndex));
             rotation.z = 0;
 
-            rotateVector3D(vec, &rotatedPosition, rotation);
+            rotateVector3D(offset, &rotatedPosition, rotation);
 
-            vec4 = getMapGroundObjectCoordinates(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x + rotatedPosition.x, entities[entityIndex].coordinates.z + rotatedPosition.z);
-            
+            groundObjectCoordinates = getMapGroundObjectCoordinates(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x + rotatedPosition.x, entities[entityIndex].coordinates.z + rotatedPosition.z);
+
         }
         
     }
 
-    return vec4;
-    
+    return groundObjectCoordinates;
+
 }
 
 // unused
@@ -1431,7 +1433,10 @@ Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
 //                 terrainIndex = getTileIndexFromGrid(mapControllers[gMainMapIndex].mainMapIndex, tileCoordinates.x, tileCoordinates.z);
 //             }
 //         }
-    
+
+//             if (tileCoordinates.y != MAP_POSITION_INVALID_Y) {
+//                 terrainIndex = getTileIndexFromGrid(mapControllers[gMainMapIndex].mainMapIndex, tileCoordinates.x, tileCoordinates.z);
+//             }
 //     }
 
 //     return terrainIndex;
@@ -1439,7 +1444,7 @@ Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
 // }
 
 // unused or inline
-// bool setMapAdditionAtEntityPosition(u16 entityIndex, f32 arg1, f32 arg2, u16 arg3) {
+// bool setMapAdditionAtEntityPosition(u16 entityIndex, f32 x, f32 z, u16 mapAdditionIndex) {
 
 //     Vec3f tileCoordinates;
     
@@ -1451,14 +1456,14 @@ Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
 
 //             tileCoordinates = getEntityRelativeTilePosition(entityIndex, arg1, arg2);
 
-//             if (tileCoordinates.y != 65535.0f) {
+//             tileCoordinates = getEntityRelativeTilePosition(entityIndex, x, z);
+
+//             if (tileCoordinates.y != MAP_POSITION_INVALID_Y) {
 
 //                 // set map additions
-//                 initializeMapAdditionAtPosition(mapControllers[gMainMapIndex].mainMapIndex, arg3, tileCoordinates.x, tileCoordinates.z);
+//                 initializeMapAdditionAtPosition(mapControllers[gMainMapIndex].mainMapIndex, mapAdditionIndex, tileCoordinates.x, tileCoordinates.z);
 //                 set = TRUE;
 
-//             }
-            
 //         }
 //      }
     
@@ -1490,7 +1495,7 @@ Vec3f getEntityRelativeTilePosition(u16 entityIndex, f32 x, f32 z) {
     Vec3f tileCoordinates;
 
     tileCoordinates.x = 0.0f;
-    tileCoordinates.y = 65535.0f;
+    tileCoordinates.y = MAP_POSITION_INVALID_Y;
     tileCoordinates.z = 0.0f;
 
     if (entityIndex < MAX_ENTITIES) {
@@ -1523,8 +1528,8 @@ Vec3f getEntityTileCoordinates(u16 entityIndex) {
 
     tileCoordinates.x = 0;
     tileCoordinates.z = 0;
-    tileCoordinates.y = 65535.0f;
-    
+    tileCoordinates.y = MAP_POSITION_INVALID_Y;
+
     if (entityIndex < MAX_ENTITIES) {
         if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
             tileCoordinates = convertWorldToTileCoordinates(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x, entities[entityIndex].coordinates.z);
@@ -1547,23 +1552,9 @@ Vec3f getEntityTileCoordinates(u16 entityIndex) {
 //     tileCoordinates.y = 65535.0f;
 //     tileCoordinates.z = 0.0f;
 
-//     if (entityIndex < MAX_ENTITIES) {
-
-//         if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
-
-//             position.x = x;
-//             position.y = 0;
-//             position.z = z;
-
-//             rotation.x = 0;
-//             rotation.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(entities[entityIndex].direction, gMainMapIndex));
-//             rotation.z = 0;
-
-//             rotateVector3D(position, &rotatedCoordinates, rotation);
-//             tileCoordinates = convertWorldToTileCoordinates(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x, entities[entityIndex].coordinates.z);
-            
-//             tileCoordinates.x += rotatedCoordinates.x;
-//             tileCoordinates.z += rotatedCoordinates.z;
+//     vec.x = 0;
+//     vec.z = 0;
+//     vec.y = MAP_POSITION_INVALID_Y;
 
 //         }
         
@@ -1572,6 +1563,44 @@ Vec3f getEntityTileCoordinates(u16 entityIndex) {
 //     return tileCoordinates;
     
 // }
+
+// unused
+Vec3f getEntityRelativeTileCoords(u16 entityIndex, f32 x, f32 z) {
+
+    Vec3f position;
+    Vec3f rotatedCoordinates;
+    Vec3f rotation;
+    Vec3f tileCoordinates;
+
+    tileCoordinates.x = 0.0f;
+    tileCoordinates.y = MAP_POSITION_INVALID_Y;
+    tileCoordinates.z = 0.0f;
+
+    if (entityIndex < MAX_ENTITIES) {
+
+        if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
+
+            position.x = x;
+            position.y = 0;
+            position.z = z;
+
+            rotation.x = 0;
+            rotation.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(entities[entityIndex].direction, gMainMapIndex));
+            rotation.z = 0;
+
+            rotateVector3D(position, &rotatedCoordinates, rotation);
+            tileCoordinates = convertWorldToTileCoordinates(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x, entities[entityIndex].coordinates.z);
+
+            tileCoordinates.x += rotatedCoordinates.x;
+            tileCoordinates.z += rotatedCoordinates.z;
+
+        }
+
+    }
+
+    return tileCoordinates;
+
+}
 
 bool checkTerrainCollisionInDirection(u16 index, s16 moveDistance, u8 direction) {
 
@@ -1595,13 +1624,13 @@ bool checkTerrainCollisionInDirection(u16 index, s16 moveDistance, u8 direction)
     isGroundTooHigh = TRUE;
     
     if (!(entityTopBound <= terrainHeight)) {
-        isGroundTooHigh = 0;
+        isGroundTooHigh = FALSE;
     }
 
     isGroundTooLow = TRUE;
     
     if (!(terrainHeight <= entityLowerBound)) {
-        isGroundTooLow = 0;
+        isGroundTooLow = FALSE;
     }
 
     if (isGroundTooLow || isGroundTooHigh) {
@@ -1687,7 +1716,7 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags = 0xF00;
+        collisionFlags = TERRAIN_COLLISION_FRONT_LEFT;
     }
 
     rotationVector.y = directionAngle - 8.0f;
@@ -1709,7 +1738,7 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags |= 0xF000;
+        collisionFlags |= TERRAIN_COLLISION_FRONT_RIGHT;
     }
     
     rotationVector.y = directionAngle + 45.0f;
@@ -1731,7 +1760,7 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags |= 2;
+        collisionFlags |= TERRAIN_COLLISION_LEFT;
     }
     
     rotationVector.y = (directionAngle + 360.f) - 45.0f;
@@ -1743,17 +1772,17 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     isGroundTooHigh = TRUE;
     
     if (!(entityTopBound <= terrainHeight)) {
-        isGroundTooHigh = 0;
+        isGroundTooHigh = FALSE;
     }
 
     isGroundTooLow = TRUE;
     
     if (!(terrainHeight <= entityLowerBound)) {
-        isGroundTooLow = 0;
+        isGroundTooLow = FALSE;
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags |= 0x20;
+        collisionFlags |= TERRAIN_COLLISION_RIGHT;
     }
     
     return collisionFlags;
@@ -1895,10 +1924,10 @@ void doEntityPathfinding(u16 index) {
 
     u16 collisionFlags = checkTerrainMovementCollision(&entities[index], entities[index].movementVector.x, entities[index].movementVector.z, convertScreenDirectionToWorldDirection(entities[index].direction, gMainMapIndex));
 
-    if ((collisionFlags & 0xFF00) != 0xFF00) {
+    if ((collisionFlags & TERRAIN_COLLISION_FRONT_MASK) != TERRAIN_COLLISION_FRONT_MASK) {
 
-        if (collisionFlags & 0xF0F) {            
-            
+        if (collisionFlags & TERRAIN_COLLISION_LEFT_MASK) {
+
             // try right turn
             direction = (convertScreenDirectionToWorldDirection(entities[index].direction, gMainMapIndex) + 1) % 8;
     
@@ -1913,8 +1942,8 @@ void doEntityPathfinding(u16 index) {
             }
             
         }
-        
-        if (collisionFlags & 0xF0F0) {
+
+        if (collisionFlags & TERRAIN_COLLISION_RIGHT_MASK) {
 
             // try left turn
             direction = (convertScreenDirectionToWorldDirection(entities[index].direction, gMainMapIndex) + 7) % 8;
@@ -1954,9 +1983,9 @@ void updateEntityPhysics(u16 index) {
     Vec3f rotation;
     
     f32 shadowHeight;
-    
-    f32 tempX;
-    f32 tempZ;
+
+    f32 viewPositionX;
+    f32 viewPositionZ;
 
     u16 collisionCheck;
 
@@ -1970,8 +1999,8 @@ void updateEntityPhysics(u16 index) {
 
         if (!(mapControllers[gMainMapIndex].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE))) {
 
-            if (entities[index].trackingMode == 0xFE || entities[index].trackingMode == 0xFF) {
-                
+            if (entities[index].trackingMode == TRACKING_MODE_MATCH_DIRECTION || entities[index].trackingMode == TRACKING_MODE_ROTATE_OFFSET) {
+
                 rotation.x = 0.0f;
                 rotation.y = getSpriteYValueFromDirection((entities[entities[index].targetEntityIndex].direction + mapControllers[gMainMapIndex].rotation) % 8);
                 rotation.z = 0.0f;
@@ -1995,8 +2024,8 @@ void updateEntityPhysics(u16 index) {
             entities[index].coordinates.z = entities[entities[index].targetEntityIndex].coordinates.z + rotatedPosition.z;
 
         }
-        
-        shadowHeight = getTerrainHeightAtPosition(0, entities[index].coordinates.x, entities[index].coordinates.z);
+
+        shadowHeight = getTerrainHeightAtPosition(MAIN_MAP_INDEX, entities[index].coordinates.x, entities[index].coordinates.z);
         shadowHeight -= mapControllers[gMainMapIndex].viewPosition.y;
                 
     } else {
@@ -2015,8 +2044,9 @@ void updateEntityPhysics(u16 index) {
             collisionCheck = checkEntityToEntityCollision(index, entities[index].movementVector.x, entities[index].movementVector.z, 0, MAX_ENTITIES);
         }
 
-        // FIXME: seems odd
-        collisionCheck &= entities[index].flags & ENTITY_NON_COLLIDABLE ? 0 : 0xFFFF;
+        if (entities[index].flags & ENTITY_NON_COLLIDABLE) {
+            collisionCheck = 0;
+        }
 
         if (!collisionCheck) {
 
@@ -2037,41 +2067,41 @@ void updateEntityPhysics(u16 index) {
 
         if (entities[index].flags & ENTITY_CAMERA_TRACKING) {
 
-            tempX = entities[index].coordinates.x;
-            tempZ = entities[index].coordinates.z;
+            viewPositionX = entities[index].coordinates.x;
+            viewPositionZ = entities[index].coordinates.z;
 
             if (!(entities[index].flags & ENTITY_Y_MOVEMENT)) {
-                
-                entities[index].coordinates.y = getTerrainHeightAtPosition(0, entities[index].coordinates.x, entities[index].coordinates.z);
+
+                entities[index].coordinates.y = getTerrainHeightAtPosition(MAIN_MAP_INDEX, entities[index].coordinates.x, entities[index].coordinates.z);
                 shadowHeight = entities[index].coordinates.y - mapControllers[gMainMapIndex].viewPosition.y;
                     
             } else {
 
                 entities[index].coordinates.y += appliedMovement.y;
-                tempZ += appliedMovement.y;
-                
-                shadowHeight = getTerrainHeightAtPosition(0, entities[index].coordinates.x, entities[index].coordinates.z) - entities[index].coordinates.y;
-                
+                viewPositionZ += appliedMovement.y;
+
+                shadowHeight = getTerrainHeightAtPosition(MAIN_MAP_INDEX, entities[index].coordinates.x, entities[index].coordinates.z) - entities[index].coordinates.y;
+
             }
 
-            setMapControllerViewPosition(gMainMapIndex, tempX, entities[index].coordinates.y, tempZ);
+            setMapControllerViewPosition(gMainMapIndex, viewPositionX, entities[index].coordinates.y, viewPositionZ);
 
-            entities[index].viewSpacePosition.x = entities[index].coordinates.x - tempX;
+            entities[index].viewSpacePosition.x = entities[index].coordinates.x - viewPositionX;
             entities[index].viewSpacePosition.y = 0;
-            entities[index].viewSpacePosition.z = entities[index].coordinates.z - tempZ;
-            
+            entities[index].viewSpacePosition.z = entities[index].coordinates.z - viewPositionZ;
+
         } else {
 
             if (!(entities[index].flags & ENTITY_Y_MOVEMENT)) {
-                
-                entities[index].coordinates.y = getTerrainHeightAtPosition(0, entities[index].coordinates.x, entities[index].coordinates.z);
+
+                entities[index].coordinates.y = getTerrainHeightAtPosition(MAIN_MAP_INDEX, entities[index].coordinates.x, entities[index].coordinates.z);
                 shadowHeight = entities[index].coordinates.y - mapControllers[gMainMapIndex].viewPosition.y;
                 
             } else {
                 
                 entities[index].coordinates.y += appliedMovement.y;
-                
-                shadowHeight = getTerrainHeightAtPosition(0, entities[index].coordinates.x, entities[index].coordinates.z);
+
+                shadowHeight = getTerrainHeightAtPosition(MAIN_MAP_INDEX, entities[index].coordinates.x, entities[index].coordinates.z);
 
                 if (entities[index].coordinates.y <= shadowHeight) {
                     entities[index].flags |= ENTITY_TOUCHING_GROUND;
@@ -2091,7 +2121,7 @@ void updateEntityPhysics(u16 index) {
 
     setSpriteViewSpacePosition(entities[index].globalSpriteIndex, entities[index].viewSpacePosition.x, entities[index].viewSpacePosition.y + entities[index].yOffset, entities[index].viewSpacePosition.z);
 
-    if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+    if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
         setSpriteViewSpacePosition(entities[index].shadowSpriteIndex, entities[index].viewSpacePosition.x, shadowHeight, entities[index].viewSpacePosition.z);
     }
     
@@ -2123,7 +2153,7 @@ void updateEntities(void) {
                 updateEntityPhysics(i);
 
                  if (entities[i].flags & ENTITY_TRACKING_ACTIVE) {
-                    if (entities[i].trackingMode == 0xFE) {
+                    if (entities[i].trackingMode == TRACKING_MODE_MATCH_DIRECTION) {
                         entities[i].direction = entities[entities[i].targetEntityIndex].direction;
                     }
                 }
@@ -2153,15 +2183,15 @@ void updateEntities(void) {
                     switch (animationType) {
 
                         case ANIM_TYPE_ONE_SHOT:
-                            startSpriteAnimation(entities[i].globalSpriteIndex, animationMetadataIndex, 0xFF);
+                            startSpriteAnimation(entities[i].globalSpriteIndex, animationMetadataIndex, SPRITE_ANIMATION_MODE_ONCE);
                             break;
 
                         case ANIM_TYPE_LOOP: 
-                            startSpriteAnimation(entities[i].globalSpriteIndex, animationMetadataIndex, 0xFE);
+                            startSpriteAnimation(entities[i].globalSpriteIndex, animationMetadataIndex, SPRITE_ANIMATION_MODE_LOOP);
                             break;
                         
                         case ANIM_TYPE_DESTROY_ON_END:
-                            startSpriteAnimation(entities[i].globalSpriteIndex, animationMetadataIndex, 0xFD);
+                            startSpriteAnimation(entities[i].globalSpriteIndex, animationMetadataIndex, SPRITE_ANIMATION_MODE_DESTROY_ON_END);
                             break;
 
                         default:
@@ -2183,7 +2213,7 @@ void updateEntities(void) {
                           
                 }
 
-                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
 
                     if (globalSprites[entities[i].shadowSpriteIndex].viewSpacePosition.y <= entities[i].viewSpacePosition.y) {
 
@@ -2208,7 +2238,7 @@ void updateEntities(void) {
                 entities[i].animationIndices.nextAnimationIndex = 0xFFFF;
                 resetAnimationState(entities[i].globalSpriteIndex);
 
-                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+                if (entityAssetDescriptors[entities[i].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                     resetAnimationState(entities[i].shadowSpriteIndex);
                 }
                     

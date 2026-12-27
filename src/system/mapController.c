@@ -8,7 +8,7 @@
 #include "system/sceneGraph.h"
 
 MapController mapControllers[1];
-MapDataAddress mapDataAddresses[96];
+MapDataAddress mapDataAddresses[MAX_MAP_ADDRESSES];
 
 // bss
 Vec4f targetMapLightingRGBA;
@@ -22,9 +22,6 @@ Vec3f currentWorldRotationAngles;
 // forward declarations
 void updateMapViewport(MapController*); 
 void handleMapRotation(u16 mapIndex);
-
-// y rotations for maps
-static const f32 yRotationAngles[];
 
 void initializeMapControllers(void) {
     
@@ -53,10 +50,10 @@ void initializeMapControllers(void) {
         mapControllers[i].viewPosition.z = 0;
 
         mapControllers[i].rotation = 0;
-        
-        mapControllers[i].currentTileX = 0;
-        mapControllers[i].currentTileZ = 0;
-        
+
+        mapControllers[i].viewExtentX = 0;
+        mapControllers[i].viewExtentZ = 0;
+
         mapControllers[i].viewBoundsCorner0.x = 0;
         mapControllers[i].viewBoundsCorner0.y = 0;
         mapControllers[i].viewBoundsCorner0.z = 0;
@@ -113,8 +110,8 @@ bool initializeMapController(u16 index, u16 mapIndex, u32 *mapDataIndex) {
         mapControllers[index].viewPosition.y = 0;
         mapControllers[index].viewPosition.z = 0;
 
-        mapControllers[index].currentTileX = 0;
-        mapControllers[index].currentTileZ = 0;
+        mapControllers[index].viewExtentX = 0;
+        mapControllers[index].viewExtentZ = 0;
 
         mapControllers[index].viewBoundsCorner0.x = 0;
         mapControllers[index].viewBoundsCorner0.y = 0;
@@ -153,7 +150,7 @@ bool loadMap(u16 index, u16 mapIndex) {
         
         setMapControllerViewPosition(MAIN_MAP_INDEX, 0.0f, 0.0f, 0.0f);
         setInitialMapRotation(MAIN_MAP_INDEX, MAP_ROTATION_S);
-        setMapViewPositionAndCurrentTile(MAIN_MAP_INDEX, 0.0f, 0.0f, 0.0f, 0, 0);
+        setMapViewPositionAndExtent(MAIN_MAP_INDEX, 0.0f, 0.0f, 0.0f, 0, 0);
         setMapRGBA(mapControllers[index].mainMapIndex, 0, 0, 0, 0);
         
         result = TRUE; 
@@ -321,7 +318,10 @@ bool setInitialMapRotation(u16 mapIndex, u8 rotationIndex) {
     
     bool result;
 
-    f32 tempf;
+    // indexed by MAP_ROTATION_*
+    f32 mapRotationYAngles[8] = { 0, 45.0f, 90.0f, 135.0f, 180.0f, 225.0f, 270.0f, 315.0f };
+    f32 *ptr;
+    f32 rotationY;
 
     result = FALSE;
 
@@ -330,11 +330,11 @@ bool setInitialMapRotation(u16 mapIndex, u8 rotationIndex) {
         if (!(mapControllers[mapIndex].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE))) {
         
             mapControllers[mapIndex].rotation = rotationIndex;
-            tempf = yRotationAngles[rotationIndex];
-        
-            setMapRotation(mapControllers[mapIndex].mainMapIndex, 45.0f, tempf, 0);
-            setInitialWorldRotationAngles(45.0f, tempf, 0);
-         
+            rotationY = mapRotationYAngles[rotationIndex];
+
+            setMapRotation(mapControllers[mapIndex].mainMapIndex, 45.0f, rotationY, 0);
+            setInitialWorldRotationAngles(45.0f, rotationY, 0);
+
             result = TRUE;
 
         }
@@ -356,14 +356,14 @@ u8 getCurrentMapRotation(u16 mapIndex) {
     
 }
 
-bool setMapViewPositionAndCurrentTile(u16 mapIndex, f32 x, f32 y, f32 z, u8 arg4, u8 arg5) {
+bool setMapViewPositionAndExtent(u16 mapIndex, f32 x, f32 y, f32 z, u8 viewExtentX, u8 viewExtentZ) {
 
     bool result = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && (mapControllers[mapIndex].flags & MAP_CONTROLLER_INITIALIZED) && (mapControllers[mapIndex].flags & MAP_CONTROLLER_ASSETS_LOADED)) {
-        
-        mapControllers[mapIndex].currentTileX = arg4;
-        mapControllers[mapIndex].currentTileZ = arg5;
+
+        mapControllers[mapIndex].viewExtentX = viewExtentX;
+        mapControllers[mapIndex].viewExtentZ = viewExtentZ;
 
         mapControllers[mapIndex].viewPosition.x = x;
         mapControllers[mapIndex].viewPosition.y = y;
@@ -379,24 +379,24 @@ bool setMapViewPositionAndCurrentTile(u16 mapIndex, f32 x, f32 y, f32 z, u8 arg4
     
 }
 
-bool setMapBoundaries(u16 mapIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+bool setMapBoundaries(u16 mapIndex, f32 corner0X, f32 corner0Z, f32 corner1X, f32 corner1Z, f32 corner2X, f32 corner2Z, f32 corner3X, f32 corner3Z) {
 
     bool result = FALSE;
     
     if (mapIndex == MAIN_MAP_INDEX && (mapControllers[mapIndex].flags & MAP_CONTROLLER_INITIALIZED)) {
 
-        mapControllers[mapIndex].viewBoundsCorner0.x = arg1;
-        mapControllers[mapIndex].viewBoundsCorner0.z = arg2;
+        mapControllers[mapIndex].viewBoundsCorner0.x = corner0X;
+        mapControllers[mapIndex].viewBoundsCorner0.z = corner0Z;
 
-        mapControllers[mapIndex].viewBoundsCorner1.x = arg3;
-        mapControllers[mapIndex].viewBoundsCorner1.z = arg4;
+        mapControllers[mapIndex].viewBoundsCorner1.x = corner1X;
+        mapControllers[mapIndex].viewBoundsCorner1.z = corner1Z;
 
-        mapControllers[mapIndex].viewBoundsCorner2.x = arg5;
-        mapControllers[mapIndex].viewBoundsCorner2.z = arg6;
+        mapControllers[mapIndex].viewBoundsCorner2.x = corner2X;
+        mapControllers[mapIndex].viewBoundsCorner2.z = corner2Z;
 
-        mapControllers[mapIndex].viewBoundsCorner3.x = arg7;
-        mapControllers[mapIndex].viewBoundsCorner3.z = arg8;
-        
+        mapControllers[mapIndex].viewBoundsCorner3.x = corner3X;
+        mapControllers[mapIndex].viewBoundsCorner3.z = corner3Z;
+
         result = TRUE;
     }
 
@@ -487,15 +487,15 @@ void deactivateAllMapControllers(void) {
 
 }
 
-bool startMapRotation(u16 mapIndex, u8 arg1, u8 targetRotation) {
+bool startMapRotation(u16 mapIndex, u8 rotationDirection, u8 targetRotation) {
 
     bool result = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && (mapControllers[mapIndex].flags & MAP_CONTROLLER_INITIALIZED) && (mapControllers[mapIndex].flags & MAP_CONTROLLER_ACTIVE)) { 
 
         if (!(mapControllers[mapIndex].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE)) && targetRotation != mapControllers[mapIndex].rotation) {
-            
-            if (arg1 == 0xFF) {
+
+            if (rotationDirection == MAP_ROTATE_SHORTEST) {
 
                 if (mapControllers[mapIndex].rotation < 4) {
 
@@ -507,22 +507,16 @@ bool startMapRotation(u16 mapIndex, u8 arg1, u8 targetRotation) {
                     
                 } else {
 
-                    if (targetRotation < mapControllers[mapIndex].rotation) {
-
-                        if ((mapControllers[mapIndex].rotation - 4) >= targetRotation) { 
-                            mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_CLOCKWISE;
-                        } else {
-                            mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE;
-                        }
-                        
-                    } else {
+                    if (targetRotation >= mapControllers[mapIndex].rotation || (mapControllers[mapIndex].rotation - 4) >= targetRotation) {
                         mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_CLOCKWISE;
+                    } else {
+                        mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE;
                     }
                     
                 }
                 
             } else {
-                if (!arg1) {
+                if (!rotationDirection) {
                     mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE;
                 } else {
                     mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_CLOCKWISE;
@@ -573,34 +567,34 @@ void updateMapViewport(MapController* mapController) {
     f32 x;
     f32 y;
     f32 z;
-    
-    u8 param1;
-    u8 param2;
-    
-    f32 param3;
-    f32 param4;
-    
-    f32 temp1;
-    f32 temp2;
-    
+
+    u8 cameraTileX;
+    u8 cameraTileZ;
+
+    f32 viewOffsetX;
+    f32 viewOffsetZ;
+
+    f32 tileOriginX;
+    f32 tileOriginZ;
+
     x = mapController->viewPosition.x + ((mainMap[mapController->mainMapIndex].mapGrid.mapWidth * mainMap[mapController->mainMapIndex].mapGrid.tileSizeX) / 2);
-    param1 = x / mainMap[mapController->mainMapIndex].mapGrid.tileSizeX;
-    
+    cameraTileX = x / mainMap[mapController->mainMapIndex].mapGrid.tileSizeX;
+
     z = mapController->viewPosition.z + ((mainMap[mapController->mainMapIndex].mapGrid.mapHeight * mainMap[mapController->mainMapIndex].mapGrid.tileSizeZ) / 2);
-    
-    temp1 = param1 * mainMap[mapController->mainMapIndex].mapGrid.tileSizeX;
-    
-    param3 = x - temp1;
-    
+
+    tileOriginX = cameraTileX * mainMap[mapController->mainMapIndex].mapGrid.tileSizeX;
+
+    viewOffsetX = x - tileOriginX;
+
     y = mapController->viewPosition.y;
-    
-    param2 = z / mainMap[mapController->mainMapIndex].mapGrid.tileSizeZ;
 
-    temp2 = param2 * mainMap[mapController->mainMapIndex].mapGrid.tileSizeZ;
+    cameraTileZ = z / mainMap[mapController->mainMapIndex].mapGrid.tileSizeZ;
 
-    param4 = z - temp2;
-    
-    setMapCameraView(mapController->mainMapIndex, param1, param2, mapController->currentTileX, mapController->currentTileZ, param3, y, param4, 1);
+    tileOriginZ = cameraTileZ * mainMap[mapController->mainMapIndex].mapGrid.tileSizeZ;
+
+    viewOffsetZ = z - tileOriginZ;
+
+    setMapCameraView(mapController->mainMapIndex, cameraTileX, cameraTileZ, mapController->viewExtentX, mapController->viewExtentZ, viewOffsetX, y, viewOffsetZ, TRUE);
 
 }
 
@@ -632,21 +626,16 @@ void handleMapRotation(u16 mapIndex) {
             mapControllers[mapIndex].rotation = (mapControllers[mapIndex].rotation + 1) % 8;
         }
 
-        mapControllers[mapIndex].flags &= ~( 8 | MAP_CONTROLLER_ROTATING_CLOCKWISE);
+        mapControllers[mapIndex].flags &= ~(MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE);
 
-        if (mapControllers[mapIndex].targetRotation == 0xFF || mapControllers[mapIndex].rotation == mapControllers[mapIndex].targetRotation) {
+        if (mapControllers[mapIndex].targetRotation == MAP_ROTATION_SINGLE_STEP || mapControllers[mapIndex].rotation == mapControllers[mapIndex].targetRotation) {
             previousWorldRotationAngles.x = currentWorldRotationAngles.x;
             previousWorldRotationAngles.y = currentWorldRotationAngles.y;
             previousWorldRotationAngles.z = currentWorldRotationAngles.z;
         } else {
-            startMapRotation(mapIndex, 0xFF, mapControllers[mapIndex].targetRotation);
+            startMapRotation(mapIndex, MAP_ROTATE_SHORTEST, mapControllers[mapIndex].targetRotation);
         }
         
     }
     
 }
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmapController", yRotationAngles);
-
-// y rotation values
-static const f32 yRotationAngles[] = { 0, 45.0f, 90.0f, 135.0f, 180.0f, 225.0f, 270.0f, 315.0f };

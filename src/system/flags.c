@@ -28,7 +28,7 @@ void func_8004DEC8(void) {
 // void func_8004DF00(void) {}
 
 // unused
-// void func_8004DF08(void) {
-// func_8004DF08:
-//     goto func_8004DF08;
+// void infiniteLoop(void) {
+// infiniteLoop:
+//     goto infiniteLoop;
 // }

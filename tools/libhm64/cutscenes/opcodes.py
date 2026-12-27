@@ -98,7 +98,7 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     63: ("CMD_WAIT_FOR_DIALOGUE_INPUT", 4, [('box', 'u16')]),
     64: ("CMD_BRANCH_ON_DIALOGUE", 12, [('dialogue_index', 'u16'), ('unk_17', 'u16'), ('pad', 'pad16'), ('target', 'rel16'), ('pad2', 'pad16')]),
     65: ("CMD_WAIT_ENTITY_ANIMATION", 4, [('pad', 'pad16')]),
-    66: ("CMD_SET_MESSAGE_BOX_ASSETS", 8, [('spriteIndex', 'u16'), ('dialogueWindowIndex', 'u8'), ('overlayIconIndex', 'u8'), ('characterAvatarIndex', 'u8'), ('pad', 'pad8')]),
+    66: ("CMD_SET_MESSAGE_BOX_ASSETS", 8, [('messageBoxIndex', 'u16'), ('dialogueWindowIndex', 'u8'), ('overlayIconIndex', 'u8'), ('characterAvatarIndex', 'u8'), ('pad', 'pad8')]),
     67: ("CMD_SET_ENTITY_TRACKING_TARGET", 12, [('target_sprite', 'u16'), ('x', 's16'), ('y', 's16'), ('z', 's16'), ('tracking_mode', 'u8'), ('pad', 'pad8')]),
     68: ("CMD_SET_HOLDING_ANIMATION_FLAG", 4, [('useAltAnimations', 'u16')]),
     69: ("CMD_WAIT_MAP_ROTATION", 4, [('map', 'u16')]),

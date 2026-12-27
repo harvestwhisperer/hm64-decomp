@@ -2803,24 +2803,24 @@
     SET_RGBA 0, 0, 0, 0
     SET_WAIT_FRAMES 1
     UPDATE_RGBA 255, 255, 255, 255, 8
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
 
 .cs851_bg_left_scroll_step_a:
     SET_FRAME_DELTA 1, 0, 0, 1
     SET_WAIT_FRAMES 2
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 160, 160, D_80189824, .cs851_bg_left_wrap
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 160, 160, gCutsceneVariable1, .cs851_bg_left_wrap
     EXECUTE_SUBROUTINE .cs851_bg_left_scroll_step_a
 
 .cs851_bg_left_wrap:
     SET_COORDINATES -320, -120, -15
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
 
 .cs851_bg_left_scroll_step_b:
     SET_FRAME_DELTA 1, 0, 0, 1
     SET_WAIT_FRAMES 2
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 640, 640, D_80189824, .cs851_bg_left_wrap
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 640, 640, gCutsceneVariable1, .cs851_bg_left_wrap
     EXECUTE_SUBROUTINE .cs851_bg_left_scroll_step_b
 
 .cs851_bg_right_scroll:
@@ -2831,24 +2831,24 @@
     SET_RGBA 0, 0, 0, 0
     SET_WAIT_FRAMES 1
     UPDATE_RGBA 255, 255, 255, 255, 8
-    SET_U16_VALUE 0, D_801886D2
+    SET_U16_VALUE 0, gCutsceneVariable2
 
 .cs851_bg_right_scroll_step_a:
     SET_FRAME_DELTA 1, 0, 0, 1
     SET_WAIT_FRAMES 2
-    UPDATE_U16_VALUE 1, 9999, D_801886D2
-    BRANCH_U16_VAR_WITHIN_RANGE 480, 480, D_801886D2, .cs851_bg_right_wrap
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable2
+    BRANCH_U16_VAR_WITHIN_RANGE 480, 480, gCutsceneVariable2, .cs851_bg_right_wrap
     EXECUTE_SUBROUTINE .cs851_bg_right_scroll_step_a
 
 .cs851_bg_right_wrap:
     SET_COORDINATES -320, -120, -15
-    SET_U16_VALUE 0, D_801886D2
+    SET_U16_VALUE 0, gCutsceneVariable2
 
 .cs851_bg_right_scroll_step_b:
     SET_FRAME_DELTA 1, 0, 0, 1
     SET_WAIT_FRAMES 2
-    UPDATE_U16_VALUE 1, 9999, D_801886D2
-    BRANCH_U16_VAR_WITHIN_RANGE 640, 640, D_801886D2, .cs851_bg_right_wrap
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable2
+    BRANCH_U16_VAR_WITHIN_RANGE 640, 640, gCutsceneVariable2, .cs851_bg_right_wrap
     EXECUTE_SUBROUTINE .cs851_bg_right_scroll_step_b
 
 .cs851_asc_sprite_5:

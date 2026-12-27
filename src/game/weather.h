@@ -6,7 +6,7 @@
 #define SUNNY 1
 #define RAIN 2
 #define SNOW 3
-// 4 = unused rain
+#define UNUSED_RAIN 4
 #define TYPHOON 5
 
 #define MAX_WEATHER_TEXTURES 10

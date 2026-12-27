@@ -31,6 +31,7 @@
 #define COW_YOUTH_DURATION 21
 #define COW_PREGNANCY_DURATION 21
 #define SHEEP_YOUTH_DURATION 15
+#define HORSE_YOUTH_DURATION 20
 #define WOOL_REGROW_DURATION 7
 #define CHICKEN_EGG_INCUBATION_DURATION 3
 #define CHICK_DURATION 7
@@ -102,7 +103,7 @@
 #define CHICKEN_FED             0x10
 #define CHICKEN_EGG_INCUBATING  0x20
 #define CHICKEN_COLLISION_WITH_PLAYER    0x40
-// 0x80 rained on
+#define CHICKEN_RAINED_ON       0x80
 #define CHICKEN_NEWBORN         0x100
 
 #define FARM_ANIMAL_ACTIVE 		1
@@ -119,13 +120,85 @@
 #define FARM_ANIMAL_NEWBORN     0x800
 #define FARM_ANIMAL_TALKED_TO 	0x1000
 #define FARM_ANIMAL_FOLLOWING   0x2000
-// 0x4000 rained on
+#define FARM_ANIMAL_RAINED_ON   0x4000
 #define FARM_ANIMAL_COLLISION_WITH_PLAYER 0x8000
 
 #define MISC_ANIMAL_ACTIVE 1
 #define MISC_ANIMAL_STATE_CHANGED 2
 #define MISC_ANIMAL_ENTITY_LOADED 4
 #define MISC_ANIMAL_RUNNING_AWAY 0x10
+
+/* setAnimalState arguments */
+#define ANIMAL_CLASS_CHICKEN 1
+#define ANIMAL_CLASS_FARM_ANIMAL 2
+#define ANIMAL_STATE_UNCHANGED 0xFF
+
+/* milk and wool info columns */
+#define ANIMAL_INFO_HELD_ITEM 0
+#define ANIMAL_INFO_SALE_PRICE 2
+
+/* expression bubble animations */
+#define ANIMAL_EXPRESSION_ANGER 0
+#define ANIMAL_EXPRESSION_EXCLAMATION 1
+#define ANIMAL_EXPRESSION_HEART 3
+
+/* action states */
+
+// shared by most animals
+#define ANIMAL_ACTION_IDLE 0
+#define ANIMAL_ACTION_WALKING 1
+
+// COLLISION = next to the player; tools and items act on animals in this state
+#define FARM_ANIMAL_ACTION_COLLISION 16
+#define FARM_ANIMAL_ACTION_HAPPY 17
+#define FARM_ANIMAL_ACTION_HIT 18
+#define FARM_ANIMAL_ACTION_BAD_WEATHER 19
+
+#define CHICKEN_ACTION_COLLISION 16
+#define CHICKEN_ACTION_HIT 17
+
+#define DOG_ACTION_SITTING_DOWN 2
+#define DOG_ACTION_STANDING_2 3
+#define DOG_ACTION_RUNNING 4
+#define DOG_ACTION_BARKING_1 5
+#define DOG_ACTION_EATING 6
+#define DOG_ACTION_SNIFFING 7
+#define DOG_ACTION_URINATING 8
+#define DOG_ACTION_DIGGING 10
+#define DOG_ACTION_SITTING_BRIEFLY 11
+#define DOG_ACTION_ON_BELLY 12
+#define DOG_ACTION_EAR_FLAPPING 13
+#define DOG_ACTION_SITTING_SNIFFING 14
+#define DOG_ACTION_SITTING 16
+#define DOG_ACTION_SITTING_HAPPY 17
+#define DOG_ACTION_SLEEPING 18
+#define DOG_ACTION_SCRATCHING 19
+#define DOG_ACTION_SITTING_LOOKING 20
+#define DOG_ACTION_JUMPING_1 21
+#define DOG_ACTION_JUMPING_2 22
+#define DOG_ACTION_RUNNING_2 23
+#define DOG_ACTION_LOOKING 24
+#define DOG_ACTION_BARKING_2 25
+#define DOG_ACTION_STANDING_UP 27
+#define DOG_ACTION_COLLISION 32
+#define DOG_ACTION_HIT 34
+
+#define HORSE_ACTION_RUNNING 4
+#define HORSE_ACTION_COLLISION 16
+#define HORSE_ACTION_HAPPY 17
+#define HORSE_ACTION_HIT 18
+
+#define HORSE_GROWN_ACTION_EATING 2
+#define HORSE_GROWN_ACTION_LOWERING_HEAD 3
+#define HORSE_GROWN_ACTION_STANDING_2 5
+#define HORSE_GROWN_ACTION_CHEWING 6
+#define HORSE_GROWN_ACTION_EATING_2 7
+
+#define MISC_ANIMAL_ACTION_ESCAPING_UPWARD 17
+#define MISC_ANIMAL_ACTION_RUNNING_AWAY 32
+
+// flies away and can't be picked up
+#define INSECT_ACTION_RELEASED 1
 
 
 // 0x801C3BF0
@@ -165,7 +238,7 @@ typedef struct {
 	u8 motherName[6];
 	u8 birthdaySeason;
 	u8 birthdayDayOfMonth;
-	u8 milkType;
+	u8 cowFestivalPlacement;
 	u16 flags;
 } FarmAnimal;
 
@@ -212,8 +285,8 @@ typedef struct {
 	u8 mapIndex;
 	u8 actionState;
 	u8 direction;
-	u8 zDisplacement;
-	u8 yDisplacement;
+	u8 speed;
+	u8 verticalSpeed;
 	u8 timer;
 	u8 unk_14;
 	u8 animalType;
@@ -223,15 +296,15 @@ typedef struct {
 } MiscAnimal;
 
 typedef struct {
-    u16 arr[3];
-    u16 arr2[3];
-    u16 arr3[3];
+    u16 lowAffection[3];
+    u16 mediumAffection[3];
+    u16 highAffection[3];
 } SheepItemInfo;
 
-extern u8 initializeNewFarmAnimal(u8 arg0, u8 arg1);
+extern u8 initializeNewFarmAnimal(u8 animalType, u8 motherIndex);
 extern void adjustAllAnimalAffection(s8 amount);
-extern void adjustFarmAnimalAffection(u8, s8); 
-extern void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 arg4);
+extern void adjustFarmAnimalAffection(u8 animalIndex, s8 amount); 
+extern void setAnimalState(u8 animalType, u8 index, u8 type, u8 condition, u8 actionState);
 extern bool handlePlayerAnimalInteraction();
 extern void initializeAnimalEntities();
 extern void initializeChicken(u8 chickenIndex);
@@ -240,17 +313,17 @@ extern void updateAnimalCoordinates();
 extern void updateAnimals();
 extern void feedAllAnimals();
 extern void resetAnimalStatuses();
-extern u8 initializeNewChicken(u8, u8);
+extern u8 initializeNewChicken(u8 animalType, u8 parentIndex);
 extern void initializeFarmAnimal(u8 animalIndex);
-extern void setMrsManaCowsNames();
+extern void initializeMrsManaCows();
 extern void initializeWatchedCows();
-extern void resetChickenLocation(u8, u8);
-extern u8 spawnMiscAnimal(u8, u8, f32, f32, f32);
+extern void resetChickenLocation(u8 mapIndex, u8 chickenIndex);
+extern u8 spawnMiscAnimal(u8 animalType, u8 direction, f32 x, f32 y, f32 z);
 extern void initializeDogEntity();
 extern void initializeHorseEntity();
-extern void initializeChickenEntity(u8);
+extern void initializeChickenEntity(u8 chickenIndex);
 extern void initializeFarmAnimalEntity(u8 index);
-extern void initializeMiscAnimalEntity(u8, u8);
+extern void initializeMiscAnimalEntity(u8 index, u8 actionState);
 extern void spawnWildAnimals();
 extern void handleFarmAnimalPlayerCollision();
 extern void handleChickenPlayerCollision();
@@ -268,8 +341,8 @@ extern void handleShearSheep();
 extern void handleWhistleForDog();
 extern void handleWhistleForHorse(void);
 extern void handleCallFarmAnimalsWithCowBell();
-extern u8 getTotalFarmAnimalsByType(u8);
-extern u8 getTotalPregnantFamAnimals();
+extern u8 getTotalFarmAnimalsByType(u8 type);
+extern u8 getTotalPregnantFarmAnimals();
 extern u8 getTotalFarmAnimalsCount();
 extern u8 getTotalCowsCount();
 extern u8 getCowWithHighestAffection();
@@ -277,12 +350,12 @@ extern u8 getTotalSheepCount();
 extern u8 getTotalChickenCount();
 extern u8 getHealthyChickenCount();
 extern u8 getChickenEggCount();
-extern void handleHatchChicken();
+extern void removeLooseEgg();
 extern u8 getIncubatingEggCount();
 extern void deactivateAnimalEntities(void);
-extern u8 func_8009B828(u8);
-extern void generateMilkTypeString(u8);
-extern u8 getBestCowMilkType(void);
+extern u8 checkCowOnFarmWithGrass(u8 festivalWinnersOnly);
+extern void generateMilkTypeString(u8 index);
+extern u8 getBestCowFestivalPlacement(void);
 extern u8 getDogBestRacePlacement(void);
 extern u8 getHorseBestRacePlacement(void);
 extern void randomizeMiscAnimalSpawnVariants();
@@ -294,18 +367,18 @@ extern bool handleHitFarmAnimalWithTool(void);
 extern void initializeDog(void);
 extern void initializeHorse(void);
 
-extern void adjustDogAffection(s8 value);
-extern void adjustHorseAffection(s8 value);
+extern void adjustDogAffection(s8 amount);
+extern void adjustHorseAffection(s8 amount);
 
-extern void setAnimalLocations(u8);
-extern void resetDogLocation(u8);
-extern void resetHorseLocation(u8);
+extern void setAnimalLocations(u8 mapIndex);
+extern void resetDogLocation(u8 mapIndex);
+extern void resetHorseLocation(u8 mapIndex);
 
 extern MiscAnimal gMiscAnimals[MAX_MISC_ANIMALS];
 extern Chicken gChickens[MAX_CHICKENS];
 extern FarmAnimal gFarmAnimals[MAX_FARM_ANIMALS];
 extern u8 gMilkTypeString[2];
-extern u8 D_801886D4[6];
+extern u8 gCowFestivalPlacementString[6];
 extern u8 gDeadAnimalName[6];
 extern Dog dogInfo;
 extern Horse horseInfo;

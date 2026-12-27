@@ -3,7 +3,7 @@
 ; ============================================
 ;
 ; Summer 24 swimming race. Triggered when SEA_FESTIVAL (cutscene 1100)
-; loads. The player mash-presses A to advance D_80189824 (player
+; loads. The player mash-presses A to advance gCutsceneVariable1 (player
 ; progress counter); NPC racers advance per-NPC u16 counters via a
 ; random-speed picker. First racer past 480 takes the win.
 ;
@@ -265,7 +265,7 @@
     SET_OTHER_EXECUTOR_PTR 3, .jeff_race_start
     SET_OTHER_EXECUTOR_PTR 4, .cliff_race_start
     SET_OTHER_EXECUTOR_PTR 5, .kai_race_start
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
 
 .poll_player_a:
     BRANCH_ON_BUTTON_PRESSED 0, 32768, .player_on_a_press
@@ -337,8 +337,8 @@
 .player_race_tick:
     SET_ENTITY_ANIMATION PLAYER_ANIMATION_SWIMMING_NE
     SET_FRAME_DELTA 3, 0, 0, 3
-    UPDATE_U16_VALUE 9, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 480, 999, D_80189824, .player_finished
+    UPDATE_U16_VALUE 9, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 480, 999, gCutsceneVariable1, .player_finished
     SET_OTHER_EXECUTOR_PTR 41, .poll_player_a
     EXECUTE_SUBROUTINE .wait_loop
 
