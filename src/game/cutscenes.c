@@ -1006,7 +1006,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
                 setLifeEventBit(KENT_COW_VISIT);
 
                 // get cow + grass count
-                if (!func_8009B828(0)) {
+                if (!checkCowOnFarmWithGrass(0)) {
                     gCutsceneIndex = CUTSCENE_FARM_VISIT_KENT_COW_VISIT_NO_GRASS;
                 } else {
                     gCutsceneIndex = CUTSCENE_FARM_VISIT_KENT_COW_VISIT;
@@ -1443,7 +1443,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         
         if (!set && morningVisit == FALSE) {
             // get cow + grass count
-            if (!checkLifeEventBit(FESTIVAL_GIRLS_COW_FESTIVAL_WIN_VISIT) && checkLifeEventBit(COW_FESTIVAL_FIRST_PRIZE) && func_8009B828(1) && gWeather == SUNNY && gSeason == AUTUMN && (5 < gHour && gHour < 18) && gSpawnPointIndex == FARM_SPAWN_POINT_1) {
+            if (!checkLifeEventBit(FESTIVAL_GIRLS_COW_FESTIVAL_WIN_VISIT) && checkLifeEventBit(COW_FESTIVAL_FIRST_PRIZE) && checkCowOnFarmWithGrass(1) && gWeather == SUNNY && gSeason == AUTUMN && (5 < gHour && gHour < 18) && gSpawnPointIndex == FARM_SPAWN_POINT_1) {
                 setLifeEventBit(FESTIVAL_GIRLS_COW_FESTIVAL_WIN_VISIT);
                 gCutsceneIndex = CUTSCENE_FARM_VISIT_FESTIVAL_GIRLS_COW_FESTIVAL_WIN_VISIT;
                 loadCutscene(morningVisit);

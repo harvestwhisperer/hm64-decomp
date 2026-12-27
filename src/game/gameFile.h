@@ -59,20 +59,18 @@
 
 // D_801D6238
 typedef struct {
-    u8 gamePakNoteNameA[15]; // "HARVESTMOON" + padding
-    u8 numGamePaks;
-    u32 gamePakNoteExtNameA;
+    u8 controllerPakNoteNameA[20]; // 16-byte name ("HARVESTMOON") + 4-byte extension ("A")
     u8 controllerPakStatus;
-    u8 gamePakNoteNameB[20];
+    u8 controllerPakNoteNameB[20]; // same name, extension "B"
     u8 controllerPakStatusB;
-    u8 gamePakExtension[6]; // "E9NYWE"
+    u8 controllerPakCodes[6]; // company code "E9", game code "NYWE"
     struct {
         s32 maxFiles;         
         s32 usedFiles;        
         s32 freeBytes;       
-    } gamePakInfo;
+    } controllerPakInfo;
     u8 controllerPakOpened;
-    u8 gamePakEnabled;
+    u8 controllerPakEnabled;
     u8 unk_3E;
     u8 unk_3F;
     u8 playerNames[4][6];
@@ -88,7 +86,7 @@ typedef struct {
     u8 actionColumnHighlighted;
     u8 moveSourceDiary;
     u8 showControllerPakScreen; 
-    u8 moveSourceIsGamePak;
+    u8 moveSourceIsControllerPak;
     u8 action; // move/delete
 } LoadGameScreenContext;
 

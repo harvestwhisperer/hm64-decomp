@@ -80,7 +80,7 @@ extern void showMessageBox(u16 messageBoxType, u16 dialogueBytecodeAddressesInde
 extern void setLevelLighting(s16 rate, u16 callbackIndex);
 extern void handleExitLevel(u16 unused, u16 callbackIndex); 
 extern void loadOverlayScreen(u16 delayedFramesCount, u16 callbackFunctionIndex);   
-extern void func_8005CDCC(); 
+extern void syncDialogueBitsToGameState(); 
 extern u8 calculateAnimalDirectionToPlayer(f32 animalX, f32 animalZ, f32 playerX, f32 playerZ);
 extern void clearHeldItemsAtEndOfDay(void);
 extern bool checkBacheloretteReadyForMarriage(void);
@@ -202,15 +202,15 @@ extern u8 gFlowerShopPointsString[3];
 extern u8 gBakeryCardPointsString[3];
 extern u8 D_80170268[6];
 extern u8 D_801806C8[2];
-extern u8 D_80182D90[11][3];
+extern u8 gAffectionStrings[11][3];
 extern u8 gPriceString[8];
 extern u8 D_801FB5C4[6];
-extern u8 D_801FC152[2];
+extern u8 gDayNumberString[2];
 extern u8 D_801FC156[6];
 extern u8 D_80204B3C[6];
 extern u8 gFodderQuantityString[3];
 extern u8 gMedalBalanceString[4];
-extern u8 D_80237380[6];
+extern u8 gCowNameString[6];
 extern u8 gLumberQuantityString[3];
 
 static inline void resetGlobalLighting() {

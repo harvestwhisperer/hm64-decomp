@@ -524,7 +524,7 @@ STRUCT_TYPES = {
         'groundObjectIndex': (0x70, 'u8'),
         'fatigueCounter': (0x71, 'u8'),
         'staminaExhaustionLevel': (0x72, 'u8'),
-        'fatigueThreshold': (0x73, 'u8'),
+        'fatigueLevel': (0x73, 'u8'),
         'fishingSpotType': (0x74, 'u8'),
         'unused': (0x75, 'u8'),
         'flags': (0x76, 'u16'),

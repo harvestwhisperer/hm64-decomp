@@ -2640,14 +2640,14 @@ void cutsceneHandlerSetMessageBoxAssetIndices(u16 index) {
 
     CutsceneSetMessageBoxAssetsCmd* cmd = (CutsceneSetMessageBoxAssetsCmd*)cutsceneExecutors[index].bytecodePtr;
     
-    u16 spriteIndex;
+    u16 messageBoxIndex;
     u8 dialogueWindowIndex;
     u8 overlayIconIndex;
     u8 characterAvatarIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;    
 
-    spriteIndex = cmd->spriteIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -2664,7 +2664,7 @@ void cutsceneHandlerSetMessageBoxAssetIndices(u16 index) {
     cutsceneExecutors[index].bytecodePtr++;
     cutsceneExecutors[index].bytecodePtr++;
     
-    setMessageBoxSpriteIndices(spriteIndex, dialogueWindowIndex, overlayIconIndex, characterAvatarIndex);
+    setMessageBoxSpriteIndices(messageBoxIndex, dialogueWindowIndex, overlayIconIndex, characterAvatarIndex);
 
 }
 
@@ -2864,7 +2864,7 @@ void cutsceneHandlerSetEntitySpriteDimensions(u16 index) {
 void cutsceneHandlerSetShadowSpriteIndex(u16 index) {
 
     u16 entityAssetIndex;
-    u16 flags;
+    u16 shadowSpriteIndex;
     
     CutsceneSetShadowFlagsCmd* cmd = (CutsceneSetShadowFlagsCmd*)cutsceneExecutors[index].bytecodePtr;
 
@@ -2874,11 +2874,11 @@ void cutsceneHandlerSetShadowSpriteIndex(u16 index) {
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    flags = cmd->flags;
+    shadowSpriteIndex = cmd->shadowSpriteIndex;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    entityAssetDescriptors[entityAssetIndex].shadowSpriteIndex = flags;
+    entityAssetDescriptors[entityAssetIndex].shadowSpriteIndex = shadowSpriteIndex;
 
 }
 
@@ -2912,16 +2912,16 @@ void cutsceneHandlerSetSpriteBlendMode(u16 index) {
 
     CutsceneSetSpriteRenderingLayerCmd* cmd = (CutsceneSetSpriteRenderingLayerCmd*)cutsceneExecutors[index].bytecodePtr;
 
-    u16 renderingLayerFlags;
+    u16 blendMode;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    renderingLayerFlags = cmd->renderingLayer;
+    blendMode = cmd->blendMode;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
     if (cutsceneExecutors[index].flags & CUTSCENE_SPRITE_ASSET) {
-        setSpriteBlendMode(cutsceneExecutors[index].assetIndex, renderingLayerFlags);
+        setSpriteBlendMode(cutsceneExecutors[index].assetIndex, blendMode);
     }
     
 }

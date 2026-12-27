@@ -321,10 +321,10 @@ void deactivateGlobalSprites(void) {
     }
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/globalSprites", func_8002B7A0);
+//INCLUDE_ASM("asm/nonmatchings/system/globalSprites", startSpriteAnimationFromAsset);
 
 // unused or inline
-bool func_8002B7A0(u16 spriteIndex, u8 animationModeOrFrameIndex) {
+bool startSpriteAnimationFromAsset(u16 spriteIndex, u8 animationModeOrFrameIndex) {
 
     bool result;
 

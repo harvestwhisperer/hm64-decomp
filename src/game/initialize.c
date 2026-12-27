@@ -92,7 +92,7 @@ static inline void initializePlayer() {
 
     gPlayer.fatigueCounter = 0;
     gPlayer.staminaExhaustionLevel = 0;
-    gPlayer.fatigueThreshold= 0;
+    gPlayer.fatigueLevel= 0;
     gPlayer.shopItemIndex = 0;
     gPlayer.direction = DIRECTION_S;
     gPlayer.groundObjectIndex = 0;
@@ -1450,7 +1450,7 @@ void initializeGameVariableStrings(void) {
     // 13 = chicken or farm animal name
 
     // cow name
-    setGameVariableString(14, D_80237380, 6);
+    setGameVariableString(14, gCowNameString, 6);
 
     setGameVariableString(15, gWifeName, 6);
 
@@ -1471,7 +1471,7 @@ void initializeGameVariableStrings(void) {
 #endif
 
     // anniversary date; animal birth countdown; animal death dat
-    setGameVariableString(21, D_801FC152, 2);
+    setGameVariableString(21, gDayNumberString, 2);
 
     setGameVariableString(22, gWifeName, 6);
 
@@ -1514,17 +1514,17 @@ void initializeGameVariableStrings(void) {
     setGameVariableString(49, gBakeryCardPointsString, 3);
 
     // girls' and rivals' affection
-    setGameVariableString(50, D_80182D90[0], 3);
-    setGameVariableString(51, D_80182D90[1], 3);
-    setGameVariableString(52, D_80182D90[2], 3);
-    setGameVariableString(53, D_80182D90[3], 3);
-    setGameVariableString(54, D_80182D90[4], 3);
-    setGameVariableString(55, D_80182D90[5], 3);
-    setGameVariableString(56, D_80182D90[6], 3);
-    setGameVariableString(57, D_80182D90[7], 3);
-    setGameVariableString(58, D_80182D90[8], 3);
-    setGameVariableString(59, D_80182D90[9], 3);
-    setGameVariableString(60, D_80182D90[10], 3);
+    setGameVariableString(50, gAffectionStrings[0], 3);
+    setGameVariableString(51, gAffectionStrings[1], 3);
+    setGameVariableString(52, gAffectionStrings[2], 3);
+    setGameVariableString(53, gAffectionStrings[3], 3);
+    setGameVariableString(54, gAffectionStrings[4], 3);
+    setGameVariableString(55, gAffectionStrings[5], 3);
+    setGameVariableString(56, gAffectionStrings[6], 3);
+    setGameVariableString(57, gAffectionStrings[7], 3);
+    setGameVariableString(58, gAffectionStrings[8], 3);
+    setGameVariableString(59, gAffectionStrings[9], 3);
+    setGameVariableString(60, gAffectionStrings[10], 3);
 
 }
 

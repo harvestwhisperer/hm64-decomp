@@ -57,8 +57,7 @@ void startGame(void) {
 
     setSpawnPoint(HOUSE_SPAWN_POINT_3);
 
-    // set spawnable/foragable items
-    func_800598E0();
+    initializeDay();
 
     setDailyEventBit(EAT_BREAKFAST);
     setDailyEventBit(DEFAULT_MORNING);

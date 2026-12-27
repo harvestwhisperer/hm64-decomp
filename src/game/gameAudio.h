@@ -11,7 +11,7 @@ extern void stopCurrentAudioSequence(u16 sequenceIndex);
 extern void stopAudioSequenceWithDefaultFadeOut(u16 sequenceIndex);
 extern u8 checkDefaultSequenceChannelOpen(u16 sequenceIndex);
 extern void setAudioSequenceVolume(u16 sequenceIndex, u32 targetVolume);
-extern void func_800ACC1C(u16 sequenceIndex);
+extern void fadeOutFirstSequence(u16 sequenceIndex);
 extern void playSfx(u16 index);
 extern u8 checkAllSfxInactive(void);
 

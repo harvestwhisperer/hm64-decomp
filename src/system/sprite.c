@@ -471,10 +471,10 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
 
     u16 vtxIndex;
 
-    u32 textureDimensions;
+    u32 textureByteOffset;
     u16 textureOffset;
     u16 textureHeight;
-    u16 textureWidth;
+    u16 bytesPerRow;
     u16 textureSize;
 
     u16 remainingSize;
@@ -496,22 +496,22 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
 
         case G_IM_SIZ_4b:
             textureHeight = 4096 / bitmap->width;
-            textureWidth = bitmap->width / 2;
+            bytesPerRow = bitmap->width / 2;
             break;
 
         case G_IM_SIZ_8b:
             textureHeight = 2048 / bitmap->width;
-            textureWidth = bitmap->width;
+            bytesPerRow = bitmap->width;
             break;
 
         case G_IM_SIZ_16b:
             textureHeight = 2048 / bitmap->width;
-            textureWidth = bitmap->width * 2;
+            bytesPerRow = bitmap->width * 2;
             break;
 
         case G_IM_SIZ_32b:
             textureHeight = 2048 / bitmap->width;
-            textureWidth = bitmap->width * 4;
+            bytesPerRow = bitmap->width * 4;
             break;
 
     }
@@ -519,7 +519,7 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
     remainingSize = bitmap->height;
 
     textureOffset = 0;
-    textureDimensions = 0;
+    textureByteOffset = 0;
     vtxIndex = 0;
 
     do {
@@ -546,7 +546,7 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
             bitmap->rgba.a
         );
 
-        dl = loadBitmapTexture(dl, bitmap, textureDimensions, textureSize);
+        dl = loadBitmapTexture(dl, bitmap, textureByteOffset, textureSize);
 
         *dl++ = (Gfx)gsSPVertex(&bitmapVertices[gGraphicsBufferIndex][bitmap->spriteNumber + vtxIndex][0], 4, 0);
 
@@ -562,7 +562,7 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
         textureOffset += textureSize;
         vtxIndex++;
 
-        textureDimensions += textureSize * textureWidth;
+        textureByteOffset += textureSize * bytesPerRow;
         *(dl++) = (Gfx)gsDPPipeSync();
 
     } while (remainingSize);

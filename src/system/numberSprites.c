@@ -11,8 +11,8 @@ NumberSprites numberSprites[MAX_NUMBER_SPRITES];
 static u32 powersOfTen[] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
 
 // forward declaration
-bool renderNumberSpriteDisplayDigits(u16 spriteIndex);
-bool renderNumberSpriteDisplayDigit(u16 spriteIndex, u8 digitValue, u8 digitIndex);
+bool renderNumberSpriteDisplayDigits(u16 numberSpriteIndex);
+bool renderNumberSpriteDisplayDigit(u16 numberSpriteIndex, u8 digitValue, u8 digitIndex);
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", initializeNumberSprites);
 
@@ -162,19 +162,19 @@ bool deactivateNumberSprites(u16 index) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", setNumberSpritesRGBA);
 
-bool setNumberSpritesRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a) {
+bool setNumberSpritesRGBA(u16 numberSpriteIndex, u8 r, u8 g, u8 b, u8 a) {
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
-        if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
+        if (numberSprites[numberSpriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
-            digitIndex = numberSprites[spriteIndex].maxDigitIndex;
+            digitIndex = numberSprites[numberSpriteIndex].maxDigitIndex;
 
             do {
-                setSpriteColor(numberSprites[spriteIndex].spriteIndex + digitIndex, r, g, b, a);
+                setSpriteColor(numberSprites[numberSpriteIndex].spriteIndex + digitIndex, r, g, b, a);
             } while (digitIndex--);
 
             result = TRUE;
@@ -189,19 +189,19 @@ bool setNumberSpritesRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", setNumberSpritesAlpha);
 
-bool setNumberSpritesAlpha(u16 spriteIndex, u8 a) {
+bool setNumberSpritesAlpha(u16 numberSpriteIndex, u8 a) {
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
         
-        if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
+        if (numberSprites[numberSpriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
-            digitIndex = numberSprites[spriteIndex].maxDigitIndex;
+            digitIndex = numberSprites[numberSpriteIndex].maxDigitIndex;
 
             do {
-                setSpriteAlpha(numberSprites[spriteIndex].spriteIndex + digitIndex, a);
+                setSpriteAlpha(numberSprites[numberSpriteIndex].spriteIndex + digitIndex, a);
             } while (digitIndex--);
 
             result = TRUE;
@@ -216,19 +216,19 @@ bool setNumberSpritesAlpha(u16 spriteIndex, u8 a) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", updateNumberSpriteRGBA);
 
-bool updateNumberSpriteRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a, u16 rate) {
+bool updateNumberSpriteRGBA(u16 numberSpriteIndex, u8 r, u8 g, u8 b, u8 a, u16 rate) {
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
-        if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
+        if (numberSprites[numberSpriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
-            digitIndex = numberSprites[spriteIndex].maxDigitIndex;
+            digitIndex = numberSprites[numberSpriteIndex].maxDigitIndex;
 
             do {
-                updateSpriteRGBA(numberSprites[spriteIndex].spriteIndex + digitIndex, r, g, b, a, rate);
+                updateSpriteRGBA(numberSprites[numberSpriteIndex].spriteIndex + digitIndex, r, g, b, a, rate);
             } while (digitIndex--);
 
             result = TRUE;
@@ -243,19 +243,19 @@ bool updateNumberSpriteRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a, u16 rate) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", updateNumberSpriteAlphaWithTransition);
 
-bool updateNumberSpriteAlphaWithTransition(u16 spriteIndex, u8 a, s16 rate) {
+bool updateNumberSpriteAlphaWithTransition(u16 numberSpriteIndex, u8 a, s16 rate) {
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
-        if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
+        if (numberSprites[numberSpriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
-            digitIndex = numberSprites[spriteIndex].maxDigitIndex;
+            digitIndex = numberSprites[numberSpriteIndex].maxDigitIndex;
 
             do {
-                updateSpriteAlpha(numberSprites[spriteIndex].spriteIndex + digitIndex, a, rate);
+                updateSpriteAlpha(numberSprites[numberSpriteIndex].spriteIndex + digitIndex, a, rate);
             } while (digitIndex--);
 
             result = TRUE;
@@ -269,7 +269,7 @@ bool updateNumberSpriteAlphaWithTransition(u16 spriteIndex, u8 a, s16 rate) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", renderNumberSpriteDisplayDigits);
 
-bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
+bool renderNumberSpriteDisplayDigits(u16 numberSpriteIndex) {
 
     u8 digitIndex = 0;
     u8 foundNonZero = FALSE;
@@ -279,30 +279,30 @@ bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
     u32 remainingValue;
     u32 digitValue;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
-        if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
+        if (numberSprites[numberSpriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
             
-            remainingValue = numberSprites[spriteIndex].value;
-            digitIndex = numberSprites[spriteIndex].maxDigitIndex;
+            remainingValue = numberSprites[numberSpriteIndex].value;
+            digitIndex = numberSprites[numberSpriteIndex].maxDigitIndex;
             
             do {
 
-                resetAnimationState(numberSprites[spriteIndex].spriteIndex + digitIndex);
+                resetAnimationState(numberSprites[numberSpriteIndex].spriteIndex + digitIndex);
 
                 digitValue = remainingValue / powersOfTen[digitIndex];
 
                 remainingValue %= powersOfTen[digitIndex];
 
                 if (digitValue) {
-                    renderNumberSpriteDisplayDigit(spriteIndex, digitValue, digitIndex);
+                    renderNumberSpriteDisplayDigit(numberSpriteIndex, digitValue, digitIndex);
                     foundNonZero = TRUE;
                 } else if (!foundNonZero) {
                     if (digitIndex == 0) {
-                        renderNumberSpriteDisplayDigit(spriteIndex, 0, digitIndex);
+                        renderNumberSpriteDisplayDigit(numberSpriteIndex, 0, digitIndex);
                     }
                 } else {
-                    renderNumberSpriteDisplayDigit(spriteIndex, 0, digitIndex);
+                    renderNumberSpriteDisplayDigit(numberSpriteIndex, 0, digitIndex);
                 }
                 
             } while (digitIndex--);
@@ -319,30 +319,30 @@ bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", renderNumberSpriteDisplayDigit);
 
-bool renderNumberSpriteDisplayDigit(u16 spriteIndex, u8 digitValue, u8 digitIndex) {
+bool renderNumberSpriteDisplayDigit(u16 numberSpriteIndex, u8 digitValue, u8 digitIndex) {
 
     bool result = FALSE;
     u16 digitSpriteIndex;
     
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
-        if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
+        if (numberSprites[numberSpriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
-            digitSpriteIndex = numberSprites[spriteIndex].spriteIndex + digitIndex; 
+            digitSpriteIndex = numberSprites[numberSpriteIndex].spriteIndex + digitIndex; 
             
-            setSpriteViewSpacePosition(digitSpriteIndex, numberSprites[spriteIndex].coordinates.x - numberSprites[spriteIndex].digitSpacing * digitIndex, numberSprites[spriteIndex].coordinates.y, numberSprites[spriteIndex].coordinates.z);
+            setSpriteViewSpacePosition(digitSpriteIndex, numberSprites[numberSpriteIndex].coordinates.x - numberSprites[numberSpriteIndex].digitSpacing * digitIndex, numberSprites[numberSpriteIndex].coordinates.y, numberSprites[numberSpriteIndex].coordinates.z);
             setSpriteScale(digitSpriteIndex, 1.0f, 1.0f, 1.0f);
             setSpriteRotation(digitSpriteIndex, 0, 0, 0);
             
             setSpriteAnchorAlignment(digitSpriteIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
 
-            if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_BLEND_DECAL) {
+            if (numberSprites[numberSpriteIndex].flags & NUMBER_SPRITES_FLAG_BLEND_DECAL) {
                 setSpriteBlendMode(digitSpriteIndex, SPRITE_BLEND_ALPHA_DECAL);
             } else {
                 setSpriteBlendMode(digitSpriteIndex, SPRITE_BLEND_ALPHA_MODULATED);
             }
 
-            startSpriteAnimation(digitSpriteIndex, numberSprites[spriteIndex].animationIndex, numberSprites[spriteIndex].animationBaseFrame + digitValue);
+            startSpriteAnimation(digitSpriteIndex, numberSprites[numberSpriteIndex].animationIndex, numberSprites[numberSpriteIndex].animationBaseFrame + digitValue);
             
             result = TRUE;
         }

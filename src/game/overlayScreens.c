@@ -662,7 +662,6 @@ u16 keyItemDescriptionTextIndices[] = {
     0,
 };
 
-// rodata forward declarations
 
 // forward declarations
 void loadClockSprites(void);
@@ -764,7 +763,7 @@ void loadLotteryScreenSprites(void);
 void fadeInLotterySprites(void);
 bool checkAlreadyHaveFlowerShopPrize(u8 prize);
 void handleGetFlowerShopPrize(u8 prize);
-bool checkAvailableBakeryPrize(u8 prize);
+bool checkAlreadyHaveBakeryPrize(u8 prize);
 void handleGetBakeryPrize(u8 prize);
 u32 checkRecipe(u16 bitIndex);
 
@@ -1625,7 +1624,7 @@ void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, boo
             
         }
 
-        if (loadGameScreenContext.gamePakEnabled) {
+        if (loadGameScreenContext.controllerPakEnabled) {
             showDownArrow(64.0f, -108.0f);
         } else {
             hideDownArrow();
@@ -1674,7 +1673,7 @@ void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, boo
 
         }
         
-        if (loadGameScreenContext.gamePakEnabled) {
+        if (loadGameScreenContext.controllerPakEnabled) {
             showUpArrow(64.0f, 80.0f);
         } else {
             hideUpArrow();
@@ -2313,7 +2312,7 @@ void initializePauseScreenBackground(void) {
 void loadPauseScreenSprites(void) {
 
     // update misc. game state
-    func_8005CDCC();
+    syncDialogueBitsToGameState();
 
     loadClockSprites();
     setMoneySprites();
@@ -9197,10 +9196,10 @@ void updateDogRaceContext(void) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", func_800CC11C);
+//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", checkRacerOddsInUse);
 
 // unused or inline
-bool func_800CC11C(u8 raceIndex, u8 racerCount, u8 odds) {
+bool checkRacerOddsInUse(u8 raceIndex, u8 racerCount, u8 odds) {
 
     bool result = FALSE;
     u8 i;
@@ -10334,7 +10333,7 @@ void lotteryScreenCallback(void) {
                         
                         case BAKERY_PRIZE_TABLECLOTH:                             
                             
-                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_TABLECLOTH))) {
+                            if (!(checkAlreadyHaveBakeryPrize(BAKERY_PRIZE_TABLECLOTH))) {
                                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 64, 0);
                                 overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                                 handleGetBakeryPrize(BAKERY_PRIZE_TABLECLOTH);
@@ -10348,7 +10347,7 @@ void lotteryScreenCallback(void) {
                         
                         case BAKERY_PRIZE_MUG:                             
                             
-                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_MUG))) {
+                            if (!(checkAlreadyHaveBakeryPrize(BAKERY_PRIZE_MUG))) {
                                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 65, 0);
                                 overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                                 handleGetBakeryPrize(BAKERY_PRIZE_MUG);
@@ -10362,7 +10361,7 @@ void lotteryScreenCallback(void) {
                         
                         case BAKERY_PRIZE_LUNCHEON_MAT:                             
                             
-                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_LUNCHEON_MAT))) {
+                            if (!(checkAlreadyHaveBakeryPrize(BAKERY_PRIZE_LUNCHEON_MAT))) {
                                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 66, 0);
                                 overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                                 handleGetBakeryPrize(BAKERY_PRIZE_LUNCHEON_MAT);
@@ -10376,7 +10375,7 @@ void lotteryScreenCallback(void) {
                         
                         case BAKERY_PRIZE_HONEY:            
                             
-                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_HONEY))) {
+                            if (!(checkAlreadyHaveBakeryPrize(BAKERY_PRIZE_HONEY))) {
                                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 67, 0);
                                 overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                                 handleGetBakeryPrize(BAKERY_PRIZE_HONEY);
@@ -10467,9 +10466,9 @@ void handleGetFlowerShopPrize(u8 prize) {
 
 } 
 
-//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", checkAvailableBakeryPrize);
+//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", checkAlreadyHaveBakeryPrize);
 
-bool checkAvailableBakeryPrize(u8 prize) {
+bool checkAlreadyHaveBakeryPrize(u8 prize) {
 
     bool result = FALSE;
     

@@ -29,7 +29,7 @@ void *currentGfxTaskPtr;
 volatile u16 mainLoopCallbackInterval;
 volatile u16 mainLoopCallbackCountdown;
 
-void func_80026284(void);
+void waitForStartup(void);
 void func_8004DF00(void);
 void handleGraphicsUpdate(int pendingGfx);
 void updateMainLoopTimer(int pendingGfx);
@@ -45,7 +45,7 @@ void mainLoop(void) {
     engineStateFlags = ENGINE_MAIN_LOOP_ACTIVE;
     
     // wait 60 frames until ENGINE_60_VBLANKS_ELAPSED is set
-    func_80026284();
+    waitForStartup();
 
     // toggle flags
     func_8004DEC8();
@@ -196,17 +196,15 @@ inline void waitMainLoopSteps(u16 count)
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/mainLoop", func_80026284);
+//INCLUDE_ASM("asm/nonmatchings/mainLoop", waitForStartup);
 
 // start up before main loop
-void func_80026284(void)
+void waitForStartup(void)
 {
 
     // first 60 frames
     while (!(engineStateFlags & ENGINE_60_VBLANKS_ELAPSED)) {
-
         waitMainLoopSteps(1);
-
     }
 
 }

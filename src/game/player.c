@@ -286,7 +286,7 @@ u8 playerDefaultStartingDirections[] = {
 };
 
 // FIXME: probably shouldn't be volatile
-volatile u8 toolToFatigueScore[MAX_TOOLS][3] = {
+volatile u8 toolStaminaCosts[MAX_TOOLS][3] = {
     { 0, 0, 0 },
     { 2, 4, 6 },
     { 2, 4, 6 },
@@ -321,8 +321,6 @@ volatile u8 toolToFatigueScore[MAX_TOOLS][3] = {
     { 0, 0, 0 },
 };
 
-// rodata
-// forward declaration
 
 // forward declarations
 void handleItemLevelInteraction(u8 horseResult); 
@@ -974,7 +972,7 @@ void handlePlayerInput(void) {
 
                     groundObjectIndex = getGroundObjectIndexFromCoordinates(landingPosition.x, landingPosition.z);
 
-                    if (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE) {
+                    if (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE) {
                         
                         setDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
                         inputHandled = TRUE;
@@ -1269,7 +1267,7 @@ void dismountHorse(void) {
                 
                 groundObjectIndex = getGroundObjectIndexFromCoordinates(dismountPosition.x, dismountPosition.z);
                 
-                if (groundObjectIndex == OUTSIDE_OF_FIELD || (getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE)) {
+                if (groundObjectIndex == OUTSIDE_OF_FIELD || (getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE)) {
                     positionFound = TRUE;
                 }
 
@@ -1383,7 +1381,7 @@ void handleItemLevelInteraction(u8 horseResult) {
 
                 groundObjectIndex = getGroundObjectIndexFromCoordinates(vec.x, vec.z);
     
-                if (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE) {
+                if (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE) {
                     startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
                 }
             
@@ -1421,7 +1419,7 @@ void handleItemLevelInteraction(u8 horseResult) {
     
                 groundObjectIndex = getGroundObjectIndexFromCoordinates(vec.x, vec.z);
     
-                if (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE) {
+                if (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE) {
                     startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
                 }
             
@@ -1467,7 +1465,7 @@ inline u8 checkStaminaExhaustionLevel(void) {
     
     quarterStamina = maximumStamina / 4;
 
-    if (toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel] > gPlayer.currentStamina) {
+    if (toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel] > gPlayer.currentStamina) {
         result = 4;
     } else {
         
@@ -1530,12 +1528,12 @@ bool checkTooFatiguedToUseTool(void) {
 
     bool tooFatigued = FALSE;
     
-    u32 fatigueThreshold = checkFatigueLevel();
+    u32 fatigueLevel = checkFatigueLevel();
 
-    if (fatigueThreshold != 0 && fatigueThreshold != gPlayer.fatigueThreshold) {
+    if (fatigueLevel != 0 && fatigueLevel != gPlayer.fatigueLevel) {
         tooFatigued = TRUE;
         startAction(FATIGUE_THRESHOLD, ANIM_FATIGUE_THRESHOLD);
-        gPlayer.fatigueThreshold = fatigueThreshold;
+        gPlayer.fatigueLevel = fatigueLevel;
     }
 
     return tooFatigued;
@@ -1566,22 +1564,22 @@ void handleToolAction(void) {
             if (!checkButtonHeld(CONTROLLER_1, BUTTON_B)) {
 
                 gPlayer.actionPhase++;
-                gPlayer.currentStamina += adjustValue(gPlayer.currentStamina, -toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel], gMaximumStamina);
+                gPlayer.currentStamina += adjustValue(gPlayer.currentStamina, -toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel], gMaximumStamina);
 
                 if (((SUNNY < gWeather && gWeather < 4) || !(5 < gHour && gHour < 18)) && gBaseMapIndex != GREENHOUSE) {
 
                     if (checkLifeEventBit(KAPPA_POWER_NUT_GIFT)) {
-                        gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel] / 2, MAX_FATIGUE_POINTS);
+                        gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel] / 2, MAX_FATIGUE_POINTS);
                     } else {
                         
-                        // fake match if toolToFatigueScore isn't volatile
-                        // if (toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel] + 1) {
-                        //     temp = toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel];
+                        // fake match if toolStaminaCosts isn't volatile
+                        // if (toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel] + 1) {
+                        //     temp = toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel];
                         // }
                         
-                        // temp = toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel];
+                        // temp = toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel];
                         
-                        gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel], MAX_FATIGUE_POINTS);
+                        gPlayer.fatigueCounter += adjustValue(gPlayer.fatigueCounter, toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel], MAX_FATIGUE_POINTS);
                         
                     }
 
@@ -1589,7 +1587,7 @@ void handleToolAction(void) {
                 
             } else if (gPlayer.toolHeldCounter >= 16 && gPlayer.currentToolLevel < getToolLevel(gPlayer.currentTool)) {
 
-                if (toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel] && !(toolToFatigueScore[gPlayer.currentTool][gPlayer.currentToolLevel+1] > gPlayer.currentStamina)) {
+                if (toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel] && !(toolStaminaCosts[gPlayer.currentTool][gPlayer.currentToolLevel+1] > gPlayer.currentStamina)) {
                     gPlayer.toolHeldCounter = 0;
                     gPlayer.currentToolLevel++;
                 }
@@ -3117,7 +3115,7 @@ void handleFatigueThresholdAnimation(void) {
         
         if (gPlayer.actionPhase == 0) {
 
-            switch (gPlayer.fatigueThreshold) {                   
+            switch (gPlayer.fatigueLevel) {                   
                 case 1:
                     setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_FATIGUED_SW_4);
                     break;

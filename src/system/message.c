@@ -37,8 +37,6 @@ CharacterAvatar characterAvatars[1];
 DialogueWindow dialogueWindows[3];
 OverlayIcon overlayIcons[2];
 
-// rodata
-
 
 // forward delcarations
 bool setMessageBoxBaseRGBA(u16 index, u8 r, u8 g, u8 b, u8 a);

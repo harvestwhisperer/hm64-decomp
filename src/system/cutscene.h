@@ -268,7 +268,7 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 spriteIndex;
+    u16 messageBoxIndex;
     u8 dialogueWindowIndex;
 } CutsceneSetMessageBoxAssetsCmd;
 
@@ -313,7 +313,7 @@ typedef struct {
 typedef struct {
     u16 functionIndex;
     u16 entityAssetIndex;
-    u16 flags;
+    u16 shadowSpriteIndex;
 } CutsceneSetShadowFlagsCmd;
 
 typedef struct {
@@ -477,7 +477,7 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 renderingLayer;
+    u16 blendMode;
 } CutsceneSetSpriteRenderingLayerCmd;
 
 typedef struct {

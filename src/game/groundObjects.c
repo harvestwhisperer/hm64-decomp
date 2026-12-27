@@ -229,13 +229,13 @@ GroundObjectInfo groundObjectsInfo[MAX_FIELD_OBJECTS] = {
     { 5, 42, 0, 0, GROUND_OBJECT_GROWS_OVERNIGHT },
     { 4, 42, 0, GROUND_OBJECT_WATERABLE, 0 },
     { 5, 42, 0, 0, GROUND_OBJECT_GROWS_OVERNIGHT },
-    { 4, 43, 0, GROUND_OBJECT_WATERABLE, 0 }, // herb
-    { 5, 43, 0, 0, GROUND_OBJECT_DRIES_OVERNIGHT }, // herb
+    { 4, 43, 0, GROUND_OBJECT_WATERABLE, 0 }, // blue mist flower
+    { 5, 43, 0, 0, GROUND_OBJECT_DRIES_OVERNIGHT }, // blue mist flower, watered
     { 0xFF, 44, 0, GROUND_OBJECT_HAMMERABLE, 0 },
     { 0xFF, 0xFF, 0, GROUND_OBJECT_HAMMERABLE, 0 },
     { 0xFF, 0xFF, 0, GROUND_OBJECT_HAMMERABLE, 0 },
     { 0xFF, 0xFF, 0, GROUND_OBJECT_HAMMERABLE, 0 },
-    { 0xFF, 45, 0, GROUND_OBJECT_CHOPPABLE, 0 }, // cabbage
+    { 0xFF, 45, 0, GROUND_OBJECT_CHOPPABLE, 0 }, // stump
     { 0xFF, 0xFF, 0, GROUND_OBJECT_CHOPPABLE, 0 },
     { 0xFF, 0xFF, 0, GROUND_OBJECT_CHOPPABLE, 0 },
     { 0xFF, 0xFF, 0, GROUND_OBJECT_CHOPPABLE, 0 },
@@ -248,7 +248,7 @@ GroundObjectInfo groundObjectsInfo[MAX_FIELD_OBJECTS] = {
     { 0xFF, 54, MUSHROOM_HELD_ITEM, GROUND_OBJECT_CUTTABLE, 0 },
     { 0xFF, 55, POISONOUS_MUSHROOM_HELD_ITEM, GROUND_OBJECT_CUTTABLE, 0 },
     { 0xFF, 56, BERRY_OF_THE_FULLMOON_HELD_ITEM, GROUND_OBJECT_CUTTABLE, 0 }, // berry of fullmoon
-    { 0xFF, 35, MOONDROP_FLOWER_HELD_ITEM, GROUND_OBJECT_CUTTABLE | GROUND_OBJECT_WATERABLE, 0 }, // turnip
+    { 0xFF, 35, MOONDROP_FLOWER_HELD_ITEM, GROUND_OBJECT_CUTTABLE | GROUND_OBJECT_WATERABLE, 0 }, // moondrop flower
     { 0xFF, 35, MOONDROP_FLOWER_HELD_ITEM, GROUND_OBJECT_CUTTABLE, GROUND_OBJECT_DRIES_OVERNIGHT },
     { 6, 0, 0, (GROUND_OBJECT_TILLABLE | GROUND_OBJECT_WATERABLE), GROUND_OBJECT_PLACEABLE },
     { 7, 0, 0, GROUND_OBJECT_TILLABLE, GROUND_OBJECT_DRIES_OVERNIGHT | GROUND_OBJECT_PLACEABLE },
@@ -834,16 +834,16 @@ u8 getGroundObjectToolInteractionFlags(u8 groundObjectIndex) {
 }
 
 
-//INCLUDE_ASM("asm/nonmatchings/game/groundObjects", getGroundObjectPlayerInteractionsFlags);
+//INCLUDE_ASM("asm/nonmatchings/game/groundObjects", getGroundObjectFlags);
 
-u8 getGroundObjectPlayerInteractionsFlags(u8 index) {
+u8 getGroundObjectFlags(u8 index) {
 
     u8 result;
 
     if (index >= MAX_FIELD_OBJECTS) {
         result = 0;
     } else {
-        result = groundObjectsInfo[index].playerInteractionFlags; 
+        result = groundObjectsInfo[index].flags; 
     }
     
     return result;
@@ -852,7 +852,7 @@ u8 getGroundObjectPlayerInteractionsFlags(u8 index) {
 
 // alternate
 /*
-u8 getGroundObjectPlayerInteractionsFlags(u8 index) {
+u8 getGroundObjectFlags(u8 index) {
 
     if (index < MAX_FIELD_OBJECTS) {
 		return groundObjectsInfo[index][0];
@@ -1233,7 +1233,7 @@ void updateGroundObjectsOvernight(void) {
             if (currentGroundObject) {
                 
                 if (currentGroundObject < MAX_FIELD_OBJECTS) {
-                    flags = groundObjectsInfo[currentGroundObject].playerInteractionFlags;
+                    flags = groundObjectsInfo[currentGroundObject].flags;
                 } else {
                     flags = 0;
                 }
@@ -1270,7 +1270,7 @@ void updateGroundObjectsOvernight(void) {
                                     
                                     break;
 
-                                case INVALID_GROUND_OBJECT ... INVALID_GROUND_OBJECT_WATERED:
+                                case OUT_OF_SEASON_GROUND_OBJECT ... OUT_OF_SEASON_GROUND_OBJECT_WATERED:
                                     currentGroundObject = TILLED;
                                     break;
                                     
@@ -1285,7 +1285,7 @@ void updateGroundObjectsOvernight(void) {
                                 case TURNIP_PLANTED_STAGE_1 ... TURNIP_PLANTED_STAGE_2_WATERED:
                                 case CABBAGE_PLANTED_STAGE_1 ... CABBAGE_PLANTED_STAGE_3_WATERED:
                                 case POTATO_PLANTED_STAGE_1 ... POTATO_PLANTED_STAGE_3_WATERED:
-                                case INVALID_GROUND_OBJECT ... INVALID_GROUND_OBJECT_WATERED:
+                                case OUT_OF_SEASON_GROUND_OBJECT ... OUT_OF_SEASON_GROUND_OBJECT_WATERED:
                                     currentGroundObject = TILLED;
                                     break;
                                 
@@ -1314,7 +1314,7 @@ void updateGroundObjectsOvernight(void) {
                                 case CORN_PLANTED_STAGE_1 ... CORN_PLANTED_STAGE_3_WATERED:
                                 case MOONDROP_PLANTED_STAGE_1 ... MOONDROP_PLANTED_STAGE_2_WATERED:
                                 case PINK_CAT_MINT_PLANTED_STAGE_1 ... PINK_CAT_MINT_PLANTED_STAGE_3_WATERED:
-                                case INVALID_GROUND_OBJECT ... INVALID_GROUND_OBJECT_WATERED:
+                                case OUT_OF_SEASON_GROUND_OBJECT ... OUT_OF_SEASON_GROUND_OBJECT_WATERED:
                                     currentGroundObject = TILLED;
                                     break;
                                 
@@ -1360,7 +1360,7 @@ void updateGroundObjectsOvernight(void) {
                                 case MOONDROP_DEAD ... PINK_CAT_MINT_PLANTED_STAGE_3_WATERED:
 #endif
                                 case PINK_CAT_MINT_DEAD:
-                                case INVALID_GROUND_OBJECT ... INVALID_GROUND_OBJECT_WATERED:
+                                case OUT_OF_SEASON_GROUND_OBJECT ... OUT_OF_SEASON_GROUND_OBJECT_WATERED:
                                     currentGroundObject = BASE_TILE;
                                     break;
                                 
@@ -1391,7 +1391,7 @@ void updateGroundObjectsOvernight(void) {
             if (greenhouseFieldTiles[i][j]) {
                 
                 if (greenhouseFieldTiles[i][j] < MAX_FIELD_OBJECTS) {
-                    flags = groundObjectsInfo[greenhouseFieldTiles[i][j]].playerInteractionFlags;
+                    flags = groundObjectsInfo[greenhouseFieldTiles[i][j]].flags;
                 } else {
                     flags = 0;
                 }
@@ -1420,7 +1420,7 @@ void updateGroundObjectsOvernight(void) {
         if (gSeason < AUTUMN) {
             
             if (blueMistFlowerPlot < MAX_FIELD_OBJECTS) {
-                flags = groundObjectsInfo[blueMistFlowerPlot].playerInteractionFlags;
+                flags = groundObjectsInfo[blueMistFlowerPlot].flags;
             } else {
                 flags = 0;
             }
@@ -1496,9 +1496,9 @@ void updateCropsIfRain(void) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/groundObjects", checkAnimalCanEatGrass);
+//INCLUDE_ASM("asm/nonmatchings/game/groundObjects", handleAnimalEatGrass);
 
-bool checkAnimalCanEatGrass(void) {
+bool handleAnimalEatGrass(void) {
 
     u8 i, j;
     

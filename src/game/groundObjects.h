@@ -242,15 +242,15 @@
 #define BERRY_OF_FULLMOON_FIELD 212
 #define MOONDROP_PLANT_FIELD 213
 #define MOONDROP_PLANT_FIELD_WATERED 214
-#define INVALID_GROUND_OBJECT 215
-#define INVALID_GROUND_OBJECT_WATERED 216
+#define OUT_OF_SEASON_GROUND_OBJECT 215
+#define OUT_OF_SEASON_GROUND_OBJECT_WATERED 216
 
 typedef struct {
     u8 mapAdditionIndex;
     u8 spriteIndex;
     u8 heldItemIndex;
     u8 toolInteractionFlags;
-    u8 playerInteractionFlags;
+    u8 flags;
 } GroundObjectInfo;
 
 extern u8 topOfMountain1FieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
@@ -265,12 +265,12 @@ extern u8 ranchFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
 extern u8 farmFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
 
 extern void setMapGroundObjects(u8 mapIndex);   
-extern bool checkAnimalCanEatGrass(void);               
+extern bool handleAnimalEatGrass(void);               
 extern void setDefaultGroundObjectsForLevel(); 
 extern u8 getGroundObjectMapAdditionIndex(u8 index);              
 extern u8 getHeldItemIndexFromGroundObject(u8 index);                 
 extern u8 getGroundObjectToolInteractionFlags(u8 groundObjectIndex);
-extern u8 getGroundObjectPlayerInteractionsFlags(u8 index);     
+extern u8 getGroundObjectFlags(u8 index);     
 extern u8 setFieldTile(u8, u8, u8, u8); 
 extern void addGroundObjectToMap(u8, u8, u8, u8);
 extern void addGroundObjectToMapFromPlayerPosition(u8 groundObjectIndex, f32 range, u8 directionalOffset);    

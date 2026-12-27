@@ -74,9 +74,9 @@ typedef struct {
 
 typedef struct {
     u32 padding[4];
-    u8 unk_10;
-    u8 unk_11;
-    u8 unk_12;
+    u8 directionX;
+    u8 directionY;
+    u8 directionZ;
 } UnknownGraphicsStruct;
 
 extern void graphicsInit();

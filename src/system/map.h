@@ -46,7 +46,7 @@
 
 /* core map object flags */
 #define CORE_MAP_OBJECT_ALPHA_BLEND 0x2
-#define CORE_MAP_OBJECT_SPRITE_MODE_MASK 0xC   // bits 2-3
+#define CORE_MAP_OBJECT_SCALE_MASK 0xC   // bits 2-3
 #define CORE_MAP_OBJECT_ROTATION_MODE_MASK 0x70 // bits 4-6
 #define CORE_MAP_OBJECT_APPLY_ROTATION 0x80
 
@@ -152,7 +152,7 @@ typedef struct {
     u8 x; // 0xCA4
     u8 z; // 0xCA5
     u8 y; // 0xCA6 - fixed world-space Y baseline; 0 = sample terrain height instead
-    u16 spriteIndexToGrid[MAX_GROUND_OBJECTS]; // 0xCA8
+    u16 spriteIndexToFirstGrid[MAX_GROUND_OBJECTS]; // 0xCA8
     u16 gridToSpriteIndex[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT];
     u16 previousGridPosition[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT];
     u16 nextGridPosition[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT]; // 0xD28

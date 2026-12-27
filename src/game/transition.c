@@ -123,8 +123,7 @@ void loadLevel(u8 loadMode) {
     clearDailyEventBit(DAY_CONSUMING_CUTSCENE);
     clearDailyEventBit(CUTSCENE_AUDIO_OVERRIDE);
 
-    // update misc. game state
-    func_8005CDCC();
+    syncDialogueBitsToGameState();
     syncPlayerCoordinatesFromEntity();
     updateAnimalCoordinates();
     updateNPCCoordinates();
@@ -547,7 +546,6 @@ void exitOverlayScreen(void) {
     dmaMapAssets(MAIN_MAP_INDEX, gMapWithSeasonIndex);
     
     setupLevelMap(gBaseMapIndex);
-    //setupLevelMap(currentMapContext.currentMapIndex);
     
     setPlayerAction(NO_ACTION, ANIM_DEFAULT);
     updatePlayerAction();
@@ -663,7 +661,7 @@ void startNewDay(void) {
     if (checkLifeEventBit(MRS_MANA_COWS_ACCEPTED)) {
         clearLifeEventBit(MRS_MANA_COWS_ACCEPTED);
         setLifeEventBit(MRS_MANA_COWS_EVENT);
-        setMrsManaCowsNames();
+        initializeMrsManaCows();
     }
     
     removeKeyItem(HORSE_RACE_TICKET);
@@ -709,7 +707,6 @@ void startNewDay(void) {
         saveGameToSram(gCurrentGameIndex);
     }
     
-    // update more game state
-    func_800598E0();
+    initializeDay();
 
 }

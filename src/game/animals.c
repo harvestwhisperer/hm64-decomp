@@ -693,7 +693,7 @@ bool handlePlayerAnimalInteraction(void) {
                              
                             groundObjectIndex = getGroundObjectIndexFromCoordinates(projectedPosition.x, projectedPosition.z);
 
-                            if (groundObjectIndex == OUTSIDE_OF_FIELD || (getGroundObjectPlayerInteractionsFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE)) {
+                            if (groundObjectIndex == OUTSIDE_OF_FIELD || (getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE)) {
                                 
                                 setPlayerAction(MOUNTING_HORSE, ANIM_MOUNT_HORSE);
 
@@ -1297,9 +1297,9 @@ u8 initializeNewFarmAnimal(u8 animalType, u8 motherIndex) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/animals", setMrsManaCowsNames);
+//INCLUDE_ASM("asm/nonmatchings/game/animals", initializeMrsManaCows);
 
-void setMrsManaCowsNames(void) {
+void initializeMrsManaCows(void) {
 
     mrsManaCow1Index = initializeNewFarmAnimal(CALF, 0);
     mrsManaCow2Index = initializeNewFarmAnimal(CALF, 0);
@@ -1898,7 +1898,7 @@ u8 spawnMiscAnimal(u8 animalType, u8 direction, f32 x, f32 y, f32 z) {
         gMiscAnimals[slotIndex].animalType = animalType;
         gMiscAnimals[slotIndex].direction = direction;
         gMiscAnimals[slotIndex].actionState = ANIMAL_ACTION_IDLE;
-        gMiscAnimals[slotIndex].yDisplacement = 0;
+        gMiscAnimals[slotIndex].verticalSpeed = 0;
         gMiscAnimals[slotIndex].flags = MISC_ANIMAL_ACTIVE;
         gMiscAnimals[slotIndex].coordinates.x = x;
         gMiscAnimals[slotIndex].coordinates.y = y;
@@ -2054,7 +2054,7 @@ void updateFarmAnimalStartOfDay(u8 index) {
             
             gFarmAnimals[index].flags &= ~(FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
             
-            if (checkAnimalCanEatGrass()) {
+            if (handleAnimalEatGrass()) {
                 gFarmAnimals[index].flags |= (FARM_ANIMAL_FED | FARM_ANIMAL_ATE_GRASS);
             }
             
@@ -7309,7 +7309,7 @@ void updateMiscAnimal(u8 index) {
         setEntityDirection(gMiscAnimals[index].entityIndex, convertWorldDirectionToScreenDirection(gMiscAnimals[index].direction, MAIN_MAP_INDEX));
         
         movementVector = getMovementVectorFromDirection(gMiscAnimals[index].speed, gMiscAnimals[index].direction, 0.0f);
-        movementVector.y = gMiscAnimals[index].yDisplacement;
+        movementVector.y = gMiscAnimals[index].verticalSpeed;
         
         setEntityMovementVector(gMiscAnimals[index].entityIndex, movementVector.x, movementVector.y, movementVector.z, gMiscAnimals[index].speed);
         
@@ -9094,7 +9094,7 @@ void updateSquirrel(u8 index) {
             setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
 
             gMiscAnimals[index].speed = 0;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             setEntityAnimation(gMiscAnimals[index].entityIndex, 25);
 
@@ -9238,7 +9238,7 @@ void updateMonkey(u8 index) {
             setEntityShadow(gMiscAnimals[index].entityIndex, NO_SHADOW_SPRITE);
 
             gMiscAnimals[index].speed = 0;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             setEntityAnimation(gMiscAnimals[index].entityIndex, 29);
 
@@ -9367,7 +9367,7 @@ void updateSparrow(u8 index) {
 
             if (gMiscAnimals[index].timer < 129) {
                 gMiscAnimals[index].speed = 4;
-                gMiscAnimals[index].yDisplacement = 2;
+                gMiscAnimals[index].verticalSpeed = 2;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -9471,7 +9471,7 @@ void updateBird(u8 index) {
             setEntityDirectionalAnimation(gMiscAnimals[index].entityIndex, 8);
 
             gMiscAnimals[index].speed = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].verticalSpeed = 2;
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
             gMiscAnimals[index].timer++;
                     
@@ -9548,7 +9548,7 @@ void updateCrab(u8 index) {
 
             if (gMiscAnimals[index].timer < 17) {
                 gMiscAnimals[index].speed = 4;
-                gMiscAnimals[index].yDisplacement = 0;
+                gMiscAnimals[index].verticalSpeed = 0;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -9620,7 +9620,7 @@ void updateSnake(u8 index) {
 
             if (gMiscAnimals[index].timer < 33) {
                 gMiscAnimals[index].speed = 4;
-                gMiscAnimals[index].yDisplacement = 0;
+                gMiscAnimals[index].verticalSpeed = 0;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -9732,7 +9732,7 @@ void updateCicada(u8 index) {
             setEntityAnimation(gMiscAnimals[index].entityIndex, 2);
 
             gMiscAnimals[index].speed = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
@@ -9775,7 +9775,7 @@ void updateHornedBeetle(u8 index) {
             setEntityAnimation(gMiscAnimals[index].entityIndex, 4);
 
             gMiscAnimals[index].speed = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
@@ -9818,7 +9818,7 @@ void updateStagBeetle(u8 index) {
             setEntityAnimation(gMiscAnimals[index].entityIndex, 4);
 
             gMiscAnimals[index].speed = 4;
-            gMiscAnimals[index].yDisplacement = 2;
+            gMiscAnimals[index].verticalSpeed = 2;
 
             gMiscAnimals[index].flags |= MISC_ANIMAL_STATE_CHANGED;
 
@@ -9892,7 +9892,7 @@ void updateCricket(u8 index) {
 
             if (gMiscAnimals[index].timer < 33) {
                 gMiscAnimals[index].speed = 2;
-                gMiscAnimals[index].yDisplacement = 0;
+                gMiscAnimals[index].verticalSpeed = 0;
                 gMiscAnimals[index].timer++;
             } else {
                 deactivateEntity(gMiscAnimals[index].entityIndex);
@@ -10787,9 +10787,9 @@ u8 getIncubatingEggCount(void) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/animals", func_8009B828);
+//INCLUDE_ASM("asm/nonmatchings/game/animals", checkCowOnFarmWithGrass);
 
-u8 func_8009B828(u8 festivalWinnersOnly) {
+u8 checkCowOnFarmWithGrass(u8 festivalWinnersOnly) {
 
     u8 i;
     u8 count = 0;

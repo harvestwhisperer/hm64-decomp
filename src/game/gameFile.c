@@ -38,21 +38,21 @@
 #include "ld_symbols.h"
 
 // foward declarations
-u8 loadGameFromSram(u8 saveSlot, u8 gamePakEnabled);                 
-void resetGamePakState(void);
-void handleSramOperation(u8 srcSlot, bool srcGamePak, u8 destSlot, bool destGamePak);
-void deleteSaveSlot(u8 saveSlot, bool gamePakEnabled);
+u8 loadGameFromSram(u8 saveSlot, u8 controllerPakEnabled);                 
+void resetControllerPakState(void);
+void handleSramOperation(u8 srcSlot, bool srcControllerPak, u8 destSlot, bool destControllerPak);
+void deleteSaveSlot(u8 saveSlot, bool controllerPakEnabled);
 void showDiarySelectScreen(u8 fadeIn, u8 diaryIndex);
 void loadAllDiarySlots(void);
 void setupDiaryMessageBoxes(void);
-void loadDiarySlotData(u8 slot, u8 gamePakEnabled, u8 status);
+void loadDiarySlotData(u8 slot, u8 controllerPakEnabled, u8 status);
 void clearFarmRankingSlot(u8 slot);
 void loadFarmRankingScreen(void);
 void setupRankingListMessageBoxes(u8 noFadeIn);                 
 void setupRankingDetailMessageBoxes(u8 slot);                
 void loadFarmRankingFromSram(u8 slot);                  
 void saveFarmRankingToSram(u8 slot);          
-void loadTempRankingFromSave(u8 saveSlot, u8 gamePakEnabled);                              
+void loadTempRankingFromSave(u8 saveSlot, u8 controllerPakEnabled);                              
 void calculateFarmRankingScore(u8 slot);
 void setRankingGrassTiles(u8 slot);               
 void countRankingPhotos(u8 slot);                                 
@@ -117,103 +117,103 @@ void initializeLoadGameScreen(bool returningFromRanking) {
     }
 
 #ifdef _JP
-    loadGameScreenContext.gamePakExtension[0] = 0x39;
-    loadGameScreenContext.gamePakExtension[1] = 0x39;
-    loadGameScreenContext.gamePakExtension[2] = 0x4E;
-    loadGameScreenContext.gamePakExtension[3] = 0x59;
-    loadGameScreenContext.gamePakExtension[4] = 0x57;
-    loadGameScreenContext.gamePakExtension[5] = 0x4A;
+    loadGameScreenContext.controllerPakCodes[0] = 0x39;
+    loadGameScreenContext.controllerPakCodes[1] = 0x39;
+    loadGameScreenContext.controllerPakCodes[2] = 0x4E;
+    loadGameScreenContext.controllerPakCodes[3] = 0x59;
+    loadGameScreenContext.controllerPakCodes[4] = 0x57;
+    loadGameScreenContext.controllerPakCodes[5] = 0x4A;
 
-    loadGameScreenContext.gamePakNoteNameA[0] = 0xCE;
-    loadGameScreenContext.gamePakNoteNameA[1] = 0xDE;
-    loadGameScreenContext.gamePakNoteNameA[2] = 0xB8;
-    loadGameScreenContext.gamePakNoteNameA[3] = 0xBC;
-    loadGameScreenContext.gamePakNoteNameA[4] = 0xDE;
-    loadGameScreenContext.gamePakNoteNameA[5] = 0xAE;
-    loadGameScreenContext.gamePakNoteNameA[6] = 0xB3;
-    loadGameScreenContext.gamePakNoteNameA[7] = 0x32;
-    loadGameScreenContext.gamePakNoteNameA[8] = 0;
-    loadGameScreenContext.gamePakNoteNameA[9] = 0;
-    loadGameScreenContext.gamePakNoteNameA[10] = 0;
-    loadGameScreenContext.gamePakNoteNameA[11] = 0;
-    loadGameScreenContext.gamePakNoteNameA[12] = 0;
-    loadGameScreenContext.gamePakNoteNameA[13] = 0;
-    loadGameScreenContext.gamePakNoteNameA[14] = 0;
-    loadGameScreenContext.gamePakNoteNameA[15] = 0;
-    loadGameScreenContext.gamePakNoteNameA[16] = 0x41;
-    loadGameScreenContext.gamePakNoteNameA[17] = 0;
-    loadGameScreenContext.gamePakNoteNameA[18] = 0;
-    loadGameScreenContext.gamePakNoteNameA[19] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[0] = 0xCE;
+    loadGameScreenContext.controllerPakNoteNameA[1] = 0xDE;
+    loadGameScreenContext.controllerPakNoteNameA[2] = 0xB8;
+    loadGameScreenContext.controllerPakNoteNameA[3] = 0xBC;
+    loadGameScreenContext.controllerPakNoteNameA[4] = 0xDE;
+    loadGameScreenContext.controllerPakNoteNameA[5] = 0xAE;
+    loadGameScreenContext.controllerPakNoteNameA[6] = 0xB3;
+    loadGameScreenContext.controllerPakNoteNameA[7] = 0x32;
+    loadGameScreenContext.controllerPakNoteNameA[8] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[9] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[10] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[11] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[12] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[13] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[14] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[15] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[16] = 0x41;
+    loadGameScreenContext.controllerPakNoteNameA[17] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[18] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[19] = 0;
 
-    loadGameScreenContext.gamePakNoteNameB[0] = 0xCE;
-    loadGameScreenContext.gamePakNoteNameB[1] = 0xDE;
-    loadGameScreenContext.gamePakNoteNameB[2] = 0xB8;
-    loadGameScreenContext.gamePakNoteNameB[3] = 0xBC;
-    loadGameScreenContext.gamePakNoteNameB[4] = 0xDE;
-    loadGameScreenContext.gamePakNoteNameB[5] = 0xAE;
-    loadGameScreenContext.gamePakNoteNameB[6] = 0xB3;
-    loadGameScreenContext.gamePakNoteNameB[7] = 0x32;
-    loadGameScreenContext.gamePakNoteNameB[8] = 0;
-    loadGameScreenContext.gamePakNoteNameB[9] = 0;
-    loadGameScreenContext.gamePakNoteNameB[10] = 0;
-    loadGameScreenContext.gamePakNoteNameB[11] = 0;
-    loadGameScreenContext.gamePakNoteNameB[12] = 0;
-    loadGameScreenContext.gamePakNoteNameB[13] = 0;
-    loadGameScreenContext.gamePakNoteNameB[14] = 0;
-    loadGameScreenContext.gamePakNoteNameB[15] = 0;
-    loadGameScreenContext.gamePakNoteNameB[16] = 0x42;
-    loadGameScreenContext.gamePakNoteNameB[17] = 0;
-    loadGameScreenContext.gamePakNoteNameB[18] = 0;
-    loadGameScreenContext.gamePakNoteNameB[19] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[0] = 0xCE;
+    loadGameScreenContext.controllerPakNoteNameB[1] = 0xDE;
+    loadGameScreenContext.controllerPakNoteNameB[2] = 0xB8;
+    loadGameScreenContext.controllerPakNoteNameB[3] = 0xBC;
+    loadGameScreenContext.controllerPakNoteNameB[4] = 0xDE;
+    loadGameScreenContext.controllerPakNoteNameB[5] = 0xAE;
+    loadGameScreenContext.controllerPakNoteNameB[6] = 0xB3;
+    loadGameScreenContext.controllerPakNoteNameB[7] = 0x32;
+    loadGameScreenContext.controllerPakNoteNameB[8] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[9] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[10] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[11] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[12] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[13] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[14] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[15] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[16] = 0x42;
+    loadGameScreenContext.controllerPakNoteNameB[17] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[18] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[19] = 0;
 #else
-    loadGameScreenContext.gamePakExtension[0] = 0x45;
-    loadGameScreenContext.gamePakExtension[1] = 0x39;
-    loadGameScreenContext.gamePakExtension[2] = 0x4E;
-    loadGameScreenContext.gamePakExtension[3] = 0x59;
-    loadGameScreenContext.gamePakExtension[4] = 0x57;
-    loadGameScreenContext.gamePakExtension[5] = 0x45;
+    loadGameScreenContext.controllerPakCodes[0] = 0x45;
+    loadGameScreenContext.controllerPakCodes[1] = 0x39;
+    loadGameScreenContext.controllerPakCodes[2] = 0x4E;
+    loadGameScreenContext.controllerPakCodes[3] = 0x59;
+    loadGameScreenContext.controllerPakCodes[4] = 0x57;
+    loadGameScreenContext.controllerPakCodes[5] = 0x45;
 
-    loadGameScreenContext.gamePakNoteNameA[0] = 0x48;
-    loadGameScreenContext.gamePakNoteNameA[1] = 0x41;
-    loadGameScreenContext.gamePakNoteNameA[2] = 0x52;
-    loadGameScreenContext.gamePakNoteNameA[3] = 0x56;
-    loadGameScreenContext.gamePakNoteNameA[4] = 0x45;
-    loadGameScreenContext.gamePakNoteNameA[5] = 0x53;
-    loadGameScreenContext.gamePakNoteNameA[6] = 0x54;
-    loadGameScreenContext.gamePakNoteNameA[7] = 0x4D;
-    loadGameScreenContext.gamePakNoteNameA[8] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameA[9] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameA[10] = 0x4E;
-    loadGameScreenContext.gamePakNoteNameA[11] = 0;
-    loadGameScreenContext.gamePakNoteNameA[12] = 0;
-    loadGameScreenContext.gamePakNoteNameA[13] = 0;
-    loadGameScreenContext.gamePakNoteNameA[14] = 0;
-    loadGameScreenContext.gamePakNoteNameA[15] = 0;
-    loadGameScreenContext.gamePakNoteNameA[16] = 0x41;
-    loadGameScreenContext.gamePakNoteNameA[17] = 0;
-    loadGameScreenContext.gamePakNoteNameA[18] = 0;
-    loadGameScreenContext.gamePakNoteNameA[19] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[0] = 0x48;
+    loadGameScreenContext.controllerPakNoteNameA[1] = 0x41;
+    loadGameScreenContext.controllerPakNoteNameA[2] = 0x52;
+    loadGameScreenContext.controllerPakNoteNameA[3] = 0x56;
+    loadGameScreenContext.controllerPakNoteNameA[4] = 0x45;
+    loadGameScreenContext.controllerPakNoteNameA[5] = 0x53;
+    loadGameScreenContext.controllerPakNoteNameA[6] = 0x54;
+    loadGameScreenContext.controllerPakNoteNameA[7] = 0x4D;
+    loadGameScreenContext.controllerPakNoteNameA[8] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameA[9] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameA[10] = 0x4E;
+    loadGameScreenContext.controllerPakNoteNameA[11] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[12] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[13] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[14] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[15] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[16] = 0x41;
+    loadGameScreenContext.controllerPakNoteNameA[17] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[18] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[19] = 0;
 
-    loadGameScreenContext.gamePakNoteNameB[0] = 0x48;
-    loadGameScreenContext.gamePakNoteNameB[1] = 0x41;
-    loadGameScreenContext.gamePakNoteNameB[2] = 0x52;
-    loadGameScreenContext.gamePakNoteNameB[3] = 0x56;
-    loadGameScreenContext.gamePakNoteNameB[4] = 0x45;
-    loadGameScreenContext.gamePakNoteNameB[5] = 0x53;
-    loadGameScreenContext.gamePakNoteNameB[6] = 0x54;
-    loadGameScreenContext.gamePakNoteNameB[7] = 0x4D;
-    loadGameScreenContext.gamePakNoteNameB[8] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameB[9] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameB[10] = 0x4E;
-    loadGameScreenContext.gamePakNoteNameB[11] = 0;
-    loadGameScreenContext.gamePakNoteNameB[12] = 0;
-    loadGameScreenContext.gamePakNoteNameB[13] = 0;
-    loadGameScreenContext.gamePakNoteNameB[14] = 0;
-    loadGameScreenContext.gamePakNoteNameB[15] = 0;
-    loadGameScreenContext.gamePakNoteNameB[16] = 0x42;
-    loadGameScreenContext.gamePakNoteNameB[17] = 0;
-    loadGameScreenContext.gamePakNoteNameB[18] = 0;
-    loadGameScreenContext.gamePakNoteNameB[19] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[0] = 0x48;
+    loadGameScreenContext.controllerPakNoteNameB[1] = 0x41;
+    loadGameScreenContext.controllerPakNoteNameB[2] = 0x52;
+    loadGameScreenContext.controllerPakNoteNameB[3] = 0x56;
+    loadGameScreenContext.controllerPakNoteNameB[4] = 0x45;
+    loadGameScreenContext.controllerPakNoteNameB[5] = 0x53;
+    loadGameScreenContext.controllerPakNoteNameB[6] = 0x54;
+    loadGameScreenContext.controllerPakNoteNameB[7] = 0x4D;
+    loadGameScreenContext.controllerPakNoteNameB[8] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameB[9] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameB[10] = 0x4E;
+    loadGameScreenContext.controllerPakNoteNameB[11] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[12] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[13] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[14] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[15] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[16] = 0x42;
+    loadGameScreenContext.controllerPakNoteNameB[17] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[18] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[19] = 0;
 #endif
 
     setGameVariableString(0, loadGameScreenContext.playerNames[0], NAME_LENGTH);
@@ -242,32 +242,32 @@ void initializeLoadGameScreen(bool returningFromRanking) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/gameFile", resetGamePakState);
+//INCLUDE_ASM("asm/nonmatchings/game/gameFile", resetControllerPakState);
 
 #ifdef _JP
-void resetGamePakState(void) {
+void resetControllerPakState(void) {
 
     u8 slot;
     u8 usableCount;
     s32 offset;
     u8 status;
 
-    loadGameScreenContext.gamePakEnabled = FALSE;
+    loadGameScreenContext.controllerPakEnabled = FALSE;
     loadGameScreenContext.controllerPakStatus = 0;      // note A status
     loadGameScreenContext.controllerPakStatusB = 0;     // note B status
 
-    setControllerPakCodes(CONTROLLER_1, &loadGameScreenContext.gamePakExtension[0], &loadGameScreenContext.gamePakExtension[2]);
+    setControllerPakCodes(CONTROLLER_1, &loadGameScreenContext.controllerPakCodes[0], &loadGameScreenContext.controllerPakCodes[2]);
 
     loadGameScreenContext.controllerPakOpened = openControllerPak(CONTROLLER_1);
 
     if (loadGameScreenContext.controllerPakOpened) {
 
-        loadGameScreenContext.gamePakInfo.freeBytes = getControllerPakFreeBytes(CONTROLLER_1);
-        getControllerPakFileCounts(CONTROLLER_1, &loadGameScreenContext.gamePakInfo.maxFiles, &loadGameScreenContext.gamePakInfo.usedFiles);
+        loadGameScreenContext.controllerPakInfo.freeBytes = getControllerPakFreeBytes(CONTROLLER_1);
+        getControllerPakFileCounts(CONTROLLER_1, &loadGameScreenContext.controllerPakInfo.maxFiles, &loadGameScreenContext.controllerPakInfo.usedFiles);
 
         usableCount = 1;
 
-        if (loadGameScreenContext.gamePakInfo.usedFiles < loadGameScreenContext.gamePakInfo.maxFiles) {
+        if (loadGameScreenContext.controllerPakInfo.usedFiles < loadGameScreenContext.controllerPakInfo.maxFiles) {
 
             slot = 0;
 
@@ -276,19 +276,19 @@ void resetGamePakState(void) {
                 offset = (slot * 4 + slot) * 4 + slot;
 
                 if (openControllerPakFile(CONTROLLER_1,
-                        &loadGameScreenContext.gamePakNoteNameA[offset],
-                        &loadGameScreenContext.gamePakNoteNameB[offset - 5])) {
+                        &loadGameScreenContext.controllerPakNoteNameA[offset],
+                        &loadGameScreenContext.controllerPakNoteNameB[offset - 5])) {
 
-                    status = loadGameScreenContext.gamePakNoteNameA[offset + 0x14] | (CONTROLLER_PAK_NOTE_AVAILABLE | CONTROLLER_PAK_NOTE_EXISTS);
+                    status = loadGameScreenContext.controllerPakNoteNameA[offset + 0x14] | (CONTROLLER_PAK_NOTE_AVAILABLE | CONTROLLER_PAK_NOTE_EXISTS);
                     goto setStatus;
 
-                } else if ((loadGameScreenContext.gamePakInfo.maxFiles >= (loadGameScreenContext.gamePakInfo.usedFiles + usableCount)) &&
-                           (loadGameScreenContext.gamePakInfo.freeBytes >= (usableCount * SAVE_DATA_SIZE))) {
+                } else if ((loadGameScreenContext.controllerPakInfo.maxFiles >= (loadGameScreenContext.controllerPakInfo.usedFiles + usableCount)) &&
+                           (loadGameScreenContext.controllerPakInfo.freeBytes >= (usableCount * SAVE_DATA_SIZE))) {
 
                     usableCount++;
-                    status = loadGameScreenContext.gamePakNoteNameA[offset + 0x14] | CONTROLLER_PAK_NOTE_AVAILABLE;
+                    status = loadGameScreenContext.controllerPakNoteNameA[offset + 0x14] | CONTROLLER_PAK_NOTE_AVAILABLE;
 setStatus:
-                    loadGameScreenContext.gamePakNoteNameA[offset + 0x14] = status;
+                    loadGameScreenContext.controllerPakNoteNameA[offset + 0x14] = status;
 
                 }
 
@@ -296,7 +296,7 @@ setStatus:
 
             } while (slot < 2);
 
-            loadGameScreenContext.gamePakEnabled = TRUE;
+            loadGameScreenContext.controllerPakEnabled = TRUE;
 
         }
 
@@ -304,11 +304,11 @@ setStatus:
     
 }
 #else
-void resetGamePakState(void) {
+void resetControllerPakState(void) {
 
     u32 padding[4];
     
-    loadGameScreenContext.gamePakEnabled = FALSE;
+    loadGameScreenContext.controllerPakEnabled = FALSE;
     loadGameScreenContext.controllerPakStatus = 0;
     loadGameScreenContext.controllerPakStatusB = 0;
     loadGameScreenContext.controllerPakOpened = FALSE;
@@ -385,7 +385,7 @@ void showDiarySelectScreen(bool fadeIn, u8 diaryIndex) {
 
 void loadAllDiarySlots(void) {
 
-    resetGamePakState();
+    resetControllerPakState();
 
     if (loadGameScreenContext.showControllerPakScreen == FALSE) {
         loadDiarySlotData(0, FALSE, DIARY_SLOT_LOAD);
@@ -651,7 +651,7 @@ void gameSelectCallback(void) {
 
                         if (loadGameScreenContext.diaryHighlighted == 3) {
                             
-                            if (loadGameScreenContext.gamePakEnabled) {
+                            if (loadGameScreenContext.controllerPakEnabled) {
                                 
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
@@ -895,7 +895,7 @@ void gameSelectCallback(void) {
                         
                         if (loadGameScreenContext.diaryHighlighted == 3) {
                             
-                            if (loadGameScreenContext.gamePakEnabled) {
+                            if (loadGameScreenContext.controllerPakEnabled) {
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
                                 closeOverlayScreen();
@@ -1001,7 +1001,7 @@ void gameSelectCallback(void) {
                     if (!set) {
                     
                         if ((loadGameScreenContext.diaryHighlighted) == 3) {
-                            if (loadGameScreenContext.gamePakEnabled) {
+                            if (loadGameScreenContext.controllerPakEnabled) {
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
                                 // show extra game pak diaries
@@ -1079,7 +1079,7 @@ void gameSelectCallback(void) {
                         setDiaryCursorPosition(1, loadGameScreenContext.diaryHighlighted, 0xFF);
                         loadGameScreenContext.action = LOAD_GAME_ACTION_PICK_MOVE_DEST;
                         loadGameScreenContext.moveSourceDiary = loadGameScreenContext.diaryHighlighted;
-                        loadGameScreenContext.moveSourceIsGamePak = loadGameScreenContext.showControllerPakScreen;
+                        loadGameScreenContext.moveSourceIsControllerPak = loadGameScreenContext.showControllerPakScreen;
                         playSfx(SELECT_1_SFX);
                     
                     }
@@ -1105,7 +1105,7 @@ void gameSelectCallback(void) {
 
             if (loadGameScreenContext.showControllerPakScreen == FALSE) {
                 
-                if (loadGameScreenContext.moveSourceIsGamePak == FALSE) {
+                if (loadGameScreenContext.moveSourceIsControllerPak == FALSE) {
                     setDiaryCursorPosition(1, loadGameScreenContext.moveSourceDiary, 0xFF);
                 }
                 
@@ -1127,7 +1127,7 @@ void gameSelectCallback(void) {
 
                         if (loadGameScreenContext.diaryHighlighted == 3) {
                         
-                            if (loadGameScreenContext.gamePakEnabled) {
+                            if (loadGameScreenContext.controllerPakEnabled) {
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
                                 closeOverlayScreen();
@@ -1153,7 +1153,7 @@ void gameSelectCallback(void) {
 
             } else {
                 
-                if (loadGameScreenContext.showControllerPakScreen == loadGameScreenContext.moveSourceIsGamePak) {
+                if (loadGameScreenContext.showControllerPakScreen == loadGameScreenContext.moveSourceIsControllerPak) {
                     setDiaryCursorPosition(1, loadGameScreenContext.moveSourceDiary, 0xFF);
                 }
                 
@@ -1293,7 +1293,7 @@ void gameSelectCallback(void) {
                 resetAnimationState(DIARY_MOVE_SOURCE_CURSOR_HAND);
                 
                 set = TRUE;
-                handleSramOperation(loadGameScreenContext.moveSourceDiary, loadGameScreenContext.moveSourceIsGamePak, loadGameScreenContext.diaryHighlighted, loadGameScreenContext.showControllerPakScreen);
+                handleSramOperation(loadGameScreenContext.moveSourceDiary, loadGameScreenContext.moveSourceIsControllerPak, loadGameScreenContext.diaryHighlighted, loadGameScreenContext.showControllerPakScreen);
                 loadAllDiarySlots();
                 loadGameScreenContext.action = LOAD_GAME_ACTION_SELECT_COLUMN;
                 playSfx(SELECT_1_SFX);
@@ -1367,13 +1367,13 @@ inline bool verifySramSignature(u8 buffer[]) {
 //INCLUDE_ASM("asm/nonmatchings/game/gameFile", loadDiarySlotData);
 
 #ifdef _JP
-void loadDiarySlotData(u8 slot, u8 gamePakEnabled, u8 status) {
+void loadDiarySlotData(u8 slot, u8 controllerPakEnabled, u8 status) {
 
     switch (status) {
 
         case DIARY_SLOT_LOAD:
 
-            if (loadGameFromSram(slot, gamePakEnabled)) {
+            if (loadGameFromSram(slot, controllerPakEnabled)) {
 
                 loadGameScreenContext.seasonNames[slot][0] = setGlobalSeasonName(gSeason);
 
@@ -1475,13 +1475,13 @@ void loadDiarySlotData(u8 slot, u8 gamePakEnabled, u8 status) {
 
 }
 #else
-void loadDiarySlotData(u8 slot, u8 gamePakEnabled, u8 status) {
+void loadDiarySlotData(u8 slot, u8 controllerPakEnabled, u8 status) {
 
     switch (status) {
 
         case DIARY_SLOT_LOAD:
 
-            if (loadGameFromSram(slot, gamePakEnabled)) {
+            if (loadGameFromSram(slot, controllerPakEnabled)) {
 
                 setGlobalSeasonName(gSeason);
 
@@ -2037,7 +2037,7 @@ void initializeNewGameState(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameFile", loadGameFromSram);
 
-bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
+bool loadGameFromSram(u8 saveSlot, bool controllerPakEnabled) {
 
     u32 devAddr;
     u32 vaddr;
@@ -2057,14 +2057,14 @@ bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
     vaddr = SRAM_BUFFER;
     buff = (SramBuffer*)vaddr;
 
-    if (gamePakEnabled == FALSE) {
+    if (controllerPakEnabled == FALSE) {
         sramLoad(devAddr, vaddr, SAVE_DATA_SIZE);
     } else {
-        resetGamePakState();
-        if (loadGameScreenContext.gamePakEnabled) {
+        resetControllerPakState();
+        if (loadGameScreenContext.controllerPakEnabled) {
             readControllerPakFile(CONTROLLER_1,
-                &loadGameScreenContext.gamePakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot],
-                &loadGameScreenContext.gamePakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5],
+                &loadGameScreenContext.controllerPakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot],
+                &loadGameScreenContext.controllerPakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5],
                 0, SAVE_DATA_SIZE, vaddr);
         }
     }
@@ -2785,7 +2785,7 @@ bool saveGameToSram(u8 saveSlot) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameFile", handleSramOperation);
 
-void handleSramOperation(u8 srcSlot, bool srcGamePak, u8 destSlot, bool destGamePak) {
+void handleSramOperation(u8 srcSlot, bool srcControllerPak, u8 destSlot, bool destControllerPak) {
 
     u32 devAddr;
     u32 vaddr;
@@ -2796,14 +2796,14 @@ void handleSramOperation(u8 srcSlot, bool srcGamePak, u8 destSlot, bool destGame
     devAddr = sramOffset + SRAM_START_ADDR;
     vaddr = SRAM_BUFFER;
 
-    if (srcGamePak == FALSE) {
+    if (srcControllerPak == FALSE) {
         sramLoad(devAddr, vaddr, SAVE_DATA_SIZE);
     } else {
 
-        resetGamePakState();
+        resetControllerPakState();
 
-        if (loadGameScreenContext.gamePakEnabled) {
-            readControllerPakFile(CONTROLLER_1, &loadGameScreenContext.gamePakNoteNameA[(srcSlot * 4 + srcSlot) * 4 + srcSlot], &loadGameScreenContext.gamePakNoteNameB[(srcSlot * 4 + srcSlot) * 4 + srcSlot - 5], 0, SAVE_DATA_SIZE, vaddr);
+        if (loadGameScreenContext.controllerPakEnabled) {
+            readControllerPakFile(CONTROLLER_1, &loadGameScreenContext.controllerPakNoteNameA[(srcSlot * 4 + srcSlot) * 4 + srcSlot], &loadGameScreenContext.controllerPakNoteNameB[(srcSlot * 4 + srcSlot) * 4 + srcSlot - 5], 0, SAVE_DATA_SIZE, vaddr);
         }
 
     }
@@ -2811,14 +2811,14 @@ void handleSramOperation(u8 srcSlot, bool srcGamePak, u8 destSlot, bool destGame
     sramOffset = destSlot << 12;
     devAddr = sramOffset + SRAM_START_ADDR;
 
-    if (destGamePak == FALSE) {
+    if (destControllerPak == FALSE) {
         sramWrite(devAddr, vaddr, SAVE_DATA_SIZE);
     } else {
 
-        resetGamePakState();
+        resetControllerPakState();
 
-        if (loadGameScreenContext.gamePakEnabled) {
-            writeControllerPakFile(CONTROLLER_1, &loadGameScreenContext.gamePakNoteNameA[(destSlot * 4 + destSlot) * 4 + destSlot], &loadGameScreenContext.gamePakNoteNameB[(destSlot * 4 + destSlot) * 4 + destSlot - 5], 0, SAVE_DATA_SIZE, vaddr);
+        if (loadGameScreenContext.controllerPakEnabled) {
+            writeControllerPakFile(CONTROLLER_1, &loadGameScreenContext.controllerPakNoteNameA[(destSlot * 4 + destSlot) * 4 + destSlot], &loadGameScreenContext.controllerPakNoteNameB[(destSlot * 4 + destSlot) * 4 + destSlot - 5], 0, SAVE_DATA_SIZE, vaddr);
         }
 
     }
@@ -2827,7 +2827,7 @@ void handleSramOperation(u8 srcSlot, bool srcGamePak, u8 destSlot, bool destGame
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameFile", deleteSaveSlot);
 
-void deleteSaveSlot(u8 saveSlot, bool gamePakEnabled) {
+void deleteSaveSlot(u8 saveSlot, bool controllerPakEnabled) {
 
     u32 devAddr;
     u32 vaddr;
@@ -2854,14 +2854,14 @@ void deleteSaveSlot(u8 saveSlot, bool gamePakEnabled) {
     devAddr = sramOffset + SRAM_START_ADDR;
     vaddr = SRAM_BUFFER;
 
-    if (gamePakEnabled == FALSE) {
+    if (controllerPakEnabled == FALSE) {
         sramWrite(devAddr, vaddr, SRAM_SIGNATURE_LENGTH);
     } else {
 
-        resetGamePakState();
+        resetControllerPakState();
 
-        if (loadGameScreenContext.gamePakEnabled) {
-            deleteControllerPakFile(CONTROLLER_1, &loadGameScreenContext.gamePakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot], &loadGameScreenContext.gamePakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5]);
+        if (loadGameScreenContext.controllerPakEnabled) {
+            deleteControllerPakFile(CONTROLLER_1, &loadGameScreenContext.controllerPakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot], &loadGameScreenContext.controllerPakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5]);
         }
         
     }
@@ -3871,9 +3871,9 @@ static inline void setHorseAffection() {
 
 // INCLUDE_ASM("asm/nonmatchings/game/gameFile", loadTempRankingFromSave);
 
-void loadTempRankingFromSave(u8 saveSlot, u8 gamePakEnabled) {
+void loadTempRankingFromSave(u8 saveSlot, u8 controllerPakEnabled) {
 
-    if (loadGameFromSram(saveSlot, gamePakEnabled)) {
+    if (loadGameFromSram(saveSlot, controllerPakEnabled)) {
 
         gFarmRankingData.tempFlags = RANKING_FLAG_ACTIVE;
         

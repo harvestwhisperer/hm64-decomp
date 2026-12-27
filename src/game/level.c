@@ -928,7 +928,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
         case FARM:
             
-            dmaSprite(MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
             setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
@@ -940,7 +940,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 15, -464.0f, 96.0f, 112.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
             }
 
-            dmaSprite(MAP_OBJECT_2, &_farmPondTextureSegmentRomStart, &_farmPondTextureSegmentRomEnd, &_farmPondAssetsIndexSegmentRomStart, &_farmPondAssetsIndexSegmentRomEnd, &_farmPondSpritesheetIndexSegmentRomStart, &_farmPondSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, 1,1);
+            dmaSprite(MAP_OBJECT_2, &_farmPondTextureSegmentRomStart, &_farmPondTextureSegmentRomEnd, &_farmPondAssetsIndexSegmentRomStart, &_farmPondAssetsIndexSegmentRomEnd, &_farmPondSpritesheetIndexSegmentRomStart, &_farmPondSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, 1,1);
             setSpriteScale(MAP_OBJECT_2, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_2, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_2, SPRITE_RENDERING_REVERSE_WINDING);
@@ -954,7 +954,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
         case HOUSE:
 
-            dmaSprite(MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 2.0f, 2.0f, 1.0f);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
             setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
@@ -963,7 +963,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
             if (checkLifeEventBit(HAVE_TURTLE_FIGURINE)) {
 
-                dmaSprite(MAP_OBJECT_2, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_2, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_2, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 255);
@@ -974,7 +974,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             
             if (checkLifeEventBit(HAVE_INVINCIBLE_KATORI)) {
 
-                dmaSprite(MAP_OBJECT_3, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_3, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_3, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_3, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_3, 255, 255, 255, 255);
@@ -985,7 +985,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             
             if (checkLifeEventBit(HAVE_STUFFED_HORSE)) {
                 
-                dmaSprite(MAP_OBJECT_4, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_4, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_4, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_4, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_4, 255, 255, 255, 255);
@@ -1002,7 +1002,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             
             if (checkLifeEventBit(HAVE_CUSHION)) {
                 
-                dmaSprite(MAP_OBJECT_5, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_5, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_5, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_5, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_5, 255, 255, 255, 255);
@@ -1013,7 +1013,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             
             if (checkLifeEventBit(HAVE_VASE)) {
                 
-                dmaSprite(MAP_OBJECT_6, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_6, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_6, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_6, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_6, 255, 255, 255, 255);
@@ -1028,7 +1028,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             
             if (checkLifeEventBit(HAVE_MUG)) {
                 
-                dmaSprite(MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
@@ -1041,7 +1041,7 @@ void loadLevelMapObjects(u16 levelIndex) {
         
          case MOUNTAIN_1:
 
-            dmaSprite(MAP_OBJECT_1, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 3.8f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1050,7 +1050,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
             setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -288.0f, 0.0f, -140.0f, 90, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
-            dmaSprite(MAP_OBJECT_2, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_2, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_2, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_2, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_2, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1059,7 +1059,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
             setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, -224.0f, 0.0f, 320.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
-            dmaSprite(MAP_OBJECT_3, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_3, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_3, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_3, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_3, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1070,7 +1070,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
             if (!checkLifeEventBit(SMASHED_MOUNTAIN_BOULDER)) {
 
-                dmaSprite(MAP_OBJECT_4, &_boulderTextureSegmentRomStart, &_boulderTextureSegmentRomEnd, &_boulderAssetsIndexSegmentRomStart, &_boulderAssetsIndexSegmentRomEnd, &_boulderSpritesheetIndexSegmentRomStart, &_boulderSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_4, &_boulderTextureSegmentRomStart, &_boulderTextureSegmentRomEnd, &_boulderAssetsIndexSegmentRomStart, &_boulderAssetsIndexSegmentRomEnd, &_boulderSpritesheetIndexSegmentRomStart, &_boulderSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_4, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_4, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_4, 255, 255, 255, 255);
@@ -1087,7 +1087,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
         case MOUNTAIN_2:
 
-            dmaSprite(MAP_OBJECT_1, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1097,7 +1097,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
             setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 224.0f, 0, -254.0f, 90, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
-            dmaSprite(MAP_OBJECT_2, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_2, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_2, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_2, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_2, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1110,9 +1110,9 @@ void loadLevelMapObjects(u16 levelIndex) {
             if (checkLifeEventBit(BRIDGE_COMPLETED)) {
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_3, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_3, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_3, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_3, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_3, 1.0f, 1.0f, 1.0f);
@@ -1123,9 +1123,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 0, 96.0f, 224.0f, -448.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_4, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_4, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_4, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_4, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_4, 1.0f, 1.0f, 1.0f);
@@ -1135,9 +1135,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, 96.0f, 224.0f, -376, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_5, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_5, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_5, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_5, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_5, 1.0f, 1.0f, 1.0f);
@@ -1147,9 +1147,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 0, 304.0f, 224.0f, -432.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_6, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_6, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_6, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_6, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_6, 1.0f, 1.0f, 1.0f);
@@ -1166,7 +1166,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             
             if (checkLifeEventBit(BRIDGE_COMPLETED)) {
 
-                dmaSprite(MAP_OBJECT_1, &_mountainPathTilesTextureSegmentRomStart, &_mountainPathTilesTextureSegmentRomEnd, &_mountainPathTilesAssetsIndexSegmentRomStart, &_mountainPathTilesAssetsIndexSegmentRomEnd, &_mountainPathTilesSpritesheetIndexSegmentRomStart, &_mountainPathTilesSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_MOUNTAIN_PATH_TEXTURE_1, (u8*)MAP_OBJECT_MOUNTAIN_PATH_TEXTURE_2, (u16*)MAP_OBJECT_MOUNTAIN_PATH_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_MOUNTAIN_PATH_ANIM_METADATA, (u32*)MAP_OBJECT_MOUNTAIN_PATH_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_MOUNTAIN_PATH_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_1, &_mountainPathTilesTextureSegmentRomStart, &_mountainPathTilesTextureSegmentRomEnd, &_mountainPathTilesAssetsIndexSegmentRomStart, &_mountainPathTilesAssetsIndexSegmentRomEnd, &_mountainPathTilesSpritesheetIndexSegmentRomStart, &_mountainPathTilesSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_MOUNTAIN_PATH_TEXTURE_1, (u8*)MAP_OBJECT_MOUNTAIN_PATH_TEXTURE_2, (u16*)MAP_OBJECT_MOUNTAIN_PATH_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_MOUNTAIN_PATH_ANIM_METADATA, (u32*)MAP_OBJECT_MOUNTAIN_PATH_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_MOUNTAIN_PATH_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_1, 6.0f, 1.0f, 6.0f);
                 setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
                 setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1176,9 +1176,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 0, 216.0f, -128.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_3, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_3, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_3, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_3, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_3, 1.0f, 1.0f, 1.0f);
@@ -1188,9 +1188,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 0, -192.0f, 228.0f, 4.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_4, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_4, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_4, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_4, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_4, 1.0f, 1.0f, 1.0f);
@@ -1200,9 +1200,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, -192.0f, 224.0f, 64.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_5, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_5, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_5, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_5, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_5, 1.0f, 1.0f, 1.0f);
@@ -1212,9 +1212,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 0, -408.0f, 224.0f, -16.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
-                    dmaSprite(MAP_OBJECT_6, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_6, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 } else {
-                    dmaSprite(MAP_OBJECT_6, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_6, &_stonePillarTextureSegmentRomStart, &_stonePillarTextureSegmentRomEnd, &_stonePillarAssetsIndexSegmentRomStart, &_stonePillarAssetsIndexSegmentRomEnd, &_stonePillarSpritesheetIndexSegmentRomStart, &_stonePillarSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, 1, 1);
                 }
 
                 setSpriteScale(MAP_OBJECT_6, 1.0f, 1.0f, 1.0f);
@@ -1225,7 +1225,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
             } else {
 
-                dmaSprite(MAP_OBJECT_1, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_1, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
@@ -1236,7 +1236,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             
             if (checkLifeEventBit(HOT_SPRINGS_COMPLETED)) {
 
-                dmaSprite(MAP_OBJECT_2, &_steamTextureSegmentRomStart, &_steamTextureSegmentRomEnd, &_steamAssetsIndexSegmentRomStart, &_steamAssetsIndexSegmentRomEnd, &_steamSpritesheetIndexSegmentRomStart, &_steamSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_STEAM_TEXTURE_1, (u8*)MAP_OBJECT_STEAM_TEXTURE_2, (u16*)MAP_OBJECT_STEAM_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_STEAM_ANIM_METADATA, (u32*)MAP_OBJECT_STEAM_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_STEAM_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                dmaSprite(MAP_OBJECT_2, &_steamTextureSegmentRomStart, &_steamTextureSegmentRomEnd, &_steamAssetsIndexSegmentRomStart, &_steamAssetsIndexSegmentRomEnd, &_steamSpritesheetIndexSegmentRomStart, &_steamSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_STEAM_TEXTURE_1, (u8*)MAP_OBJECT_STEAM_TEXTURE_2, (u16*)MAP_OBJECT_STEAM_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_STEAM_ANIM_METADATA, (u32*)MAP_OBJECT_STEAM_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_STEAM_SPRITESHEET_INDEX, 1, 1);
                 setSpriteScale(MAP_OBJECT_2, 2.0f, 2.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_MODULATED);
                 setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 96);
@@ -1249,7 +1249,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
         case POND:
             
-            dmaSprite(MAP_OBJECT_1, &_pondWaterTextureSegmentRomStart, &_pondWaterTextureSegmentRomEnd, &_pondWaterAssetsIndexSegmentRomStart, &_pondWaterAssetsIndexSegmentRomEnd, &_pondWaterSpritesheetIndexSegmentRomStart, &_pondWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_pondWaterTextureSegmentRomStart, &_pondWaterTextureSegmentRomEnd, &_pondWaterAssetsIndexSegmentRomStart, &_pondWaterAssetsIndexSegmentRomEnd, &_pondWaterSpritesheetIndexSegmentRomStart, &_pondWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1262,7 +1262,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
         case BEACH:
 
-            dmaSprite(MAP_OBJECT_1, &_wavesTextureSegmentRomStart, &_wavesTextureSegmentRomEnd, &_wavesAssetsIndexSegmentRomStart, &_wavesAssetsIndexSegmentRomEnd, &_wavesSpritesheetIndexSegmentRomStart, &_wavesSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_WAVES_TEXTURE_1, (u8*)MAP_OBJECT_WAVES_TEXTURE_2, (u16*)MAP_OBJECT_WAVES_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_WAVES_ANIM_METADATA, (u32*)MAP_OBJECT_WAVES_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_WAVES_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_wavesTextureSegmentRomStart, &_wavesTextureSegmentRomEnd, &_wavesAssetsIndexSegmentRomStart, &_wavesAssetsIndexSegmentRomEnd, &_wavesSpritesheetIndexSegmentRomStart, &_wavesSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_WAVES_TEXTURE_1, (u8*)MAP_OBJECT_WAVES_TEXTURE_2, (u16*)MAP_OBJECT_WAVES_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_WAVES_ANIM_METADATA, (u32*)MAP_OBJECT_WAVES_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_WAVES_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 6.0f, 1.0f, 5.4f);
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1275,7 +1275,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
         case VILLAGE_2:
 
-            dmaSprite(MAP_OBJECT_1, &_village2WaterTextureSegmentRomStart, &_village2WaterTextureSegmentRomEnd, &_village2WaterAssetsIndexSegmentRomStart, &_village2WaterAssetsIndexSegmentRomEnd, &_village2WaterSpritesheetIndexSegmentRomStart, &_village2WaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_village2WaterTextureSegmentRomStart, &_village2WaterTextureSegmentRomEnd, &_village2WaterAssetsIndexSegmentRomStart, &_village2WaterAssetsIndexSegmentRomEnd, &_village2WaterSpritesheetIndexSegmentRomStart, &_village2WaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1288,7 +1288,7 @@ void loadLevelMapObjects(u16 levelIndex) {
         
         case SQUARE:
 
-            dmaSprite(MAP_OBJECT_1, &_squareFountainTextureSegmentRomStart, &_squareFountainTextureSegmentRomEnd, &_squareFountainAssetsIndexSegmentRomStart, &_squareFountainAssetsIndexSegmentRomEnd, &_squareFountainSpritesheetIndexSegmentRomStart, &_squareFountainSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_squareFountainTextureSegmentRomStart, &_squareFountainTextureSegmentRomEnd, &_squareFountainAssetsIndexSegmentRomStart, &_squareFountainAssetsIndexSegmentRomEnd, &_squareFountainSpritesheetIndexSegmentRomStart, &_squareFountainSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 5.0f, 1.0f, 5.0f);
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1300,7 +1300,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             if (gSeason == SPRING) {
                 
                 if (18 < gDayOfMonth && gDayOfMonth < 23) {
-                    dmaSprite(MAP_OBJECT_2, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+                    dmaSprite(MAP_OBJECT_2, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
                     setSpriteScale(MAP_OBJECT_2, 1.0f, 1.0f, 1.0f);
                     setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_DECAL);
                     setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 255);
@@ -1314,7 +1314,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                    for (j = 4; j < 12; j++) {
                     
                         // has three assets, but is flagged as a type 2 sprite with spritesheet index at start of the asset 
-                        dmaSprite(j + MAP_OBJECT_2, &_festivalFlowersTextureSegmentRomStart, &_festivalFlowersTextureSegmentRomEnd, &_festivalFlowersAssetsIndexSegmentRomStart, &_festivalFlowersAssetsIndexSegmentRomEnd, &_festivalFlowersSpritesheetIndexSegmentRomStart, &_festivalFlowersSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, NULL, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 0, 0, TRUE);
+                        dmaSprite(j + MAP_OBJECT_2, &_festivalFlowersTextureSegmentRomStart, &_festivalFlowersTextureSegmentRomEnd, &_festivalFlowersAssetsIndexSegmentRomStart, &_festivalFlowersAssetsIndexSegmentRomEnd, &_festivalFlowersSpritesheetIndexSegmentRomStart, &_festivalFlowersSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, NULL, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 0, 0, TRUE);
                         setSpriteScale(j + MAP_OBJECT_2, 1.0f, 1.0f, 1.0f);
                         setSpriteBlendMode(j + MAP_OBJECT_2, SPRITE_BLEND_ALPHA_DECAL);
                         setSpriteBaseRGBA(j + MAP_OBJECT_2, 255, 255, 255, 255);
@@ -1349,7 +1349,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
        case BATHROOM:
 
-            dmaSprite(MAP_OBJECT_1, &_stoneTextureSegmentRomStart, &_stoneTextureSegmentRomEnd, &_stoneAssetsIndexSegmentRomStart, &_stoneAssetsIndexSegmentRomEnd, &_stoneSpritesheetIndexSegmentRomStart, &_stoneSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_stoneTextureSegmentRomStart, &_stoneTextureSegmentRomEnd, &_stoneAssetsIndexSegmentRomStart, &_stoneAssetsIndexSegmentRomEnd, &_stoneSpritesheetIndexSegmentRomStart, &_stoneSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
@@ -1359,7 +1359,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
             setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -128.0f, 8.0f, -128.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
-            dmaSprite(MAP_OBJECT_2, &_steamTextureSegmentRomStart, &_steamTextureSegmentRomEnd, &_steamAssetsIndexSegmentRomStart, &_steamAssetsIndexSegmentRomEnd, &_steamSpritesheetIndexSegmentRomStart, &_steamSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_2, &_steamTextureSegmentRomStart, &_steamTextureSegmentRomEnd, &_steamAssetsIndexSegmentRomStart, &_steamAssetsIndexSegmentRomEnd, &_steamSpritesheetIndexSegmentRomStart, &_steamSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_2, 1.6f, 1.6f, 1.0f);
             setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_MODULATED);
             setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 96);
@@ -1489,7 +1489,7 @@ void loadLevelMapObjects(u16 levelIndex) {
 
         case VINEYARD:
             
-            dmaSprite(MAP_OBJECT_1, &_vineyardTreeTextureSegmentRomStart, &_vineyardTreeTextureSegmentRomEnd, &_vineyardTreeAssetsIndexSegmentRomStart, &_vineyardTreeAssetsIndexSegmentRomEnd, &_vineyardTreeSpritesheetIndexSegmentRomStart, &_vineyardTreeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+            dmaSprite(MAP_OBJECT_1, &_vineyardTreeTextureSegmentRomStart, &_vineyardTreeTextureSegmentRomEnd, &_vineyardTreeAssetsIndexSegmentRomStart, &_vineyardTreeAssetsIndexSegmentRomEnd, &_vineyardTreeSpritesheetIndexSegmentRomStart, &_vineyardTreeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
             setSpriteScale(MAP_OBJECT_1, 2.0f, 2.0f, 1.0f);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
             setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
@@ -1520,7 +1520,7 @@ void setChickenFeedSprite(u8 itemIndex) {
         { -120, 0, -104 },
     };
 
-    dmaSprite(itemIndex + MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+    dmaSprite(itemIndex + MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
     setSpriteScale(itemIndex + MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
     setSpriteBlendMode(itemIndex + MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteBaseRGBA(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
@@ -1546,7 +1546,7 @@ void setBarnFodderSprite(u8 itemIndex) {
         { 220.0f, 0.0f, -264.0f },
     };
 
-    dmaSprite(itemIndex + MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
+    dmaSprite(itemIndex + MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, 1, 1);
     setSpriteScale(itemIndex + MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
     setSpriteBlendMode(itemIndex + MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteBaseRGBA(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);

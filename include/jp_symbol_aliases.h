@@ -9,7 +9,6 @@
 #define D_80204B38    D_80204FC8
 #define D_80222730    D_80222BC0
 #define D_80237A04    D_80237E94
-#define func_80026284 func_80026234
 #define func_8004DEC8 func_8004DE08
 #define func_8004DF00 func_8004DE40
 #define func_800293B8 func_80029308
@@ -21,9 +20,6 @@
 #define func_80029294 func_800291E4
 
 /* src/system/graphic.c */
-#define func_80027B74 func_80027AC4
-#define func_80028C00 func_80028B50
-#define func_80028EA8 func_80028DF8
 
 /* src/system/sprite.c */
 #define D_8011ECC0 D_8011F170
@@ -40,7 +36,6 @@
 #define D_8011ED30 D_8011F1E0
 
 /* src/system/globalSprites.c */
-#define func_8002B7A0 func_8002B6F0
 
 /* src/system/map.c */
 #define func_80037350_US func_800372A0 
@@ -67,19 +62,15 @@
 #define D_8017044B D_801708E6
 #define D_801806C8 D_80180B68
 #define D_80180712 D_80180BB2
-#define D_80182D90 D_80183230
 #define D_801890D8 D_80189578
 #define D_80189A48 D_80189EE8
 #define D_801C3B64 D_801C4004
 #define D_801C4214 D_801C46B4
 #define D_801FB5C4 D_801FBA54
-#define D_801FC152 D_801FC5E2
 #define D_801FC156 D_801FC5E6
 #define D_80204B3C D_80204FCC
-#define D_80237380 D_80237810
 
 /* src/game/gameStart.c */
-#define func_800598E0 func_80059660
 #define func_8004DFF8 func_8004DECC
 #define func_8004E154 func_8004DED4
 #define D_8016FB00    D_8016FFA0
@@ -90,7 +81,6 @@
 /* src/game/levelInteractions.c */
 
 /* src/game/transition.c */
-#define func_8005CDCC func_8005CB4C
 #define D_801FB686 D_801FBB16
 #define D_80182D8C D_8018322C
 #define D_8018A062 D_8018A502

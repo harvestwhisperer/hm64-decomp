@@ -145,7 +145,7 @@ typedef struct {
 	u8 groundObjectIndex;
     u8 fatigueCounter;
     u8 staminaExhaustionLevel;
-    u8 fatigueThreshold;
+    u8 fatigueLevel;
 	u8 fishingSpotType;
 	u8 unused;
     u16 flags; // 0x76

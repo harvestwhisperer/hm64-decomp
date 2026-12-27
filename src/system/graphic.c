@@ -505,10 +505,10 @@ void rotateVector3D(Vec3f inputVec, Vec3f* outputVec, Vec3f rotationAngles) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/graphic", func_80027B74);
+//INCLUDE_ASM("asm/nonmatchings/system/graphic", rotateVectorXY);
 
 // unused or inline
-void func_80027B74(Vec3f inputVec, Vec3f* outputVec, f32 sinX, f32 sinY, f32 arg4, f32 cosX, f32 cosY) {
+void rotateVectorXY(Vec3f inputVec, Vec3f* outputVec, f32 sinX, f32 sinY, f32 arg4, f32 cosX, f32 cosY) {
     
     f32 zAfterYRotation;
     
@@ -882,10 +882,10 @@ Gfx* setupCameraMatrices(Gfx* dl, Camera* camera, SceneMatrices* matrices) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/graphic", func_80028C00);
+//INCLUDE_ASM("asm/nonmatchings/system/graphic", setupCameraMatricesFromCamera);
 
 // unused
-Gfx* func_80028C00(Gfx* dl, Camera* camera) {
+Gfx* setupCameraMatricesFromCamera(Gfx* dl, Camera* camera) {
  
     u16 perspNorm;
     
@@ -977,13 +977,13 @@ inline Gfx *setLight1Color(Gfx* dl, u8 a, u8 r, u8 g, u8 b) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/graphic", func_80028EA8);
+//INCLUDE_ASM("asm/nonmatchings/system/graphic", setLightDirection);
 
 // unused
-void func_80028EA8(UnknownGraphicsStruct* arg0, u8 arg1, u8 arg2, u8 arg3) {
-    arg0->unk_10 = arg1;
-    arg0->unk_11 = arg2;
-    arg0->unk_12 = arg3;
+void setLightDirection(UnknownGraphicsStruct* arg0, u8 x, u8 y, u8 z) {
+    arg0->directionX = x;
+    arg0->directionY = y;
+    arg0->directionZ = z;
 }
 
 //INCLUDE_ASM("asm/nonmatchings/system/graphic", setInitialWorldRotationAngles);

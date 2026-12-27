@@ -162,8 +162,8 @@ typedef struct {
 // 0x801C3F18
 typedef struct {
 	u32 scrollSfxIndex;
-	u32 closeSfxIndex;
-	u32 buttonPressSfxIndex;
+	u32 selectSfxIndex;
+	u32 menuOpenSfxIndex;
 	u16 dialogueIndex;
 	u16 dialogueBytecodeAddressesIndex;
 	u16 mainMessageBoxIndex;
@@ -198,7 +198,7 @@ extern void initializeDialogueSessionManagers();
 extern bool initializeDialogueSessionManager(u16 index, u16 mainMessageBoxIndex, u16 overlayMessageBoxIndex);
 extern bool setDialogueBytecodeAddressInfo(u16 index, u16 textAddressesIndex, u16 selectionMenuTextAddressesIndex, u32 romIndexStart, u32 romIndexEnd, u32* vaddrIndex, u32 romStart, void* vaddr);
 extern bool setSpecialDialogueBitsPointer(u32[]);
-extern bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 closeSfxIndex, u32 buttonPressSfxIndex);
+extern bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 selectSfxIndex, u32 menuOpenSfxIndex);
 extern bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
 extern bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
 extern bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);

@@ -1990,9 +1990,6 @@ u8 itemFatigueReductionValue[] = {
 };
 
 
-// rodata
-
-
 // forward declarations
 bool processStumpHit(u8 groundObjectIndex, s16 x, s16 z);
 bool processBoulderHit(u8 groundObjectIndex, s16 x, s16 z);          
@@ -3213,7 +3210,7 @@ void useTurnipSeeds(void) {
         if (gSeason == SPRING || gBaseMapIndex == GREENHOUSE) {
             groundObjectIndex = TURNIP_PLANTED_STAGE_1;
         } else {
-            groundObjectIndex = INVALID_GROUND_OBJECT;
+            groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
         
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
@@ -3257,7 +3254,7 @@ void usePotatoSeeds(void) {
         if (gSeason == SPRING || gBaseMapIndex == GREENHOUSE) {
           groundObjectIndex = POTATO_PLANTED_STAGE_1;
         } else {
-          groundObjectIndex = INVALID_GROUND_OBJECT;
+          groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
         
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
@@ -3301,7 +3298,7 @@ void useCabbageSeeds(void) {
         if (gSeason == SPRING || gBaseMapIndex == GREENHOUSE) {
           groundObjectIndex = CABBAGE_PLANTED_STAGE_1;
         } else {
-          groundObjectIndex = INVALID_GROUND_OBJECT;
+          groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
         
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
@@ -3345,7 +3342,7 @@ void useTomatoSeeds(void) {
         if (gSeason == SUMMER || gBaseMapIndex == GREENHOUSE) {
           groundObjectIndex = TOMATO_PLANTED_STAGE_1;
         } else {
-          groundObjectIndex = INVALID_GROUND_OBJECT;
+          groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
         
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
@@ -3389,7 +3386,7 @@ void useCornSeeds(void) {
         if (gSeason == SUMMER || gBaseMapIndex == GREENHOUSE) {
             groundObjectIndex = CORN_PLANTED_STAGE_1;
         } else {
-            groundObjectIndex = INVALID_GROUND_OBJECT;
+            groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
         
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
@@ -3433,7 +3430,7 @@ void useEggplantSeeds(void) {
         if (gSeason == AUTUMN || gBaseMapIndex == GREENHOUSE) {
             groundObjectIndex = EGGPLANT_PLANTED_STAGE_1;
         } else {
-            groundObjectIndex = INVALID_GROUND_OBJECT;
+            groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
         
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
@@ -3478,7 +3475,7 @@ void useStrawberrySeeds(void) {
         // leaving for reference
         //groundObjectIndex = ((-(gBaseMapIndex != 0x56) & ~0x28) | 0x44);
 
-        groundObjectIndex = (gBaseMapIndex == GREENHOUSE) ? STRAWBERRY_PLANTED_STAGE_1 : INVALID_GROUND_OBJECT;
+        groundObjectIndex = (gBaseMapIndex == GREENHOUSE) ? STRAWBERRY_PLANTED_STAGE_1 : OUT_OF_SEASON_GROUND_OBJECT;
 
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
 
@@ -3523,7 +3520,7 @@ void useMoonDropSeeds(void) {
         if ((gSeason == SPRING || gSeason == SUMMER) || gBaseMapIndex == GREENHOUSE) {
             groundObjectIndex = MOONDROP_PLANTED_STAGE_1; 
         } else {
-            groundObjectIndex = INVALID_GROUND_OBJECT;
+            groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
 
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
@@ -3567,7 +3564,7 @@ void usePinkCatMintSeeds(void) {
         if ((gSeason == SPRING || gSeason == SUMMER) || gBaseMapIndex == GREENHOUSE) {
             groundObjectIndex = PINK_CAT_MINT_PLANTED_STAGE_1; 
         } else {
-            groundObjectIndex = INVALID_GROUND_OBJECT;
+            groundObjectIndex = OUT_OF_SEASON_GROUND_OBJECT;
         }
 
         addGroundObjectToMap(gBaseMapIndex, groundObjectIndex, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);

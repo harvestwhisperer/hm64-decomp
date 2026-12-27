@@ -72,7 +72,7 @@ void initializeTVAssets(void) {
     
     deactivateMapObject(MAIN_MAP_INDEX, TV_SCREEN_MAP_OBJECT);
 
-    dmaSprite(TV_CONTENT, &_tvContentTextureSegmentRomStart, &_tvContentTextureSegmentRomEnd, &_tvContentAssetsIndexSegmentRomStart, &_tvContentAssetsIndexSegmentRomEnd, &_tvContentSpritesheetIndexSegmentRomStart, &_tvContentSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_TV_TEXTURE_1, (u8*)MAP_OBJECT_TV_TEXTURE_2, (u16*)MAP_OBJECT_TV_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_TV_ANIM_METADATA, (u32*)MAP_OBJECT_TV_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_TV_TEXTURE_TO_PALETTE_LOOKUP, 1, TRUE);
+    dmaSprite(TV_CONTENT, &_tvContentTextureSegmentRomStart, &_tvContentTextureSegmentRomEnd, &_tvContentAssetsIndexSegmentRomStart, &_tvContentAssetsIndexSegmentRomEnd, &_tvContentSpritesheetIndexSegmentRomStart, &_tvContentSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_TV_TEXTURE_1, (u8*)MAP_OBJECT_TV_TEXTURE_2, (u16*)MAP_OBJECT_TV_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_TV_ANIM_METADATA, (u32*)MAP_OBJECT_TV_TEXTURE_TO_PALETTE_LOOKUP, (u32*)MAP_OBJECT_TV_SPRITESHEET_INDEX, 1, TRUE);
 
     setSpriteScale(TV_CONTENT, 2.0f, 2.0f, 1.0f);
     setSpriteRotation(TV_CONTENT, 45.0f, -45.0f, 0.0f);
@@ -155,7 +155,7 @@ void setTVContentIndex(void) {
     tvContext.contentIndex = 0xFF;
 
     if (gHour < 6) {
-        tvContext.contentIndex = BLUE_SCREEN;
+        tvContext.contentIndex = COLOR_BARS;
         return;
     }
 
@@ -296,7 +296,7 @@ void setTVDialogueIndex (void) {
 
     switch (tvContext.contentIndex) {
 
-        case BLUE_SCREEN:
+        case COLOR_BARS:
             tvContext.textIndex = TV_NO_TEXT;
             break;
 
@@ -637,8 +637,8 @@ void setTVPictureIndex(void) {
 
     switch (tvContext.contentIndex) {
 
-        case BLUE_SCREEN:
-            tvContext.pictureIndex = BLUE_SCREEN_PICTURE;
+        case COLOR_BARS:
+            tvContext.pictureIndex = COLOR_BARS_PICTURE;
             break;
         case STATIC:
             tvContext.pictureIndex = STATIC_PICTURE;

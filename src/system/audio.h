@@ -52,9 +52,9 @@ typedef struct {
 
 extern void initializeAudio(musConfig*);      
 extern void updateAudio();
-extern bool setAudioSequence(u16 sequenceIndex, u8 *sequenceAddrStart, u8 *sequenceAddrEnd);
+extern bool setAudioSequence(u16 sequenceSlot, u8 *sequenceAddrStart, u8 *sequenceAddrEnd);
 extern bool stopAudioSequenceWithFadeOut(u16 index, u32 speed);
-extern bool stopAudioSequence(u16 sequenceIndex);
+extern bool stopAudioSequence(u16 sequenceSlot);
 extern bool setAudioSequenceVolumes(u16 index, s32 targetVolume, s16 fadeInRate);
 extern void setAudioSequenceBank(u8 *pBankStart, u8 *pBankEnd, u8 *wBankStart);
 extern bool setSfx(u32 sfxIndex);

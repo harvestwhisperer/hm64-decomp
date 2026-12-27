@@ -15,7 +15,7 @@ extern void tvMainLoopCallback(void);
 
 // TODO: finish adding these
 // content
-#define BLUE_SCREEN 0
+#define COLOR_BARS 0
 #define SUNNY_FORECAST 1
 #define RAIN_FORECAST 2
 #define SNOW_FORECAST 3
@@ -23,7 +23,7 @@ extern void tvMainLoopCallback(void);
 #define STATIC 19
 
 #define STATIC_PICTURE 0
-#define BLUE_SCREEN_PICTURE 1
+#define COLOR_BARS_PICTURE 1
 #define EDUCATION_CHANNEL_PICTURE 2
 #define SUNNY_FORECAST_PICTURE 3
 #define RAIN_FORECAST_PICTURE 4

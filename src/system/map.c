@@ -70,7 +70,7 @@ volatile u16 previousGridPositionForTileTexture[MAX_TILE_TEXTURES];
 
 // data 
 
-// unreferenced; same format as D_80112D10, so probably also visibility grids
+// unreferenced; same format as visibilityMask27, so probably also visibility grids
 u8 D_80112A80[17][17] = {
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00 },
     { 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00 },
@@ -114,7 +114,7 @@ u8 D_80112BA4[19][19] = {
 };
 
 // unused visibility grid values
-u8 D_80112D10[27][27] = {
+u8 visibilityMask27[27][27] = {
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
@@ -357,7 +357,7 @@ bool setupMap(u16 mapIndex,
         }
 
         for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
-            mainMap[mapIndex].groundObjects.spriteIndexToGrid[i] = GRID_POSITION_NONE;
+            mainMap[mapIndex].groundObjects.spriteIndexToFirstGrid[i] = GRID_POSITION_NONE;
         }
 
         for (i = 0; i < MAX_WEATHER_SPRITES; i++) {
@@ -1283,7 +1283,7 @@ void updateVisibilityGrid(MainMap* mainMap) {
     for (i = startZ; i < endZ; i++) {
         
         for (j = startX; j < endX; j++) {
-            mainMap->visibilityGrid[(mainMap->mapCameraView.cameraTileZ - mainMap->mapCameraView.viewExtentZ) + i][(mainMap->mapCameraView.cameraTileX - mainMap->mapCameraView.viewExtentX) + j] = D_80112D10[i][j];
+            mainMap->visibilityGrid[(mainMap->mapCameraView.cameraTileZ - mainMap->mapCameraView.viewExtentZ) + i][(mainMap->mapCameraView.cameraTileX - mainMap->mapCameraView.viewExtentX) + j] = visibilityMask27[i][j];
         } 
     }
         
@@ -1298,7 +1298,7 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
     bool result = FALSE;
     
     u8 i, j;
-    u8 height, width;
+    u8 width, height;
     u8 x, z;
     
     u16 gridIndex;
@@ -1316,8 +1316,8 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
             x = *metadataPtr++;
             z = *metadataPtr++;
             
-            height = *metadataPtr++;
             width = *metadataPtr++;
+            height = *metadataPtr++;
 
             if (overridePosition) {
                 x = xCoord;
@@ -1325,9 +1325,9 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
             }
 
             // append new tiles and/or update tile indices on grid 
-            for (i = 0; i < width; i++) {
+            for (i = 0; i < height; i++) {
 
-                for (j = 0; j < height; j++) {
+                for (j = 0; j < width; j++) {
 
                     swap.byte[0] = *metadataPtr++;
                     swap.byte[1] = *metadataPtr++;
@@ -1340,9 +1340,9 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
                 
             }
 
-            for (i = 0; i < width; i++) {
+            for (i = 0; i < height; i++) {
 
-                for (j = 0; j < height; j++) {
+                for (j = 0; j < width; j++) {
 
                     swap.byte[0] = *metadataPtr++;
                     
@@ -1649,7 +1649,7 @@ void setGroundObjects(u16 mapIndex) {
     u16 previousGridPosition;
 
     for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
-        mainMap[mapIndex].groundObjects.spriteIndexToGrid[i] = GRID_POSITION_NONE;
+        mainMap[mapIndex].groundObjects.spriteIndexToFirstGrid[i] = GRID_POSITION_NONE;
     }
 
     for (j = 0; j < GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT; j++) {
@@ -1658,7 +1658,7 @@ void setGroundObjects(u16 mapIndex) {
     }
 
     for (k = 0; k < MAX_GROUND_OBJECTS; k++) {
-        mainMap[mapIndex].groundObjects.spriteIndexToGrid[k] = GRID_POSITION_NONE;
+        mainMap[mapIndex].groundObjects.spriteIndexToFirstGrid[k] = GRID_POSITION_NONE;
         lastGridPositions[k] = GRID_POSITION_NONE;
     }
     
@@ -1666,9 +1666,9 @@ void setGroundObjects(u16 mapIndex) {
 
         if (mainMap[mapIndex].groundObjects.gridToSpriteIndex[l] && mainMap[mapIndex].groundObjects.gridToSpriteIndex[l] != 0xFFFF) {
 
-            if (mainMap[mapIndex].groundObjects.spriteIndexToGrid[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] == GRID_POSITION_NONE) {
+            if (mainMap[mapIndex].groundObjects.spriteIndexToFirstGrid[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] == GRID_POSITION_NONE) {
 
-                mainMap[mapIndex].groundObjects.spriteIndexToGrid[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
+                mainMap[mapIndex].groundObjects.spriteIndexToFirstGrid[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
                 lastGridPositions[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
                 mainMap[mapIndex].groundObjects.previousGridPosition[l] = GRID_POSITION_NONE;
                 
@@ -2562,7 +2562,7 @@ void setupCoreMapObjectSprites(MainMap* mainMap) {
                 texturePtr = getCoreMapObjectTexturePtr(mainMap->coreMapObjectsMetadata[i].spriteIndex, mainMap->coreMapObjectsTextures);
                 palettePtr = getCoreMapObjectPalettePtr(mainMap->coreMapObjectsMetadata[i].spriteIndex, mainMap->coreMapObjectsPalettes);
 
-                switch (coreMapObjects[k].flags & CORE_MAP_OBJECT_SPRITE_MODE_MASK) {
+                switch (coreMapObjects[k].flags & CORE_MAP_OBJECT_SCALE_MASK) {
 
                     case CORE_MAP_OBJECT_SCALE_1X:
                         scaleY = 1.0f;
@@ -3282,13 +3282,13 @@ void renderGroundObjects(MainMap* mainMap) {
 
         for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
 
-             if (mainMap->groundObjects.spriteIndexToGrid[i] != GRID_POSITION_NONE) {
+             if (mainMap->groundObjects.spriteIndexToFirstGrid[i] != GRID_POSITION_NONE) {
 
                  startingPositionDl = dl;
                  
                  dl = prepareGroundObjectBitmap(dl, &mainMap->groundObjectBitmaps[i]);
 
-                 gridIndex = mainMap->groundObjects.spriteIndexToGrid[i];
+                 gridIndex = mainMap->groundObjects.spriteIndexToFirstGrid[i];
 
                  do {
 
@@ -3320,13 +3320,13 @@ void renderGroundObjects(MainMap* mainMap) {
 
         for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
 
-             if (mainMap->groundObjects.spriteIndexToGrid[i] != GRID_POSITION_NONE) {
+             if (mainMap->groundObjects.spriteIndexToFirstGrid[i] != GRID_POSITION_NONE) {
 
                  startingPositionDl = dl;
                  
                  dl = prepareGroundObjectBitmap(dl, &mainMap->groundObjectBitmaps[i]);
                 
-                gridIndex = mainMap->groundObjects.spriteIndexToGrid[i];
+                gridIndex = mainMap->groundObjects.spriteIndexToFirstGrid[i];
 
                 do {
 

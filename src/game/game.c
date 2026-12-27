@@ -146,15 +146,15 @@ u8 gFlowerShopPointsString[3];
 u8 gBakeryCardPointsString[3];
 u8 D_80170268[6];
 u8 D_801806C8[2];
-u8 D_80182D90[11][3];
+u8 gAffectionStrings[11][3];
 u8 gPriceString[8];
 u8 D_801FB5C4[6];
-u8 D_801FC152[2];
+u8 gDayNumberString[2];
 u8 D_801FC156[6];
 u8 D_80204B3C[6];
 u8 gFodderQuantityString[3];
 u8 gMedalBalanceString[4];
-u8 D_80237380[6];
+u8 gCowNameString[6];
 u8 gLumberQuantityString[3];
 
 Vec4f previousLightingRGBA;
@@ -199,8 +199,6 @@ u8 D_80113C40[] = {
     0, 0, 0, 0,
     0, 0, 0, 0
 };
-
-// rodata
 
 
 // forward declarations
@@ -1143,8 +1141,7 @@ void handleDialogueCallback(void) {
         setOverlayIconSprite(0, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0.0f);
         setOverlayIconSprite(1, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 13, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0.0f);
        
-        // update stuff after closing dialogue 
-        func_8005CDCC();
+        syncDialogueBitsToGameState();
         
         setMainLoopCallbackFunctionIndex(MAIN_GAME);
         
@@ -1156,10 +1153,9 @@ void handleDialogueCallback(void) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/game", func_8005CDCC);
+//INCLUDE_ASM("asm/nonmatchings/game/game", syncDialogueBitsToGameState);
 
-// update stuff after closing dialogue/overlay screen
-void func_8005CDCC(void) {
+void syncDialogueBitsToGameState(void) {
     
     npcAffection[HARVEST_SPRITE_2] = npcAffection[HARVEST_SPRITE_1];
     npcAffection[HARVEST_SPRITE_3] = npcAffection[HARVEST_SPRITE_1];

@@ -231,7 +231,7 @@ All 98 opcodes organized by category. Parameter types: `u8`/`u16`/`u32`/`s8`/`s1
 | `WAIT_MESSAGE_BOX_CLOSED` | box(u16) | Wait for player to close message |
 | `SET_MESSAGE_BOX_VIEW_POSITION` | box(u16), x(s16), y(s16), z(s16) | Set message box camera position |
 | `RESET_MESSAGE_BOX_AVATAR` | box(u16) | Reset message box avatar |
-| `SET_MESSAGE_BOX_ASSETS` | spriteIndex(u16), dialogueWindowIndex(u8), overlayIconIndex(u8), characterAvatarIndex(u8) | Configure message box appearance |
+| `SET_MESSAGE_BOX_ASSETS` | messageBoxIndex(u16), dialogueWindowIndex(u8), overlayIconIndex(u8), characterAvatarIndex(u8) | Configure message box appearance |
 | `SET_MESSAGE_INTERPOLATION` | rate(s16), message_box_index(s16), flag(u8) | Set message scroll rate |
 | `UPDATE_MESSAGE_BOX_RGBA` | box(u16), r(u8), g(u8), b(u8), a(u8), speed(u16) | Fade message box |
 | `WAIT_MESSAGE_BOX_READY` | box(u16) | Wait for message box ready |

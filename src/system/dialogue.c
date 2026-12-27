@@ -31,8 +31,8 @@ DialogueBytecodeAddressInfo dialogueBytecodeAddresses[MAX_DIALOGUE_BYTECODE_BANK
 u32 getDialogueBytecodeAddress(u16, u16);
 void cleanupDialogueOverlayBox(u16);
 void setOverlayMessageBoxSprite(u16 index);
-void updateDialogueButtonIcon2Display(u16 index);
-void updateDialogueButtonIcon3Display(u16 index);
+void showDialogueMenuUpArrow(u16 index);
+void showDialogueMenuDownArrow(u16 index);
 void handleMenuNavigation(u16);
 void updateCurrentDialogue(u16);
 
@@ -48,8 +48,8 @@ void initializeDialogueSessionManagers(void) {
         dialogues[i].sessionManager.dialogueBytecodeAddressesIndex = 0;
         dialogues[i].sessionManager.mainMessageBoxIndex = 0;
         dialogues[i].sessionManager.scrollSfxIndex = MESSAGE_BOX_NO_SFX;
-        dialogues[i].sessionManager.closeSfxIndex = MESSAGE_BOX_NO_SFX;
-        dialogues[i].sessionManager.buttonPressSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[i].sessionManager.selectSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[i].sessionManager.menuOpenSfxIndex = MESSAGE_BOX_NO_SFX;
         dialogues[i].sessionManager.flags = 0;
     }
 
@@ -64,8 +64,8 @@ bool initializeDialogueSessionManager(u16 index, u16 mainMessageBoxIndex, u16 ov
     if (index == 0 && !(dialogues[index].sessionManager.flags & DIALOGUE_ACTIVE)) {
 
         dialogues[index].sessionManager.scrollSfxIndex = MESSAGE_BOX_NO_SFX;
-        dialogues[index].sessionManager.closeSfxIndex = MESSAGE_BOX_NO_SFX;
-        dialogues[index].sessionManager.buttonPressSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[index].sessionManager.selectSfxIndex = MESSAGE_BOX_NO_SFX;
+        dialogues[index].sessionManager.menuOpenSfxIndex = MESSAGE_BOX_NO_SFX;
         dialogues[index].sessionManager.mainMessageBoxIndex = mainMessageBoxIndex;
         dialogues[index].sessionManager.overlayMessageBoxIndex = overlayMessageBoxIndex;
 
@@ -136,15 +136,15 @@ bool setSpecialDialogueBitsPointer(u32* dialogueBitsPointer) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/dialogue", setDialogueSfxIndices);
 
-bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 closeSfxIndex, u32 buttonPressSfxIndex) {
+bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 selectSfxIndex, u32 menuOpenSfxIndex) {
 
     bool result = FALSE;
 
     if (index == 0 && dialogues[index].sessionManager.flags & DIALOGUE_ACTIVE) {
         
         dialogues[index].sessionManager.scrollSfxIndex = scrollSfxIndex;
-        dialogues[index].sessionManager.closeSfxIndex = closeSfxIndex;
-        dialogues[index].sessionManager.buttonPressSfxIndex = buttonPressSfxIndex;
+        dialogues[index].sessionManager.selectSfxIndex = selectSfxIndex;
+        dialogues[index].sessionManager.menuOpenSfxIndex = menuOpenSfxIndex;
         
         result = TRUE;
 
@@ -757,9 +757,9 @@ void setOverlayMessageBoxSprite(u16 index) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/dialogue", updateDialogueButtonIcon2Display);
+//INCLUDE_ASM("asm/nonmatchings/system/dialogue", showDialogueMenuUpArrow);
 
-void updateDialogueButtonIcon2Display(u16 index) {
+void showDialogueMenuUpArrow(u16 index) {
 
     f32 xPosition = dialogues[index].dialogueButtonIcon2.coordinates.x;
     f32 yPosition = dialogues[index].dialogueButtonIcon2.coordinates.y;
@@ -774,9 +774,9 @@ void updateDialogueButtonIcon2Display(u16 index) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/dialogue", updateDialogueButtonIcon3Display);
+//INCLUDE_ASM("asm/nonmatchings/system/dialogue", showDialogueMenuDownArrow);
 
-void updateDialogueButtonIcon3Display(u16 index) {
+void showDialogueMenuDownArrow(u16 index) {
  
     f32 xPosition = dialogues[index].dialogueButtonIcon3.coordinates.x;
     f32 yPosition = dialogues[index].dialogueButtonIcon3.coordinates.y;
@@ -855,13 +855,13 @@ void handleMenuNavigation(u16 index) {
         if (dialogues[index].sessionManager.totalMenuRows > messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].textBoxVisibleRows) { 
 
             if (messageBoxes[dialogues[index].sessionManager.overlayMessageBoxIndex].textBoxVisibleRows < (dialogues[index].sessionManager.totalMenuRows - dialogues[index].sessionManager.menuScrollOffset)) {
-                updateDialogueButtonIcon3Display(index);
+                showDialogueMenuDownArrow(index);
             } else {
                 resetAnimationState(dialogues[index].dialogueButtonIcon3.spriteIndex);
             }
 
             if (dialogues[index].sessionManager.menuScrollOffset) {
-                updateDialogueButtonIcon2Display(index);
+                showDialogueMenuUpArrow(index);
             } else {
                 resetAnimationState(dialogues[index].dialogueButtonIcon2.spriteIndex);
             }
@@ -875,9 +875,9 @@ void handleMenuNavigation(u16 index) {
                 cleanupDialogueOverlayBox(index);
                 dialogues[index].bytecodeExecutor.currentOpcode = DIALOGUE_OPCODE_NONE;
                 
-                if (dialogues[index].sessionManager.closeSfxIndex != MESSAGE_BOX_NO_SFX) {
-                    setSfx(dialogues[index].sessionManager.closeSfxIndex + 1);
-                    setSfxVolume(dialogues[index].sessionManager.closeSfxIndex + 1, DIALOGUE_SFX_VOLUME);
+                if (dialogues[index].sessionManager.selectSfxIndex != MESSAGE_BOX_NO_SFX) {
+                    setSfx(dialogues[index].sessionManager.selectSfxIndex + 1);
+                    setSfxVolume(dialogues[index].sessionManager.selectSfxIndex + 1, DIALOGUE_SFX_VOLUME);
                     inputHandled = TRUE;
                 }
                 
@@ -1097,9 +1097,9 @@ void updateCurrentDialogue(u16 index) {
                 
                 setOverlayMessageBoxSprite(index);
                 
-                if (dialogues[index].sessionManager.buttonPressSfxIndex != MESSAGE_BOX_NO_SFX) {
-                    setSfx(dialogues[index].sessionManager.buttonPressSfxIndex + 1);
-                    setSfxVolume(dialogues[index].sessionManager.buttonPressSfxIndex + 1, DIALOGUE_SFX_VOLUME);
+                if (dialogues[index].sessionManager.menuOpenSfxIndex != MESSAGE_BOX_NO_SFX) {
+                    setSfx(dialogues[index].sessionManager.menuOpenSfxIndex + 1);
+                    setSfxVolume(dialogues[index].sessionManager.menuOpenSfxIndex + 1, DIALOGUE_SFX_VOLUME);
                 }
                 
                 finishCurrentDialogueBlockProcessing = TRUE;
