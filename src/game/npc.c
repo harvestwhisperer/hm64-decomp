@@ -229,8 +229,8 @@ void handleMasterCarpenterAnimation(void);
 void handleHarvestSprite1Animation(void);
 void handleHarvestSprite2Animation(void);
 void handleHarvestSprite3Animation(void);
-void handleSydneyAnimation(void);
 void handleBarleyAnimation(void);
+void handleSydneyAnimation(void);
 void handleMrsManaAnimation(void);
 void handleJohnAnimation(void);
 void handleGourmetJudgeAnimation(void);
@@ -7200,8 +7200,8 @@ void setNPCAnimations(void) {
     handleHarvestSprite1Animation();
     handleHarvestSprite2Animation();
     handleHarvestSprite3Animation();
-    handleSydneyAnimation();
     handleBarleyAnimation();
+    handleSydneyAnimation();
     handleMrsManaAnimation();
     handleJohnAnimation();
     handleGourmetJudgeAnimation();
@@ -8758,9 +8758,9 @@ void handleHarvestSprite3Animation(void) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/npc", handleSydneyAnimation);
+//INCLUDE_ASM("asm/nonmatchings/game/npc", handleBarleyAnimation);
 
-void handleSydneyAnimation(void) {
+void handleBarleyAnimation(void) {
 
     if (npcs[BARLEY].flags & NPC_ENTITY_LOADED) {
         
@@ -8778,9 +8778,9 @@ void handleSydneyAnimation(void) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/npc", handleBarleyAnimation);
+//INCLUDE_ASM("asm/nonmatchings/game/npc", handleSydneyAnimation);
 
-void handleBarleyAnimation(void) {
+void handleSydneyAnimation(void) {
 
     if (npcs[SYDNEY].flags & NPC_ENTITY_LOADED) {
         
