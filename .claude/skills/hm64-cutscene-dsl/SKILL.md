@@ -215,7 +215,7 @@ All 98 opcodes organized by category. Parameter types: `u8`/`u16`/`u32`/`s8`/`s1
 |---------|-----------|-------------|
 | `SET_U8_VALUE` | value(u8), address(addr) | Write u8 to address |
 | `SET_U16_VALUE` | value(u16), address(addr) | Write u16 to address |
-| `SET_U32_VALUE` | address(addr), value(u32) | Write u32 to address |
+| `SET_U32_VALUE` | value(u32), address(addr) | Write u32 to address |
 | `UPDATE_U8_VALUE` | delta(s16), max(u8), address(addr) | Increment u8 clamped to max |
 | `UPDATE_U16_VALUE` | delta(s16), max(u16), address(addr) | Increment u16 clamped to max |
 | `UPDATE_U32_VALUE` | delta(s32), max(s32), address(addr) | Increment u32 clamped to max |
