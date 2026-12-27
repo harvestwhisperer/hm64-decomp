@@ -42,6 +42,17 @@ This branch has been tested on real hardware and should be robust. If you run in
 
 Object files from the two compilers don't mix, and `make` doesn't notice the switch. Run `rm -rf build/src build/lib` before changing from one to the other.
 
+### Windows without WSL
+
+The modern GCC build also works natively on Windows, from Git Bash. You need `make`, a host `gcc` (e.g. MinGW), Python 3, and a `mips64-elf` toolchain, such as `gcc-toolchain-mips64-win64.zip` from the [libdragon releases](https://github.com/DragonMinded/libdragon/releases). Add the toolchain's `bin` directory to your `PATH`, then:
+
+```bash
+python -m pip install -r tools/requirements.txt
+gcc -o tools/build/mkldscript tools/build/mkldscript.c tools/build/spec.c tools/build/util.c
+make extract PYTHON=python
+make -j4 MODERN_GCC=1 CROSS=mips64-elf- PYTHON=python MKLDSCRIPT=tools/build/mkldscript.exe
+```
+
 ### Music
 
 See the README at `tools/modding/music` for more details for converting and inserting MIDI into existing song slots.
