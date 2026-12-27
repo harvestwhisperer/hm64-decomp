@@ -1,7 +1,7 @@
 ; Dialogue Bank
 ; Index Start: 0xE88B20
 ; Bytecode Start: 0xE88240
-; Segments: 80
+; Segments: 81
 
 ; aliases for segments names
 .define .entry 0
@@ -36,6 +36,7 @@
 .define .music_box_prompt 72
 .define .music_box_accept 73
 .define .increment_affection 77
+.define .showed_dog 80
 
 ; 0xE88240
 .entry:
@@ -197,7 +198,7 @@
 
 ; 0xE884FC
 .holding_dog:
-    DIALOGUE_VARIABLE_BRANCH VAR_AFFECTION_DOG, 0, 100, 54, .add_affection_1
+    DIALOGUE_VARIABLE_BRANCH VAR_AFFECTION_DOG, 0, 100, 54, .showed_dog
     SHOW_TEXT 55
     END_DIALOGUE
 
@@ -665,3 +666,9 @@
 
 ; 0xE88B14
 .segment_79:  ; alignment padding
+
+.showed_dog:
+    SPECIAL_DIALOGUE_BIT_BRANCH SHOWED_DOG_KAREN_DIALOGUE, NO_TEXT, .fallthrough
+    SET_SPECIAL_DIALOGUE_BIT SHOWED_DOG_KAREN_DIALOGUE
+    UPDATE_DIALOGUE_VARIABLE VAR_AFFECTION_KAREN, 1
+    END_DIALOGUE

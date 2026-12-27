@@ -1,7 +1,9 @@
 ; Dialogue Bank
 ; Index Start: 0xE90810
 ; Bytecode Start: 0xE90460
-; Segments: 30
+; Segments: 31
+
+.define .holding_fixed_music_box 30
 
 ; 0xE90460
 .segment_0:
@@ -12,6 +14,8 @@
     UPDATE_DIALOGUE_VARIABLE 23, 3
     DIALOGUE_VARIABLE_BRANCH 2, 18, 24, NO_TEXT, .segment_21
     DIALOGUE_VARIABLE_BRANCH 23, 0, 30, NO_TEXT, .segment_2
+    ; only one fixed music box can be held: leave a second broken one for later
+    SPECIAL_DIALOGUE_BIT_BRANCH FIXED_MUSIC_BOX_DIALOGUE, NO_TEXT, .holding_fixed_music_box
     SPECIAL_DIALOGUE_BIT_BRANCH 184, NO_TEXT, .segment_25
     DIALOGUE_VARIABLE_BRANCH 23, 31, 70, NO_TEXT, .segment_3
     SPECIAL_DIALOGUE_BIT_BRANCH 21, NO_TEXT, .segment_26
@@ -245,3 +249,11 @@
 
 ; 0xE90810
 .segment_29:
+
+.holding_fixed_music_box:
+    DIALOGUE_VARIABLE_BRANCH 23, 31, 70, NO_TEXT, .segment_3
+    SPECIAL_DIALOGUE_BIT_BRANCH 21, NO_TEXT, .segment_26
+    DIALOGUE_VARIABLE_BRANCH 23, 71, 150, NO_TEXT, .segment_4
+    DIALOGUE_VARIABLE_BRANCH 23, 151, 200, NO_TEXT, .segment_5
+    DIALOGUE_VARIABLE_BRANCH 23, 201, 255, NO_TEXT, .segment_6
+    END_DIALOGUE

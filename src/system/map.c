@@ -884,6 +884,25 @@ inline u16 getTileIndexFromGrid(u16 mapIndex, u8 x, u8 z) {
 
 }
 
+// Check whether a position is off the grid or on tile 0, which fills the black area around a map
+bool checkTileEmpty(u16 mapIndex, f32 x, f32 z) {
+    MainMap *mm = &mainMap[mapIndex];
+
+
+    f32 worldX;
+    f32 worldZ;
+
+    worldX = x + mm->mapState.mapOriginX;
+    worldZ = z + mm->mapState.mapOriginZ;
+
+    if (worldX < 0.0f || worldZ < 0.0f || worldX >= mm->mapGrid.mapWidth * mm->mapGrid.tileSizeX || worldZ >= mm->mapGrid.mapHeight * mm->mapGrid.tileSizeZ) {
+        return TRUE;
+    }
+
+    return getTileIndexFromGrid(mapIndex, (u8)(worldX / mm->mapGrid.tileSizeX), (u8)(worldZ / mm->mapGrid.tileSizeZ)) == 0;
+
+}
+
 f32 getTerrainHeightAtPosition(u16 mapIndex, f32 x, f32 z) {
     MainMap *mm = &mainMap[mapIndex];
 

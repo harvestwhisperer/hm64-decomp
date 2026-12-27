@@ -290,6 +290,7 @@ extern bool loadGroundObjects(u16 mapIndex, u8 x, u8 z, u32* textureIndex, u32* 
 extern bool setMapGroundObjectSpriteIndex(u16 mapIndex, u16 spriteIndex, u8 x, u8 z);
 extern bool setGroundObjectBitmap(u16 mapIndex, u16 bitmapIndex, u16 spriteIndex, f32 x, f32 y, f32 z);
 extern f32 getTerrainHeightAtPosition(u16 mapIndex, f32, f32);      
+extern bool checkTileEmpty(u16 mapIndex, f32 x, f32 z);
 extern bool checkTileHasGroundObject(u16 mapIndex, f32 x, f32 z);
 extern Vec3f getTileCoordinates(MainMap* map, f32 x, f32 z);
 extern u8 getLevelInteractionIndexFromPosition(u16, f32, f32);

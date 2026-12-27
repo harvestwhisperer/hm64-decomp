@@ -344,15 +344,15 @@ void adjustFarmAnimalAffection(u8 animalIndex, s8 amount) {
                         break;
 
                     case COW_MAD:
-                        adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
+                        adjusted = (amount >= 0) ? (amount / 2) : (amount * 2);
                         break;
                     
                     case COW_HAPPY:
-                        adjusted = (amount >= 0) ? (amount * 2) : -(amount / 2);
+                        adjusted = (amount >= 0) ? (amount * 2) : (amount / 2);
                         break;
 
                     case COW_SICK:
-                        adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
+                        adjusted = (amount >= 0) ? (amount / 2) : (amount * 2);
                         break;
                     
                 }
@@ -368,7 +368,7 @@ void adjustFarmAnimalAffection(u8 animalIndex, s8 amount) {
                         break;
                 
                     case SHEEP_SICK:
-                        adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
+                        adjusted = (amount >= 0) ? (amount / 2) : (amount * 2);
                         break;
                 
                 }
@@ -384,7 +384,7 @@ void adjustFarmAnimalAffection(u8 animalIndex, s8 amount) {
                         break;
                         
                     case SHEEP_SICK:
-                        adjusted = (amount >= 0) ? (amount / 2) : -(amount * 2);
+                        adjusted = (amount >= 0) ? (amount / 2) : (amount * 2);
                         break;
             
                 }
@@ -1134,6 +1134,9 @@ void resetAnimalStatuses(void) {
     updateDogAffectionIfFed();
 
     dogInfo.flags &= ~(DOG_HELD_DAILY | DOG_WHISTLED_FOR_DAILY);
+
+    // a dog left in the bathroom could have walked off the map
+    resetDogLocation(BATHROOM);
 
     for (i = TOTAL_CHICKEN_STALLS; i < MAX_CHICKENS; i++) {
         if (!(gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
@@ -2055,16 +2058,15 @@ void updateFarmAnimalStartOfDay(u8 index) {
                     
                     case COW_MAD:
                         
-                        if (farmAnimal->flags & FARM_ANIMAL_FED) {
-                            
+                        if (!(farmAnimal->flags & FARM_ANIMAL_FED)) {
                             adjustFarmAnimalAffection(index, -8);
-                            
-                            farmAnimal->conditionCounter++;
-                            
-                            if (farmAnimal->conditionCounter == 3) {
-                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, COW_NORMAL, ANIMAL_ACTION_IDLE);
-                            }
-                            
+                        }
+
+                        // calms down fed or not: an unfed cow that stayed mad could never fall sick
+                        farmAnimal->conditionCounter++;
+
+                        if (farmAnimal->conditionCounter == 3) {
+                            setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, index, ANIMAL_STATE_UNCHANGED, COW_NORMAL, ANIMAL_ACTION_IDLE);
                         }
                         
                         break;
@@ -2566,6 +2568,7 @@ void updateDog(void) {
 
 
     Vec3f movementVector;
+    Vec3f lookAhead;
 
     if ((dog->flags & DOG_ACTIVE) && (dog->flags & DOG_ENTITY_LOADED)) {
         
@@ -2583,6 +2586,19 @@ void updateDog(void) {
         
         setEntityDirection(dog->entityIndex, convertWorldDirectionToScreenDirection(dog->direction, MAIN_MAP_INDEX));
         movementVector = getMovementVectorFromDirection(dog->speed, dog->direction, 0.0f);
+
+        // don't walk off the map
+        if (dog->speed != 0) {
+
+            lookAhead = getMovementVectorFromDirection(24.0f, dog->direction, 0.0f);
+
+            if (checkTileEmpty(MAIN_MAP_INDEX, entities[dog->entityIndex].coordinates.x + lookAhead.x, entities[dog->entityIndex].coordinates.z + lookAhead.z)) {
+                movementVector.x = 0.0f;
+                movementVector.z = 0.0f;
+            }
+
+        }
+
         setEntityMovementVector(dog->entityIndex, movementVector.x, movementVector.y, movementVector.z, dog->speed);
 
     } 
@@ -10228,7 +10244,8 @@ bool handleHitFarmAnimalWithTool(void) {
 
                     showAnimalExpressionBubble(COW_TYPE, i, ANIMAL_EXPRESSION_ANGER);
 
-                    if (gFarmAnimals[i].type == ADULT_COW) {
+                    // a sick cow stays sick
+                    if (gFarmAnimals[i].type == ADULT_COW && gFarmAnimals[i].condition != COW_SICK) {
                         
                         if (!(getRandomNumberInRange(0, 7))) {
                             setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_MAD, ANIMAL_STATE_UNCHANGED);

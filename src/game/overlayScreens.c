@@ -8337,6 +8337,7 @@ void fadeOutRaceBettingSprites(void) {
 
 void raceBettingScreenCallback(void) {
 
+    u8 i;
     u8 temp = 0;
     bool set = FALSE;
     
@@ -8545,6 +8546,12 @@ setSpriteViewSpacePosition(CURSOR_HAND, 32.0f, (f32)(-(overlayScreenTable.cellIn
         }
 
     if (overlayScreenTable.screenState >= RACE_BETTING_PICK_RACER && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+
+        // backing out: no bets are placed, since no gold is paid
+        for (i = 0; i < 6; i++) {
+            gRacingContext.playerBets[gRacingContext.currentRaceIndex][i] = 0;
+        }
+
         resetAnimationState(CURSOR_HAND);
         fadeOutRaceBettingSprites();
         overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;

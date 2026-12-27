@@ -695,6 +695,14 @@ void resetDailyBits(void) {
     clearSpecialDialogueBit(GAVE_GIFT_DUKE_DIALOGUE);
     clearSpecialDialogueBit(GAVE_GIFT_GOURMET_JUDGE_DIALOGUE);
 
+    // clear affection gained from showing something
+    clearSpecialDialogueBit(SHOWED_DOG_KAREN_DIALOGUE);
+    clearSpecialDialogueBit(SHOWED_ANIMAL_KENT_DIALOGUE);
+    clearSpecialDialogueBit(SHOWED_BABY_KENT_DIALOGUE);
+    clearSpecialDialogueBit(SHOWED_BABY_GOTZ_DIALOGUE);
+    clearSpecialDialogueBit(SHOWED_BABY_DOUG_DIALOGUE);
+    clearSpecialDialogueBit(TALKED_JEFF_AT_TAVERN_DIALOGUE);
+
 }
 
 // same as func_80046D50
@@ -1131,13 +1139,25 @@ void syncDialogueBitsToGameState(void) {
         acquireKeyItem(DOOR_TO_HEAVEN);
     }
     
+    // for saves from before this bit was tracked
+    if (checkHaveKeyItem(BROKEN_MUSIC_BOX) || checkHaveKeyItem(FIXED_MUSIC_BOX)) {
+        setLifeEventBit(DUG_UP_MUSIC_BOX);
+    }
+
     if (checkSpecialDialogueBit(FIXED_MUSIC_BOX_DIALOGUE)) {
         if (!checkHaveKeyItem(FIXED_MUSIC_BOX)) {
             removeKeyItem(BROKEN_MUSIC_BOX);
             acquireKeyItem(FIXED_MUSIC_BOX);
         }
     } else {
+
         removeKeyItem(FIXED_MUSIC_BOX);
+
+        // Rick can fix any broken music box still held
+        if (checkHaveKeyItem(BROKEN_MUSIC_BOX)) {
+            setSpecialDialogueBit(HAVE_BROKEN_MUSIC_BOX_DIALOGUE);
+        }
+
     }
     
     if (!checkSpecialDialogueBit(HAVE_WEATHER_VANE_DIALOGUE)) {
@@ -2362,6 +2382,32 @@ void endOfFestivalDayCallback2(void) {
     }
 }
 
+// Pick the callback that ends the day after an overnight cutscene. At the 6 AM rollover the clock is
+// already on the new day, and END_OF_DAY_1 would advance it again.
+u8 getEndOfDayCallbackIndex(void) {
+
+    if (gHour == 6 && !checkDailyEventBit(DAY_START_6AM_GUARD)) {
+        return END_OF_DAY_2;
+    }
+
+    return END_OF_DAY_1;
+
+}
+
+// the day can end while the player is riding, in the hot springs or in the bath
+static void resetPlayerStateAtEndOfDay(void) {
+
+    if (gPlayer.flags & PLAYER_RIDING_HORSE) {
+        gPlayer.flags &= ~PLAYER_RIDING_HORSE;
+        clearDailyEventBit(RIDING_HORSE);
+        resetHorseLocation(0xFF);
+        horseInfo.flags &= ~HORSE_BEING_RODE;
+    }
+
+    gPlayer.flags &= ~(PLAYER_BATH_POSE_1 | PLAYER_BATH_POSE_2 | PLAYER_BATH_POSE_3 | PLAYER_HOT_SPRING_POSE_1 | PLAYER_HOT_SPRING_POSE_2 | PLAYER_HOT_SPRING_POSE_3);
+
+}
+
 // first end of day callback
 void endOfDayCallback1(void) {
 
@@ -2370,6 +2416,7 @@ void endOfDayCallback1(void) {
     if (checkMapRGBADone(MAIN_MAP_INDEX) || !(mainMap[MAIN_MAP_INDEX].mapState.flags & MAP_ACTIVE)) {
         
         clearHeldItemsAtEndOfDay();
+        resetPlayerStateAtEndOfDay();
         
         if (checkEarthquakeShouldHappen()) {
             playSfx(RUMBLE_SFX);
@@ -2433,13 +2480,7 @@ void endOfDayCallback2(void) {
     if (checkMapRGBADone(MAIN_MAP_INDEX) || !(mainMap[MAIN_MAP_INDEX].mapState.flags & MAP_ACTIVE)) {
 
         clearHeldItemsAtEndOfDay();
-
-        if (gPlayer.flags & PLAYER_RIDING_HORSE) {
-            gPlayer.flags &= ~PLAYER_RIDING_HORSE;
-            clearDailyEventBit(RIDING_HORSE);
-            resetHorseLocation(0xFF);
-            horseInfo.flags &= ~HORSE_BEING_RODE;
-        }
+        resetPlayerStateAtEndOfDay();
 
         // earthquake
         if (checkEarthquakeShouldHappen()) {
@@ -2447,7 +2488,8 @@ void endOfDayCallback2(void) {
             playSfx(RUMBLE_SFX);
             
             setMainLoopCallbackFunctionIndex(WAIT_AUDIO_FINISH);
-            gameLoopContext.callbackIndex = END_OF_DAY_1;
+            // the clock is already on the new day
+            gameLoopContext.callbackIndex = END_OF_DAY_2;
 
             return;
 
@@ -2481,6 +2523,40 @@ void endOfDayCallback2(void) {
     }
 }
 
+// festivals and weddings are never rained out
+bool checkSunnyWeatherForced(u8 season, u8 dayOfMonth, u8 dayOfWeek) {
+
+    bool result = FALSE;
+
+    switch (season) {
+
+        case SPRING:
+            result = dayOfMonth == 1 || dayOfMonth == 8 || dayOfMonth == 17 || dayOfMonth == 23;
+            break;
+
+        case SUMMER:
+            result = dayOfMonth == 1 || dayOfMonth == 9 || dayOfMonth == 17 || dayOfMonth == 24;
+            break;
+
+        case AUTUMN:
+            result = dayOfMonth == 4 || dayOfMonth == 12 || dayOfMonth == 20 || dayOfMonth == 28;
+            break;
+
+        case WINTER:
+            result = dayOfMonth == 10 || dayOfMonth == 19 || dayOfMonth == 24 || dayOfMonth == 27 || dayOfMonth == 30;
+            break;
+
+    }
+
+    // wedding
+    if (dayOfWeek == SUNDAY && checkLifeEventBit(ENGAGED)) {
+        result = TRUE;
+    }
+
+    return result;
+
+}
+
 void setFestivalDailyBits(void) {
 
     // New Year's Festival
@@ -2488,7 +2564,6 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
     
     // Planting Festival
@@ -2496,7 +2571,6 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
     
     // Horse race spring
@@ -2504,7 +2578,6 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Horse race autumn
@@ -2512,7 +2585,6 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
     
     // Flower Festival
@@ -2520,13 +2592,11 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Fireworks
     if (gSeason == SUMMER && gDayOfMonth == 1) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
     
     // Vegetable Festival
@@ -2534,13 +2604,11 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Firefly Festival
     if (gSeason == SUMMER && gDayOfMonth == 17) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Swimming Festival
@@ -2548,7 +2616,6 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Cow Festival
@@ -2556,7 +2623,6 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Harvest Festival
@@ -2564,7 +2630,6 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
     
     // Egg Festival
@@ -2572,13 +2637,11 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Thanksgiving
     if (gSeason == WINTER && gDayOfMonth == 10) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
     
     // Dog Race
@@ -2586,29 +2649,24 @@ void setFestivalDailyBits(void) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
         setDailyEventBit(DAY_CONSUMING_CUTSCENE);
         setDailyEventBit(FESTIVAL);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // Starry Night Festival
     if (gSeason == WINTER && gDayOfMonth == 24) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
     
     // Spirit Festival
     if (gSeason == WINTER && gDayOfMonth == 27) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
     // New Year's Eve
     if (gSeason == WINTER && gDayOfMonth == 30) {
         setDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
-        setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 
-    // Wedding
-    if (gDayOfWeek == SUNDAY && checkLifeEventBit(ENGAGED)) {
+    if (checkSunnyWeatherForced(gSeason, gDayOfMonth, gDayOfWeek)) {
         setDailyEventBit(FORCE_SUNNY_WEATHER_DAILY);
     }
 }

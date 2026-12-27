@@ -56,6 +56,8 @@ typedef struct {
 extern inline int adjustValue(int initial, int value, int max);
 
 void resetDailyBits();
+extern bool checkSunnyWeatherForced(u8 season, u8 dayOfMonth, u8 dayOfWeek);
+extern u8 getEndOfDayCallbackIndex(void);
 extern void setFestivalDailyBits(void);      
 void setSpecialDialogues();             
 void setLetters();  

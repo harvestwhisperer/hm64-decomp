@@ -3038,12 +3038,13 @@ void useWateringCan(void) {
             
             addGroundObjectToMap(gBaseMapIndex, temp2, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
 
-            vec = getGroundObjectWorldPosition(MAIN_MAP_INDEX, (u8)vec.x, (u8)vec.z);
-            spawnToolEffectEntity(toolUse.stepIndex, 1, vec.x, vec.y, vec.z);
-
-            if (gBaseMapIndex == POND) {
+            // only the blue mist's own tile, not wild flowers around the pond
+            if (gBaseMapIndex == POND && (u8)vec.x - groundObjectsGridX == BLUE_MIST_PLOT_X && (u8)vec.z - groundObjectsGridZ == BLUE_MIST_PLOT_Z) {
                 blueMistFlowerPlot = temp2;
             }
+
+            vec = getGroundObjectWorldPosition(MAIN_MAP_INDEX, (u8)vec.x, (u8)vec.z);
+            spawnToolEffectEntity(toolUse.stepIndex, 1, vec.x, vec.y, vec.z);
             
         } else {
 
@@ -3965,13 +3966,13 @@ bool handlePickUpGroundItem(void) {
 
                     // replace with stalks
                     case TOMATO_RIPE ... TOMATO_RIPE_WATERED:
-                        addGroundObjectToMapFromPlayerPosition(TOMATO_PLANT_STAGE_1, 1.0f, FACING_OFFSET_NONE);
+                        addGroundObjectToMapFromPlayerPosition(applyRainToSownCrop(TOMATO_PLANT_STAGE_1), 1.0f, FACING_OFFSET_NONE);
                         break;
                     case CORN_RIPE ... CORN_RIPE_WATERED:
-                        addGroundObjectToMapFromPlayerPosition(CORN_PLANT_STAGE_1, 1.0f, FACING_OFFSET_NONE);
+                        addGroundObjectToMapFromPlayerPosition(applyRainToSownCrop(CORN_PLANT_STAGE_1), 1.0f, FACING_OFFSET_NONE);
                         break;
                     case EGGPLANT_RIPE ... EGGPLANT_RIPE_WATERED:
-                        addGroundObjectToMapFromPlayerPosition(EGGPLANT_STALK_STAGE_1, 1.0f, FACING_OFFSET_NONE);
+                        addGroundObjectToMapFromPlayerPosition(applyRainToSownCrop(EGGPLANT_STALK_STAGE_1), 1.0f, FACING_OFFSET_NONE);
                         break;
                     
                     default:
@@ -3979,7 +3980,7 @@ bool handlePickUpGroundItem(void) {
                         switch (getGroundObjectMapAdditionIndex(groundObjectIndex)) {
 
                             case 4:
-                                addGroundObjectToMapFromPlayerPosition(TILLED, 1.0f, FACING_OFFSET_NONE);
+                                addGroundObjectToMapFromPlayerPosition(applyRainToSownCrop(TILLED), 1.0f, FACING_OFFSET_NONE);
                                 break;
                             case 5:
                                 addGroundObjectToMapFromPlayerPosition(TILLED_WATERED, 1.0f, FACING_OFFSET_NONE);
@@ -4472,6 +4473,30 @@ void handleItemDroppedInWater(u8 heldItemIndex, u8 itemIndex) {
             if (!checkDailyEventBit(HARVEST_GODDESS_INTERACTION) && (itemFlags[item->heldItemIndex] & ITEM_HARVEST_GODDESS_OFFERABLE) && 8 < gHour && gHour < 17) {
                 setDailyEventBit(HARVEST_GODDESS_OFFERING);    
             }
+        }
+
+    }
+
+}
+
+// Items aren't updated while a cutscene has the player paused, so a thrown item would stay on screen,
+// and some cutscenes load a sprite over the item sprites' palettes and animation data.
+void clearThrownItems(void) {
+
+    u8 i;
+
+    for (i = 0; i < MAX_ITEM_CONTEXTS; i++) {
+
+        switch (itemInfo[i].stateIndex) {
+
+            case ITEM_STATE_CLEANUP:
+            case ITEM_STATE_THROW_START:
+            case ITEM_STATE_THROW_MOTION:
+            case ITEM_STATE_THROW_FLIGHT:
+            case ITEM_STATE_THROW_LANDED:
+                clearHeldItemSlot(i);
+                break;
+
         }
 
     }

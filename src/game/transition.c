@@ -61,6 +61,8 @@ void mainGameLoopCallback(void) {
         updateAnimals();
         handlePlayerAnimation();
 
+    } else if (gCutsceneFlags & CUTSCENE_ACTIVE) {
+        clearThrownItems();
     }
 
     handleCutsceneCompletion();
@@ -563,12 +565,16 @@ void startNewDay(void) {
         setLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION);
     }
      
-    if (gSeason == AUTUMN && gDayOfMonth == 28) {
+    // on or after the date, for saves that skipped the day itself
+    if (gYear > 1 || gSeason > AUTUMN || (gSeason == AUTUMN && gDayOfMonth >= 28)) {
         setLifeEventBit(BRIDGE_COMPLETED);
     }
     
-    if (gSeason == WINTER && gDayOfMonth == 17) {
+    if (gYear > 1 || (gSeason == WINTER && gDayOfMonth >= 17)) {
         setLifeEventBit(HOT_SPRINGS_COMPLETED);
+    }
+
+    if (gSeason == WINTER && gDayOfMonth == 17) {
         setDailyEventBit(HOT_SPRINGS_COMPLETED_DAILY);
     }
     
@@ -663,6 +669,11 @@ void startNewDay(void) {
     }
     
     gWeather = gForecast;
+
+    // before the overnight updates, so that no crops are watered by rain that doesn't fall
+    if (checkSunnyWeatherForced(gSeason, gDayOfMonth, gDayOfWeek)) {
+        gWeather = SUNNY;
+    }
     
     incrementVarietyShowCounter();
     setForecast();
