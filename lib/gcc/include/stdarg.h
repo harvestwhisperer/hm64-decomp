@@ -22,7 +22,8 @@ typedef char * __gnuc_va_list;
   (((sizeof (__TYPE) + sizeof (int) - 1) / sizeof (int)) * sizeof (int))
 #endif
 
-#ifdef _MIPS_SIM
+/* sgidefs.h comes with glibc; bare-metal toolchains (mips64-elf) don't have it */
+#if defined(_MIPS_SIM) && defined(__linux__)
 #include <sgidefs.h>
 #endif
 

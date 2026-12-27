@@ -29,6 +29,14 @@ OBJCOPY := $(CROSS)objcopy
 CPP := gcc -E -P -x c
 MKLDSCRIPT := $(TOOLS_DIR)/build/mkldscript
 
+# BFD's name for big-endian o32 ELF: Linux toolchains call it tradbigmips,
+# bare-metal ones (e.g. CROSS=mips64-elf-) call it bigmips
+ifneq ($(findstring linux,$(CROSS)),)
+  ELF_FORMAT := elf32-tradbigmips
+else
+  ELF_FORMAT := elf32-bigmips
+endif
+
 ifeq ($(MODERN_GCC),1)
   CC := $(CROSS)gcc
   CC_FLAG :=
@@ -83,6 +91,8 @@ ifeq ($(MODERN_GCC),1)
   # Modern GCC flags for N64/VR4300
   CFLAGS_COMMON += -march=vr4300 -mtune=vr4300 -mfix4300
   CFLAGS_COMMON += -mabi=32 -mno-abicalls -fno-PIC -mno-shared
+  # GCC 15 and later default to C23, where bool is a keyword and () means (void)
+  CFLAGS_COMMON += -std=gnu17
   CFLAGS_COMMON += -ffreestanding -fno-builtin
   # The code was written for a 1997 compiler and depends on behaviour that later
   # GCCs treat as undefined, e.g. loops that run one past an array on purpose
@@ -130,7 +140,8 @@ else
   OS_ASM_FLAG := -o32
 endif
 
-ASFLAGS := -G 0 -I include -mips3
+# -mabi=32 is the default for mips-linux-gnu-as, but not for mips64-elf-as
+ASFLAGS := -G 0 -I include -mips3 -mabi=32
 CPPFLAGS := -I. -I include -I src -I lib/nusys-1/include -I lib/libultra/include -I lib/libultra/include/PR -I lib/libmus/include/PR -I lib/gcc/include
 
 HASM_AS_DEFINES := -D_LANGUAGE_ASSEMBLY -DMIPSEB -D_ULTRA64 -D_MIPS_SIM=1
@@ -341,7 +352,7 @@ $(BUILD_DIR)/config/$(REGION)/header.o: config/$(REGION)/header.s
 
 $(BUILD_DIR)/makerom/ipl3.o: bin/makerom/ipl3.bin
 	$(MKDIR)
-	$(OBJCOPY) -I binary -O elf32-tradbigmips -B mips $< $@
+	$(OBJCOPY) -I binary -O $(ELF_FORMAT) -B mips $< $@
 
 $(BUILD_DIR)/makerom/entry.o: makerom/entry.s
 	$(MKDIR)

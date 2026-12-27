@@ -124,7 +124,8 @@ static char* line_split(char* str) {
 
 static bool parse_number(const char* str, unsigned int* num) {
     char* endptr;
-    long int n = strtol(str, &endptr, 0);
+    // Not strtol: long is 32-bit on Windows, which would clamp 0x80000000 and up
+    unsigned long n = strtoul(str, &endptr, 0);
     *num = n;
     return endptr > str;
 }
