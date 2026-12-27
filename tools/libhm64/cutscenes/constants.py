@@ -569,15 +569,11 @@ STRUCT_TYPES = {
 
     # RacingContext struct at 0x801C3DA0
     'RacingContext': {
-        'displayOddsTop': (0x00, 'u16', 3),
-        # oddsAndNames union at 0x06 - support both views
-        'oddsAndNames': (0x06, 'u8', 6),  # raw bytes view
-        'oddsAndNames.displayOddsBottom': (0x06, 'u16', 3),  # u16[3] view
-        'oddsAndNames.racerNameLookup': (0x06, 'u8', 1, 6),  # u8[1][6] view
+        'displayOdds': (0x00, 'u16', 6),
         'racerNames': (0x0C, 'u8', 6, 6),
         'playerBets': (0x30, 'u8', 3, 6),
         'racerOdds': (0x42, 'u8', 3, 6),
-        'racerNameIndices': (0x54, 'u8', 6, 3),
+        'racerNameIndices': (0x54, 'u8', 3, 6),
         'finishOrder': (0x66, 'u8', 6),
         'currentRaceIndex': (0x6C, 'u8'),
         'playerRaceNumber': (0x6D, 'u8'),

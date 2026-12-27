@@ -1964,7 +1964,7 @@
 ; ------------------------------------------------------------
 ; Each horse has an identical ~200-line state machine structure:
 ;   1. 50% chance to enter a random slowdown branch.
-;   2. Pick a speed tier based on gRacingContext.displayOddsTop[N]
+;   2. Pick a speed tier based on gRacingContext.displayOdds[N]
 ;      (lower odds = faster).
 ;   3. Within each tier, roll again to pick a step size; update
 ;      horseNProgress and SET_FRAME_DELTA to animate.
@@ -1976,12 +1976,12 @@
 
 .sub_12B908:
     SET_ANIM_DATA_PTR .anim_12B8F4
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOddsTop[0], .branch_12B970
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOddsTop[0], .branch_12B974
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOddsTop[0], .branch_12B988
-    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOddsTop[0], .branch_12B99C
-    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOddsTop[0], .branch_12B9B0
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOddsTop[0], .branch_12B9C4
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOdds[0], .branch_12B970
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOdds[0], .branch_12B974
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOdds[0], .branch_12B988
+    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOdds[0], .branch_12B99C
+    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOdds[0], .branch_12B9B0
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOdds[0], .branch_12B9C4
     EXECUTE_SUBROUTINE .sub_12B9D8
 
 .branch_12B970:
@@ -2167,12 +2167,12 @@
 
 .sub_12BD34:
     SET_ANIM_DATA_PTR .anim_12B8F4
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOddsTop[1], .branch_12BD9C
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOddsTop[1], .branch_12BDA0
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOddsTop[1], .branch_12BDB4
-    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOddsTop[1], .branch_12BDC8
-    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOddsTop[1], .branch_12BDDC
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOddsTop[1], .branch_12BDF0
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOdds[1], .branch_12BD9C
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOdds[1], .branch_12BDA0
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOdds[1], .branch_12BDB4
+    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOdds[1], .branch_12BDC8
+    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOdds[1], .branch_12BDDC
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOdds[1], .branch_12BDF0
     EXECUTE_SUBROUTINE .sub_12BE04
 
 .branch_12BD9C:
@@ -2358,12 +2358,12 @@
 
 .sub_12C160:
     SET_ANIM_DATA_PTR .anim_12B8F4
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOddsTop[2], .branch_12C1C8
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOddsTop[2], .branch_12C1CC
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOddsTop[2], .branch_12C1E0
-    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOddsTop[2], .branch_12C1F4
-    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOddsTop[2], .branch_12C208
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOddsTop[2], .branch_12C21C
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOdds[2], .branch_12C1C8
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOdds[2], .branch_12C1CC
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOdds[2], .branch_12C1E0
+    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOdds[2], .branch_12C1F4
+    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOdds[2], .branch_12C208
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOdds[2], .branch_12C21C
     EXECUTE_SUBROUTINE .sub_12C230
 
 .branch_12C1C8:
@@ -2549,12 +2549,12 @@
 
 .sub_12C58C:
     SET_ANIM_DATA_PTR .anim_12B8F4
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.oddsAndNames.displayOddsBottom[0], .branch_12C5F4
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.oddsAndNames.displayOddsBottom[0], .branch_12C5F8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.oddsAndNames.displayOddsBottom[0], .branch_12C60C
-    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.oddsAndNames.displayOddsBottom[0], .branch_12C620
-    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.oddsAndNames.displayOddsBottom[0], .branch_12C634
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.oddsAndNames.displayOddsBottom[0], .branch_12C648
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOdds[3], .branch_12C5F4
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOdds[3], .branch_12C5F8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOdds[3], .branch_12C60C
+    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOdds[3], .branch_12C620
+    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOdds[3], .branch_12C634
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOdds[3], .branch_12C648
     EXECUTE_SUBROUTINE .sub_12C65C
 
 .branch_12C5F4:
@@ -2740,12 +2740,12 @@
 
 .sub_12C9B8:
     SET_ANIM_DATA_PTR .anim_12B8F4
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.oddsAndNames.displayOddsBottom[1], .branch_12CA20
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.oddsAndNames.displayOddsBottom[1], .branch_12CA24
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.oddsAndNames.displayOddsBottom[1], .branch_12CA38
-    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.oddsAndNames.displayOddsBottom[1], .branch_12CA4C
-    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.oddsAndNames.displayOddsBottom[1], .branch_12CA60
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.oddsAndNames.displayOddsBottom[1], .branch_12CA74
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOdds[4], .branch_12CA20
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOdds[4], .branch_12CA24
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOdds[4], .branch_12CA38
+    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOdds[4], .branch_12CA4C
+    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOdds[4], .branch_12CA60
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOdds[4], .branch_12CA74
     EXECUTE_SUBROUTINE .sub_12CA88
 
 .branch_12CA20:
@@ -2931,12 +2931,12 @@
 
 .sub_12CDE4:
     SET_ANIM_DATA_PTR .anim_12B8F4
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.oddsAndNames.displayOddsBottom[2], .branch_12CE4C
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.oddsAndNames.displayOddsBottom[2], .branch_12CE50
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.oddsAndNames.displayOddsBottom[2], .branch_12CE64
-    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.oddsAndNames.displayOddsBottom[2], .branch_12CE78
-    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.oddsAndNames.displayOddsBottom[2], .branch_12CE8C
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.oddsAndNames.displayOddsBottom[2], .branch_12CEA0
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gRacingContext.displayOdds[5], .branch_12CE4C
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 6, gRacingContext.displayOdds[5], .branch_12CE50
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 15, gRacingContext.displayOdds[5], .branch_12CE64
+    BRANCH_U16_VAR_WITHIN_RANGE 16, 30, gRacingContext.displayOdds[5], .branch_12CE78
+    BRANCH_U16_VAR_WITHIN_RANGE 31, 50, gRacingContext.displayOdds[5], .branch_12CE8C
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 70, gRacingContext.displayOdds[5], .branch_12CEA0
     EXECUTE_SUBROUTINE .sub_12CEB4
 
 .branch_12CE4C:

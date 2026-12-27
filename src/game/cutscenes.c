@@ -5307,8 +5307,8 @@ void handleCutsceneCompletion(void) {
 
         // horse/dog race flags
         if (gCutsceneCompletionFlags & CUTSCENE_COMPLETION_PUBLISH_RACER_NAMES) {
-            setGameVariableString(40, gRacingContext.oddsAndNames.racerNameLookup[gRaceFinishOrder[0]], 6);
-            setGameVariableString(41, gRacingContext.oddsAndNames.racerNameLookup[gRaceFinishOrder[1]], 6);
+            setGameVariableString(40, gRacingContext.racerNames[gRaceFinishOrder[0] - 1], 6);
+            setGameVariableString(41, gRacingContext.racerNames[gRaceFinishOrder[1] - 1], 6);
             gCutsceneCompletionFlags &= ~CUTSCENE_COMPLETION_PUBLISH_RACER_NAMES;
         }
 

@@ -13,19 +13,13 @@
 #define CUTSCENE_REINIT_ANIMALS_ON_COMPLETION        0x08
 #define CUTSCENE_DEACTIVATE_ANIMALS_ON_COMPLETION    0x10
 
-typedef union {
-    u16 displayOddsBottom[3];
-    u8 racerNameLookup[1][6];
-} RacerOddsUnion;
-
 // 0x801C3DA0
 typedef struct {
-    u16 displayOddsTop[3];
-    RacerOddsUnion oddsAndNames;
+    u16 displayOdds[6];
     u8 racerNames[6][6]; // game variable strings 0x2A-0x2F, 0x801C3DAC
     u8 playerBets[3][6];
     u8 racerOdds[3][6];
-    u8 racerNameIndices[6][3];
+    u8 racerNameIndices[3][6];
     u8 finishOrder[6]; // 0x801C3E06
     u8 currentRaceIndex;
     u8 playerRaceNumber;

@@ -8610,32 +8610,32 @@ void loadRaceBettingScreenSprites(void) {
 
     setNumberSprites(9, 0xA7, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 34.0f, 256.0f, 8);
     
-    dmaNumberSprites(9, gRacingContext.displayOddsTop[0], 2, 3);
+    dmaNumberSprites(9, gRacingContext.displayOdds[0], 2, 3);
     setNumberSpritesRGBA(9, 255, 255, 255, 255);
     
     setNumberSprites(0xA, 0xAA, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 18.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xA, gRacingContext.displayOddsTop[1], 2, 3);
+    dmaNumberSprites(0xA, gRacingContext.displayOdds[1], 2, 3);
     setNumberSpritesRGBA(0xA, 255, 255, 255, 255);
     
     setNumberSprites(0xB, 0xAD, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 2.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xB, gRacingContext.displayOddsTop[2], 2, 3);
+    dmaNumberSprites(0xB, gRacingContext.displayOdds[2], 2, 3);
     setNumberSpritesRGBA(0xB, 255, 255, 255, 255);
     
     setNumberSprites(0xC, 0xB0, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -14.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xC, gRacingContext.oddsAndNames.displayOddsBottom[0], 2, 3);
+    dmaNumberSprites(0xC, gRacingContext.displayOdds[3], 2, 3);
     setNumberSpritesRGBA(0xC, 255, 255, 255, 255);
     
     setNumberSprites(13, 0xB3, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -30.0f, 256.0f, 8);
     
-    dmaNumberSprites(13, gRacingContext.oddsAndNames.displayOddsBottom[1], 2, 3);
+    dmaNumberSprites(13, gRacingContext.displayOdds[4], 2, 3);
     setNumberSpritesRGBA(13, 255, 255, 255, 255);
     
     setNumberSprites(0xE, 0xB6, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -46.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xE, gRacingContext.oddsAndNames.displayOddsBottom[2], 2, 3);
+    dmaNumberSprites(0xE, gRacingContext.displayOdds[5], 2, 3);
     setNumberSpritesRGBA(0xE, 255, 255, 255, 255);
     
     initializeRaceBettingMessageBoxes();
@@ -9075,54 +9075,54 @@ void updateHorseRaceContext(void) {
         gRacingContext.currentRaceIndex = 0;
     }
 
-    gRacingContext.racerNames[0][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][0];
-    gRacingContext.racerNames[0][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][1];
-    gRacingContext.racerNames[0][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][2];
-    gRacingContext.racerNames[0][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][3];
-    gRacingContext.racerNames[0][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][4];
-    gRacingContext.racerNames[0][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][5];
+    gRacingContext.racerNames[0][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][0];
+    gRacingContext.racerNames[0][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][1];
+    gRacingContext.racerNames[0][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][2];
+    gRacingContext.racerNames[0][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][3];
+    gRacingContext.racerNames[0][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][4];
+    gRacingContext.racerNames[0][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][5];
 
-    gRacingContext.racerNames[1][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][0];
-    gRacingContext.racerNames[1][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][1];
-    gRacingContext.racerNames[1][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][2];
-    gRacingContext.racerNames[1][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][3];
-    gRacingContext.racerNames[1][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][4];
-    gRacingContext.racerNames[1][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][5];
+    gRacingContext.racerNames[1][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][0];
+    gRacingContext.racerNames[1][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][1];
+    gRacingContext.racerNames[1][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][2];
+    gRacingContext.racerNames[1][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][3];
+    gRacingContext.racerNames[1][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][4];
+    gRacingContext.racerNames[1][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][5];
 
-    gRacingContext.racerNames[2][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][0];
-    gRacingContext.racerNames[2][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][1];
-    gRacingContext.racerNames[2][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][2];
-    gRacingContext.racerNames[2][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][3];
-    gRacingContext.racerNames[2][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][4];
-    gRacingContext.racerNames[2][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][5];
+    gRacingContext.racerNames[2][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][0];
+    gRacingContext.racerNames[2][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][1];
+    gRacingContext.racerNames[2][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][2];
+    gRacingContext.racerNames[2][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][3];
+    gRacingContext.racerNames[2][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][4];
+    gRacingContext.racerNames[2][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][5];
 
-    gRacingContext.racerNames[3][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][0];
-    gRacingContext.racerNames[3][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][1];
-    gRacingContext.racerNames[3][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][2];
-    gRacingContext.racerNames[3][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][3];
-    gRacingContext.racerNames[3][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][4];
-    gRacingContext.racerNames[3][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][5];
+    gRacingContext.racerNames[3][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][0];
+    gRacingContext.racerNames[3][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][1];
+    gRacingContext.racerNames[3][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][2];
+    gRacingContext.racerNames[3][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][3];
+    gRacingContext.racerNames[3][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][4];
+    gRacingContext.racerNames[3][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][5];
 
-    gRacingContext.racerNames[4][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][0];
-    gRacingContext.racerNames[4][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][1];
-    gRacingContext.racerNames[4][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][2];
-    gRacingContext.racerNames[4][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][3];
-    gRacingContext.racerNames[4][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][4];
-    gRacingContext.racerNames[4][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][5];
+    gRacingContext.racerNames[4][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][0];
+    gRacingContext.racerNames[4][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][1];
+    gRacingContext.racerNames[4][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][2];
+    gRacingContext.racerNames[4][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][3];
+    gRacingContext.racerNames[4][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][4];
+    gRacingContext.racerNames[4][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][5];
 
-    gRacingContext.racerNames[5][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][0];
-    gRacingContext.racerNames[5][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][1];
-    gRacingContext.racerNames[5][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][2];
-    gRacingContext.racerNames[5][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][3];
-    gRacingContext.racerNames[5][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][4];
-    gRacingContext.racerNames[5][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][5];
+    gRacingContext.racerNames[5][0] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][0];
+    gRacingContext.racerNames[5][1] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][1];
+    gRacingContext.racerNames[5][2] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][2];
+    gRacingContext.racerNames[5][3] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][3];
+    gRacingContext.racerNames[5][4] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][4];
+    gRacingContext.racerNames[5][5] = horseRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][5];
 
-    gRacingContext.displayOddsTop[0] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][0];
-    gRacingContext.displayOddsTop[1] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][1];
-    gRacingContext.displayOddsTop[2] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][2];
-    gRacingContext.oddsAndNames.displayOddsBottom[0] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][3];
-    gRacingContext.oddsAndNames.displayOddsBottom[1]= gRacingContext.racerOdds[gRacingContext.currentRaceIndex][4];
-    gRacingContext.oddsAndNames.displayOddsBottom[2] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][5];
+    gRacingContext.displayOdds[0] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][0];
+    gRacingContext.displayOdds[1] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][1];
+    gRacingContext.displayOdds[2] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][2];
+    gRacingContext.displayOdds[3] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][3];
+    gRacingContext.displayOdds[4] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][4];
+    gRacingContext.displayOdds[5] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][5];
 
     if (gRacingContext.playerRaceNumber == gRacingContext.currentRaceIndex) {
         
@@ -9209,54 +9209,54 @@ void updateDogRaceContext(void) {
         gRacingContext.currentRaceIndex = 0;
     }
 
-    gRacingContext.racerNames[0][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][0];
-    gRacingContext.racerNames[0][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][1];
-    gRacingContext.racerNames[0][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][2];
-    gRacingContext.racerNames[0][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][3];
-    gRacingContext.racerNames[0][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][4];
-    gRacingContext.racerNames[0][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][0]][5];
+    gRacingContext.racerNames[0][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][0];
+    gRacingContext.racerNames[0][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][1];
+    gRacingContext.racerNames[0][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][2];
+    gRacingContext.racerNames[0][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][3];
+    gRacingContext.racerNames[0][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][4];
+    gRacingContext.racerNames[0][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][0]][5];
 
-    gRacingContext.racerNames[1][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][0];
-    gRacingContext.racerNames[1][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][1];
-    gRacingContext.racerNames[1][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][2];
-    gRacingContext.racerNames[1][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][3];
-    gRacingContext.racerNames[1][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][4];
-    gRacingContext.racerNames[1][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][1]][5];
+    gRacingContext.racerNames[1][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][0];
+    gRacingContext.racerNames[1][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][1];
+    gRacingContext.racerNames[1][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][2];
+    gRacingContext.racerNames[1][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][3];
+    gRacingContext.racerNames[1][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][4];
+    gRacingContext.racerNames[1][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][1]][5];
 
-    gRacingContext.racerNames[2][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][0];
-    gRacingContext.racerNames[2][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][1];
-    gRacingContext.racerNames[2][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][2];
-    gRacingContext.racerNames[2][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][3];
-    gRacingContext.racerNames[2][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][4];
-    gRacingContext.racerNames[2][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][2]][5];
+    gRacingContext.racerNames[2][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][0];
+    gRacingContext.racerNames[2][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][1];
+    gRacingContext.racerNames[2][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][2];
+    gRacingContext.racerNames[2][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][3];
+    gRacingContext.racerNames[2][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][4];
+    gRacingContext.racerNames[2][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][2]][5];
 
-    gRacingContext.racerNames[3][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][0];
-    gRacingContext.racerNames[3][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][1];
-    gRacingContext.racerNames[3][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][2];
-    gRacingContext.racerNames[3][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][3];
-    gRacingContext.racerNames[3][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][4];
-    gRacingContext.racerNames[3][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][3]][5];
+    gRacingContext.racerNames[3][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][0];
+    gRacingContext.racerNames[3][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][1];
+    gRacingContext.racerNames[3][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][2];
+    gRacingContext.racerNames[3][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][3];
+    gRacingContext.racerNames[3][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][4];
+    gRacingContext.racerNames[3][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][3]][5];
 
-    gRacingContext.racerNames[4][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][0];
-    gRacingContext.racerNames[4][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][1];
-    gRacingContext.racerNames[4][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][2];
-    gRacingContext.racerNames[4][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][3];
-    gRacingContext.racerNames[4][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][4];
-    gRacingContext.racerNames[4][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][4]][5];
+    gRacingContext.racerNames[4][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][0];
+    gRacingContext.racerNames[4][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][1];
+    gRacingContext.racerNames[4][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][2];
+    gRacingContext.racerNames[4][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][3];
+    gRacingContext.racerNames[4][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][4];
+    gRacingContext.racerNames[4][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][4]][5];
 
-    gRacingContext.racerNames[5][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][0];
-    gRacingContext.racerNames[5][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][1];
-    gRacingContext.racerNames[5][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][2];
-    gRacingContext.racerNames[5][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][3];
-    gRacingContext.racerNames[5][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][4];
-    gRacingContext.racerNames[5][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex * 2][5]][5];
+    gRacingContext.racerNames[5][0] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][0];
+    gRacingContext.racerNames[5][1] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][1];
+    gRacingContext.racerNames[5][2] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][2];
+    gRacingContext.racerNames[5][3] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][3];
+    gRacingContext.racerNames[5][4] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][4];
+    gRacingContext.racerNames[5][5] = dogRaceRacerNames[gRacingContext.racerNameIndices[gRacingContext.currentRaceIndex][5]][5];
 
-    gRacingContext.displayOddsTop[0] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][0];
-    gRacingContext.displayOddsTop[1] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][1];
-    gRacingContext.displayOddsTop[2] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][2];
-    gRacingContext.oddsAndNames.displayOddsBottom[0] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][3];
-    gRacingContext.oddsAndNames.displayOddsBottom[1]= gRacingContext.racerOdds[gRacingContext.currentRaceIndex][4];
-    gRacingContext.oddsAndNames.displayOddsBottom[2] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][5];
+    gRacingContext.displayOdds[0] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][0];
+    gRacingContext.displayOdds[1] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][1];
+    gRacingContext.displayOdds[2] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][2];
+    gRacingContext.displayOdds[3] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][3];
+    gRacingContext.displayOdds[4] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][4];
+    gRacingContext.displayOdds[5] = gRacingContext.racerOdds[gRacingContext.currentRaceIndex][5];
 
     if (gRacingContext.playerRaceNumber == gRacingContext.currentRaceIndex) {
         
@@ -9340,7 +9340,7 @@ void initializeRaceContext(void) {
 
             temp4 -= temp2;
 
-            gRacingContext.playerBets[3][i] = temp2;
+            gRacingContext.racerOdds[0][i] = temp2;
 
             if (temp4 < 2) {
                 temp4 = 2;
@@ -9362,6 +9362,36 @@ void initializeRaceContext(void) {
 
         temp = getRandomNumberInRange(1, 18);
 
+        if (racerPicked[temp] == 0) {
+
+            gRacingContext.racerNameIndices[1][i] = temp;
+
+            temp2 = getRandomNumberInRange(1, temp4 / 2);
+
+            temp4 -= temp2;
+
+            gRacingContext.racerOdds[1][i] = temp2;
+
+            if (temp4 < 2) {
+                temp4 = 2;
+            }
+
+            racerPicked[temp] = 0xFF;
+
+            i++;
+            
+        }
+        
+    }
+
+    i = 0;
+
+    temp4 = getRandomNumberInRange(40, 100);
+    
+    for (i = 0; i < 6; ) {
+
+        temp = getRandomNumberInRange(1, 18);
+        
         if (racerPicked[temp] == 0) {
 
             gRacingContext.racerNameIndices[2][i] = temp;
@@ -9370,37 +9400,7 @@ void initializeRaceContext(void) {
 
             temp4 -= temp2;
 
-            gRacingContext.playerBets[4][i] = temp2;
-
-            if (temp4 < 2) {
-                temp4 = 2;
-            }
-
-            racerPicked[temp] = 0xFF;
-
-            i++;
-            
-        }
-        
-    }
-
-    i = 0;
-
-    temp4 = getRandomNumberInRange(40, 100);
-    
-    for (i = 0; i < 6; ) {
-
-        temp = getRandomNumberInRange(1, 18);
-        
-        if (racerPicked[temp] == 0) {
-
-            gRacingContext.racerNameIndices[4][i] = temp;
-
-            temp2 = getRandomNumberInRange(1, temp4 / 2);
-
-            temp4 -= temp2;
-
-            gRacingContext.playerBets[5][i] = temp2;
+            gRacingContext.racerOdds[2][i] = temp2;
 
             if (temp4 < 2) {
                 temp4 = 2;
@@ -9416,13 +9416,13 @@ void initializeRaceContext(void) {
 
     if (checkLifeEventBit(ENTERED_HORSE_RACE)) {
         temp3 = getRandomNumberInRange(0, 2);
-        gRacingContext.racerNameIndices[1][temp3 * 6] = 0;
+        gRacingContext.racerNameIndices[temp3][3] = 0;
         gRacingContext.rivalEntryRaceIndex = temp3;
     }
 
     if (checkLifeEventBit(ENTERED_DOG_RACE)) {
         temp3 = getRandomNumberInRange(0, 2);
-        gRacingContext.racerNameIndices[0][temp3 * 6 + 1] = 0;
+        gRacingContext.racerNameIndices[temp3][1] = 0;
         gRacingContext.rivalEntryRaceIndex = temp3;
     }
     
@@ -9533,7 +9533,7 @@ void loadRaceResultsScreenSprites(void) {
 // this is a US bug fix: update medal balance BEFORE displaying
 #ifndef _JP
     medalBalance += adjustValue(medalBalance, 
-          gRacingContext.displayOddsTop[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 
+          gRacingContext.displayOdds[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 
           9999);
 #endif
     
@@ -9541,7 +9541,7 @@ void loadRaceResultsScreenSprites(void) {
     setNumberSpritesRGBA(2, 255, 255, 255, 255);
     
     setNumberSprites(3, 0x9B, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -137.0f, 256.0f, 10);
-    dmaNumberSprites(3, gRacingContext.displayOddsTop[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 3, 3);
+    dmaNumberSprites(3, gRacingContext.displayOdds[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 3, 3);
     setNumberSpritesRGBA(3, 255, 255, 255, 255);
     
     setNumberSprites(8, 0xA5, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -24.0f, -112.0f, 256.0f, 10);
@@ -9549,7 +9549,7 @@ void loadRaceResultsScreenSprites(void) {
     setNumberSpritesRGBA(8, 255, 255, 255, 255);
     
     setNumberSprites(9, 0xA7, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 40.0f, -28.0f, 256.0f, 8);
-    dmaNumberSprites(9, gRacingContext.displayOddsTop[gRacingContext.finishOrder[0]], 2, 3);
+    dmaNumberSprites(9, gRacingContext.displayOdds[gRacingContext.finishOrder[0]], 2, 3);
     setNumberSpritesRGBA(9, 255, 255, 255, 255);
     
     initializeRaceResultsMessageBoxes();
@@ -9562,7 +9562,7 @@ void loadRaceResultsScreenSprites(void) {
 // original JP bug
 #ifdef _JP
     medalBalance += adjustValue(medalBalance, 
-          gRacingContext.displayOddsTop[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 
+          gRacingContext.displayOdds[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 
           9999);
 #endif
 
