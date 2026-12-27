@@ -10611,8 +10611,7 @@ u8 getTotalCowsCount(void) {
         
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
             
-            // FIXME: should be range
-            if ((u8)(gFarmAnimals[i].type - 1) < 2U || (gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW)) {
+            if (gFarmAnimals[i].type == CALF || gFarmAnimals[i].type == ADULT_COW || gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW) {
                 count++;
             }
     
@@ -10680,8 +10679,7 @@ u8 getTotalChickenCount(void) {
 
         if (gChickens[i].flags & CHICKEN_ACTIVE) {
             
-            // FIXME: should be range
-            if ((gChickens[i].type - 1) < 2U) {
+            if (gChickens[i].type == CHICK || gChickens[i].type == ADULT_CHICKEN) {
                 count++;
             }
 
@@ -10804,19 +10802,22 @@ u8 func_8009B828(u8 arg0) {
     
     for (i = 0; i < MAX_FARM_ANIMALS; i++) {
 
-        // FIXME: should be range
-        if ((gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) 
-            && (((u8)(gFarmAnimals[i].type - 1) < 2U 
-                || (gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW))
-            && gFarmAnimals[i].location == FARM && (arg0 == 0 || (gFarmAnimals[i].milkType == 0)))) {
+        if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
 
-            // FIXME: fake match to do a regswap
-            if (count) {
-                count++;
-            } else {
-                count++;
+            if (gFarmAnimals[i].type == CALF || gFarmAnimals[i].type == ADULT_COW || gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW) {
+
+                if (gFarmAnimals[i].location == FARM) {
+
+                    if (arg0 == 0) {
+                        count++;
+                    } else if (gFarmAnimals[i].milkType == 0) {
+                        count++;
+                    }
+
+                }
+
             }
-        
+
         }
         
     }
@@ -10978,8 +10979,7 @@ u8 getBestCowMilkType(void) {
 
         if (gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) {
 
-            // FIXME: should be range
-            if ((u8)(gFarmAnimals[i].type - 1) < 2U || (gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW)) {
+            if (gFarmAnimals[i].type == CALF || gFarmAnimals[i].type == ADULT_COW || gFarmAnimals[i].type == BABY_COW || gFarmAnimals[i].type == PREGNANT_COW) {
                 
                 temp = gFarmAnimals[i].milkType;
     

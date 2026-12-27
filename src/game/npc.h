@@ -95,7 +95,7 @@ extern void randomizeNPCLocations();
 extern void setupActiveNPCs();
 extern void updateNPCCoordinates();
 extern u8 checkNPCInteraction();
-extern bool getBlueFeatherResponse(int index, u16 arg1);
+extern bool getBlueFeatherResponse(u8 index, u16 arg1);
 extern void setNPCAnimations();
 extern void setNPCSpawningLocations();        
 extern bool findNPCToTalkTo(void);                      

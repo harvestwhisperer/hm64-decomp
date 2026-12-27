@@ -76,6 +76,6 @@ extern void gfxPreNMICallback(void);
 extern void noOpCallback(void);
 
 extern volatile u16 mainLoopCallbackCurrentIndex;
-extern void (*mainLoopCallbacksTable[MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE])();
+extern void (* volatile mainLoopCallbacksTable[MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE])();
 
 #endif

@@ -905,7 +905,6 @@ bool handleHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
     u8 result = 0;
-    s32 temp;
     u16 temp2;
 
     switch (levelInteractionIndex) {
@@ -949,13 +948,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && (gFarmAnimals[0].flags & FARM_ANIMAL_ACTIVE)) {
 
-                    temp = gFarmAnimals[0].type;
-                    
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                    switch (gFarmAnimals[0].type) {
 
-                        if (temp < 4) {
-                        
+                        case BABY_COW ... PREGNANT_COW:
+
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[0].birthdaySeason);
 #else
@@ -975,11 +971,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             func_80061690(gFarmAnimals[0].milkType);
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 229, 0, 2); // cow/sheep info: "[FARM_ANIMAL_1_NAME] / Milk: [MILK_TYPE] / Born: ... / Parent: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
+                            break;
+
+                        case BABY_SHEEP ... SHEARED_SHEEP:
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 237, 0, 2); // just the animal name: "[FARM_ANIMAL_1_NAME]"
-                        }
-                                    
-                    } 
+                            break;
+
+                    }
                     
                     result = 1;
 
@@ -995,13 +993,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && gFarmAnimals[1].flags & FARM_ANIMAL_ACTIVE) {
 
-                    temp = gFarmAnimals[1].type;
-                
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                    switch (gFarmAnimals[1].type) {
 
-                        if (temp < 4) {
-                            
+                        case BABY_COW ... PREGNANT_COW:
+
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[1].birthdaySeason);
 #else
@@ -1022,11 +1017,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             func_80061690(gFarmAnimals[1].milkType);
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 230, 0, 2); // cow/sheep info: "[FARM_ANIMAL_2_NAME] / Milk: [MILK_TYPE] / Born: ... / Parents: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
+                            break;
+
+                        case BABY_SHEEP ... SHEARED_SHEEP:
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 238, 0, 2); // just the animal name: "[FARM_ANIMAL_2_NAME]"
-                        }
-                        
-                    } 
+                            break;
+
+                    }
 
                     result = 1;
                 
@@ -1042,13 +1039,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && gFarmAnimals[2].flags & FARM_ANIMAL_ACTIVE) {
 
-                    temp = gFarmAnimals[2].type;
-                
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                    switch (gFarmAnimals[2].type) {
 
-                        if (temp < 4) {
-                            
+                        case BABY_COW ... PREGNANT_COW:
+
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[2].birthdaySeason);
 #else
@@ -1071,11 +1065,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 231, 0, 2); // cow/sheep info: "[FARM_ANIMAL_3_NAME] / Milk: [MILK_TYPE] / Born: ... / Parents: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 239, 0, 2); // just the animal name: "[FARM_ANIMAL_3_NAME]"
-                        }
+                            break;
 
-                    } 
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 239, 0, 2); // just the animal name: "[FARM_ANIMAL_3_NAME]"
+                            break;
+
+                    }
 
                     result = 1;
                     
@@ -1091,13 +1087,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && gFarmAnimals[3].flags & FARM_ANIMAL_ACTIVE) {
 
-                    temp = gFarmAnimals[3].type;
-                    
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                    switch (gFarmAnimals[3].type) {
 
-                        if (temp < 4) {
-                            
+                        case BABY_COW ... PREGNANT_COW:
+
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[3].birthdaySeason);
 #else
@@ -1117,11 +1110,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             func_80061690(gFarmAnimals[3].milkType);
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 232, 0, 2); // cow/sheep info: "[FARM_ANIMAL_4_NAME] / Milk: [MILK_TYPE] / Born: ... / Parents: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 240, 0, 2); // just the animal name: "[FARM_ANIMAL_4_NAME]"
-                        }
+                            break;
 
-                    } 
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 240, 0, 2); // just the animal name: "[FARM_ANIMAL_4_NAME]"
+                            break;
+
+                    }
 
                     result = 1;
         
@@ -1137,13 +1132,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && gFarmAnimals[4].flags & FARM_ANIMAL_ACTIVE) {
 
-                    temp = gFarmAnimals[4].type;
+                    switch (gFarmAnimals[4].type) {
 
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                        case BABY_COW ... PREGNANT_COW:
 
-                        if (temp < 4) {
-                            
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[4].birthdaySeason);
 #else
@@ -1163,12 +1155,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             func_80061690(gFarmAnimals[4].milkType);
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 233, 0, 2); // cow/sheep info: "[FARM_ANIMAL_5_NAME] / Milk: [MILK_TYPE] / Born: ... / Parents: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
+                            break;
+
+                        case BABY_SHEEP ... SHEARED_SHEEP:
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 241, 0, 2); // just the animal name: "[FARM_ANIMAL_5_NAME]"
-                        }
-                        
-                        
-                    } 
+                            break;
+
+                    }
 
                     result = 1;
                     
@@ -1184,13 +1177,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && gFarmAnimals[5].flags & FARM_ANIMAL_ACTIVE) {
 
-                    temp = gFarmAnimals[5].type;
-                    
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                    switch (gFarmAnimals[5].type) {
 
-                        if (temp < 4) {
-                            
+                        case BABY_COW ... PREGNANT_COW:
+
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[5].birthdaySeason);
 #else
@@ -1210,12 +1200,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             func_80061690(gFarmAnimals[5].milkType);
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 234, 0, 2); // cow/sheep info: "[FARM_ANIMAL_6_NAME] / Milk: [MILK_TYPE] / Born: ... / Parents: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
+                            break;
+
+                        case BABY_SHEEP ... SHEARED_SHEEP:
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 242, 0, 2); // just the animal name: "[FARM_ANIMAL_6_NAME]"
-                        }
-                        
-                        
-                    } 
+                            break;
+
+                    }
 
                     result = 1;
                     
@@ -1231,13 +1222,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && gFarmAnimals[6].flags & FARM_ANIMAL_ACTIVE) {
 
-                    temp = gFarmAnimals[6].type;
-                    
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                    switch (gFarmAnimals[6].type) {
 
-                        if (temp < 4) {
-                            
+                        case BABY_COW ... PREGNANT_COW:
+
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[6].birthdaySeason);
 #else
@@ -1257,11 +1245,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             func_80061690(gFarmAnimals[6].milkType);
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 235, 0, 2); // cow/sheep info: "[FARM_ANIMAL_7_NAME] / Milk: [MILK_TYPE] / Born: ... / Parents: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 243, 0, 2); // just the animal name: "[FARM_ANIMAL_7_NAME]"
-                        }
+                            break;
 
-                    } 
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 243, 0, 2); // just the animal name: "[FARM_ANIMAL_7_NAME]"
+                            break;
+
+                    }
 
                     result = 1; 
 
@@ -1277,13 +1267,10 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem != FODDER_HELD_ITEM && gFarmAnimals[7].flags & FARM_ANIMAL_ACTIVE) {
 
-                    temp = gFarmAnimals[7].type;
-                    
-                    // FIXME: actually a switch
-                    if (temp >= 0) {
+                    switch (gFarmAnimals[7].type) {
 
-                        if (temp < 4) {
-                            
+                        case BABY_COW ... PREGNANT_COW:
+
 #ifdef _JP
                             gCurrentSeasonName[0] = setGlobalSeasonName(gFarmAnimals[7].birthdaySeason);
 #else
@@ -1303,11 +1290,13 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             func_80061690(gFarmAnimals[7].milkType);
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 236, 0, 2); // cow/sheep info: "[FARM_ANIMAL_8_NAME] / Milk: [MILK_TYPE] / Born: ... / Parents: [ANIMAL_MOTHER_NAME]"
 
-                        } else if (temp < 7) {
+                            break;
+
+                        case BABY_SHEEP ... SHEARED_SHEEP:
                             showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 244, 0, 2); // just the animal name: "[FARM_ANIMAL_8_NAME]"
-                        }
-                            
-                    } 
+                            break;
+
+                    }
 
                     result = 1;
                     
@@ -3405,11 +3394,9 @@ bool handlePotionShopBedroomLevelInteractions(u16 mapIndex, u8 levelInteractionI
 
 //INCLUDE_ASM("asm/nonmatchings/game/levelInteractions", handleSquareLevelInteractions);
 
-// FIXME: lots of unnecessary gotos
 u8 handleSquareLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
     u8 result = 0;
-    u8 temp;
 
     switch (levelInteractionIndex) {
 
@@ -3452,11 +3439,8 @@ u8 handleSquareLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
                 if (gPlayer.heldItem == 0) {
-                    temp = DIALOGUE_MENU_SQUARE_STALL;
-label3:
-                    showDialogueTextBox(temp);
+                    showDialogueTextBox(DIALOGUE_MENU_SQUARE_STALL);
                     result = 1;
-label4:
                 }
                 
             }
@@ -3470,28 +3454,22 @@ label4:
 
                 if (checkDailyEventBit(HORSE_RACE)) {
 
-                    if (checkAlreadyHaveHorseRacePrize(0) && checkAlreadyHaveHorseRacePrize(1)) {
-                        
-                        if (checkAlreadyHaveHorseRacePrize(2)) {
-                            goto label2;
-                        } else {
-                            goto label;
-                        }
-                        
+                    if (checkAlreadyHaveHorseRacePrize(0) && checkAlreadyHaveHorseRacePrize(1) && checkAlreadyHaveHorseRacePrize(2)) {
+                        showTextBox(0, FESTIVALS_TEXT_INDEX, 71, 0, 0);
                     } else {
                         pauseAllCutsceneExecutors();
                         setMainLoopCallbackFunctionIndex(RACE_GIFTS_LOAD);
                     }
                     
-                } else if (checkAlreadyHaveDogRacePrize(0) && checkAlreadyHaveDogRacePrize(1) && checkAlreadyHaveDogRacePrize(2)) {
-label2:
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 71, 0, 0); // Mayor: "Sorry. No more gifts."
-                    
                 } else {
-label:
-                    pauseAllCutsceneExecutors();
-                    setMainLoopCallbackFunctionIndex(RACE_GIFTS_LOAD);
-                    
+
+                    if (checkAlreadyHaveDogRacePrize(0) && checkAlreadyHaveDogRacePrize(1) && checkAlreadyHaveDogRacePrize(2)) {
+                        showTextBox(0, FESTIVALS_TEXT_INDEX, 71, 0, 0);
+                    } else {
+                        pauseAllCutsceneExecutors();
+                        setMainLoopCallbackFunctionIndex(RACE_GIFTS_LOAD);
+                    }
+
                 }
                 
                 result = 1;
@@ -3506,14 +3484,14 @@ label:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {  
 
                 if (gRacingContext.playerRaceNumber == gRacingContext.currentRaceIndex) {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 10, 0, 0); // Mayor's Wife: "Participants are not allowed to buy tickets."
+                    showTextBox(0, FESTIVALS_TEXT_INDEX, 10, 0, 0);
                 } else if (gRacingContext.currentRaceIndex == 3) {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 8, 0, 0); // Mayor's Wife: "No more races today. Please come again."
+                    showTextBox(0, FESTIVALS_TEXT_INDEX, 8, 0, 0);
                 } else if (!gRacingContext.betPlacedFlags[gRacingContext.currentRaceIndex]) {
                     pauseAllCutsceneExecutors();
                     setMainLoopCallbackFunctionIndex(RACE_BETTING_LOAD);
                 } else {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 7, 0, 0); // Mayor's Wife: "One ticket per race per person."
+                    showTextBox(0, FESTIVALS_TEXT_INDEX, 7, 0, 0);
                 }
                 
                 result = 1;
@@ -3551,30 +3529,23 @@ label:
                 if (gSeason == SPRING && (18 < gDayOfMonth && gDayOfMonth < 23)) {
 
                     if (gVoteForFlowerFestivalGoddess == 0xFF) {
-                        temp = 9;
-                        goto label3;
+                        showDialogueTextBox(DIALOGUE_MENU_FLOWER_FESTIVAL_VOTE);
                     } else {
                         showTextBox(0, FESTIVALS_TEXT_INDEX, 35, 0, 2);
-                        result = 1;
-                        goto label4;
                     }
-                    
-                }
 
-                if (!checkHaveTool(EMPTY_BOTTLE)) {
+                    result = 1;
+                    
+                } else if (!checkHaveTool(EMPTY_BOTTLE)) {
 
                     if (gPlayer.heldItem == 0) {
                     
                         if (checkShopItemShouldBeDisplayed(FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM)) {
                             pauseAllCutsceneExecutors();
                             handlePickUpShopItem(FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM);
-                            goto label5;
-                        }
-                        
-                        if (checkShopItemShouldBeDisplayed(FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM)) {
+                        } else if (checkShopItemShouldBeDisplayed(FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM)) {
                             pauseAllCutsceneExecutors();   
                             handlePickUpShopItem(FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM);
-label5:
                         }
                         
                         result = 2;
@@ -4545,7 +4516,6 @@ bool handleRaceTrackLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/levelInteractions", handleRanchLevelInteractions);
 
-// FIXME: gotos
 bool handleRanchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
     bool result = FALSE;
@@ -4577,19 +4547,13 @@ bool handleRanchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 
-                if (!checkDailyEventBit(DAY_CONSUMING_CUTSCENE) && !checkDailyEventBit(FESTIVAL)) {
-
-                     if (!(gSeason == AUTUMN && gDayOfMonth == 3)) { 
-                        levelInteractionsInfo.mapAdditionsIndex = 2;
-                        result = TRUE;
-                        setSpawnPoint(RANCH_STORE_SPAWN_POINT_1);
-                     } else {
-                        result = TRUE;
-                        goto label;
-                     }
-                     
+                if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL) || (gSeason == AUTUMN && gDayOfMonth == 3)) {
+                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    result = TRUE;
                 } else {
-                    goto label;
+                    levelInteractionsInfo.mapAdditionsIndex = 2;
+                    result = TRUE;
+                    setSpawnPoint(RANCH_STORE_SPAWN_POINT_1);
                 }
                 
                 levelInteractionsInfo.interactionSfxIndex = DOOR_OPEN_SFX;
@@ -4624,7 +4588,6 @@ bool handleRanchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) {
-label:
                     showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
                     result = TRUE;
 

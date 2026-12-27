@@ -92,8 +92,8 @@ extern u8 isPointInTriangle(f32 pointX, f32 pointY, f32 pointZ, f32 v1x, f32 v1y
 extern f32 evaluatePlaneEquation(f32 x, f32 y, f32 z, Plane plane);
 extern Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffset);    
 extern u8* getTexturePtr(u16 index, u32* timgLookup);                   
-extern u8 *getPalettePtrType1(u16 index, u32 *paletteLookup);
-extern u8* getPalettePtrType2(u16 index, u32 *paletteLookup, u8 *arg2);
+extern u16 *getPalettePtrType1(u16 index, u32 *paletteLookup);
+extern u16* getPalettePtrType2(u16 index, u32 *paletteLookup, u8 *arg2);
 extern f32 getSpriteYValueFromDirection(u8 direction);    
 extern void setInitialWorldRotationAngles(f32 x, f32 y, f32 z);
 extern void drawFrame(void);  

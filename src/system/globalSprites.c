@@ -13,7 +13,7 @@
 // forward declarations
 bool setupSpriteAnimation(u16 spriteIndex, u8 animationModeOrFrameIndex, u16* animationDataPtr);
 void setTotalAnimationFrames(AnimationFrameMetadata*, Swap16*);             
-u8* getAnimationFrameMetadataPtr(u16 arg0, void* arg1);
+u8* getAnimationFrameMetadataPtr(u16 index, u32* table);
 inline AnimationFrameMetadata* getAnimationFrameMetadataPtrFromFrame(u16, u16*);   
 
 // bss
@@ -312,12 +312,7 @@ void deactivateGlobalSprites(void) {
 
             if ((globalSprites[i].stateFlags & SPRITE_ACTIVE) && (globalSprites[i].stateFlags & SPRITE_ANIMATION_HEADER_PROCESSED)) {
 
-                // FIXME: probably inline
-                if (i < MAX_SPRITES) {
-                    
-                    globalSprites[i].stateFlags &= ~(SPRITE_ACTIVE | 2);
-
-                }
+                deactivateSprite(i);
 
             }
 
@@ -1137,13 +1132,8 @@ inline void setBitmapMetadata(BitmapMetadata* ptr, u16* data) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/globalSprites", getAnimationFrameMetadataPtr);
 
-// TODO: see if void* type is necessary
-u8* getAnimationFrameMetadataPtr(u16 index, void* table) {
- 
-    u32 *arr = (u32*)table;
-    
-    return (u8*)(table + arr[index]);
-    
+u8* getAnimationFrameMetadataPtr(u16 index, u32* table) {
+    return (u8*)table + table[index];
 }
 
 // alternate
@@ -1184,10 +1174,11 @@ inline AnimationFrameMetadata* getAnimationFrameMetadataPtrFromFrame(u16 current
 
 inline u16* advanceBitmapMetadataPtr(u16 numFrames, u16* bitmapMetadataPtr) {
     
-    u32 i;
+    u16 i;
+    // FIXME: unused; data type is best guess 
+    BitmapMetadata bitmapMetadata;
     
-    // FIXME: weird typecast
-    for (i = 0; (u16)i < numFrames; i++) {
+    for (i = 0; i < numFrames; i++) {
         bitmapMetadataPtr += 4;
     }
 
@@ -1221,9 +1212,6 @@ u16* advanceBitmapMetadataPtr(u16 numFrames, u16* bitmapMetadataPtr) {
 void setBitmapFromSpriteObject(u16 spriteIndex, AnimationFrameMetadata* animationFrameMetadataPtr, u8 animationType) {
     
     BitmapMetadata bitmapMetadata; 
-    u32 padding[2];
-    
-    AnimationFrameMetadata* ptrCopy;
     
     u32 length;
     u16 bitmapIndex;
@@ -1235,92 +1223,71 @@ void setBitmapFromSpriteObject(u16 spriteIndex, AnimationFrameMetadata* animatio
     f32 viewSpacePositionY;
     f32 viewSpacePositionZ;
     
-    u16 objectCount;
-    u32 type;
-    u16 temp;
-    
     u16 i = 0;
-    
-    ptrCopy = animationFrameMetadataPtr;
-    objectCount = animationFrameMetadataPtr->objectCount;
     
     length = 0;
     
     // virtual address; destination of DMA
     texturePtr = globalSprites[spriteIndex].texturePtr[gGraphicsBufferIndex];
 
-    if (objectCount) {
+    while (i < animationFrameMetadataPtr->objectCount) {
+
+        if (animationType) {
+
+            setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr((animationFrameMetadataPtr->objectCount - i) - 1, globalSprites[spriteIndex].bitmapMetadataPtr));
+            
+            texturePtr += length;
         
-        type = animationType;
-            
-        do {
-            
-            if (type) {
-
-                setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr((objectCount - i) - 1, globalSprites[spriteIndex].bitmapMetadataPtr));
-                
-                texturePtr += length;
-            
-                if (type == 2) {
-                    setSpriteDMAInfo(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].spritesheetIndexPtr, texturePtr, globalSprites[spriteIndex].romTexturePtr);
-                }
-            
-                length = getTextureLength(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].spritesheetIndexPtr);
+            if (animationType == 2) {
+                setSpriteDMAInfo(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].spritesheetIndexPtr, texturePtr, globalSprites[spriteIndex].romTexturePtr);
+            }
         
-                
-            } else {
-                
-                // FIXME: something wrong; maybe dead debug code path?
-                temp = ((ptrCopy->objectCount - i) - 1);
+            length = getTextureLength(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].spritesheetIndexPtr);
+    
+            
+        } else {
+            
+            setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr((animationFrameMetadataPtr->objectCount - i) - 1, globalSprites[spriteIndex].bitmapMetadataPtr));
 
-                if (type < temp) {
-                    
-                }
+            texturePtr = getTexturePtr(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].spritesheetIndexPtr);
+            
+        }
+
+        if (globalSprites[spriteIndex].stateFlags & SPRITE_DIRECT_PALETTE_MODE) {
+            palettePtr = getPalettePtrType1(globalSprites[spriteIndex].paletteIndex, globalSprites[spriteIndex].paletteIndexPtr);
+        } else {
+            palettePtr = getPalettePtrType2(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].paletteIndexPtr, globalSprites[spriteIndex].spriteToPaletteMappingPtr);
+        }
+
+        viewSpacePositionX = globalSprites[spriteIndex].viewSpacePosition.x;
+        viewSpacePositionY = globalSprites[spriteIndex].viewSpacePosition.y;
+        viewSpacePositionZ = globalSprites[spriteIndex].viewSpacePosition.z;
+
+        if (globalSprites[spriteIndex].stateFlags & SPRITE_NO_TRANSFORM) {
+            bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION | SCENE_NODE_TRANSFORM_EXEMPT));
+        } else {
+            bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION));
+        }
+
+        setBitmapViewSpacePosition(bitmapIndex, viewSpacePositionX, viewSpacePositionY, viewSpacePositionZ);
+        setBitmapScale(bitmapIndex, globalSprites[spriteIndex].scale.x, globalSprites[spriteIndex].scale.y, globalSprites[spriteIndex].scale.z);
+        setBitmapRotation(bitmapIndex, globalSprites[spriteIndex].rotation.x, globalSprites[spriteIndex].rotation.y, globalSprites[spriteIndex].rotation.z);
+        setBitmapRGBA(bitmapIndex, globalSprites[spriteIndex].currentRGBA.r, globalSprites[spriteIndex].currentRGBA.g, globalSprites[spriteIndex].currentRGBA.b, globalSprites[spriteIndex].currentRGBA.a);
+        setBitmapAnchor(bitmapIndex, bitmapMetadata.anchorX, bitmapMetadata.anchorY);
         
-                setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr(temp, globalSprites[spriteIndex].bitmapMetadataPtr));
+        setBitmapFlip(bitmapIndex, globalSprites[spriteIndex].renderingFlags & SPRITE_RENDERING_FLIP_HORIZONTAL, globalSprites[spriteIndex].renderingFlags & SPRITE_RENDERING_FLIP_VERTICAL);
+        setBitmapAnchorAlignment(bitmapIndex, (globalSprites[spriteIndex].renderingFlags >> 3) & 3, (globalSprites[spriteIndex].renderingFlags >> 5) & 3);
+        setBitmapAxisMapping(bitmapIndex, (globalSprites[spriteIndex].renderingFlags >> 7) & 3);
+        setBitmapTriangleWinding(bitmapIndex, globalSprites[spriteIndex].renderingFlags & SPRITE_RENDERING_REVERSE_WINDING);
+        setBitmapBlendMode(bitmapIndex, (globalSprites[spriteIndex].renderingFlags >> 10) & 7);
 
-                texturePtr = getTexturePtr(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].spritesheetIndexPtr);
-                
-            }
+        if (globalSprites[spriteIndex].stateFlags & SPRITE_ENABLE_BILINEAR_FILTERING) {
+            bitmaps[bitmapIndex].flags |= BITMAP_USE_BILINEAR_FILTERING;
+        } else {
+            bitmaps[bitmapIndex].flags &= ~BITMAP_USE_BILINEAR_FILTERING;
+        }
 
-            if (globalSprites[spriteIndex].stateFlags & SPRITE_DIRECT_PALETTE_MODE) {
-                palettePtr = getPalettePtrType1(globalSprites[spriteIndex].paletteIndex, globalSprites[spriteIndex].paletteIndexPtr);
-            } else {
-                palettePtr = getPalettePtrType2(bitmapMetadata.spritesheetIndex, globalSprites[spriteIndex].paletteIndexPtr, globalSprites[spriteIndex].spriteToPaletteMappingPtr);
-            }
-
-            viewSpacePositionX = globalSprites[spriteIndex].viewSpacePosition.x;
-            viewSpacePositionY = globalSprites[spriteIndex].viewSpacePosition.y;
-            viewSpacePositionZ = globalSprites[spriteIndex].viewSpacePosition.z;
-
-            if (globalSprites[spriteIndex].stateFlags & SPRITE_NO_TRANSFORM) {
-                bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION | SCENE_NODE_TRANSFORM_EXEMPT));
-            } else {
-                bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION));
-            }
-
-            setBitmapViewSpacePosition(bitmapIndex, viewSpacePositionX, viewSpacePositionY, viewSpacePositionZ);
-            setBitmapScale(bitmapIndex, globalSprites[spriteIndex].scale.x, globalSprites[spriteIndex].scale.y, globalSprites[spriteIndex].scale.z);
-            setBitmapRotation(bitmapIndex, globalSprites[spriteIndex].rotation.x, globalSprites[spriteIndex].rotation.y, globalSprites[spriteIndex].rotation.z);
-            setBitmapRGBA(bitmapIndex, globalSprites[spriteIndex].currentRGBA.r, globalSprites[spriteIndex].currentRGBA.g, globalSprites[spriteIndex].currentRGBA.b, globalSprites[spriteIndex].currentRGBA.a);
-            setBitmapAnchor(bitmapIndex, bitmapMetadata.anchorX, bitmapMetadata.anchorY);
-            
-            setBitmapFlip(bitmapIndex, globalSprites[spriteIndex].renderingFlags & SPRITE_RENDERING_FLIP_HORIZONTAL, globalSprites[spriteIndex].renderingFlags & SPRITE_RENDERING_FLIP_VERTICAL);
-            setBitmapAnchorAlignment(bitmapIndex, (globalSprites[spriteIndex].renderingFlags >> 3) & 3, (globalSprites[spriteIndex].renderingFlags >> 5) & 3);
-            setBitmapAxisMapping(bitmapIndex, (globalSprites[spriteIndex].renderingFlags >> 7) & 3);
-            setBitmapTriangleWinding(bitmapIndex, globalSprites[spriteIndex].renderingFlags & SPRITE_RENDERING_REVERSE_WINDING);
-            setBitmapBlendMode(bitmapIndex, (globalSprites[spriteIndex].renderingFlags >> 10) & 7);
-
-            if (globalSprites[spriteIndex].stateFlags & SPRITE_ENABLE_BILINEAR_FILTERING) {
-                bitmaps[bitmapIndex].flags |= BITMAP_USE_BILINEAR_FILTERING;
-            } else {
-                bitmaps[bitmapIndex].flags &= ~BITMAP_USE_BILINEAR_FILTERING;
-            }
-
-            objectCount = ptrCopy->objectCount;
-            i++;
-            
-        } while (i < objectCount);
+        i++;
         
     }
     

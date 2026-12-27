@@ -1457,7 +1457,6 @@ void shopDialogueCallback(void) {
 
     bool set = FALSE;
     u8 temp;
-    u8 *temp2;
     u8 index;
 
     switch (shopContext.mode) {
@@ -1654,44 +1653,54 @@ void shopDialogueCallback(void) {
                 case 0:                                     
                     initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], notEnoughMoneyTextIndices[shopContext.storeItemIndex], 0);
                     shopContext.mode = SHOP_MODE_EXIT_AFTER_INSUFFICIENT_FUNDS;
-                    return;
+                    break;
                 
                 // successful purchase
                 case 1:
-                    // FIXME: fake
-                    temp2 = &shopContext.storeItemIndex;
-                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[temp2[0]], postPurchaseTextIndices[shopContext.storeItemIndex], 0);
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], postPurchaseTextIndices[shopContext.storeItemIndex], 0);
+
+                    if (!shopItemSkipsHeldDisplay[shopContext.storeItemIndex]) {
+                        shopContext.mode = SHOP_MODE_EXIT_DEFAULT;
+                    } else {
+                        shopContext.mode = SHOP_MODE_EXIT_SKIP_HELD_DISPLAY;
+                    }
+
                     break;
                 
                 // no space in rucksack
                 case 2:                
-                    temp2 = &shopContext.storeItemIndex;
-                    if (sendToFarmTextIndices[temp2[0]]) {
-                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[temp2[0]], sendToFarmTextIndices[shopContext.storeItemIndex], 0);
-                    } 
-                    
+                    if (sendToFarmTextIndices[shopContext.storeItemIndex]) {
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], sendToFarmTextIndices[shopContext.storeItemIndex], 0);
+                    }
+
+                    if (!shopItemSkipsHeldDisplay[shopContext.storeItemIndex]) {
+                        shopContext.mode = SHOP_MODE_EXIT_DEFAULT;
+                    } else {
+                        shopContext.mode = SHOP_MODE_EXIT_SKIP_HELD_DISPLAY;
+                    }
+
                     break;
                 
                 // exceed max quantity
                 case 3:
                     initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], exceedMaxQuantityTextIndices[shopContext.storeItemIndex], 0);
                     shopContext.mode = SHOP_MODE_EXIT_DEFAULT;
-                    return;
+                    break;
                 
                 case 4:
-                    temp2 = &shopContext.storeItemIndex;
-                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[temp2[0]], shopGiftTextIndex, 0);
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], shopGiftTextIndex, 0);
+
+                    if (!shopItemSkipsHeldDisplay[shopContext.storeItemIndex]) {
+                        shopContext.mode = SHOP_MODE_EXIT_DEFAULT;
+                    } else {
+                        shopContext.mode = SHOP_MODE_EXIT_SKIP_HELD_DISPLAY;
+                    }
+
                     break;
                 
                 default:
-                    return;
-                    
-            }
+                    break;
 
-            if (shopItemSkipsHeldDisplay[temp2[0]]) {
-                shopContext.mode = SHOP_MODE_EXIT_SKIP_HELD_DISPLAY;
-            } else {
-                shopContext.mode = SHOP_MODE_EXIT_DEFAULT;
             }
 
             break;
@@ -1756,7 +1765,6 @@ void shopDialogueCallback(void) {
 u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
     u8 result = 0;
-    u8 temp;
 
     if (gGold >= quantity*prices[storeItemIndex]) {
 
@@ -1957,31 +1965,26 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
             case BAKERY_COOKIES:
                 gPlayer.heldItem = COOKIES_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case BAKERY_CAKE:
                 gPlayer.heldItem = CAKE_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case BAKERY_PIE:
                 gPlayer.heldItem = PIE_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case BAKERY_TEA:
                 gPlayer.heldItem = BOTTLE_WITH_TEA_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case BAKERY_WATER:
                 gPlayer.heldItem = BOTTLE_WITH_WATER_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case RICK_STORE_MILKER_ITEM:
@@ -2003,14 +2006,12 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
             case RICK_STORE_RUG_ITEM:
                 setLifeEventBit(HAVE_RUG);
                 result = 1;
-                temp = 0;
                 break;
 
             case RICK_STORE_CABINET_ITEM:
                 setLifeEventBit(HAVE_CABINET);
                 setAnimalLocations(HOUSE);
                 result = 1;
-                temp = 0;
                 break;
 
             case RICK_STORE_ICE_CREAM_MAKER_ITEM:
@@ -2018,7 +2019,6 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                 setLifeEventBit(HAVE_ICE_CREAM_MAKER);
                 setAnimalLocations(FARM);
                 result = 1;
-                temp = 0;
 
                 break;
 
@@ -2144,91 +2144,76 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                 acquireKeyItem(OCARINA);
                 setLifeEventBit(HAVE_OCARINA);
                 result = 1;
-                temp = 0;
 
                 break;
 
             case SOUVENIR_SHOP_BLUE_VASE_ITEM:
                 setLifeEventBit(HAVE_VASE);
-                temp = 0;
                 break;
 
             case TAVERN_WINE_ITEM:
                 gPlayer.heldItem = BOTTLE_WITH_WINE_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case TAVERN_LIQUOR_ITEM:
                 gPlayer.heldItem = 121;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case TAVERN_BEER_ITEM:
                 gPlayer.heldItem = 122;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case TAVERN_MILK_ITEM:
                 gPlayer.heldItem = BOTTLE_WITH_MILK_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case TAVERN_WATERN_ITEM:
                 gPlayer.heldItem = BOTTLE_WITH_WATER_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case HORSE_RACE_TEA:
                 gPlayer.heldItem = BOTTLE_WITH_TEA_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case HORSE_RACE_MILK:
                 gPlayer.heldItem = BOTTLE_WITH_MILK_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case DOG_RACE_TEA:
                 gPlayer.heldItem = BOTTLE_WITH_TEA_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case DOR_RACE_MILK:
                 gPlayer.heldItem = BOTTLE_WITH_MILK_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case RACE_COOKIES:
                 gPlayer.heldItem = COOKIES_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case FESTIVAL_COTTON_CANDY:
                 gPlayer.heldItem = COTTON_CANDY_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case FESTIVAL_FRIED_OCTOPUS:
                 gPlayer.heldItem = FRIED_OCTUPUS_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
 
             case FESTIVAL_ROASTED_CORN:
                 gPlayer.heldItem = ROASTED_CORN_HELD_ITEM;
                 initializePlayerHeldItem();
-                temp = 0;
                 break;
             
             case FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM:
@@ -2258,12 +2243,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
        
         }
 
-        // FIXME: shouldn't be necessary
-        temp = result - 1;
-
-        // should be:        
-        // if (0 < result && result < 3 || result == 4) {
-        if (temp < 2 || result == 4) {
+        if (result == 1 || result == 2 || result == 4) {
             gGold += adjustValue(gGold, (-quantity * prices[storeItemIndex]), MAX_GOLD);
         }
 
@@ -2320,8 +2300,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
         case FLOWER_SHOP_GRASS_SEEDS_ITEM:
 
-            // FIXME: should be a range
-            if ((u32)(gSeason - 1) < SUMMER) {
+            if (gSeason == SPRING || gSeason == SUMMER) {
                 result = 1;
             }
 
@@ -2387,22 +2366,11 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
                 if (gYear >= 2) {
 
-                    // FIXME: probably should be a switch
-                    if (gSeason != SUMMER) {
-
-                        if (gSeason == SPRING) {
-
-                            if (gDayOfMonth >= 24) {
-                                result = 1;
-                                break;
-                            }
-                        }
-
-                        break;
-
+                    if (gSeason == SUMMER) {
+                        result = 1;
+                    } else if (gSeason == SPRING && gDayOfMonth >= 24) {
+                        result = 1;
                     }
-
-                    result = 1;
 
                 }
             }

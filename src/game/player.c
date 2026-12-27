@@ -449,12 +449,6 @@ static inline void resetMovement() {
     gPlayer.actionPhaseFrameCounter = 0;
 }
 
-// TODO: improve label
-static inline void reset() {
-    gPlayer.actionPhaseFrameCounter = 0;
-    gPlayer.actionPhase = 0;
-}
-
 //INCLUDE_ASM("asm/nonmatchings/game/player", setupPlayerEntity);
 
 void setupPlayerEntity(u16 spawnPoint, u8 resetPlayer) {
@@ -761,7 +755,7 @@ Vec3f getOffsetTileCoordinates (f32 range, u8 directionalOffset) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/player", setPlayerAction);
 
-void setPlayerAction(u16 action, u16 animationHandler) {
+inline void setPlayerAction(u16 action, u16 animationHandler) {
 
     if (action != 0xFF) {
         gPlayer.actionPhaseFrameCounter = 0;
@@ -949,10 +943,7 @@ void handlePlayerInput(void) {
     if (!set && npcResult == 2) {
         temp = 0xFF;
         set = TRUE;
-        // FIXME:
-        reset();
-        gPlayer.actionHandler = PICKING_UP_ITEM;
-        gPlayer.animationHandler = ANIM_PICKING_UP_ITEM;
+        setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
     }
 
     if (!set) {
@@ -966,10 +957,7 @@ void handlePlayerInput(void) {
         if (!(gPlayer.flags & PLAYER_RIDING_HORSE) && handlePickUpGroundItem()) {
             set = TRUE;
             temp = 0xFF;
-            // FIXME:
-            reset();
-            gPlayer.actionHandler = PICKING_UP_ITEM;
-            gPlayer.animationHandler = ANIM_PICKING_UP_ITEM;
+            setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
         }
     }
 
@@ -3698,8 +3686,6 @@ void handleFishingRodAnimation(void) {
 
     Vec3f vec;
     u16 temp;
-    s32 temp2;
-    int max;
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
         
@@ -3765,15 +3751,13 @@ void handleFishingRodAnimation(void) {
             // catch fish
             case 7:
 
-                // FIXME: likely a switch
-                // ?
-                temp2 = gPlayer.fishingSpotType;
-                max = 4;
-
-                if (gPlayer.fishingSpotType == 0) {
-                    temp = 1;
-                } else if (0 <= temp2 && gPlayer.fishingSpotType < max) {
-                    temp = 2;
+                switch (gPlayer.fishingSpotType) {
+                    case 0:
+                        temp = 1;
+                        break;
+                    case 1 ... 3:
+                        temp = 2;
+                        break;
                 }
                 
                 // randomize fish type

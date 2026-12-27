@@ -270,22 +270,18 @@ bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32
 // adjust value
 inline int func_80043408(int initial, int value, int max) {
     
-    int temp;
-    int adjusted;
-
-    adjusted = value;
-    temp = initial + adjusted;
+    initial += value;
     
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
+    if (max < initial) {
+        value -= initial - max;
+        initial = max;
     }
     
-    if (temp < 0) {
-        adjusted -= temp;
+    if (initial < 0) {
+        value -= initial;
     } 
       
-    return adjusted;
+    return value;
     
 }
 
@@ -902,16 +898,9 @@ void updateCurrentDialogue(u16 index) {
     u16 dialogueVariableValue;
     u16 temp2;
     u16 temp3;
-    int temp4;
-    int temp5;
     u16 temp6;
 
-    u16 tempIndex;
     u16 textOrDialogueIndex;
-    
-    int adjusted;
-    int max;
-    int initial;
     
     // loop and continue to process new opcodes unless marked as done
     while (!finishCurrentDialogueBlockProcessing) {
@@ -981,58 +970,11 @@ void updateCurrentDialogue(u16 index) {
 
             case DIALOGUE_OPCODE_UPDATE_DIALOGUE_VARIABLE:
 
-                /*
+                dialogueVariableValue = getDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex);
 
-                temp4 = (u16)getDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex);
-
-                temp4 += adjustValue_dialogue_c(temp4, dialogues[index].bytecodeExecutor.updatedDialogueVariableAdjustment, dialogueVariables[dialogues[index].bytecodeExecutor.dialogueVariablesIndex].maxValue);
+                dialogueVariableValue += func_80043408(dialogueVariableValue, dialogues[index].bytecodeExecutor.updatedDialogueVariableAdjustment, dialogueVariables[dialogues[index].bytecodeExecutor.dialogueVariablesIndex].maxValue);
                 
-                setDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex, temp4);
-                
-                dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
-                
-                break;
-
-                */
-
-                temp4 = getDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex);
-
-                // FIXME: should be inline adjustValue call
-
-                max = dialogueVariables[dialogues[index].bytecodeExecutor.dialogueVariablesIndex].maxValue;
-                adjusted = dialogues[index].bytecodeExecutor.updatedDialogueVariableAdjustment;
-                
-                temp5 = (u16)temp4;
-                temp5 += adjusted;
-                
-                if (max < temp5) {
-                    adjusted -= temp5 - max;
-                    temp5 = max;
-                }
-                if (temp5 < 0) {
-                    adjusted -= temp5;
-                }
-                
-                max = temp4 + adjusted;
-                
-                // FIXME: should be inline setDialogueVariableValue call
-
-                tempIndex = dialogues[index].bytecodeExecutor.dialogueVariablesIndex;
-                
-                switch (dialogueVariables[tempIndex].type) {
-                    case UNSIGNED_CHAR:
-                        *((u8*)dialogueVariables[tempIndex].value) = max;
-                        break;
-
-                    case UNSIGNED_SHORT:
-                        *((u16*)dialogueVariables[tempIndex].value) = (u16)max;
-                        break;
-
-                    case UNSIGNED_INT:
-                        *((u32*)dialogueVariables[tempIndex].value) = (u16)max;
-                        break;
-                }
-
+                setDialogueVariableValue(dialogues[index].bytecodeExecutor.dialogueVariablesIndex, dialogueVariableValue);
                 dialogues[index].bytecodeExecutor.currentOpcode = 0xFF;
                 
                 break;

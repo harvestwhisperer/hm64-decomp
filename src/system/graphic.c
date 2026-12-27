@@ -33,11 +33,6 @@ Camera gCamera;
 Gfx initGfxList[2][0x20] __attribute__((aligned(16)));
 Gfx sceneGraphDisplayList[2][0x500] __attribute__((aligned(16)));
 Gfx viewportGfxList[2][0x20] __attribute__((aligned(16)));
-                        
-// rodata
-static const char gfxExceptionStr1[] = "EX";
-static const char gfxExceptionStr2[] = "s:/system/graphic.c";
-
 
 //INCLUDE_RODATA("asm/nonmatchings/systemgraphic", D_8011EC40);
 
@@ -98,8 +93,7 @@ volatile u8 startGfxTask(void) {
     gSPEndDisplayList(dl++);
 
     if (dl - initGfxList[gGraphicsBufferIndex] > GFX_GLIST_LEN) {
-        // FIXME: get string literals working
-        __assert(&gfxExceptionStr1, &gfxExceptionStr2, 288);
+        __assert("EX", "s:/system/graphic.c", 288);
     }
     
     nuGfxTaskStart(initGfxList[gGraphicsBufferIndex], (s32)(dl - initGfxList[gGraphicsBufferIndex]) * sizeof(Gfx), NU_GFX_UCODE_F3DEX, NU_SC_NOSWAPBUFFER);
@@ -121,8 +115,7 @@ volatile u8 doViewportGfxTask(void) {
     gSPEndDisplayList(dl++);
 
     if (dl - viewportGfxList[gGraphicsBufferIndex] >= 32) {
-        // FIXME: get string literals working
-        __assert(&gfxExceptionStr1, &gfxExceptionStr2, 319);
+        __assert("EX", "s:/system/graphic.c", 319);
     }
 
     nuGfxTaskStart(viewportGfxList[gGraphicsBufferIndex], (s32)(dl - viewportGfxList[gGraphicsBufferIndex]) * sizeof(Gfx), NU_GFX_UCODE_F3DEX, NU_SC_SWAPBUFFER);
@@ -148,8 +141,7 @@ volatile u8 renderScene() {
     gSPEndDisplayList(dl++);
     
     if (dl - sceneGraphDisplayList[gGraphicsBufferIndex] >= 0x500) {
-        // FIXME: get string literals working
-        __assert(&gfxExceptionStr1, &gfxExceptionStr2, 0x166);
+        __assert("EX", "s:/system/graphic.c", 0x166);
     }
 
     nuGfxTaskStart(sceneGraphDisplayList[gGraphicsBufferIndex], (s32)(dl - sceneGraphDisplayList[gGraphicsBufferIndex]) * sizeof(Gfx), NU_GFX_UCODE_F3DEX, NU_SC_NOSWAPBUFFER);
@@ -162,28 +154,9 @@ volatile u8 renderScene() {
 
 //INCLUDE_ASM("asm/nonmatchings/system/graphic", setBitmapFormat);
 
-// FIXME: something wrong, but matches
-static inline u16 swap16(u16 halfword) {
-
-    u32 padding[9];
-
-    u16 swapped;
-    
-    u32 upper;
-    u32 lower;
-
-    lower = halfword;
-
-    upper = (halfword & 0xFF) << 8;
-    lower = halfword >> 8;
-    
-    swapped = lower | upper;
-    
-    return swapped;
-    
-}
-
 void setBitmapFormat(BitmapObject *sprite, Texture *timg, u16 *palette) {
+
+    Swap16 swap;
 
     setBitmapFormatAndSize(sprite, palette);
     
@@ -191,11 +164,21 @@ void setBitmapFormat(BitmapObject *sprite, Texture *timg, u16 *palette) {
     sprite->timg = &timg->texture;
     
     // bytes 4-8 = width and height (16 bit) (byte swapped)
-    sprite->width = swap16(timg->width);  
-    sprite->height = swap16(timg->height);
+    swap.byte[1] = timg->width >> 8;
+    swap.byte[0] = timg->width;
+
+    sprite->width = swap.halfword;
+
+    swap.byte[1] = timg->height >> 8;
+    swap.byte[0] = timg->height;
+
+    sprite->height = swap.halfword;
+
+    swap.byte[1] = timg->flags >> 8;
+    swap.byte[0] = timg->flags;
     
-    // get pixel size from bit 5 in header (bit one when swapped)
-    switch ((timg->flags >> 4) & 0xF) {
+    // get pixel size from top 4 bits of byte swapped flags
+    switch (swap.halfword >> 12) {
         case 0:
           sprite->fmt = G_IM_FMT_CI;
           sprite->pixelSize = G_IM_SIZ_8b;
@@ -258,13 +241,16 @@ void setBitmapFormat(Bitmap *sprite, u16 *timg, u16 *palette) {
 
 void setBitmapFormatAndSize(BitmapObject* sprite, u16* palette) {
 
-    u32 padding[5];
+    Swap16 swap;
     
     // skip header
     sprite->pal = palette + 2;
 
-    // get pixel size from bit 5 in header
-    switch ((palette[1] >> 4) & 0xF) {                           
+    swap.byte[1] = palette[1] >> 8;
+    swap.byte[0] = palette[1];
+
+    // get pixel size from top 4 bits of byte swapped flags
+    switch (swap.halfword >> 12) {                           
         case 0:
             sprite->fmt = G_IM_FMT_CI;
             sprite->pixelSize = G_IM_SIZ_8b;
@@ -811,21 +797,20 @@ void *getTexturePtr(u16 arg0, u32 *arg1) {
 //INCLUDE_ASM("asm/nonmatchings/system/graphic", getPalettePtrType1);
 
 // get ptr to palette
-// FIXME: should return u16*?
-u8 *getPalettePtrType1(u16 index, u32 *paletteIndex) {
-  return (u8*)paletteIndex + paletteIndex[index];
+u16 *getPalettePtrType1(u16 index, u32 *paletteIndex) {
+  return (u16*)((u8*)paletteIndex + paletteIndex[index]);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/system/graphic", getPalettePtrType2);
 
 // returns palette pointer from sprite-to-palette mapping table
 // used if global sprite flag 0x100 is set
-u8* getPalettePtrType2(u16 spriteIndex, u32* paletteIndex, u8* spriteToPaletteIndex) {
+u16* getPalettePtrType2(u16 spriteIndex, u32* paletteIndex, u8* spriteToPaletteIndex) {
     
     u8* arr = spriteToPaletteIndex + 4;
     u16 i = arr[spriteIndex];
     
-    return (u8*)paletteIndex + paletteIndex[i]; 
+    return (u16*)((u8*)paletteIndex + paletteIndex[i]); 
 
 }
 

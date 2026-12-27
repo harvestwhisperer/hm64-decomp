@@ -445,22 +445,18 @@ void resumeCutsceneExecutors(void) {
 // same as adjustValue
 inline s32 cutsceneUpdateValue(s32 initial, s32 value, s32 max) {
     
-    s32 temp;
-    s32 adjusted;
-
-    adjusted = value;
-    temp = initial + adjusted;
+    initial += value;
     
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
+    if (max < initial) {
+        value -= initial - max;
+        initial = max;
     }
     
-    if (temp < 0) {
-        adjusted -= temp;
+    if (initial < 0) {
+        value -= initial;
     } 
       
-    return adjusted;
+    return value;
 
 }
  
@@ -494,35 +490,28 @@ void updateCutsceneExecutors(void) {
                 cutsceneExecutors[i].coordinates.z = mapControllers[cutsceneExecutors[i].assetIndex].viewPosition.z;
             }
 
-            if (cutsceneExecutors[i].waitFrames != 0) {
-                 cutsceneExecutors[i].waitFrames--;
-                if (cutsceneExecutors[i].waitFrames != 0) {
-                    goto skip_callback;
-                }
-            }
-      
- inner_loop:    
-            while (TRUE) {
-                
-                cutsceneExecutors[i].frameDelta.x = 0;
-                cutsceneExecutors[i].frameDelta.y = 0;
-                cutsceneExecutors[i].frameDelta.z = 0;
+            do {
 
-                cutsceneCommandHandlers[*(u16*)(cutsceneExecutors[i].bytecodePtr)](i);
-                
-skip_callback:
+                if (cutsceneExecutors[i].waitFrames != 0) {
+                    cutsceneExecutors[i].waitFrames--;
+                }
+
+                if (cutsceneExecutors[i].waitFrames == 0) {
+
+                    cutsceneExecutors[i].frameDelta.x = 0;
+                    cutsceneExecutors[i].frameDelta.y = 0;
+                    cutsceneExecutors[i].frameDelta.z = 0;
+
+                    cutsceneCommandHandlers[*(u16*)(cutsceneExecutors[i].bytecodePtr)](i);
+
+                }
+
                 cutsceneExecutors[i].coordinates.x += cutsceneExecutors[i].frameDelta.x;
                 cutsceneExecutors[i].coordinates.y += cutsceneExecutors[i].frameDelta.y;
                 cutsceneExecutors[i].coordinates.z += cutsceneExecutors[i].frameDelta.z;
 
-                if (cutsceneExecutors[i].waitFrames == 0)  {
-                    goto inner_loop;
-                } else {
-                    break;
-                }
-        
-            }
-            
+            } while (cutsceneExecutors[i].waitFrames == 0);
+
             if (cutsceneExecutors[i].flags & CUTSCENE_MAP_ASSET) {
                 updateCutsceneMapViewPosition(i);
             }
@@ -550,102 +539,91 @@ void updateCutsceneSpriteAnimation(u16 index) {
     u8 animationModeOrFrameIndex;
     u8 flipFlags;
 
-    // FIXME: fake
-    asm("");
+    do {
 
-    if (cutsceneExecutors[index].animationFrameCounter == 0)  {
-        
-        while (cutsceneExecutors[index].animationFrameCounter == 0) {
-            
-loop:
-            resetAnimationState(cutsceneExecutors[index].assetIndex);    
-    
+        if (cutsceneExecutors[index].animationFrameCounter == 0) {
+
+            resetAnimationState(cutsceneExecutors[index].assetIndex);
+
             animation = *(u16*)cutsceneExecutors[index].animationDataPtr;
-    
-            // FIXME: fake, cursed gotos
-            if (animation == 0xFFFE) {
-                goto label;
-            } 
-            
-            if (animation == 0xFFFF) {
-                
-                endCutsceneSpriteAnimationSequence(index);
-                goto check;
-                
-label:
-                cutsceneHandlerAdjustAnimationDataPtr(index);
-                goto check;
-                
-            } 
-    
-                cutsceneExecutors[index].animationDataPtr += 2;
-    
-                animationModeOrFrameIndex = *(u8*)cutsceneExecutors[index].animationDataPtr;
-    
-                cutsceneExecutors[index].animationDataPtr++;
-                
-                cutsceneExecutors[index].movementVector.x = *(s8*)cutsceneExecutors[index].animationDataPtr;
-    
-                cutsceneExecutors[index].animationDataPtr++;
-    
-                cutsceneExecutors[index].movementVector.y = *(s8*)cutsceneExecutors[index].animationDataPtr;
-    
-                cutsceneExecutors[index].animationDataPtr++;
-    
-                cutsceneExecutors[index].movementVector.z = *(s8*)cutsceneExecutors[index].animationDataPtr;
-    
-                cutsceneExecutors[index].animationDataPtr++;
-                        
-                startSpriteAnimation(cutsceneExecutors[index].assetIndex, animation, animationModeOrFrameIndex);
-    
-                cutsceneExecutors[index].animationFrameCounter = *(u8*)cutsceneExecutors[index].animationDataPtr;
-                
-                cutsceneExecutors[index].animationDataPtr++;
-                
-                flipFlags = *(u8*)cutsceneExecutors[index].animationDataPtr;
-    
-                cutsceneExecutors[index].animationDataPtr++;
-                
-                setSpriteFlip(cutsceneExecutors[index].assetIndex, flipFlags & 1, flipFlags & 2);
-    
-                setSpriteViewSpacePosition(cutsceneExecutors[index].assetIndex, 
-                    cutsceneExecutors[index].coordinates.x + cutsceneExecutors[index].movementVector.x, 
-                    cutsceneExecutors[index].coordinates.y + cutsceneExecutors[index].movementVector.y, 
-                    cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z);
-    
-                if (animationModeOrFrameIndex == 0xFE) {
-                    cutsceneExecutors[index].flags |= CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT;
-                    // FIXME: fake
-                    asm("");
-                } else {
-                    cutsceneExecutors[index].flags &= ~CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT;
-                }
-                
-            }
-    
 
-    } else {
-        
-       setSpriteViewSpacePosition(cutsceneExecutors[index].assetIndex, 
-            cutsceneExecutors[index].coordinates.x + cutsceneExecutors[index].movementVector.x, 
-            cutsceneExecutors[index].coordinates.y + cutsceneExecutors[index].movementVector.y, 
-            cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z);
-    
-        if (cutsceneExecutors[index].animationFrameCounter == 0xFF) {
-    
-            if (getSpriteAnimationStateChangedFlag(cutsceneExecutors[index].assetIndex) && !(cutsceneExecutors[index].flags & CUTSCENE_ANIMATION_LOOP)) {
-                cutsceneExecutors[index].animationFrameCounter = 0;
-            } 
-            
+            switch (animation) {
+
+                case 0xFFFF:
+                    endCutsceneSpriteAnimationSequence(index);
+                    break;
+
+                case 0xFFFE:
+                    cutsceneHandlerAdjustAnimationDataPtr(index);
+                    break;
+
+                default:
+                    cutsceneExecutors[index].animationDataPtr += 2;
+
+                    animationModeOrFrameIndex = *(u8*)cutsceneExecutors[index].animationDataPtr;
+
+                    cutsceneExecutors[index].animationDataPtr++;
+
+                    cutsceneExecutors[index].movementVector.x = *(s8*)cutsceneExecutors[index].animationDataPtr;
+
+                    cutsceneExecutors[index].animationDataPtr++;
+
+                    cutsceneExecutors[index].movementVector.y = *(s8*)cutsceneExecutors[index].animationDataPtr;
+
+                    cutsceneExecutors[index].animationDataPtr++;
+
+                    cutsceneExecutors[index].movementVector.z = *(s8*)cutsceneExecutors[index].animationDataPtr;
+
+                    cutsceneExecutors[index].animationDataPtr++;
+
+                    startSpriteAnimation(cutsceneExecutors[index].assetIndex, animation, animationModeOrFrameIndex);
+
+                    cutsceneExecutors[index].animationFrameCounter = *(u8*)cutsceneExecutors[index].animationDataPtr;
+
+                    cutsceneExecutors[index].animationDataPtr++;
+
+                    flipFlags = *(u8*)cutsceneExecutors[index].animationDataPtr;
+
+                    cutsceneExecutors[index].animationDataPtr++;
+
+                    setSpriteFlip(cutsceneExecutors[index].assetIndex, flipFlags & 1, flipFlags & 2);
+
+                    setSpriteViewSpacePosition(cutsceneExecutors[index].assetIndex, 
+                        cutsceneExecutors[index].coordinates.x + cutsceneExecutors[index].movementVector.x, 
+                        cutsceneExecutors[index].coordinates.y + cutsceneExecutors[index].movementVector.y, 
+                        cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z);
+
+                    if (animationModeOrFrameIndex == 0xFE) {
+                        cutsceneExecutors[index].flags |= CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT;
+                    } else {
+                        cutsceneExecutors[index].flags &= ~CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT;
+                    }
+
+                    break;
+
+            }
+
         } else {
-            cutsceneExecutors[index].animationFrameCounter--;
+
+            setSpriteViewSpacePosition(cutsceneExecutors[index].assetIndex,
+                cutsceneExecutors[index].coordinates.x + cutsceneExecutors[index].movementVector.x, 
+                cutsceneExecutors[index].coordinates.y + cutsceneExecutors[index].movementVector.y, 
+                cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z);
+
+            if (cutsceneExecutors[index].animationFrameCounter == 0xFF) {
+
+                if (getSpriteAnimationStateChangedFlag(cutsceneExecutors[index].assetIndex) && !(cutsceneExecutors[index].flags & CUTSCENE_ANIMATION_LOOP)) {
+                    cutsceneExecutors[index].animationFrameCounter = 0;
+                } 
+
+            } else {
+                cutsceneExecutors[index].animationFrameCounter--;
+            }
+
         }
 
-check:
-        if (cutsceneExecutors[index].animationFrameCounter == 0) goto loop;
-        
-    }
-    
+    } while (cutsceneExecutors[index].animationFrameCounter == 0);
+
 }
 
 //INCLUDE_ASM("asm/nonmatchings/system/cutscene", endCutsceneSpriteAnimationSequence);
@@ -671,15 +649,6 @@ void updateCutsceneEntityMovement(u16 index) {
     Vec3f vec;
 
     u32 temp;
-
-    f32 f1;
-    f32 f2;
-    f32 f3;
-    f32 f4;
-    f32 f5;
-    f32 f6;
-    f32 f7;
-    f32 f8;
     
     if ((cutsceneExecutors[index].behaviorFlags & (CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT | CUTSCENE_ASSET_BEHAVIOR_RUNNING))) {
 
@@ -790,52 +759,24 @@ void updateCutsceneEntityMovement(u16 index) {
         
         || entities[cutsceneExecutors[index].assetIndex].flags & ENTITY_Y_MOVEMENT) {
 
-            if (cutsceneExecutors[index].behaviorFlags & CUTSCENE_ASSET_BEHAVIOR_WANDER) {
-    
-                f1 = cutsceneExecutors[index].targetPosition.x + cutsceneExecutors[index].collisionWidth;
-                f2 = cutsceneExecutors[index].coordinates.x + cutsceneExecutors[index].movementVector.x;
-    
-                if (f2 < f1) {
-    
-                    f3 = cutsceneExecutors[index].targetPosition.x - cutsceneExecutors[index].collisionWidth;
-    
-                    if (f3 < f2) {
-                        
-                        f5 = cutsceneExecutors[index].targetPosition.z + cutsceneExecutors[index].collisionHeight;
-                        f6 = cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z;
-    
-                        if (f6 < f5) {
-    
-                            f7 = cutsceneExecutors[index].targetPosition.z - cutsceneExecutors[index].collisionHeight;
-                            f8 = cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z;
-                            
-                            if (f7 < f8) {
-setMovementVector:
-                                setEntityMovementVector(cutsceneExecutors[index].assetIndex, 
-                                      cutsceneExecutors[index].movementVector.x, 
-                                      cutsceneExecutors[index].movementVector.y, 
-                                      cutsceneExecutors[index].movementVector.z, 
-                                      cutsceneExecutors[index].movementDistance);
-                                
-                                goto end;
-                                
-                            }
-                                
-                        }
-                        
-                    } 
-                      
-                } 
-                
-                setEntityMovementVector(cutsceneExecutors[index].assetIndex, 0.0f, 0.0f, 0.0f, 0.0f);
+        if (!(cutsceneExecutors[index].behaviorFlags & CUTSCENE_ASSET_BEHAVIOR_WANDER) || 
+            (cutsceneExecutors[index].targetPosition.x + cutsceneExecutors[index].collisionWidth > cutsceneExecutors[index].coordinates.x + cutsceneExecutors[index].movementVector.x && 
+             cutsceneExecutors[index].targetPosition.x - cutsceneExecutors[index].collisionWidth < cutsceneExecutors[index].coordinates.x + cutsceneExecutors[index].movementVector.x && 
+             cutsceneExecutors[index].targetPosition.z + cutsceneExecutors[index].collisionHeight > cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z && 
+             cutsceneExecutors[index].targetPosition.z - cutsceneExecutors[index].collisionHeight < cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z)) {
 
-            } else {
-                goto setMovementVector;
+            setEntityMovementVector(cutsceneExecutors[index].assetIndex, 
+                cutsceneExecutors[index].movementVector.x, 
+                cutsceneExecutors[index].movementVector.y, 
+                cutsceneExecutors[index].movementVector.z, 
+                cutsceneExecutors[index].movementDistance);
 
-            }
-        
-        }     
-end:
+        } else {
+            setEntityMovementVector(cutsceneExecutors[index].assetIndex, 0.0f, 0.0f, 0.0f, 0.0f);
+        }
+
+    }
+
     if (cutsceneExecutors[index].behaviorFlags & CUTSCENE_ASSET_BEHAVIOR_TRACK_ENTITY) {
         setCameraTrackingEntity(cutsceneExecutors[index].assetIndex, TRUE);
     } else {
@@ -1430,14 +1371,12 @@ void cutsceneHandlerDoDMA(u16 index) {
 //INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerSetU8Value);
 
 // set u8 value
-// FIXME: should be reading u32 value for ptr
 void cutsceneHandlerSetU8Value(u16 index) {
 
-    u8 value;
-
-    CutsceneSetU8ValueCmd* ptr2;
-    
     CutsceneSetU8ValueCmd* ptr = (CutsceneSetU8ValueCmd*)cutsceneExecutors[index].bytecodePtr;
+
+    u8 value;
+    u8* variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -1445,12 +1384,11 @@ void cutsceneHandlerSetU8Value(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    // FIXME: something not right
-    ptr2 = *(CutsceneSetU8ValueCmd**)cutsceneExecutors[index].bytecodePtr;
+    variablePtr = ptr->variablePtr;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    ptr2->variablePtr = value;
+    *variablePtr = value;
     
 }
 
@@ -1526,18 +1464,12 @@ void cutsceneHandlerBranchU8VarInRange(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 4;    
 
-    if (*variablePtr < min) {
-        goto func_end;  
-    }
-    
-    if (max >= *variablePtr) {
+    if (*variablePtr >= min && max >= *variablePtr) {
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
         cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr;
-        return;
+    } else {
+        cutsceneExecutors[index].bytecodePtr += 4;
     }
-    
-func_end:
-    cutsceneExecutors[index].bytecodePtr += 4;
     
 }
 
@@ -1566,18 +1498,12 @@ void cutsceneHandlerBranchU16VarInRange(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 4;    
 
-    if (*variablePtr < min) {
-        goto func_end;  
-    } 
-    
-    if (max >= *variablePtr) {
+    if (*variablePtr >= min && max >= *variablePtr) {
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
         cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr;
-        return;
+    } else {
+        cutsceneExecutors[index].bytecodePtr += 4;
     }
-    
-func_end:
-    cutsceneExecutors[index].bytecodePtr += 4;
         
 }
 

@@ -716,22 +716,18 @@ void resetDailyBits(void) {
 // same as func_80046D50
 inline int adjustValue(int initial, int value, int max) {
 
-    int temp;
-    int adjusted;
-
-    adjusted = value;
-    temp = initial + adjusted;
+    initial += value;
     
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
+    if (max < initial) {
+        value -= initial - max;
+        initial = max;
     }
     
-    if (temp < 0) {
-        adjusted -= temp;
+    if (initial < 0) {
+        value -= initial;
     } 
       
-    return adjusted;
+    return value;
     
 }
 
@@ -1291,9 +1287,6 @@ void loadNamingScreenCallback(void) {
 void mapLoadCallback(void) {
     
     bool set;
-    int checkOverflow;
-    s16 maxHappiness;
-    u8 happinessIncrease;
     
     clearDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
     clearDailyEventBit(BLOCK_BUTTON_USAGE);
@@ -1318,25 +1311,7 @@ void mapLoadCallback(void) {
         
         set = TRUE;
         
-        // FIXME: should be inline adjustValue call
-
-        checkOverflow = gHappiness;
-        checkOverflow += 2;
-        maxHappiness = 0xFF;
-        happinessIncrease = 2;
-        
-        if (checkOverflow > maxHappiness) {
-          happinessIncrease -= (checkOverflow - maxHappiness);
-          checkOverflow = maxHappiness;
-        }
-        
-        if (checkOverflow < 0) {
-          happinessIncrease -= checkOverflow;
-        }
-        
-        gHappiness += happinessIncrease;
-
-        //
+        gHappiness += adjustValue(gHappiness, 2, MAX_HAPPINESS);
 
     }
     
@@ -1354,26 +1329,7 @@ void mapLoadCallback(void) {
             
         set = TRUE;
         
-        // FIXME: should be inline adjustValue call
-
-        checkOverflow = gHappiness;
-        checkOverflow += 20;
-        maxHappiness = 0xFF;
-
-        happinessIncrease = 20;
-            
-        if (checkOverflow > maxHappiness) {
-          happinessIncrease -= (checkOverflow - maxHappiness);
-          checkOverflow = maxHappiness;
-        }
-            
-        if (checkOverflow < 0) {
-          happinessIncrease -= checkOverflow;
-        }
-            
-        gHappiness += happinessIncrease;
-
-        //
+        gHappiness += adjustValue(gHappiness, 20, MAX_HAPPINESS);
     
     }
     
@@ -1387,8 +1343,6 @@ void mapLoadCallback(void) {
     }
 
 }
-
-// FIXME: clean up/rename inlines
 
 static inline void pickUpShopItem(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
 
@@ -1413,7 +1367,7 @@ static inline void pickUpShopItem(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
 
 }
 
-static inline void inline2(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
+static inline void pickUpShopItemFiveOptions(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     switch (arg0) {                    
         case 0:                                 
             handlePickUpShopItem(arg1);
@@ -1436,17 +1390,6 @@ static inline void inline2(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5)
             setMainLoopCallbackFunctionIndex(MAIN_GAME);
             break;
     }
-}
-
-static inline void inline3() {           
-
-    dialogues[0].sessionManager.flags &= ~0x40;
-    
-    closeDialogueSession(0);
-
-    setPlayerAction(CONTROLLER_INPUT, ANIM_DEFAULT);
-    setMainLoopCallbackFunctionIndex(MAIN_GAME);
-
 }
 
 // from transition.c
@@ -1559,7 +1502,7 @@ void dialogueMenuCallback() {
                 break;
 
             case DIALOGUE_MENU_TAVERN_MENU:       
-                inline2(selectedMenuRow, 40, 41, 42, 43, 44);
+                pickUpShopItemFiveOptions(selectedMenuRow, 40, 41, 42, 43, 44);
                 break;
 
             case DIALOGUE_MENU_RANCH_STORE_ANIMALS_ROOT:                                     

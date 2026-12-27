@@ -845,12 +845,11 @@ void moveCursorRight(void) {
             namingScreenContext.shadow.x += 3.0f;
         }
 
-    } else {
-        // FIXME: probably different control flow
-        do {} while (0);
+    }
+
+    if (namingScreenContext.gridX == 0) {
         namingScreenContext.cursor.x = -126.0f;
         namingScreenContext.shadow.x = -116.0f;
-
     }
 
     updateBottomRowUI();
@@ -1044,91 +1043,45 @@ void moveCursorDown(void) {
 // used in JP; unused in US
 bool checkNameProhibited(void) {
     
-    bool processingChar;
-    bool doneProcessingWord;
-    int processedWordCount;
+    bool started;
+    bool mismatch;
     
-    int spaceChar;
-    int endChar;
-    int endWord;
+    int i;
+    int j;
     
-    u8 *currentNamePtr;
-    u8 *prohibitedNamesJP_ptr;
-    u8 *prohibitedNamesJP_stringPtr;
-    u8 *namingScreenContextNamePtr;
-    
-    processedWordCount = 0;
-    namingScreenContextNamePtr = namingScreenContext.name;
-    
-    spaceChar = 0xEE;
-    endChar = 0xFF;
-    
-    prohibitedNamesJP_ptr = prohibitedNamesJP;
-    
-    while (processedWordCount < 13) {
+    for (i = 0; i < 13; i++) {
         
-        // FIXME: fake
-        do { 
-            processingChar = 0; 
-            doneProcessingWord = 0; 
-            prohibitedNamesJP_stringPtr = prohibitedNamesJP_ptr; 
-        } while (0);
+        started = FALSE;
+        mismatch = FALSE;
         
-        currentNamePtr = namingScreenContextNamePtr;
-        endWord = prohibitedNamesJP_stringPtr + 6;
-        
-        do {
-        
-            if (processingChar || (*currentNamePtr == 0xEE || *currentNamePtr == 0xFF) == 0) {
+        for (j = 0; j < 6; j++) {
+            
+            // skip leading blanks
+            if (!started && (namingScreenContext.name[j] == 0xEE || namingScreenContext.name[j] == 0xFF)) {
+                continue;
+            }
+            
+            started = TRUE;
+            
+            if (namingScreenContext.name[j] != prohibitedNamesJP[i][j]) {
                 
-                processingChar = TRUE;
-                
-                if (*currentNamePtr != *prohibitedNamesJP_stringPtr) {
-                    
-                    if (*currentNamePtr != spaceChar) {
-                        doneProcessingWord = TRUE;
-                        break;
-                    } else if (*prohibitedNamesJP_stringPtr != endChar) {
-                        doneProcessingWord = TRUE;
-                        break;
-                    }
-                    
-                } else {
-                
-                    prohibitedNamesJP_stringPtr++;
-                    currentNamePtr++;
-                    continue;
-                
+                // a space in the name matches the terminator in the prohibited name
+                if (namingScreenContext.name[j] != 0xEE || prohibitedNamesJP[i][j] != 0xFF) {
+                    mismatch = TRUE;
+                    break;
                 }
                 
             }
-                    
-            prohibitedNamesJP_stringPtr++;
-        
-            // FIXME
-            if (*prohibitedNamesJP_ptr) {
-                currentNamePtr++;
-            } else {
-                currentNamePtr++;
-            }
-        
-        } while ((s32)prohibitedNamesJP_stringPtr < (s32)endWord);
             
-        if (doneProcessingWord) {
-            
-            processedWordCount++;
-            // skip to next word
-            prohibitedNamesJP_ptr += 6;
+        }
         
-            if (processedWordCount >= 13) {
-                return TRUE;
-            }
-        
-        } else {
+        if (!mismatch) {
             return FALSE;
         }
         
     }
+    
+    return TRUE;
     
 }
 

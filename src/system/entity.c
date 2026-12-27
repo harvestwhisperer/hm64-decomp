@@ -1272,8 +1272,7 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                 worldCoordinates.z = z;
 
                 rotationAngles.x = 0;
-                // FIXME: macro not working; should be convertScreenDirectionToWorldDirection(entities[index].direction, gMainMapIndex)
-                rotationAngles.y = getSpriteYValueFromDirection((entities[index].direction + getCurrentMapRotation(gMainMapIndex)) % 8);
+                rotationAngles.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(entities[index].direction, gMainMapIndex));
                 rotationAngles.z = 0;
 
                 rotateVector3D(worldCoordinates, &rotatedPosition, rotationAngles);
@@ -2195,8 +2194,9 @@ void updateEntityPhysics(u16 index) {
             collisionCheck = checkEntityToEntityCollision(index, entities[index].movementVector.x, entities[index].movementVector.z, 0, MAX_ENTITIES);
         }
 
-        // FIXME: seems odd
-        collisionCheck &= entities[index].flags & ENTITY_NON_COLLIDABLE ? 0 : 0xFFFF;
+        if (entities[index].flags & ENTITY_NON_COLLIDABLE) {
+            collisionCheck = 0;
+        }
 
         if (!collisionCheck) {
 

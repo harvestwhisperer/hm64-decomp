@@ -989,7 +989,6 @@ bool setGameVariableString(u16 index, u8* ptr, s8 length) {
 //INCLUDE_ASM("asm/nonmatchings/system/message", convertNumberToGameVariableString);
 
 // set number string for game variables based on their current quantity
-// FIXME: fake matches, but need do {} while (0) to get registers right
 bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType) {
     
     u32 powersOfTen[8] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
@@ -1019,40 +1018,20 @@ bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType)
         // first non-zero significant digit or force output of a 0 if no value
         if (extractedDigit != 0 || digitPosition == 0) {
             startedOutputting = TRUE;
-            goto writeDigitChar;
+            gameVariableStrings[index].ptr[position] = digitCharacterCodes[extractedDigit];
+        } else if (startedOutputting) {
+            gameVariableStrings[index].ptr[position] = digitCharacterCodes[extractedDigit];
+        } else if (digitPosition == 0) {
+            gameVariableStrings[index].ptr[position] = digitCharacterCodes[extractedDigit];
+        // leading zeros
+        } else if (terminatorType == STANDALONE) {
+            gameVariableStrings[index].ptr[position] = char_SPACE;
+        } else {
+            gameVariableStrings[index].ptr[position] = char_TERMINATOR;
         }
-        
-        if (startedOutputting) goto writeDigitChar;
-        
-        do {
-            
-            if (digitPosition) goto writePaddingChar;
-            
-        } while (0);
-        
-        do {
-            
-            do {
-writeDigitChar:
-                gameVariableStrings[index].ptr[position] = digitCharacterCodes[extractedDigit];
-                
-            } while (0);
-            
-            goto advancePosition;
-            
-            // leading zeros
-writePaddingChar:
-            if (terminatorType == STANDALONE) {
-                gameVariableStrings[index].ptr[position] = char_SPACE;
-            } else {
-                gameVariableStrings[index].ptr[position] = char_TERMINATOR;
-            }
 
-advancePosition:
-            position++;
+        position++;
 
-        } while (0);
-        
     } while (digitPosition--);
     
     return 0;
@@ -1341,7 +1320,6 @@ u8 countTextLines(u16 index, u16 textIndex) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/message", advanceToLine);
 
-// FIXME: do {} while (0) switch statement
 void advanceToLine(u16 index, u8 linesToSkip) {
     
     u8 i;
@@ -1357,63 +1335,57 @@ void advanceToLine(u16 index, u8 linesToSkip) {
 
     messageBoxes[index].currentCharPtr = messageBoxes[index].textBufferBase;
     
-    if (linesToSkip != 0) {
-        
-        do {
+    while (i < linesToSkip) {
 
-            if (done) {
-                
+        if (done) {
+            
+            position++;
+            
+            while ((gameVariableStrings[messageBoxes[index].gameVariableStringIndex].ptr[position] == char_TERMINATOR) && (position < gameVariableStrings[messageBoxes[index].gameVariableStringIndex].maxLength)) {
                 position++;
-                
-                if (gameVariableStrings[messageBoxes[index].gameVariableStringIndex].ptr[position] == char_TERMINATOR) {
-                    
-                    while ((gameVariableStrings[messageBoxes[index].gameVariableStringIndex].ptr[position] == char_TERMINATOR) && (position < gameVariableStrings[messageBoxes[index].gameVariableStringIndex].maxLength)) {
-                        position++;
-                    }
-
-                }
-                
-                character = char_SPACE;
-                
-                if (position == gameVariableStrings[messageBoxes[index].gameVariableStringIndex].maxLength) {
-                    done = FALSE;
-                }
-                
-            } else {
-                // loop back to here until done
-                character = readCompressedCharacter(index);
             }
             
-            // handle control character
-            switch (character) {
-                
-                do {
-
-                    case CHARACTER_CONTROL_TEXT_END:
-                        i = linesToSkip;
-                        break;
-                    case CHARACTER_CONTROL_LINEBREAK:
-                    case CHARACTER_CONTROL_SOFTBREAK:
-                        i++;
-                        break;
-                    case CHARACTER_CONTROL_INSERT_GAME_VARIABLE:
-                        position = 0;
-                        done = TRUE;
-                        messageBoxes[index].currentCharPtr++;
-                        break;
-                    case CHARACTER_CONTROL_WAIT:
-                    case CHARACTER_CONTROL_CHARACTER_AVATAR:
-                        messageBoxes[index].currentCharPtr++;
-                        do {} while (0);
-                        break;
-
-                } while (0);
+            character = char_SPACE;
             
-                default:
-                    break;
+            if (position == gameVariableStrings[messageBoxes[index].gameVariableStringIndex].maxLength) {
+                done = FALSE;
             }
+            
+        } else {
+            // loop back to here until done
+            character = readCompressedCharacter(index);
+        }
+        
+        // handle control character
+        switch (character) {
 
-        } while (i < linesToSkip);
+            case CHARACTER_CONTROL_TEXT_END:
+                i = linesToSkip;
+                break;
+
+            case CHARACTER_CONTROL_LINEBREAK:
+                i++;
+                break;
+
+            case CHARACTER_CONTROL_SOFTBREAK:
+                i++;
+                break;
+
+            case CHARACTER_CONTROL_INSERT_GAME_VARIABLE:
+                position = 0;
+                done = TRUE;
+                messageBoxes[index].currentCharPtr++;
+                break;
+
+            case CHARACTER_CONTROL_WAIT:
+                messageBoxes[index].currentCharPtr++;
+                break;
+
+            case CHARACTER_CONTROL_CHARACTER_AVATAR:
+                messageBoxes[index].currentCharPtr++;
+                break;
+
+        }
 
     }
 

@@ -673,7 +673,7 @@ void loadPauseScreenItemSprites(void);
 void updatePauseScreenSelectionHighlight(void);
 void fadeOutPauseScreenSprites(void);
 void fadeInPauseScreenSprites(void);
-f32 getPauseScreenItemXCoordinate(u8, u32);
+f32 getPauseScreenItemXCoordinate(u8, u8);
 f32 getPauseScreenItemYCoordinate(u8, u8);
 void resetPauseScreenSpriteColors(void);
 void swapPauseScreenItems(void);
@@ -728,7 +728,7 @@ void fadeOutRecipeBookSprites(void);
 void loadAlbumScreenSprites(void);
 void loadAlbumPhotos(void);
 void fadeInAlbumSprites(void);
-f32 getToolboxItemXCoordinate(u8, u32);
+f32 getToolboxItemXCoordinate(u8, u8);
 f32 getToolboxItemYCoordinate(u8, u8);
 void loadNavigationArrows(void);
 void showDownArrow(f32 x, f32 y);
@@ -744,7 +744,7 @@ void showDialogueDownArrow(f32 x, f32 y);
 void showDialogueUpArrow(f32 x, f32 y);
 void hideDialogueDownArrow(void);
 void hideDialogueUpArrow(void);
-void setItemDescriptionVariable(u8 arg0, u32 arg1);
+void setItemDescriptionVariable(u8 arg0, u8 arg1);
 void initializeRaceBettingMessageBoxes(void);
 void fadeInRaceBettingSprites(void);
 void loadRaceResultsScreenSprites(void);
@@ -2383,24 +2383,18 @@ void loadPauseScreenSprites(void) {
 void loadPauseScreenItemSprites(void) {
 
     u8 i;
-    u32 j, k;
     
     for (i = 0; i < 9; i++) {
         resetAnimationState(TOOL_SPRITES_BASE + i);
     }
 
     for (i = 0; i < 8; i++) {
-    
-        f32* toolXCoords = pauseScreenToolXPositions;
-        f32* toolYCoords = pauseScreenToolYPositions;
-        j = i;
 
         if (gPlayer.toolSlots[i]) {
              
             dmaSprite(TOOL_SPRITES_BASE + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            // FIXME: should be / 4 instead of & 0xFC
-            setSpriteViewSpacePosition(TOOL_SPRITES_BASE + i, toolXCoords[j % 4], *(f32*)((u8*)toolYCoords + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(TOOL_SPRITES_BASE + i, pauseScreenToolXPositions[i % 4], pauseScreenToolYPositions[i / 4], 256.0f);
 
             setSpriteColor(TOOL_SPRITES_BASE + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(TOOL_SPRITES_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
@@ -2429,16 +2423,11 @@ void loadPauseScreenItemSprites(void) {
 
     for (i = 0; i < 8; i++) {
 
-        f32* belongingXCoords = pauseScreenBelongingsXPosition;
-        f32* belongingYCoords = pauseScreenBelongingsYPosition;
-        j = i;
-
         if (gPlayer.belongingsSlots[i]) {
             
             dmaSprite(HOLDABLE_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            // FIXME: should be / 4 instead of & 0xFC
-            setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, belongingXCoords[j % 4], *(f32*)((u8*)belongingYCoords + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, pauseScreenBelongingsXPosition[i % 4], pauseScreenBelongingsYPosition[i / 4], 256.0f);
 
             setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
@@ -2464,12 +2453,10 @@ void loadPauseScreenItemSprites(void) {
 
     for (i = 0; i < 8; i++) {
 
-        k = i;
-        
         if (gPlayer.keyItemSlots[overlayScreenTable.pageNumber * 8 + i]) {
             
             dmaSprite(KEY_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_KEY_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_KEY_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-            setSpriteViewSpacePosition(KEY_ITEMS_BASE + i, pauseScreenKeyItemsXPosition [k & 1], pauseScreenKeyItemsYPosition[k >> 1], 256.0f);
+            setSpriteViewSpacePosition(KEY_ITEMS_BASE + i, pauseScreenKeyItemsXPosition[i % 2], pauseScreenKeyItemsYPosition[i / 2], 256.0f);
             setSpriteColor(KEY_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(KEY_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(KEY_ITEMS_BASE + i, TRUE);
@@ -2484,46 +2471,34 @@ void loadPauseScreenItemSprites(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", updatePauseScreenSelectionHighlight);
 
-// FIXME: fake matches
 void updatePauseScreenSelectionHighlight(void) {
-    
-    u32 temp;
-    u32 temp2;
-    u8 *ptr = &overlayScreenTable.unk_5;
 
-    temp2 = *ptr;
-
-    if (*ptr == 7) {
-
-        temp = overlayScreenTable.unk_3;
+    if (overlayScreenTable.unk_5 == 7) {
 
         if (overlayScreenTable.unk_3 != 0xFF) {
             
             if (overlayScreenTable.unk_4 == overlayScreenTable.pageNumber) {
                 // show item/tool selected
-                setSpriteViewSpacePosition(0x82, getPauseScreenItemXCoordinate(temp2, temp), getPauseScreenItemYCoordinate(*ptr, overlayScreenTable.unk_3), 16.0f);
+                setSpriteViewSpacePosition(0x82, getPauseScreenItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getPauseScreenItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
                 startSpriteAnimation(0x82, 6, 0xFE);
-                return;
             } else {
-                goto reset;
+                resetAnimationState(0x82);
             }
             
-        } 
+        } else {
+            resetAnimationState(0x82);
+        }
         
-        goto reset;
-        
-    }
-
-    temp = overlayScreenTable.unk_3;
-    
-    if (overlayScreenTable.unk_3 != 0xFF) {
-        // end animation by playing it one last time
-        setSpriteViewSpacePosition(0x82, getPauseScreenItemXCoordinate(temp2, temp), getPauseScreenItemYCoordinate(*ptr, overlayScreenTable.unk_3), 16.0f);
-        startSpriteAnimation(0x82, 6, 0xFE);
     } else {
-reset:
-        resetAnimationState(0x82);
-    }
+
+        if (overlayScreenTable.unk_3 != 0xFF) {
+            setSpriteViewSpacePosition(0x82, getPauseScreenItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getPauseScreenItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
+            startSpriteAnimation(0x82, 6, 0xFE);
+        } else {
+            resetAnimationState(0x82);
+        }
+        
+    } 
     
 }
 
@@ -3162,7 +3137,7 @@ void pauseScreenCallback(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getPauseScreenItemXCoordinate);
 
-f32 getPauseScreenItemXCoordinate(u8 arg0, u32 arg1) {
+f32 getPauseScreenItemXCoordinate(u8 arg0, u8 arg1) {
 
     f32 res;
     
@@ -3170,10 +3145,8 @@ f32 getPauseScreenItemXCoordinate(u8 arg0, u32 arg1) {
 
         case 5:
 
-            arg1 &= 0xFF;
-
             if (arg1 < 8) {
-                res = pauseScreenToolXPositions[arg1 & 0x3];
+                res = pauseScreenToolXPositions[arg1 % 4];
             } else {
                 res = pauseScreenCurrentToolXPosition;
             }
@@ -3181,10 +3154,8 @@ f32 getPauseScreenItemXCoordinate(u8 arg0, u32 arg1) {
         
         case 6:
 
-            arg1 &= 0xFF;
-
             if (arg1 < 8) {
-                res = pauseScreenBelongingsXPosition[arg1 & 0x3];
+                res = pauseScreenBelongingsXPosition[arg1 % 4];
             } else {
                 res = pauseScreenHeldItemXPosition;
             }
@@ -3192,7 +3163,7 @@ f32 getPauseScreenItemXCoordinate(u8 arg0, u32 arg1) {
             break;
 
         case 7:
-            res = pauseScreenKeyItemsXPosition[arg1 & 1];
+            res = pauseScreenKeyItemsXPosition[arg1 % 2];
             break;
         
     }
@@ -3409,22 +3380,18 @@ void loadToolboxScreenSprites(void) {
 void loadToolboxToolSprites(void) {
 
     u8 i;
-    u32 j;
     
     for (i = 0; i < 9; i++) {
         resetAnimationState(TOOL_SPRITES_BASE + i);
     }
 
     for (i = 0; i < 8; i++) {
-    
-        j = i;
 
         if (gToolboxSlots[(overlayScreenTable.pageNumber * 8) + i]) {
              
             dmaSprite(TOOL_SPRITES_BASE + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (u8*)((i * (OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE), (u8*)((i * (OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE), (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            // FIXME: should be / 4 instead of & 0xFC
-            setSpriteViewSpacePosition(TOOL_SPRITES_BASE + i, toolboxToolSlotsXPosition[j % 4], *(f32*)((u8*)toolboxToolSlotsYPosition + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(TOOL_SPRITES_BASE + i, toolboxToolSlotsXPosition[i % 4], toolboxToolSlotsYPosition[i / 4], 256.0f);
 
             setSpriteColor(TOOL_SPRITES_BASE + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(TOOL_SPRITES_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
@@ -3441,17 +3408,12 @@ void loadToolboxToolSprites(void) {
     }
 
     for (i = 0; i < 8; i++) {
-    
-        f32* toolXCoords = toolboxPlayerToolSlotsXPosition;
-        f32* toolYCoords = toolboxPlayerToolSlotsYPosition;
-        j = i;
 
         if (gPlayer.toolSlots[i]) {
              
             dmaSprite(0xAC + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            // FIXME: should be / 4 instead of & 0xFC
-            setSpriteViewSpacePosition(0xAC + i, toolXCoords[j % 4], *(f32*)((u8*)toolYCoords + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(0xAC + i, toolboxPlayerToolSlotsXPosition[i % 4], toolboxPlayerToolSlotsYPosition[i / 4], 256.0f);
 
             setSpriteColor(0xAC + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(0xAC + i, SPRITE_BLEND_ALPHA_MODULATED);
@@ -3938,21 +3900,20 @@ void toolboxScreenCallback(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getToolboxItemXCoordinate);
 
-f32 getToolboxItemXCoordinate(u8 arg0, u32 arg1) {
+f32 getToolboxItemXCoordinate(u8 arg0, u8 arg1) {
 
     f32 res;
     
     switch (arg0) {
 
         case 5:
-            res = toolboxToolSlotsXPosition[arg1 & 0x3];
+            res = toolboxToolSlotsXPosition[arg1 % 4];
             break;
         
         case 6:
 
-            arg1 &= 0xFF;
             if (arg1 < 8) {
-                res = toolboxPlayerToolSlotsXPosition[arg1 & 0x3];
+                res = toolboxPlayerToolSlotsXPosition[arg1 % 4];
             } else {
                 res = toolboxCurrentToolXPosition;
             }
@@ -4159,7 +4120,6 @@ void loadFreezerScreenSprites(void) {
 void loadFreezerItemSprites(void) {
 
     u8 i;
-    u32 j, k;
     
     for (i = 0; i < 9; i++) {
         resetAnimationState(0xA3 + i);
@@ -4167,17 +4127,11 @@ void loadFreezerItemSprites(void) {
 
     for (i = 0; i < 8; i++) {
 
-        j = i;
-        
         if (freezerItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            
-            f32* xCoords = freezerSlotsXCoordinates;
-            f32* yCoords = freezerSlotsYCoordinates;
-             
+
             dmaSprite(0xA3 + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            // FIXME: should be / 4 instead of & 0xFC
-            setSpriteViewSpacePosition(0xA3 + i, xCoords[j % 4], *(f32*)((u8*)yCoords + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(0xA3 + i, freezerSlotsXCoordinates[i % 4], freezerSlotsYCoordinates[i / 4], 256.0f);
 
             setSpriteColor(0xA3 + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(0xA3 + i, SPRITE_BLEND_ALPHA_MODULATED);
@@ -4194,14 +4148,10 @@ void loadFreezerItemSprites(void) {
 
     for (i = 0; i < 8; i++) {
 
-        f32* belongingXCoords = freezerBelongingsSlotsXCoordinates;
-        f32* belongingYCoords = freezerBelongingsSlotsYCoordinates;
-        j = i;
-
         if (gPlayer.belongingsSlots[i]) {
             
             dmaSprite(HOLDABLE_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-            setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, belongingXCoords[j % 4], *(f32*)((u8*)belongingYCoords + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, freezerBelongingsSlotsXCoordinates[i % 4], freezerBelongingsSlotsYCoordinates[i / 4], 256.0f);
             setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(HOLDABLE_ITEMS_BASE + i, TRUE);
@@ -4226,40 +4176,31 @@ void loadFreezerItemSprites(void) {
 
 void updateFreezerSelectionHighlight(void) {
 
-    u32 temp;
-    u32 temp2;
-    u8 *ptr = &overlayScreenTable.unk_5;
+    if (overlayScreenTable.unk_5 == 5) {
 
-    temp2 = *ptr;
-    if (*ptr == 5) {
-
-        temp = overlayScreenTable.unk_3;
         if (overlayScreenTable.unk_3 != 0xFF) {
             
             if (overlayScreenTable.unk_4 == overlayScreenTable.pageNumber) {
-                setSpriteViewSpacePosition(0x82, getFreezerItemXCoordinate(temp2, temp), getFreezerItemYCoordinate(*ptr, overlayScreenTable.unk_3), 16.0f);
+                setSpriteViewSpacePosition(0x82, getFreezerItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getFreezerItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
                 startSpriteAnimation(0x82, 6, 0xFE);
-                return;
             } else {
-                goto reset;
+                resetAnimationState(0x82);
             }
             
-        } 
+        } else {
+            resetAnimationState(0x82);
+        }
         
-        goto reset;
-        
-    }
-
-    temp = overlayScreenTable.unk_3;
-    
-    if (overlayScreenTable.unk_3 != 0xFF) {
-startAnim:
-        setSpriteViewSpacePosition(0x82, getFreezerItemXCoordinate(temp2, temp), getFreezerItemYCoordinate(*ptr, overlayScreenTable.unk_3), 16.0f);
-        startSpriteAnimation(0x82, 6, 0xFE);
     } else {
-reset:
-        resetAnimationState(0x82);
-    }
+
+        if (overlayScreenTable.unk_3 != 0xFF) {
+            setSpriteViewSpacePosition(0x82, getFreezerItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getFreezerItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
+            startSpriteAnimation(0x82, 6, 0xFE);
+        } else {
+            resetAnimationState(0x82);
+        }
+        
+    } 
     
 }
 
@@ -4939,7 +4880,6 @@ void loadCabinetScreenSprites(void) {
 void loadCabinetItemSprites(void) {
 
     u8 i;
-    u32 j, k;
     
     for (i = 0; i < 9; i++) {
         resetAnimationState(0xA3 + i);
@@ -4947,17 +4887,11 @@ void loadCabinetItemSprites(void) {
 
     for (i = 0; i < 8; i++) {
 
-        j = i;
-        
         if (cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            
-            f32* xCoords = cabinetSlotsXCoordinates;
-            f32* yCoords = cabinetSlotsYCoordinates;
-             
+
             dmaSprite(0xA3 + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            // FIXME: should be / 4 instead of & 0xFC
-            setSpriteViewSpacePosition(0xA3 + i, xCoords[j % 4], *(f32*)((u8*)yCoords + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(0xA3 + i, cabinetSlotsXCoordinates[i % 4], cabinetSlotsYCoordinates[i / 4], 256.0f);
 
             setSpriteColor(0xA3 + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(0xA3 + i, SPRITE_BLEND_ALPHA_MODULATED);
@@ -4974,16 +4908,11 @@ void loadCabinetItemSprites(void) {
 
     for (i = 0; i < 8; i++) {
 
-        f32* belongingXCoords = cabinetBelongingsSlotsXCoordinates;
-        f32* belongingYCoords = cabinetBelongingsSlotsYCoordinates;
-        j = i;
-
         if (gPlayer.belongingsSlots[i]) {
             
             dmaSprite(HOLDABLE_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            // FIXME: should be / 4 instead of & 0xFC
-            setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, belongingXCoords[j % 4], *(f32*)((u8*)belongingYCoords + (j & 0xFC)), 256.0f);
+            setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, cabinetBelongingsSlotsXCoordinates[i % 4], cabinetBelongingsSlotsYCoordinates[i / 4], 256.0f);
 
             setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
             setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
@@ -5009,43 +4938,32 @@ void loadCabinetItemSprites(void) {
 
 void updateCabinetSelectionHighlight(void) {
 
-    u32 temp;
-    u32 temp2;
-    u8 *ptr = &overlayScreenTable.unk_5;
-
-    temp2 = *ptr;
-
-    if (*ptr == 5) {
-
-        temp = overlayScreenTable.unk_3;
+    if (overlayScreenTable.unk_5 == 5) {
 
         if (overlayScreenTable.unk_3 != 0xFF) {
             
             if (overlayScreenTable.unk_4 == overlayScreenTable.pageNumber) {
-                setSpriteViewSpacePosition(0x82, getCabinetItemXCoordinate(temp2, temp), getCabinetItemYCoordinate(*ptr, overlayScreenTable.unk_3), 16.0f);
+                setSpriteViewSpacePosition(0x82, getCabinetItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getCabinetItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
                 startSpriteAnimation(0x82, 6, 0xFE);
-                return;
             } else {
-                goto reset;
+                resetAnimationState(0x82);
             }
             
-        } 
+        } else {
+            resetAnimationState(0x82);
+        }
         
-        goto reset;
-        
-    }
-
-    temp = overlayScreenTable.unk_3;
-    
-    if (overlayScreenTable.unk_3 != 0xFF) {
-startAnim:
-        setSpriteViewSpacePosition(0x82, getCabinetItemXCoordinate(temp2, temp), getCabinetItemYCoordinate(*ptr, overlayScreenTable.unk_3), 16.0f);
-        startSpriteAnimation(0x82, 6, 0xFE);
     } else {
-reset:
-        resetAnimationState(0x82);
-    }
 
+        if (overlayScreenTable.unk_3 != 0xFF) {
+            setSpriteViewSpacePosition(0x82, getCabinetItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getCabinetItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
+            startSpriteAnimation(0x82, 6, 0xFE);
+        } else {
+            resetAnimationState(0x82);
+        }
+        
+    } 
+    
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeInCabinetElements);
@@ -5497,7 +5415,6 @@ f32 getCabinetItemXCoordinate(u8 arg0, u8 arg1) {
 
         case 5:
 
-            arg1 &= 0xFF;
             res = cabinetSlotsXCoordinates[arg1 % 4];
             
             break;
@@ -8145,7 +8062,7 @@ void hideDialogueUpArrow(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", setItemDescriptionVariable);
 
-void setItemDescriptionVariable(u8 type, u32 itemOrToolIndex) {
+void setItemDescriptionVariable(u8 type, u8 itemOrToolIndex) {
 
     u16 textIndex;
     u32 idx;
@@ -8155,19 +8072,16 @@ void setItemDescriptionVariable(u8 type, u32 itemOrToolIndex) {
         // tool type
         case 0:
             idx = itemOrToolIndex;
-            idx &= 0xFF;
             ptr = D_80116F4C;
             break;
         // belongings
         case 1:
             idx = itemOrToolIndex;
-            idx &= 0xFF;
             ptr = D_80116F88;
             break;
         // key item
         case 2:
             idx = itemOrToolIndex;
-            idx &= 0xFF;
             ptr = D_80117148;
             break;
         // FIXME: seems fake

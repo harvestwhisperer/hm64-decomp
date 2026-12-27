@@ -36,48 +36,18 @@ void handleWifeFeedsChickens(void);
 // same as adjustValue from game.c
 static inline int adjustValue2(int initial, int value, int max) {
 
-    int temp;
-    int adjusted;
-
-    adjusted = value;
-    temp = initial + adjusted;
+    initial += value;
     
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
+    if (max < initial) {
+        value -= initial - max;
+        initial = max;
     }
     
-    if (temp < 0) {
-        adjusted -= temp;
+    if (initial < 0) {
+        value -= initial;
     } 
       
-    return adjusted;
-    
-}
-
-// FIXME: should be adjustValue() call
-static inline void handleAddShipment(s32 amount) {
-
-    int temp;
-    int checkShippingOverflow;
-    int shippingValue;    
-    int maxShipping;
-
-    checkShippingOverflow = dailyShippingBinValue + amount;
-    shippingValue = amount;
-    maxShipping = MAX_TOTAL_SHIPPING;
-    
-    if (checkShippingOverflow > maxShipping) {
-        temp = checkShippingOverflow - MAX_TOTAL_SHIPPING;
-        shippingValue -= temp;
-        checkShippingOverflow = maxShipping;
-    }
-
-    if (checkShippingOverflow < 0) {
-        shippingValue -= checkShippingOverflow;
-    }
-    
-    dailyShippingBinValue += shippingValue;
+    return value;
     
 }
 
@@ -190,7 +160,7 @@ void handleWifeCratesEggs(void) {
             setSpecialDialogueBit(WIFE_HELPS_CRATE_EGGS_DIALOGUE);
             gChickens[i].flags = 0;
 
-            handleAddShipment(EGG_VALUE);
+            dailyShippingBinValue += adjustValue2(dailyShippingBinValue, EGG_VALUE, MAX_TOTAL_SHIPPING);
 
             gTotalEggsShipped += adjustValue2(gTotalEggsShipped, 1, MAX_ANIMAL_ITEM_SHIPPED);
             
@@ -238,53 +208,6 @@ void handleWifeFeedsChickens(void) {
     
 }
 
-// FIXME: something wrong here
-static inline int adjustValue3(int initial, int value, int max) {
-
-    int temp;
-    int temp2;
-    int adjusted;
-
-    adjusted = value;
-    temp = (initial + adjusted);
-    temp -= 5;
-    
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
-    }
-    
-    if (temp < 0) {
-        adjusted -= temp;
-    } 
-      
-    return adjusted;
-    
-}
-
-static inline int adjustValue4(int initial, int value, int max) {
-
-    int temp;
-    int temp2;
-    int adjusted;
-
-    adjusted = value;
-    temp = (initial + adjusted);
-    temp -= 10;
-    
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
-    }
-    
-    if (temp < 0) {
-        adjusted -= temp;
-    } 
-      
-    return adjusted;
-    
-}
-
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", updateFarmStatusRain);
 
 void updateFarmStatusRain(void) {
@@ -322,8 +245,7 @@ void updateFarmStatusRain(void) {
                                 setAnimalState(2, i, 0xFF, COW_MAD, 0);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                // FIXME: should just be += adjustValue(gHappiness, -5, MAX_HAPPINESS)
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
@@ -332,7 +254,7 @@ void updateFarmStatusRain(void) {
                                 setAnimalState(2, i, 0xFF, COW_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -368,7 +290,7 @@ void updateFarmStatusRain(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -393,7 +315,7 @@ void updateFarmStatusRain(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -475,7 +397,7 @@ void updateFarmStatusSnow(void) {
                                 setAnimalState(2, i, 0xFF, COW_MAD, 0);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
@@ -484,7 +406,7 @@ void updateFarmStatusSnow(void) {
                                 setAnimalState(2, i, 0xFF, COW_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -520,7 +442,7 @@ void updateFarmStatusSnow(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -545,7 +467,7 @@ void updateFarmStatusSnow(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -640,7 +562,7 @@ void updateFarmStatusTyphoon(void) {
                                 setAnimalState(2, i, 0xFF, COW_MAD, 0);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
@@ -649,7 +571,7 @@ void updateFarmStatusTyphoon(void) {
                                 setAnimalState(2, i, 0xFF, COW_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -685,7 +607,7 @@ void updateFarmStatusTyphoon(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -710,7 +632,7 @@ void updateFarmStatusTyphoon(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -826,7 +748,7 @@ void func_80064CF0(void) {
                                 setAnimalState(2, i, 0xFF, COW_MAD, 0);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
@@ -835,7 +757,7 @@ void func_80064CF0(void) {
                                 setAnimalState(2, i, 0xFF, COW_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -871,7 +793,7 @@ void func_80064CF0(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -896,7 +818,7 @@ void func_80064CF0(void) {
                                 setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             

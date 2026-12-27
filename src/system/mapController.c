@@ -536,12 +536,8 @@ void deactivateAllMapControllers(void) {
 bool startMapRotation(u16 mapIndex, u8 arg1, u8 targetRotation) {
 
     bool result = FALSE;
-    u16 indexTemp;
 
     if (mapIndex == MAIN_MAP_INDEX && (mapControllers[mapIndex].flags & MAP_CONTROLLER_INITIALIZED) && (mapControllers[mapIndex].flags & MAP_CONTROLLER_ACTIVE)) { 
-
-        // FIXME: this fixes regswap issue
-        indexTemp = mapIndex;
 
         if (!(mapControllers[mapIndex].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE)) && targetRotation != mapControllers[mapIndex].rotation) {
             
@@ -552,21 +548,15 @@ bool startMapRotation(u16 mapIndex, u8 arg1, u8 targetRotation) {
                     if ((mapControllers[mapIndex].rotation + 4) >= targetRotation && targetRotation >= mapControllers[mapIndex].rotation) {
                         mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_CLOCKWISE;
                     } else {
-                        mapControllers[indexTemp].flags |= MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE;
+                        mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE;
                     }
                     
                 } else {
 
-                    if (targetRotation < mapControllers[mapIndex].rotation) {
-
-                        if ((mapControllers[mapIndex].rotation - 4) >= targetRotation) { 
-                            mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_CLOCKWISE;
-                        } else {
-                            mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE;
-                        }
-                        
-                    } else {
+                    if (targetRotation >= mapControllers[mapIndex].rotation || (mapControllers[mapIndex].rotation - 4) >= targetRotation) {
                         mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_CLOCKWISE;
+                    } else {
+                        mapControllers[mapIndex].flags |= MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE;
                     }
                     
                 }
@@ -581,8 +571,8 @@ bool startMapRotation(u16 mapIndex, u8 arg1, u8 targetRotation) {
 
             result = TRUE;
             
-            mapControllers[indexTemp].targetRotation = targetRotation;
-            mapControllers[indexTemp].rotationFrameCounter = 0;
+            mapControllers[mapIndex].targetRotation = targetRotation;
+            mapControllers[mapIndex].rotationFrameCounter = 0;
             
         }
 

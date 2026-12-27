@@ -22,7 +22,7 @@
 
 // bss
 volatile u16 mainLoopCallbackCurrentIndex;
-void (*mainLoopCallbacksTable[MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE])();
+void (* volatile mainLoopCallbacksTable[MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE])();
 
 void *currentGfxTaskPtr;
 
@@ -132,17 +132,13 @@ bool registerMainLoopCallback(u16 index, void *(func)()) {
 
 //INCLUDE_ASM("asm/nonmatchings/mainLoop", setMainLoopCallbackFunctionIndex);
 
-bool setMainLoopCallbackFunctionIndex(u16 index) {
+inline bool setMainLoopCallbackFunctionIndex(u16 index) {
     
     bool result = FALSE;
 
-    volatile int *temp;
-    
     if (index < MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE) {
 
-        temp = (volatile int*)mainLoopCallbacksTable;
-      
-        if (temp[index]) {
+        if (mainLoopCallbacksTable[index]) {
             mainLoopCallbackCurrentIndex = index;
             result = TRUE;
         }
@@ -206,14 +202,10 @@ inline void func_80026248(u16 count)
 void func_80026284(void)
 {
 
-    goto loop_end;
-    
     // first 60 frames
     while (!(engineStateFlags & 2)) {
 
         func_80026248(1);
-
-loop_end:     
 
     }
 
@@ -227,8 +219,6 @@ loop_end:
 // NUGfxFunc
 u8 gfxRetraceCallback(int pendingGfx) {
   
-    u8 temp;
-    
     pendingGfxNum = pendingGfx;
 
     engineStateFlags &= ~2;
@@ -250,10 +240,7 @@ u8 gfxRetraceCallback(int pendingGfx) {
     retraceCount++;
 
     // reset to 0 when pendingGfx < 3
-    // FIXME: unnecessary assignment
-    temp = framebufferCount++;
-    
-    return framebufferCount;
+    return ++framebufferCount;
     
 }
 
@@ -261,8 +248,6 @@ u8 gfxRetraceCallback(int pendingGfx) {
 
 void handleGraphicsUpdate(int pendingGfx) {
 
-  u8 temp;
-    
   if ((vblankCounter % vblanksPerDraw) == 0) {
       
     if (vblankCounter > 59) {
@@ -280,15 +265,11 @@ void handleGraphicsUpdate(int pendingGfx) {
       
     if (pendingGfx < 3) { 
 
-      temp = stepMainLoop;
-
-      if (temp == FALSE) {
+      if (stepMainLoop == FALSE) {
         
         drawFrame();
 
-        drawnFrameCount += 1;
-        // FIXME: unnecessary assignment, might be return value
-        temp = drawnFrameCount;
+        drawnFrameCount++;
 
         framebufferCount = 0;
         
@@ -324,9 +305,7 @@ void updateMainLoopTimer(int pendingGfx) {
           stepMainLoop = TRUE;
 
           retraceCount = 0;
-          loopStepsPerCycle += 1;
-          // FIXME: ? might be return value
-          loopStepsPerCycle;  
+          loopStepsPerCycle++;
 
         }
     }
@@ -356,14 +335,8 @@ s32 osAfterPreNMI(void) {
 
 void gfxPreNMICallback(void) {
     
-    volatile int *callbackTablePtr;
-    
-    callbackTablePtr = (volatile int*)&mainLoopCallbacksTable;
-    
-    if (*callbackTablePtr) {
-        mainLoopCallbackCurrentIndex = 0;
-    }
-    
+    setMainLoopCallbackFunctionIndex(NO_OP);
+
     nuGfxFuncSet(NULL);
     
 #ifdef _JP

@@ -368,8 +368,7 @@ u8 setupNPCEntity(u8 npcIndex, int currentEntityOffset) {
         setEntityYMovement(npcs[npcIndex].entityIndex, TRUE);
         setCameraTrackingEntity(npcs[npcIndex].entityIndex, FALSE);
     
-        // FIXME: macro not matching; should be convertWorldDirectionToScreenDirection(npcs[npcIndex].direction, getCurrentMapRotation(MAIN_MAP_INDEX))
-        setEntityDirection(npcs[npcIndex].entityIndex, (npcs[npcIndex].direction + 8 - getCurrentMapRotation(MAIN_MAP_INDEX)) % 8);
+        setEntityDirection(npcs[npcIndex].entityIndex, convertWorldDirectionToScreenDirection(npcs[npcIndex].direction, MAIN_MAP_INDEX));
         setEntityCoordinates(npcs[npcIndex].entityIndex, npcs[npcIndex].currentCoordinates.x, npcs[npcIndex].currentCoordinates.y, npcs[npcIndex].currentCoordinates.z);
     
         if (npcs[npcIndex].flags & NPC_ATTACHED) {
@@ -4694,40 +4693,46 @@ void setLilliaLocation(void) {
     npcs[LILLIA].movingAnimation = LILLIA_ANIMATION_WALKING_DIRECTIONAL;
     npcs[LILLIA].idleAnimation = LILLIA_ANIMATION_STANDING_DIRECTIONAL;
 
-    if (gWeather != SUNNY) goto DEFAULT;
+    if (gWeather == SUNNY) {
 
-    switch (gDayOfWeek) {
+        switch (gDayOfWeek) {
 
-        case SUNDAY:
+            case SUNDAY:
 
-            if (8 < gHour && gHour < 17) { 
-                npcs[LILLIA].levelIndex = SQUARE;
-                npcs[LILLIA].startingCoordinates.y = 0;
-                npcs[LILLIA].direction = DIRECTION_N;
-                npcs[LILLIA].defaultAnimationMode = NPC_ANIMATION_IDLE;
-                npcs[LILLIA].startingCoordinates.x = -144.0f;
-                npcs[LILLIA].startingCoordinates.z = 256.0f;
-                npcs[LILLIA].flags |= NPC_ACTIVE;
-            }
-            break;
+                if (8 < gHour && gHour < 17) { 
+                    npcs[LILLIA].levelIndex = SQUARE;
+                    npcs[LILLIA].startingCoordinates.y = 0;
+                    npcs[LILLIA].direction = DIRECTION_N;
+                    npcs[LILLIA].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                    npcs[LILLIA].startingCoordinates.x = -144.0f;
+                    npcs[LILLIA].startingCoordinates.z = 256.0f;
+                    npcs[LILLIA].flags |= NPC_ACTIVE;
+                }
+                break;
 
-        default:
-            break;
-
-        case MONDAY ... SATURDAY:
-DEFAULT:
-            if (8 < gHour && gHour < 17) {
-                npcs[LILLIA].levelIndex = FLOWER_SHOP;
-                npcs[LILLIA].startingCoordinates.y = 0;
-                npcs[LILLIA].direction = DIRECTION_S;
-                npcs[LILLIA].defaultAnimationMode = NPC_ANIMATION_IDLE;
-                npcs[LILLIA].startingCoordinates.x = 64.0f;
-                npcs[LILLIA].startingCoordinates.z = -128.0f;
-                npcs[LILLIA].flags |= NPC_ACTIVE;
-            }
+            case MONDAY ... SATURDAY:
+                if (8 < gHour && gHour < 17) {
+                    npcs[LILLIA].levelIndex = FLOWER_SHOP;
+                    npcs[LILLIA].startingCoordinates.y = 0;
+                    npcs[LILLIA].direction = DIRECTION_S;
+                    npcs[LILLIA].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                    npcs[LILLIA].startingCoordinates.x = 64.0f;
+                    npcs[LILLIA].startingCoordinates.z = -128.0f;
+                    npcs[LILLIA].flags |= NPC_ACTIVE;
+                }
     
-            break;
+                break;
 
+        }
+
+    } else if (8 < gHour && gHour < 17) {
+        npcs[LILLIA].levelIndex = FLOWER_SHOP;
+        npcs[LILLIA].startingCoordinates.y = 0;
+        npcs[LILLIA].direction = DIRECTION_S;
+        npcs[LILLIA].defaultAnimationMode = NPC_ANIMATION_IDLE;
+        npcs[LILLIA].startingCoordinates.x = 64.0f;
+        npcs[LILLIA].startingCoordinates.z = -128.0f;
+        npcs[LILLIA].flags |= NPC_ACTIVE;
     }
     
     npcs[LILLIA].animationMode = npcs[LILLIA].defaultAnimationMode;
@@ -4743,74 +4748,84 @@ void setBasilLocation(void) {
     npcs[BASIL].idleAnimation = BASIL_ANIMATION_STANDING_DIRECTIONAL;
     npcs[BASIL].movingAnimation = BASIL_ANIMATION_WALKING_DIRECTIONAL;
 
-    if (!checkLifeEventBit(BASIL_IN_TOWN)) goto FUNC_END;
+    if (checkLifeEventBit(BASIL_IN_TOWN)) {
 
-    if (gWeather != SUNNY) goto NOT_SUNNY;
-            
-    switch (gDayOfWeek) {
-        case SUNDAY:
-            if (8 < gHour && gHour < 17) {
-                npcs[BASIL].levelIndex = SQUARE;
-                npcs[BASIL].startingCoordinates.y = 0;
-                npcs[BASIL].direction = DIRECTION_N;
-                npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
-                npcs[BASIL].startingCoordinates.x = -176.0f;
-                npcs[BASIL].startingCoordinates.z = 256.0f;
-                npcs[BASIL].flags |= NPC_ACTIVE;
+        if (gWeather == SUNNY) {
+
+            switch (gDayOfWeek) {
+                case SUNDAY:
+                    if (8 < gHour && gHour < 17) {
+                        npcs[BASIL].levelIndex = SQUARE;
+                        npcs[BASIL].startingCoordinates.y = 0;
+                        npcs[BASIL].direction = DIRECTION_N;
+                        npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                        npcs[BASIL].startingCoordinates.x = -176.0f;
+                        npcs[BASIL].startingCoordinates.z = 256.0f;
+                        npcs[BASIL].flags |= NPC_ACTIVE;
+                    }
+                    break;
+                case THURSDAY:
+                    if (7  < gHour && gHour < 18) {
+                        npcs[BASIL].levelIndex = VILLAGE_1;
+                        npcs[BASIL].startingCoordinates.y = 0;
+                        npcs[BASIL].direction = DIRECTION_E;
+                        npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                        npcs[BASIL].startingCoordinates.x = 128.0f;
+                        npcs[BASIL].startingCoordinates.z = -416.0f;
+                        npcs[BASIL].flags |= NPC_ACTIVE;
+                    }
+                    break;
+                case FRIDAY:
+                case SATURDAY:
+                    if (7  < gHour && gHour < 18) {
+                        npcs[BASIL].levelIndex = MOUNTAIN_1;
+                        npcs[BASIL].startingCoordinates.y = 0;
+                        npcs[BASIL].direction = DIRECTION_N;
+                        npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_WANDER;
+                        npcs[BASIL].startingCoordinates.x = 192.0f;
+                        npcs[BASIL].startingCoordinates.z = -64.0f;
+                        npcs[BASIL].flags |= NPC_ACTIVE;
+                    }
+                    break;
+                case MONDAY:
+                case TUESDAY:
+                case WEDNESDAY:
+                    if (8 < gHour && gHour < 17) {
+                        npcs[BASIL].levelIndex = FLOWER_SHOP;
+                        npcs[BASIL].startingCoordinates.y = 0;
+                        npcs[BASIL].direction = DIRECTION_S;
+                        npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                        npcs[BASIL].startingCoordinates.x = -48.0f;
+                        npcs[BASIL].startingCoordinates.z = -64.0f;
+                        npcs[BASIL].flags |= NPC_ACTIVE;
+                    }
+                    break;
+                default:
+                    break;
             }
-            break;
-        case THURSDAY:
-            if (7  < gHour && gHour < 18) {
-                npcs[BASIL].levelIndex = VILLAGE_1;
-                npcs[BASIL].startingCoordinates.y = 0;
-                npcs[BASIL].direction = DIRECTION_E;
-                npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
-                npcs[BASIL].startingCoordinates.x = 128.0f;
-                npcs[BASIL].startingCoordinates.z = -416.0f;
-                npcs[BASIL].flags |= NPC_ACTIVE;
-            }
-            break;
-        case FRIDAY:
-        case SATURDAY:
-            if (7  < gHour && gHour < 18) {
-                npcs[BASIL].levelIndex = MOUNTAIN_1;
-                npcs[BASIL].startingCoordinates.y = 0;
-                npcs[BASIL].direction = DIRECTION_N;
-                npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_WANDER;
-                npcs[BASIL].startingCoordinates.x = 192.0f;
-                npcs[BASIL].startingCoordinates.z = -64.0f;
-                npcs[BASIL].flags |= NPC_ACTIVE;
-            }
-            break;
-        case MONDAY:
-        case TUESDAY:
-        case WEDNESDAY:
-NOT_SUNNY:
-            if (8 < gHour && gHour < 17) {
-                npcs[BASIL].levelIndex = FLOWER_SHOP;
-                npcs[BASIL].startingCoordinates.y = 0;
-                npcs[BASIL].direction = DIRECTION_S;
-                npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
-                npcs[BASIL].startingCoordinates.x = -48.0f;
-                npcs[BASIL].startingCoordinates.z = -64.0f;
-                npcs[BASIL].flags |= NPC_ACTIVE;
-            }
-            break;
-        default:
-            break;
-    }
+
+        } else if (8 < gHour && gHour < 17) {
+            npcs[BASIL].levelIndex = FLOWER_SHOP;
+            npcs[BASIL].startingCoordinates.y = 0;
+            npcs[BASIL].direction = DIRECTION_S;
+            npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
+            npcs[BASIL].startingCoordinates.x = -48.0f;
+            npcs[BASIL].startingCoordinates.z = -64.0f;
+            npcs[BASIL].flags |= NPC_ACTIVE;
+        }
         
-    if (NIGHTTIME && npcs[BASIL].location < 2) {
-        npcs[BASIL].levelIndex = 0x3B;
-        npcs[BASIL].startingCoordinates.y = 0;
-        npcs[BASIL].direction = DIRECTION_E;
-        npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
-        npcs[BASIL].startingCoordinates.x = 32.0f;
-        npcs[BASIL].startingCoordinates.z = 48.0f;
-        npcs[BASIL].flags |= NPC_ACTIVE;
+        if (NIGHTTIME && npcs[BASIL].location < 2) {
+            npcs[BASIL].levelIndex = 0x3B;
+            npcs[BASIL].startingCoordinates.y = 0;
+            npcs[BASIL].direction = DIRECTION_E;
+            npcs[BASIL].defaultAnimationMode = NPC_ANIMATION_IDLE;
+            npcs[BASIL].startingCoordinates.x = 32.0f;
+            npcs[BASIL].startingCoordinates.z = 48.0f;
+            npcs[BASIL].flags |= NPC_ACTIVE;
+        }
+
     }
 
-FUNC_END:
     npcs[BASIL].animationMode = npcs[BASIL].defaultAnimationMode;
     
 }
@@ -4862,23 +4877,30 @@ void setEllenLocation(void) {
 
 void setDougLocation(void) {
 
-    int temp = gDayOfWeek;
-    int temp2;
-
     npcs[DOUG].wanderRadiusX = 64;
     npcs[DOUG].wanderRadiusZ = 64;
     npcs[DOUG].idleAnimation = DOUG_ANIMATION_STANDING_DIRECTIONAL;
     npcs[DOUG].movingAnimation = DOUG_ANIMATION_WALKING_DIRECTIONAL;
 
-    // FIXME: something off here
-    if (temp >= SUNDAY && (temp < THURSDAY || temp < 7 && (temp2 = temp) >= FRIDAY) && (7 < gHour && gHour < 17)) {
-        npcs[DOUG].levelIndex = RANCH_STORE;
-        npcs[DOUG].startingCoordinates.y = 0;
-        npcs[DOUG].direction = DIRECTION_E;
-        npcs[DOUG].defaultAnimationMode = NPC_ANIMATION_IDLE;
-        npcs[DOUG].startingCoordinates.x = -96.0f;
-        npcs[DOUG].startingCoordinates.z = 64.0f;
-        npcs[DOUG].flags |= NPC_ACTIVE;
+    switch (gDayOfWeek) {
+
+        case SUNDAY ... WEDNESDAY:
+        case FRIDAY ... SATURDAY:
+
+            if (7 < gHour && gHour < 17) {
+
+                npcs[DOUG].levelIndex = RANCH_STORE;
+                npcs[DOUG].startingCoordinates.y = 0;
+                npcs[DOUG].direction = DIRECTION_E;
+                npcs[DOUG].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                npcs[DOUG].startingCoordinates.x = -96.0f;
+                npcs[DOUG].startingCoordinates.z = 64.0f;
+                npcs[DOUG].flags |= NPC_ACTIVE;
+
+            }
+
+            break;
+
     }
 
     if (NIGHTTIME && npcs[DOUG].location < 2) {
@@ -5124,11 +5146,8 @@ void setPotionShopDealerLocation(void) {
 
 void setKentLocation(void) {
 
-    // FIXME: seems fake
-    int temp = 0x40;
-
-    npcs[KENT].wanderRadiusX = temp;
-    npcs[KENT].wanderRadiusZ = temp;
+    npcs[KENT].wanderRadiusX = 64;
+    npcs[KENT].wanderRadiusZ = 64;
     npcs[KENT].movingAnimation = KENT_ANIMATION_WALKING_DIRECTIONAL;
     npcs[KENT].idleAnimation = KENT_ANIMATION_STANDING_DIRECTIONAL;
 
@@ -5346,23 +5365,41 @@ void setKentLocation(void) {
             
         }
         
-    } else if (gWeather == SNOW && npcs[KENT].location >= 2) {
-        
-        if (7 < gHour && gHour < 17) {
+    } else if (gWeather == SNOW) {
 
-            npcs[KENT].levelIndex = VILLAGE_2;
-            npcs[KENT].startingCoordinates.y = 0.0f;
-            npcs[KENT].direction = DIRECTION_S;
-            npcs[KENT].defaultAnimationMode = NPC_ANIMATION_IDLE;
-            npcs[KENT].startingCoordinates.x = 412.0f;
-            npcs[KENT].startingCoordinates.z = -64.0f;
-            npcs[KENT].flags |= NPC_ACTIVE;
+        if (npcs[KENT].location < 2) {
+
+            if (7 < gHour && gHour < 17) {
+
+                npcs[KENT].levelIndex = POTION_SHOP;
+                npcs[KENT].startingCoordinates.x = 0.0f;
+                npcs[KENT].startingCoordinates.y = 0.0f;
+                npcs[KENT].direction = DIRECTION_W;
+                npcs[KENT].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                npcs[KENT].startingCoordinates.z = -16.0f;
+                npcs[KENT].flags |= NPC_ACTIVE;
+                
+            }
+            
+        } else {
+
+            if (7 < gHour && gHour < 17) {
+
+                npcs[KENT].levelIndex = VILLAGE_2;
+                npcs[KENT].startingCoordinates.y = 0.0f;
+                npcs[KENT].direction = DIRECTION_S;
+                npcs[KENT].defaultAnimationMode = NPC_ANIMATION_IDLE;
+                npcs[KENT].startingCoordinates.x = 412.0f;
+                npcs[KENT].startingCoordinates.z = -64.0f;
+                npcs[KENT].flags |= NPC_ACTIVE;
+            
+            }
             
         }
         
     } else if (7 < gHour && gHour < 17) {
 
-        npcs[KENT].levelIndex = temp;
+        npcs[KENT].levelIndex = POTION_SHOP;
         npcs[KENT].startingCoordinates.x = 0.0f;
         npcs[KENT].startingCoordinates.y = 0.0f;
         npcs[KENT].direction = DIRECTION_W;
@@ -5379,12 +5416,9 @@ void setKentLocation(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/npc", setStuLocation);
 
 void setStuLocation(void) {
-    
-    // FIXME: seems fake
-    int temp = 64;
 
-    npcs[STU].wanderRadiusX = temp;
-    npcs[STU].wanderRadiusZ = temp;
+    npcs[STU].wanderRadiusX = 64;
+    npcs[STU].wanderRadiusZ = 64;
     npcs[STU].movingAnimation = 8;
     npcs[STU].idleAnimation = 0;
 
@@ -5611,7 +5645,7 @@ void setStuLocation(void) {
         
     } else if (7 < gHour && gHour < 17) {
 
-        npcs[STU].levelIndex = temp;
+        npcs[STU].levelIndex = POTION_SHOP;
         npcs[STU].startingCoordinates.x = 0.0f;
         npcs[STU].startingCoordinates.y = 0.0f;
         npcs[STU].direction = DIRECTION_W;
@@ -6092,14 +6126,12 @@ void setSaibaraLocation(void) {
 
 void setDukeLocation(void) { 
 
-    int temp = gDayOfWeek;
-
     npcs[DUKE].wanderRadiusX = 64;
     npcs[DUKE].wanderRadiusZ = 64;
     npcs[DUKE].idleAnimation = DUKE_ANIMATION_STANDING_DIRECTIONAL;
     npcs[DUKE].movingAnimation = DUKE_ANIMATION_WALKING_DIRECTIONAL;
 
-    switch (temp) {
+    switch (gDayOfWeek) {
         
         case MONDAY ... SATURDAY:
             if NIGHTTIME {
@@ -9076,51 +9108,44 @@ void handleEntomologistAnimation(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/npc", checkNPCInteraction);
 
-static inline bool checkHoldingItem() {
-    return gPlayer.heldItem != 0;
-}
-
-// FIXME: totally cursed
 // initiates dialogue with NPC on button press or pick up baby
 u8 checkNPCInteraction(void) {
     
     u8 result = 0;
     u8 i = 0;
     
-    s32 i2;
     u16 dialogueEntryIndex;
 
-    // ??
-    u8 *ptr2 = &gPlayer.heldItem;
-    u8 *ptr = npcAffection + 5;
+    while (i < MAX_NPCS && result == 0) {
 
-    do {
-
-        // ???
-        ptr = npcAffection+5;
-        
         if (npcs[i].flags & NPC_ENTITY_LOADED) {
             
             if (entities[npcs[i].entityIndex].entityCollidedWithIndex == ENTITY_PLAYER && entities[npcs[i].entityIndex].buttonPressed == BUTTON_A) {
 
-                // FIXME: might be static inline baby handler function
                 if (i == BABY && gBabyAge < 120) {
                                  
-                    // should be gPlayer.heldItem == 0
-                    if (*ptr2 == 0) {
+                    if (gPlayer.heldItem == 0) {
          
-                        // should be !(gPlayer.flags & PLAYER_RIDING_HORSE)
-                        if (!(*(u16*)(ptr2+0x4A) & 1)) {
+                        if (!(gPlayer.flags & PLAYER_RIDING_HORSE)) {
 
                             if (gBabyAge >= 30) {
-                                *ptr2 = BABY_GROWN_HELD_ITEM;
-                            } else {
-                                *ptr2 = BABY_HELD_ITEM;  
-                            }
 
-                            if (!checkDailyEventBit(HELD_BABY)) {
-                                *ptr += adjustValue(*ptr, 2, MAX_AFFECTION);
-                                setDailyEventBit(HELD_BABY);
+                                gPlayer.heldItem = BABY_GROWN_HELD_ITEM;
+
+                                if (!checkDailyEventBit(HELD_BABY)) {
+                                    npcAffection[BABY] += adjustValue(npcAffection[BABY], 2, MAX_AFFECTION);
+                                    setDailyEventBit(HELD_BABY);
+                                }
+
+                            } else {
+
+                                gPlayer.heldItem = BABY_HELD_ITEM;
+
+                                if (!checkDailyEventBit(HELD_BABY)) {
+                                    npcAffection[BABY] += adjustValue(npcAffection[BABY], 2, MAX_AFFECTION);
+                                    setDailyEventBit(HELD_BABY);
+                                }
+
                             }
                             
                             deactivateEntity(npcs[i].entityIndex);
@@ -9137,22 +9162,18 @@ u8 checkNPCInteraction(void) {
                     } 
                                  
                 } else {
-                    dialogueEntryIndex = checkHoldingItem();
+                    dialogueEntryIndex = gPlayer.heldItem != 0;
                 }
    
                 if (dialogueEntryIndex != 0xFFFF) {
 
-                    // ?? switch statement?
-                    i2 = i;
+                    // check if girl and load heart icon
+                    switch (i) {
 
-                    if (i2 < 5) {
-
-                        if (!(i2 < 0)) {
-
+                        case MARIA ... KAREN:
                             setOverlayIconSprite(0, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[i] / 52) + 5, 0xFE, 106.0f, -15.0f, 0.0f);
                             setOverlayIconSprite(1, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[i] / 52) + 5, 0xFE, 106.0f, -15.0f, 0.0f);
-                       
-                        }
+                            break;
                         
                     }
                     
@@ -9166,7 +9187,7 @@ u8 checkNPCInteraction(void) {
         
         i++;
             
-    } while (i < MAX_NPCS && result == 0);
+    }
 
     return result;
     
@@ -9203,30 +9224,23 @@ bool findNPCToTalkTo(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/npc", checkBlueFeatherResponse);
 
-bool getBlueFeatherResponse(int index, u16 arg1) {
+bool getBlueFeatherResponse(u8 index, u16 arg1) {
 
-    bool result;
-    
-    int temp;
-    // FIXME: likely a struct?
-    u8 arr[8];
-    
-    arr[7] = index;
-    index = temp;
-    index = arr[7];
-    
-    result = FALSE;
+    bool result = FALSE;
     
     if (npcs[index].flags & NPC_ENTITY_LOADED) {
 
-        // FIXME: fake match
         // check if girl and load heart icon
-        if ((index < 5) && (index >= (result = 0))) {
-            setOverlayIconSprite(0, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, 0xFE, 106.0f, -15.0f, 0);
-            setOverlayIconSprite(1, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, 0xFE, 106.0f, -15.0f, 0);
+        switch (index) {
+
+            case MARIA ... KAREN:
+                setOverlayIconSprite(0, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, 0xFE, 106.0f, -15.0f, 0);
+                setOverlayIconSprite(1, 0x78, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, 0xFE, 106.0f, -15.0f, 0);
+                break;
+
         }
 
-        showMessageBox(0, npcToDialogueBytecodeIndex[arr[7]], arg1, 0, 0);
+        showMessageBox(0, npcToDialogueBytecodeIndex[index], arg1, 0, 0);
         result = TRUE;
         
     }

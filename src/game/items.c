@@ -3563,8 +3563,7 @@ void usePinkCatMintSeeds(void) {
  
     if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(0.0f, temp)) & GROUND_OBJECT_PLANTABLE) && vec.y != 65535.0f) {
 
-        // FIXME: should be range
-        if ((gSeason - 1 < 2U) || gBaseMapIndex == GREENHOUSE) {
+        if ((gSeason == SPRING || gSeason == SUMMER) || gBaseMapIndex == GREENHOUSE) {
             groundObjectIndex = PINK_CAT_MINT_PLANTED_STAGE_1; 
         } else {
             groundObjectIndex = INVALID_GROUND_OBJECT;
@@ -3856,8 +3855,8 @@ inline u8 initializeHeldItem(u8 index, u8 stateIndex, u32 heldItemIndex, u16 has
 
     itemInfo[index].stateIndex = stateIndex;
     itemInfo[index].heldItemIndex = heldItemIndex;
-    itemInfo[index].itemAnimationFrameCounter = 0;
     itemInfo[index].flags = hasDirectionFrame | (useAttachment | 1);
+    itemInfo[index].itemAnimationFrameCounter = 0;
     
     gItemBeingHeld = getHeldItemDialogueItemIndex(heldItemIndex);
     
@@ -3870,7 +3869,6 @@ inline u8 initializeHeldItem(u8 index, u8 stateIndex, u32 heldItemIndex, u16 has
 u8 allocateThrownItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, bool useAttachment) {
     
     u8 found = FALSE;
-    int tempBit = 1;
     
     while (index < 10 && !found) {
         
@@ -3885,16 +3883,7 @@ u8 allocateThrownItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
     
     if (found) {
         
-        // FIXME: inline initializeHeldItem call
-        itemInfo[index].stateIndex = stateIndex;
-        itemInfo[index].heldItemIndex = heldItemIndex;
-        itemInfo[index].flags = hasDirectionFrame | (useAttachment | tempBit);
-        itemInfo[index].itemAnimationFrameCounter = 0;
-
-        gItemBeingHeld = getHeldItemDialogueItemIndex(heldItemIndex);
-
-        // index = initializeHeldItem(index, stateIndex, heldItemINdex, hasDirectionFrame, hasDirectionFrame);
-
+        index = initializeHeldItem(index, stateIndex, heldItemIndex, hasDirectionFrame, useAttachment);
     }
       
     else {
@@ -3943,7 +3932,7 @@ u8 allocateGroundItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDir
 
 //INCLUDE_ASM("asm/nonmatchings/game/itemHandlers", clearHeldItemSlot);
 
-void clearHeldItemSlot(u8 index) {
+inline void clearHeldItemSlot(u8 index) {
 
     if (itemInfo[index].flags & ITEM_CONTEXT_ACTIVE) {
         deactivateEntity(ENTITY_ITEM_BASE_INDEX + index);
@@ -3955,7 +3944,7 @@ void clearHeldItemSlot(u8 index) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/itemHandlers", func_800D55B8);
 
-u16 func_800D55B8(u8 index) {
+inline u16 func_800D55B8(u8 index) {
     return itemInfo[index].heldItemIndex;
 }
 
@@ -3971,7 +3960,7 @@ void setItemState(u8 index, u8 stateIndex) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/itemHandlers", setItemPosition);
 
-void setItemPosition(u8 index, f32 x, f32 y, f32 z) {
+inline void setItemPosition(u8 index, f32 x, f32 y, f32 z) {
 
     itemInfo[index].position.x = x;
     itemInfo[index].position.y = y;
@@ -3982,7 +3971,7 @@ void setItemPosition(u8 index, f32 x, f32 y, f32 z) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/itemHandlers", setItemAttachmentOffset);
 
-void setItemAttachmentOffset(u8 index, f32 x, f32 y, f32 z) {
+inline void setItemAttachmentOffset(u8 index, f32 x, f32 y, f32 z) {
 
     itemInfo[index].attachmentOffset.x = x;
     itemInfo[index].attachmentOffset.y = y;
@@ -4150,7 +4139,6 @@ bool handlePutDownHeldItem(u8 itemIndex) {
     Vec3f vec3;
     Vec3f vec4;
     u8 temp;
-    u16 temp2;
     u16 heldItemIndex;
     u8 direction;
     u8 i;
@@ -4158,16 +4146,9 @@ bool handlePutDownHeldItem(u8 itemIndex) {
     
     bool result = FALSE;
 
-    // FIXME: I am beyond clueless
-    temp2 = *(u16*)0&itemInfo[itemIndex].heldItemIndex;
+    heldItemIndex = func_800D55B8(itemIndex);
     
-    if (temp2) {
-        heldItemIndex = itemInfo[itemIndex].heldItemIndex;
-    } else {
-        heldItemIndex = itemInfo[itemIndex].heldItemIndex;
-    }
-    
-    switch (itemInfo[itemIndex].heldItemIndex) {        
+    switch (heldItemIndex) {        
         
         case ROCK_HELD_ITEM:              
             addGroundObjectToMapFromPlayerPosition(4, 1.0f, FACING_OFFSET_NONE);
@@ -4579,20 +4560,11 @@ inline void handleFeedDog(void) {
     setDailyEventBit(FED_DOG);
 }
 
-static inline void setVec3f(u8 index, f32 x, f32 y, f32 z) {
-
-    itemInfo[index].position.x = x;
-    itemInfo[index].position.y = y;
-    itemInfo[index].position.z = z;
-
-}
-
 //INCLUDE_ASM("asm/nonmatchings/game/itemHandlers", handleItemDroppedInWater);
 
 void handleItemDroppedInWater(u8 arg0, u8 itemIndex) {
 
     u8 temp;
-    u8 temp2;
     u8 flags;
     
     itemInfo[itemIndex].attachmentOffset.x = 0;
@@ -4611,12 +4583,9 @@ void handleItemDroppedInWater(u8 arg0, u8 itemIndex) {
     if (gBaseMapIndex == FARM) {
         
         temp = getLevelInteractionIndexFromEntityPosition(0, 0.0f, 32.0f);
-        // FIXME: possibly fake
-        temp2 = temp - 0x1B;
-        
-        if (temp2 < 2 || temp == 0x1D) {
-            setVec3f(itemIndex, 288.0f, 80.0f, -404.0f);
-            itemInfo[itemIndex].flags |= ITEM_CONTEXT_USE_POSITION;
+
+        if (temp == 0x1B || temp == 0x1C || temp == 0x1D) {
+            setItemPosition(itemIndex, 288.0f, 80.0f, -404.0f);
             setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemIndex, 0xE9);
         } 
 
@@ -4627,16 +4596,14 @@ void handleItemDroppedInWater(u8 arg0, u8 itemIndex) {
         temp = getLevelInteractionIndexFromEntityPosition(0, 0.0f, 40.0f);
         
         if (temp == 0x10 || temp == 0x14) {
-            setVec3f(itemIndex, 160.0f, 64.0f, -128.0f);
-            itemInfo[itemIndex].flags |= ITEM_CONTEXT_USE_POSITION;
+            setItemPosition(itemIndex, 160.0f, 64.0f, -128.0f);
             setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemIndex, 0xE9);
         }
         
         if (!(gCutsceneFlags & CUTSCENE_ACTIVE)) {
 
-            // FIXME: use a range
             // fish
-            if (!checkLifeEventBit(MET_KAPPA) && !checkDailyEventBit(MOUNTAIN_1_CUTSCENE_DAILY) && (itemInfo[itemIndex].heldItemIndex - 0x25) < 2U && 8 < gHour && gHour < 17) {
+            if (!checkLifeEventBit(MET_KAPPA) && !checkDailyEventBit(MOUNTAIN_1_CUTSCENE_DAILY) && (itemInfo[itemIndex].heldItemIndex == SMALL_FISH_HELD_ITEM || itemInfo[itemIndex].heldItemIndex == MEDIUM_FISH_HELD_ITEM) && 8 < gHour && gHour < 17) {
                 setDailyEventBit(KAPPA_FISH_OFFERING_DAILY);
             }
 
@@ -4653,8 +4620,7 @@ void handleItemDroppedInWater(u8 arg0, u8 itemIndex) {
         temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
         
         if (temp == 0x10) {
-            setVec3f(itemIndex, -16.0f, 80.0f, -224.0f);
-            itemInfo[itemIndex].flags |= ITEM_CONTEXT_USE_POSITION;
+            setItemPosition(itemIndex, -16.0f, 80.0f, -224.0f);
             setEntityAnimation(ENTITY_ITEM_BASE_INDEX + itemIndex, 233);
         }
         
@@ -4677,26 +4643,11 @@ void updateHeldItemState(void) {
     u8 i = 0;
     bool set;
 
-    f32 x, y, z;
-    f32 x2, y2, z2;
-    f32 z3;
-
     for (i = 0; i < 10; i++) {
 
         if (itemInfo[i].flags & ITEM_CONTEXT_ACTIVE) {
             
             do {
-
-                // FIXME: fake match/likely dead code
-                if (itemInfo[i].stateIndex) {};
-                
-                y = 14.0f;
-                z = 20.0f;
-                x = -16.0f;
-
-                z3 = 8.0f;
-                y2 = 32.0f;
-                z2 = 16.0f;
 
                 set = FALSE;
                 
@@ -4704,37 +4655,25 @@ void updateHeldItemState(void) {
 
                     case ITEM_STATE_HELD:
                         loadHeldItemEntity(i, itemInfo[i].heldItemIndex);
-                        itemInfo[i].attachmentOffset.x = 0;
-                        itemInfo[i].attachmentOffset.y = y;
-                        itemInfo[i].attachmentOffset.z = z;
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, 0.0f, 14.0f, 20.0f);
                         break;
 
                     case ITEM_STATE_DIALOGUE_SELECTION:
                         loadHeldItemEntity(i, itemInfo[i].heldItemIndex);
                         setEntityTrackingTarget(ENTITY_ITEM_BASE_INDEX + i, 0, 0);
-                        itemInfo[i].attachmentOffset.x = x;
-                        itemInfo[i].attachmentOffset.y = 24.0f;
-                        itemInfo[i].attachmentOffset.z = z3;
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, -16.0f, 24.0f, 8.0f);
                         break;
 
                     case ITEM_STATE_TOOL_ACQUIRED:
                         loadHeldItemEntity(i, itemInfo[i].heldItemIndex);
                         setEntityTrackingTarget(ENTITY_ITEM_BASE_INDEX + i, 0, 0);
-                        itemInfo[i].attachmentOffset.x = x;
-                        itemInfo[i].attachmentOffset.y = 64.0f;
-                        itemInfo[i].attachmentOffset.z = z3;
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, -16.0f, 64.0f, 8.0f);
                         break;
 
                     case ITEM_STATE_THROW_START:
                         loadHeldItemEntity(i, itemInfo[i].heldItemIndex);
-                        itemInfo[i].attachmentOffset.x = 0.0f;
-                        itemInfo[i].attachmentOffset.y = y2;
-                        itemInfo[i].attachmentOffset.z = z2;
+                        setItemAttachmentOffset(i, 0.0f, 32.0f, 16.0f);
                         itemInfo[i].stateIndex = ITEM_STATE_THROW_MOTION;
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
                         break;
 
                     case ITEM_STATE_THROW_MOTION:
@@ -4807,32 +4746,20 @@ void updateHeldItemState(void) {
 
                     case ITEM_STATE_PICKUP:
 
-                        itemInfo[i].attachmentOffset.x = 0;
-                        itemInfo[i].attachmentOffset.y = z3;
-                        itemInfo[i].attachmentOffset.z = z;
-
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, 0.0f, 8.0f, 20.0f);
 
                         loadHeldItemEntity(i, itemInfo[i].heldItemIndex);
 
                         break;
 
                     case ITEM_STATE_PICKUP_DONE:
-                        itemInfo[i].attachmentOffset.x = 0;
-                        itemInfo[i].attachmentOffset.y = y;
-                        itemInfo[i].attachmentOffset.z = z;
+                        setItemAttachmentOffset(i, 0.0f, 14.0f, 20.0f);
                         itemInfo[i].stateIndex = ITEM_STATE_INACTIVE;
-
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
 
                         break;
 
                     case ITEM_STATE_PLACE:
-                        itemInfo[i].attachmentOffset.x = 0;
-                        itemInfo[i].attachmentOffset.y = z3;
-                        itemInfo[i].attachmentOffset.z = z;
-
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, 0.0f, 8.0f, 20.0f);
 
                         break;
 
@@ -4840,11 +4767,7 @@ void updateHeldItemState(void) {
 
                         handlePutDownHeldItem(i);
 
-                        if (itemInfo[i].flags & ITEM_CONTEXT_ACTIVE) {
-                            deactivateEntity(ENTITY_ITEM_BASE_INDEX + i);
-                            itemInfo[i].stateIndex = ITEM_STATE_INACTIVE;
-                            itemInfo[i].flags = 0;
-                        }
+                        clearHeldItemSlot(i);
 
                         break;
 
@@ -4852,10 +4775,7 @@ void updateHeldItemState(void) {
                         
                         setEntityTrackingTarget(ENTITY_ITEM_BASE_INDEX + i, 0, 0);
                         
-                        itemInfo[i].attachmentOffset.x = x;
-                        itemInfo[i].attachmentOffset.y = y2;
-                        itemInfo[i].attachmentOffset.z = z3;
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, -16.0f, 32.0f, 8.0f);
 
                         break;
 
@@ -4894,10 +4814,7 @@ void updateHeldItemState(void) {
                         break;
 
                     case ITEM_STATE_DOG_BOWL:
-                        itemInfo[i].attachmentOffset.x = 0.0f;
-                        itemInfo[i].attachmentOffset.y = 8.0f;
-                        itemInfo[i].attachmentOffset.z = z;
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, 0.0f, 8.0f, 20.0f);
                         break;
 
                     case ITEM_STATE_FEED_DOG:
@@ -4907,11 +4824,11 @@ void updateHeldItemState(void) {
                         break;
 
                     case ITEM_STATE_RAISED:
+                        setItemAttachmentOffset(i, 0.0f, 32.0f, 16.0f);
+                        break;
+
                     case ITEM_STATE_RAISED_ALT:
-                        itemInfo[i].attachmentOffset.x = 0.0f;
-                        itemInfo[i].attachmentOffset.y = y2;
-                        itemInfo[i].attachmentOffset.z = z2;
-                        itemInfo[i].flags |= ITEM_CONTEXT_USE_ATTACHMENT;
+                        setItemAttachmentOffset(i, 0.0f, 32.0f, 16.0f);
                         break;
 
                     case ITEM_STATE_DROP_IN_WATER:
@@ -4926,24 +4843,7 @@ void updateHeldItemState(void) {
                         // wait 30 frames before removing item
                         if (checkEntityAnimationStateChanged(ENTITY_ITEM_BASE_INDEX + i) || !(itemInfo[i].itemAnimationFrameCounter < 30)) {
 
-                            if (itemInfo[i].flags & ITEM_CONTEXT_ACTIVE) {
-
-                                deactivateEntity(ENTITY_ITEM_BASE_INDEX + i);
-
-                                // FIXME: fake match in order to get float registers right
-                                if (y2) {
-                                    itemInfo[i].stateIndex = ITEM_STATE_INACTIVE;
-                                } else {
-                                    itemInfo[i].stateIndex = ITEM_STATE_INACTIVE;
-                                }
-
-                                if (z2) {
-                                    itemInfo[i].flags = 0;
-                                } else {
-                                    itemInfo[i].flags = 0;
-                                }
-
-                            }
+                            clearHeldItemSlot(i);
                             
                             if (checkDailyEventBit(HARVEST_GODDESS_OFFERING)) {
                                 
