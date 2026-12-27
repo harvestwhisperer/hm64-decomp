@@ -40,9 +40,9 @@ extern s32 gCutsceneCompletionFlags;
 extern u16 gCutsceneBytecodeSegmentIndex;
 
 // sum of girls' affection
-extern u16 D_80215DF0;
-// cow festival winner affection (gCowFestivalEnteredCowIndex)
-extern u16 D_801886D2;
+extern u16 gTotalBacheloretteAffection;
+// general cutscene variable, used by several cutscenes
+extern u16 gCutsceneVariable2;
 
 extern u8 cutsceneLevelInteractionIndex;
 extern u8 interactedWithLevelInteractionIndex;

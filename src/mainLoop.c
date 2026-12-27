@@ -26,8 +26,8 @@ void (* volatile mainLoopCallbacksTable[MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE])
 
 void *currentGfxTaskPtr;
 
-volatile u16 D_80182BA0;
-volatile u16 D_8020564C;
+volatile u16 mainLoopCallbackInterval;
+volatile u16 mainLoopCallbackCountdown;
 
 void func_80026284(void);
 void func_8004DF00(void);
@@ -51,8 +51,8 @@ void mainLoop(void) {
     func_8004DEC8();
 
     // could be inline setMainLoopCallbackInterval
-    D_80182BA0 = 1;
-    D_8020564C = 0;
+    mainLoopCallbackInterval = 1;
+    mainLoopCallbackCountdown = 0;
 
     while (TRUE) {
 
@@ -62,21 +62,21 @@ void mainLoop(void) {
 
             while (stepMainLoop == FALSE);
 
-            if (!D_8020564C) {
+            if (!mainLoopCallbackCountdown) {
 
-              D_80182BA0 = 1;
+              mainLoopCallbackInterval = 1;
 
               // handle specific logic depending on game mode/screen
               mainLoopCallbacksTable[mainLoopCallbackCurrentIndex]();
 
-              D_8020564C = D_80182BA0;
+              mainLoopCallbackCountdown = mainLoopCallbackInterval;
 
             }
 
-            D_8020564C -= 1;
+            mainLoopCallbackCountdown -= 1;
 
             // dead code
-            if (D_8020564C) {
+            if (mainLoopCallbackCountdown) {
 
             }
             
@@ -166,7 +166,7 @@ void func_80026220(void) {
 
 // unused
 void setMainLoopCallbackInterval(u16 num) {
-    D_80182BA0 = num;
+    mainLoopCallbackInterval = num;
 }
 
 void noOpCallback(void) {}

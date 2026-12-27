@@ -137,7 +137,7 @@ bool dmaSprite(u16 index,
     u8* texture1Vaddr, u8* texture2Vaddr, 
     u16* paletteVaddr, AnimationFrameMetadata* animationVaddr, 
     u8* spriteToPaletteVaddr, u32* spritesheetIndexVaddr, 
-    u8 assetType, bool transformExempt) {
+    u8 assetType, bool applyWorldTransform) {
 
     u32 assetIndex[8];
     bool result = FALSE;
@@ -187,7 +187,7 @@ bool dmaSprite(u16 index,
 
             }
 
-            if (!transformExempt) {
+            if (!applyWorldTransform) {
                 globalSprites[index].stateFlags |= SPRITE_NO_TRANSFORM;
             }
 
@@ -709,7 +709,7 @@ bool updateSpriteRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate) {
             globalSprites[index].targetRGBA.b = (globalSprites[index].baseRGBA.b * b) / 255.0f;
             globalSprites[index].targetRGBA.a = (globalSprites[index].baseRGBA.a * a) / 255.0f;
             
-            globalSprites[index].stateFlags &= ~SPRITE_RGBA_IN_PROGRESS;
+            globalSprites[index].stateFlags &= ~SPRITE_RGBA_FINISHED;
 
             if (globalSprites[index].targetRGBA.r < globalSprites[index].currentRGBA.r) {
                 difference = globalSprites[index].currentRGBA.r - globalSprites[index].targetRGBA.r;
@@ -769,7 +769,7 @@ bool updateSpriteAlpha(u16 index, u8 a, s16 rate) {
 
             globalSprites[index].targetRGBA.a = (globalSprites[index].baseRGBA.a * a) / 255.0f;
 
-            globalSprites[index].stateFlags &= ~SPRITE_RGBA_IN_PROGRESS;
+            globalSprites[index].stateFlags &= ~SPRITE_RGBA_FINISHED;
 
             if (globalSprites[index].targetRGBA.a < globalSprites[index].currentRGBA.a) {
                 difference = globalSprites[index].currentRGBA.a - globalSprites[index].targetRGBA.a;
@@ -1408,7 +1408,7 @@ void updateSprites(void) {
         if (globalSprites[i].stateFlags & SPRITE_ACTIVE) {
         
             if (updateSpriteCurrentRGBA(i) == 0) {
-                globalSprites[i].stateFlags |= SPRITE_RGBA_IN_PROGRESS;
+                globalSprites[i].stateFlags |= SPRITE_RGBA_FINISHED;
             }
 
             globalSprites[i].audioTrigger = FALSE;

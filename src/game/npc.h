@@ -41,8 +41,8 @@
 #define HARVEST_SPRITE_1 33
 #define HARVEST_SPRITE_2 34
 #define HARVEST_SPRITE_3 35
-#define SYDNEY 36
-#define BARLEY 37
+#define BARLEY 36
+#define SYDNEY 37
 #define MRS_MANA 38
 #define JOHN 39
 #define GOURMET_JUDGE 40

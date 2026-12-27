@@ -26,7 +26,7 @@
 #define SPRITE_ENABLE_BILINEAR_FILTERING 0x80
 #define SPRITE_DIRECT_PALETTE_MODE 0x100
 #define SPRITE_NO_TRANSFORM 0x200
-#define SPRITE_RGBA_IN_PROGRESS 0x400
+#define SPRITE_RGBA_FINISHED 0x400
 #define SPRITE_DESTROY_ON_ANIMATION_END 0x800 
 
 #define SHADOW_ALPHA 96
@@ -78,7 +78,7 @@ typedef struct {
 } SpriteObject;
 
 extern void initializeGlobalSprites(void); 
-extern bool dmaSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32 romSpritesheetIndexStart, u32 romSpritesheetIndexEnd, u8* texture1Vaddr, u8* texture2Vaddr, u16* paletteVaddr, AnimationFrameMetadata* animationVaddr, u8* spriteToPaletteVaddr, u32* spritesheetIndexVaddr, u8 assetType, u8 argE);
+extern bool dmaSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32 romSpritesheetIndexStart, u32 romSpritesheetIndexEnd, u8* texture1Vaddr, u8* texture2Vaddr, u16* paletteVaddr, AnimationFrameMetadata* animationVaddr, u8* spriteToPaletteVaddr, u32* spritesheetIndexVaddr, u8 assetType, u8 applyWorldTransform);
 extern bool setSpriteType2(u16 index, u32* animationIndexPtr, u32* spritesheetIndexPtr, u32* paletteIndexPtr, u8* spriteToPaletteMappingPtr);
 extern bool setSpriteType1(u16 index, u32* animationIndexPtr, u32* spritesheetIndexPtr, u32* paletteIndexPtr, u8* spriteToPaletteMappingPtr, u32 romTexturePtr, u8* texturePtr, u8* texture2Ptr);
 extern bool deactivateSprite(u16 index);

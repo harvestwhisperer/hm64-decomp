@@ -212,7 +212,6 @@ static inline void setNPCIntroductionDialogueBits() {
 
 }
 
-// TODO: experiment with loop unrolling
 static inline void initializeToolboxSlots() {
 
     gToolboxSlots[0] = 0;
@@ -277,7 +276,6 @@ void initializeAll(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/initialize", initializeGameVariables);
 
-// TODO: there might be some static inlines for each group being initialized
 void initializeGameVariables(void) {
 
     u8 i, j, k;
@@ -702,9 +700,9 @@ void registerMainLoopCallbacks(void) {
     registerMainLoopCallback(RECIPE_BOOK, recipeBookScreenCallback);
     registerMainLoopCallback(ALBUM, albumScreenCallback);
     registerMainLoopCallback(PAUSE_SCREEN_MAP, pauseScreenMapCallback);
-    registerMainLoopCallback(HORSE_RACE_BETTING, raceBettingScreenCallback);
-    registerMainLoopCallback(HORSE_RACE_RESULTS, raceResultsScreenCallback);
-    registerMainLoopCallback(HORSE_RACE_GIFTS, raceGiftsScreenCallback);
+    registerMainLoopCallback(RACE_BETTING, raceBettingScreenCallback);
+    registerMainLoopCallback(RACE_RESULTS, raceResultsScreenCallback);
+    registerMainLoopCallback(RACE_GIFTS, raceGiftsScreenCallback);
     registerMainLoopCallback(LOTTERY, lotteryScreenCallback);
 
     // title
@@ -1460,9 +1458,9 @@ void initializeGameVariableStrings(void) {
     setGameVariableString(16, D_801FB5C4, 6);
 
     // watering can use/seed use counter
-    setGameVariableString(17, D_801594E0, 3);
+    setGameVariableString(17, gItemUsesString, 3);
     // price
-    setGameVariableString(18, D_801A8B50, 8);
+    setGameVariableString(18, gPriceString, 8);
 
     setGameVariableString(19, gDeadAnimalName, 6);
 
@@ -1478,9 +1476,9 @@ void initializeGameVariableStrings(void) {
     setGameVariableString(22, gWifeName, 6);
 
     // fodder amount
-    setGameVariableString(23, D_80205210, 3);
+    setGameVariableString(23, gFodderQuantityString, 3);
     // lumber amount
-    setGameVariableString(24, D_80237418, 3);
+    setGameVariableString(24, gLumberQuantityString, 3);
 
     setGameVariableString(25, gChickens[0].name, 6);
     setGameVariableString(26, gChickens[1].name, 6);
@@ -1490,7 +1488,7 @@ void initializeGameVariableStrings(void) {
     setGameVariableString(30, gChickens[5].name, 6);
 
     // horse race medal pieces
-    setGameVariableString(31, D_8020563B, 4);
+    setGameVariableString(31, gMedalBalanceString, 4);
 
     setGameVariableString(32, gHarvestKingName, 6);
 
@@ -1506,14 +1504,14 @@ void initializeGameVariableStrings(void) {
     // 38 = farm animal mother name
 
     // unused
-    setGameVariableString(39, D_801886D4, 6);
+    setGameVariableString(39, gCowFestivalPlacementString, 6);
 
     // 42-47 set by overlay screens (horse/dog race)
 
     // flower card points
-    setGameVariableString(48, D_801594E6, 3);
+    setGameVariableString(48, gFlowerShopPointsString, 3);
     // bakery card points
-    setGameVariableString(49, D_8016F6E0, 3);
+    setGameVariableString(49, gBakeryCardPointsString, 3);
 
     // girls' and rivals' affection
     setGameVariableString(50, D_80182D90[0], 3);
@@ -1673,11 +1671,12 @@ void initializeDialogueVariables(void) {
     setDialogueVariable(VAR_AFFECTION_CARPENTER_2, &npcAffection[CARPENTER_2], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_MASTER_CARPENTER, &npcAffection[MASTER_CARPENTER], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_HARVEST_SPRITE_1, &npcAffection[HARVEST_SPRITE_1], UNSIGNED_CHAR, MAX_AFFECTION);
-    setDialogueVariable(VAR_AFFECTION_SYDNEY, &npcAffection[SYDNEY], UNSIGNED_CHAR, MAX_AFFECTION);
-    setDialogueVariable(VAR_AFFECTION_BARLEY, &npcAffection[BARLEY], UNSIGNED_CHAR, MAX_AFFECTION);
+    // bug: swapped, so talking to one changes the other's affection
+    setDialogueVariable(VAR_AFFECTION_SYDNEY, &npcAffection[BARLEY], UNSIGNED_CHAR, MAX_AFFECTION);
+    setDialogueVariable(VAR_AFFECTION_BARLEY, &npcAffection[SYDNEY], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_GREG, &npcAffection[GREG], UNSIGNED_CHAR, MAX_AFFECTION);
     setDialogueVariable(VAR_AFFECTION_BABY, &npcAffection[BABY], UNSIGNED_CHAR, MAX_AFFECTION);
-    setDialogueVariable(VAR_TOTAL_BACHELORETTE_AFFECTION, &D_80215DF0, UNSIGNED_SHORT, MAX_AFFECTION * 5);
+    setDialogueVariable(VAR_TOTAL_BACHELORETTE_AFFECTION, &gTotalBacheloretteAffection, UNSIGNED_SHORT, MAX_AFFECTION * 5);
 
     setDialogueVariable(VAR_DAY_OF_MONTH, &gDayOfMonth, UNSIGNED_CHAR, 30);
     setDialogueVariable(VAR_GOLD, &gGold, UNSIGNED_INT, MAX_GOLD);

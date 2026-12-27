@@ -57,7 +57,6 @@ u16 setRoadCutscenes(void);
 u16 setPondCutscenes(void);                        
 u16 setVineyardCellarCutscenes(void);                
 u16 setVineyardHouseCutscenes(void); 
-// TODO: finish labeling
 u16 setMountain2Cutscenes(void);
 u16 setTopOfMountain1Cutscenes(void);
 u16 setHouseCutscenes(void);
@@ -81,40 +80,28 @@ u32 gCutsceneFlags;
 
 // shipping score
 // horse affection (horse race)
-u16 D_80189824;
+u16 gCutsceneVariable1;
+u16 gCutsceneVariable2;
+u16 gCutsceneVariable3;
 
-u16 D_80180710;
-
-// evaluation
-// field score
-u16 D_8013D438;
-// animal scores
-u8 D_801886D0;
-// house extension score
-u8 D_8017026E;
-// dead animals
-u16 D_801886A8;
-u16 D_801886D2;
-// sick days total
-u16 D_801886E0;
-// recipes
-u8 D_80188F68;
-u8 D_801C3B60;
-// npc affection score
-u16 D_801C3B62;
-// combined shipping totals
-u32 D_801C3E1C;
 // set in 2 cutscenes
 u32 D_801C3F4C;
-// fish score
-u16 D_801D62C4;
-// animal score
-u8 D_801D62C6;
-u8 D_80205209;
-// grass score
-u16 D_80205638;
-// sum of girls' affection
-u16 D_80215DF0;
+
+// evaluation
+u16 gEvaluationFieldScore;
+u8 gEvaluationChickenCount;
+u8 gEvaluationHouseExtensionScore;
+u16 gEvaluationDeadAnimalCount;
+u16 gEvaluationSickDays;
+u8 gEvaluationRecipesTotal;
+u8 gVegetableFestivalEntry;
+u16 gEvaluationNPCAffectionScore;
+u32 gEvaluationTotalShipped;
+u16 gEvaluationFishCaught;
+u8 gEvaluationSheepCount;
+u8 gEvaluationCowCount;
+u16 gEvaluationGrassScore;
+u16 gTotalBacheloretteAffection;
 
 u32 D_80237A00;
 
@@ -1568,7 +1555,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(MARIA_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 1 && gWeather == SUNNY && (17 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == MARIA) {
                 setDailyEventBit(MARIA_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_MARIA_WIFE_SEA_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_MARIA_WIFE_FIREWORKS_FESTIVAL;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1578,7 +1565,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(POPURI_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 1 && gWeather == SUNNY && (17 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == POPURI) {
                 setDailyEventBit(POPURI_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_POPURI_WIFE_SEA_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_POPURI_WIFE_FIREWORKS_FESTIVAL;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1588,7 +1575,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(ELLI_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 1 && gWeather == SUNNY && (17 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == ELLI) {
                 setDailyEventBit(ELLI_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_ELLI_WIFE_SEA_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_ELLI_WIFE_FIREWORKS_FESTIVAL;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1598,7 +1585,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(ANN_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 1 && gWeather == SUNNY && (17 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == ANN) {
                 setDailyEventBit(ANN_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_ANN_WIFE_SEA_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_ANN_WIFE_FIREWORKS_FESTIVAL;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1608,7 +1595,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(KAREN_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 1 && gWeather == SUNNY && (17 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == KAREN) {
                 setDailyEventBit(KAREN_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_KAREN_WIFE_SEA_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_KAREN_WIFE_FIREWORKS_FESTIVAL;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1668,7 +1655,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(MARIA_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 7 && gWeather == SUNNY && (16 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == MARIA && npcAffection[MARIA] >= 220) {
                 setDailyEventBit(MARIA_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_MARIA_WIFE_FIREWORKS_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_MARIA_WIFE_SHOOTING_STAR;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1678,7 +1665,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(POPURI_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 7 && gWeather == SUNNY && (16 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == POPURI && npcAffection[POPURI] >= 220) {
                 setDailyEventBit(POPURI_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_POPURI_WIFE_FIREWORKS_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_POPURI_WIFE_SHOOTING_STAR;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1688,7 +1675,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(ELLI_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 7 && gWeather == SUNNY && (16 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == ELLI && npcAffection[ELLI] >= 220) {
                 setDailyEventBit(ELLI_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_ELLI_WIFE_FIREWORKS_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_ELLI_WIFE_SHOOTING_STAR;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1698,7 +1685,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(ANN_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 7 && gWeather == SUNNY && (16 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == ANN && npcAffection[ANN] >= 220) {
                 setDailyEventBit(ANN_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_ANN_WIFE_FIREWORKS_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_ANN_WIFE_SHOOTING_STAR;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -1708,7 +1695,7 @@ u16 setFarmVisitCutscenes(bool morningVisit) {
         if (!set && morningVisit == FALSE) {
             if (!checkDailyEventBit(KAREN_CUTSCENE_DAILY) && gSeason == SUMMER && gDayOfMonth == 7 && gWeather == SUNNY && (16 < gHour && gHour < 21) && checkLifeEventBit(MARRIED) && gWife == KAREN && npcAffection[KAREN] >= 220) {
                 setDailyEventBit(KAREN_CUTSCENE_DAILY);
-                gCutsceneIndex = CUTSCENE_FARM_VISIT_KAREN_WIFE_FIREWORKS_FESTIVAL;
+                gCutsceneIndex = CUTSCENE_FARM_VISIT_KAREN_WIFE_SHOOTING_STAR;
                 loadCutscene(morningVisit);
                 gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
                 set = TRUE;                             
@@ -2527,7 +2514,7 @@ u16 setRanchCutscenes(void) {
         if (gCowFestivalEnteredCowIndex != 0xFF) {
             setDailyEventBit(COW_FESTIVAL_PLAYER_ENTERED);
             // set cutscene wild card/score variable
-            D_801886D2 = gFarmAnimals[gCowFestivalEnteredCowIndex].affection;
+            gCutsceneVariable2 = gFarmAnimals[gCowFestivalEnteredCowIndex].affection;
         } else {
             clearDailyEventBit(COW_FESTIVAL_PLAYER_ENTERED);
         }
@@ -3736,32 +3723,32 @@ u16 handleStartOfDayCutscenes(void) {
             
             set = TRUE;
             
-            D_801C3B62 = calculateNPCAffectionScore();
+            gEvaluationNPCAffectionScore = calculateNPCAffectionScore();
             
-            D_80215DF0 = npcAffection[MARIA] + npcAffection[POPURI] + npcAffection[ELLI] + npcAffection[ANN] + npcAffection[KAREN];
+            gTotalBacheloretteAffection = npcAffection[MARIA] + npcAffection[POPURI] + npcAffection[ELLI] + npcAffection[ANN] + npcAffection[KAREN];
             
             // sick days
-            D_801886E0 = gSickDays;
+            gEvaluationSickDays = gSickDays;
             // dead animals
-            D_801886A8 = deadAnimalCount;
+            gEvaluationDeadAnimalCount = deadAnimalCount;
             
-            D_801C3E1C = gTotalCropsShipped + gTotalMilkShipped + gTotalEggsShipped;
+            gEvaluationTotalShipped = gTotalCropsShipped + gTotalMilkShipped + gTotalEggsShipped;
             
             // fish caught
-            D_801D62C4 = totalFishCaught; 
+            gEvaluationFishCaught = totalFishCaught; 
             
-            D_8017026E = calculateHouseExtensionScore();
-            D_80205638 = calculateGrassScore();
-            D_8013D438 = calculateFieldScore(); 
-            D_80189824 = calculateShippingScore();
+            gEvaluationHouseExtensionScore = calculateHouseExtensionScore();
+            gEvaluationGrassScore = calculateGrassScore();
+            gEvaluationFieldScore = calculateFieldScore(); 
+            gCutsceneVariable1 = calculateShippingScore();
             
             // animals
-            D_80205209 = getTotalCowsCount();
-            D_801D62C6 = getTotalSheepCount();
-            D_801886D0 = getTotalChickenCount();
+            gEvaluationCowCount = getTotalCowsCount();
+            gEvaluationSheepCount = getTotalSheepCount();
+            gEvaluationChickenCount = getTotalChickenCount();
 
             // recipes sum
-            D_80188F68 = getAcquiredRecipesTotal();
+            gEvaluationRecipesTotal = getAcquiredRecipesTotal();
 
             setSpawnPoint(VILLAGE_2_SPAWN_POINT_1);
             gCutsceneIndex = CUTSCENE_EVALUATION;
@@ -4202,7 +4189,7 @@ void handleCutsceneCompletion(void) {
                         case CUTSCENE_FARM_VISIT_DOUG_HORSE_RACE_WIN_VISIT:
                         case CUTSCENE_FARM_VISIT_DOUG_COW_FESTIVAL_WIN_VISIT:
                         case CUTSCENE_FARM_VISIT_BASIL_VEGETABLE_FESTIVAL_WIN_VISIT:
-                        case CUTSCENE_FARM_VISIT_MARIA_WIFE_SEA_FESTIVAL ... CUTSCENE_FARM_VISIT_KAREN_WIFE_SEA_FESTIVAL:
+                        case CUTSCENE_FARM_VISIT_MARIA_WIFE_FIREWORKS_FESTIVAL ... CUTSCENE_FARM_VISIT_KAREN_WIFE_FIREWORKS_FESTIVAL:
                             if (gCutsceneCompletionFlags & CUTSCENE_COMPLETION_CONDITIONAL_OUTCOME) {
                                 setMainLoopCallbackFunctionIndex(END_OF_FESTIVAL_DAY_1);
                             }
@@ -4608,7 +4595,7 @@ void handleCutsceneCompletion(void) {
                 
                 case CUTSCENE_BANK_COW_FESTIVAL:   
                     if (checkLifeEventBit(COW_FESTIVAL_WON_THIS_YEAR)) {
-                        gFarmAnimals[gCowFestivalEnteredCowIndex].cowFestivalPlacement = D_80180710;
+                        gFarmAnimals[gCowFestivalEnteredCowIndex].cowFestivalPlacement = gCutsceneVariable3;
                     }
                     setMainLoopCallbackFunctionIndex(END_OF_FESTIVAL_DAY_1);
                     break;
@@ -4666,7 +4653,7 @@ void handleCutsceneCompletion(void) {
                         setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
                         setMessageBoxSfx(MAIN_MESSAGE_BOX_INDEX, TEXT_PRINT_SFX, OPEN_SFX, CLOSE_SFX);
  
-                        if (D_80180710 == 0) {
+                        if (gCutsceneVariable3 == 0) {
                             showDialogueTextBox(DIALOGUE_MENU_EVALUATION_CONTINUE_PROMPT);
                         } else {
                             launchIntroCutscene(CUTSCENE_FUNERAL, SQUARE_SPAWN_POINT_1, ENTITY_LAYOUT_DEFAULT);
@@ -4730,11 +4717,11 @@ void handleCutsceneCompletion(void) {
                         transitionCutscenes(CUTSCENE_FARM_VISIT_MARIA_FIREWORKS_TRANSITION, POND_SPAWN_POINT_1);
                         break;
 
-                    case CUTSCENE_FARM_VISIT_MARIA_WIFE_FIREWORKS_FESTIVAL:          
-                    case CUTSCENE_FARM_VISIT_POPURI_WIFE_FIREWORKS_FESTIVAL:          
-                    case CUTSCENE_FARM_VISIT_ELLI_WIFE_FIREWORKS_FESTIVAL:          
-                    case CUTSCENE_FARM_VISIT_ANN_WIFE_FIREWORKS_FESTIVAL:          
-                    case CUTSCENE_FARM_VISIT_KAREN_WIFE_FIREWORKS_FESTIVAL:          
+                    case CUTSCENE_FARM_VISIT_MARIA_WIFE_SHOOTING_STAR:          
+                    case CUTSCENE_FARM_VISIT_POPURI_WIFE_SHOOTING_STAR:          
+                    case CUTSCENE_FARM_VISIT_ELLI_WIFE_SHOOTING_STAR:          
+                    case CUTSCENE_FARM_VISIT_ANN_WIFE_SHOOTING_STAR:          
+                    case CUTSCENE_FARM_VISIT_KAREN_WIFE_SHOOTING_STAR:          
                         deactivateSprites();
                         deactivateGlobalSprites();
                         initializeCutsceneExecutors();
@@ -4742,7 +4729,7 @@ void handleCutsceneCompletion(void) {
                         deactivateAnimalEntities();
                         clearAllItemContextSlots();
                         initializeEntityInstances(ENTITY_LAYOUT_DEFAULT);
-                        transitionCutscenes(CUTSCENE_FARM_VISIT_WIFE_FIREWORKS_FESTIVAL_TRANSITION, MOUNTAIN_1_SPAWN_POINT_1);
+                        transitionCutscenes(CUTSCENE_FARM_VISIT_WIFE_SHOOTING_STAR_TRANSITION, MOUNTAIN_1_SPAWN_POINT_1);
                         break; 
                     
                     case CUTSCENE_FARM_VISIT_MARIA_WIFE_MOON_VIEWING:          
@@ -4902,8 +4889,8 @@ void handleCutsceneCompletion(void) {
 
                     case CUTSCENE_MOUNTAIN_MINE_2_DIG_PROMPT:     
                         // set cutscene wild card/score variables
-                        D_801886D2 = getRandomNumberInRange(0, 9);
-                        D_80180710 = getRandomNumberInRange(0, 9);
+                        gCutsceneVariable2 = getRandomNumberInRange(0, 9);
+                        gCutsceneVariable3 = getRandomNumberInRange(0, 9);
                         clearForagableObjects(MINE_2);
                         transitionCutscenes(CUTSCENE_MOUNTAIN_MINE_2_DIG_EVENT, MINE_2_SPAWN_POINT_1);
                         break;
@@ -4916,13 +4903,13 @@ void handleCutsceneCompletion(void) {
                             tempSpawnPoint = CAVE_SPAWN_POINT_3;
                         } else {
     
-                            if (D_80189824 < 10) {
+                            if (gCutsceneVariable1 < 10) {
                                 // set cutscene wild card/score variables
-                                D_801886D2 = getRandomNumberInRange(0, 9);
-                                D_80180710 = getRandomNumberInRange(0, 9);
+                                gCutsceneVariable2 = getRandomNumberInRange(0, 9);
+                                gCutsceneVariable3 = getRandomNumberInRange(0, 9);
                             } else {
-                                D_80180710 = 0xFF;
-                                D_801886D2 = 0xFF;
+                                gCutsceneVariable3 = 0xFF;
+                                gCutsceneVariable2 = 0xFF;
                             }
 
                             gCutsceneIndex = CUTSCENE_MOUNTAIN_MINE_2_DIG_REENTRY;
@@ -5078,9 +5065,9 @@ void handleCutsceneCompletion(void) {
                             if (gRacingContext.playerRaceNumber == gRacingContext.currentRaceIndex) {
                                 gCutsceneIndex = CUTSCENE_HORSE_RACE_PLAYER;
                                 // set cutscene wild card/score variables
-                                D_80189824 = horseInfo.affection;
-                                D_801886D2 = (horseInfo.affection / 3) * 2;
-                                D_80180710 = horseInfo.affection / 3;
+                                gCutsceneVariable1 = horseInfo.affection;
+                                gCutsceneVariable2 = (horseInfo.affection / 3) * 2;
+                                gCutsceneVariable3 = horseInfo.affection / 3;
                             } else {
                                 gCutsceneIndex = CUTSCENE_HORSE_RACE_RACE;
                             }
@@ -5182,45 +5169,45 @@ void handleCutsceneCompletion(void) {
                         clearAllItemContextSlots();
                         initializeEntityInstances(ENTITY_LAYOUT_FARM);
 
-                        if (D_80189824 == 0) {
+                        if (gCutsceneVariable1 == 0) {
 
                             gSeason = SUMMER;
                             
-                            memcpy(farmFieldTiles, D_80115030, FIELD_HEIGHT * FIELD_WIDTH); 
+                            memcpy(farmFieldTiles, howToPlayRucksackFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                             tempSpawnPoint = FARM_SPAWN_POINT_1;
                             gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_RUCKSACK;
                             
                             
-                        } else if (D_80189824 == 1) {
+                        } else if (gCutsceneVariable1 == 1) {
 
                             gSeason = SPRING;
 
                             tempSpawnPoint = FARM_SPAWN_POINT_1;
                             
-                            switch (D_801886D2) {
+                            switch (gCutsceneVariable2) {
 
                                 case 0:
-                                    memcpy(farmFieldTiles, D_80115210, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayClearingFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_CLEARING;
                                     break;
 
                                 case 1:
-                                    memcpy(farmFieldTiles, D_801153F0, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayTillingFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_TILLING;
                                     break;
 
                                 case 2:
-                                    memcpy(farmFieldTiles, D_801155D0, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlaySeedsFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_SEEDS;
                                     break;
 
                                 case 3:
-                                    memcpy(farmFieldTiles, D_801157B0, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayWateringFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_WATERING;
                                     break;
                                 
                                 case 4:
-                                    memcpy(farmFieldTiles, D_80115990, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayHarvestFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_HARVEST;
                                     break;
                                 
@@ -5231,31 +5218,31 @@ void handleCutsceneCompletion(void) {
                             gSeason = SUMMER;
                             tempSpawnPoint = FARM_SPAWN_POINT_1;
                             
-                            switch (D_801886D2) {
+                            switch (gCutsceneVariable2) {
 
                                 case 0:
-                                    memcpy(farmFieldTiles, D_80115B70, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayChickensFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_CHICKENS;
                                     break;
 
                                 case 1:
-                                    memcpy(farmFieldTiles, D_80115D50, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayCowsFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_COWS;
                                     break;
 
                                 case 2:
-                                    memcpy(farmFieldTiles, D_80115F30, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlaySheepFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     tempSpawnPoint = BARN_SPAWN_POINT_1;
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_SHEEP;
                                     break;
 
                                 case 3:
-                                    memcpy(farmFieldTiles, D_80116110, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayHorseAndDogFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_HORSE;
                                     break;
                                 
                                 case 4:
-                                    memcpy(farmFieldTiles, D_80116110, FIELD_HEIGHT * FIELD_WIDTH); 
+                                    memcpy(farmFieldTiles, howToPlayHorseAndDogFieldTiles, FIELD_HEIGHT * FIELD_WIDTH); 
                                     gCutsceneIndex = CUTSCENE_HOW_TO_PLAY_DOG;
                                     break;
                                 
@@ -5440,7 +5427,7 @@ void handleCutsceneCompletion(void) {
 
                     found = FALSE;
 
-                    if (tempX == D_801886D2 && tempZ == D_80180710) {
+                    if (tempX == gCutsceneVariable2 && tempZ == gCutsceneVariable3) {
 
                         setMapAdditionIndexFromCoordinates(MAIN_MAP_INDEX, 0, tempX + 2, tempZ + 2);
                         setGridToTileTextureMappings(MAIN_MAP_INDEX);
@@ -5455,7 +5442,7 @@ void handleCutsceneCompletion(void) {
                     
                     if (!found) {
 
-                        if (D_80189824 >= 3) {
+                        if (gCutsceneVariable1 >= 3) {
 
                             if (!(acquiredPowerNutBits & MINE_POWER_NUT) && gItemBeingHeld == NO_ITEM_BEING_HELD && !(getRandomNumberInRange(0, 100))) {
                                 gItemBeingHeld = 254;
@@ -5478,7 +5465,7 @@ void handleCutsceneCompletion(void) {
 
                     if (!found) {
 
-                        if (D_80189824 >= 2) {
+                        if (gCutsceneVariable1 >= 2) {
 
                             u8 initialItem = gItemBeingHeld;
                             u8 itemAfterBlueRockRoll;

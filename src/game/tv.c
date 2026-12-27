@@ -271,7 +271,7 @@ void setTVContentIndex(void) {
                     tvContext.contentIndex = VARIETY_RED_STRING_OF_FATE;
                     break;
                 case SATURDAY:                                    
-                    tvContext.contentIndex = VARIETY_SECRET_SOLIDER;
+                    tvContext.contentIndex = VARIETY_SECRET_SOLDIER;
                     break;
                 case SUNDAY:                                    
                     tvContext.contentIndex = VARIETY_ICHIGO;
@@ -619,7 +619,7 @@ void setTVDialogueIndex (void) {
             tvContext.textIndex = tvContext.varietyShowEpisodeCounters[4] + RED_STRING_OF_FATE_TEXT_BASE;
             break;
 
-        case VARIETY_SECRET_SOLIDER:
+        case VARIETY_SECRET_SOLDIER:
             tvContext.textIndex = tvContext.varietyShowEpisodeCounters[5] + SECRET_SOLDIER_TEXT_BASE;
             break;
 
@@ -715,7 +715,7 @@ void setTVPictureIndex(void) {
             }
             break;
 
-        case VARIETY_SECRET_SOLIDER:
+        case VARIETY_SECRET_SOLDIER:
             // Secret Solider: Gon!
             tvContext.pictureIndex = SECRET_SOLDIER_PICTURE;
             break;

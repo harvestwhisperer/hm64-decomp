@@ -353,7 +353,7 @@ void handleFishingAction(void);
 void handleUnusedAction23(void);
 void handleUnusedAction24(void);
 void handleStaminaExhaustionAction(void);
-void handleUnusedAction25(void);
+void handleFatigueThresholdAction(void);
 void handleTreeClimbingAction(void);
 void handleToolAcquisitionAction(void);
 void handleJumpDownAction(void);
@@ -855,7 +855,7 @@ void updatePlayerAction(void) {
             handleStaminaExhaustionAction();
             break;
         case (FATIGUE_THRESHOLD - 1):
-            handleUnusedAction25();
+            handleFatigueThresholdAction();
             break;
         case (CLIMBING_TREE - 1):
             handleTreeClimbingAction();
@@ -2617,7 +2617,7 @@ void handleUnusedAction24(void) {}
 void handleStaminaExhaustionAction(void) {} 
 
 // empty function
-void handleUnusedAction25(void) {}
+void handleFatigueThresholdAction(void) {}
 
 static inline void fakeInline() {
     gPlayer.movementVector.y += 1.0f;
@@ -3863,7 +3863,7 @@ void handleToolAcquisitionAnimation(void) {
         switch (gPlayer.actionPhase) {
 
             case 0:
-                setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_TOOL_ACQUISTION_POSE);
+                setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_TOOL_ACQUISITION_POSE);
                 gPlayer.actionPhase = 1;
                 heldItemIndex = toolHeldItemIndices[upgradedToolIndex][upgradedToolLevelIndex - 3];
                 gPlayer.heldItem = heldItemIndex;

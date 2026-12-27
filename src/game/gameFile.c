@@ -71,9 +71,9 @@ u8 gCurrentGameIndex;
 s32 farmRankingRawScore;
 
 // unused
-u32 D_8018A080;
-u32 D_8018A728;
-u32 D_801D6F2C;
+u32 unusedRankingScore3;
+u32 unusedRankingScore1;
+u32 unusedRankingScore2;
 
 u32 D_801C3F3C;
 u32 D_801C3F40;
@@ -81,8 +81,8 @@ u32 D_8016FFF0;
 u32 D_8016FFF4;
 
 // unused
-u32 D_80204DF0;
-u32 D_802226E4;
+u32 unusedRankingScore5;
+u32 unusedRankingScore4;
 
 // data
 // "PACKINSOFT FARM2" in ASCII
@@ -2926,11 +2926,11 @@ void loadFarmRankingScreen(void) {
     gFarmRankingData.cursorIndex = 0;
 
     // unused  copies of scores
-    D_8018A728 = gFarmRankingData.scores[0];
-    D_801D6F2C = gFarmRankingData.scores[1];
-    D_8018A080 = gFarmRankingData.scores[2];
-    D_802226E4 = gFarmRankingData.scores[3];
-    D_80204DF0 = gFarmRankingData.scores[4];
+    unusedRankingScore1 = gFarmRankingData.scores[0];
+    unusedRankingScore2 = gFarmRankingData.scores[1];
+    unusedRankingScore3 = gFarmRankingData.scores[2];
+    unusedRankingScore4 = gFarmRankingData.scores[3];
+    unusedRankingScore5 = gFarmRankingData.scores[4];
     
 }
 

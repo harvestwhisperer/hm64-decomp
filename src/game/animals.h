@@ -378,7 +378,7 @@ extern MiscAnimal gMiscAnimals[MAX_MISC_ANIMALS];
 extern Chicken gChickens[MAX_CHICKENS];
 extern FarmAnimal gFarmAnimals[MAX_FARM_ANIMALS];
 extern u8 gMilkTypeString[2];
-extern u8 D_801886D4[6];
+extern u8 gCowFestivalPlacementString[6];
 extern u8 gDeadAnimalName[6];
 extern Dog dogInfo;
 extern Horse horseInfo;

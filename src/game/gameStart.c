@@ -89,7 +89,7 @@ void func_8004DFF8(void) {
     setLifeEventBit(CLIFF_ARRIVED);
     setLifeEventBit(BRIDGE_COMPLETED);
     setLifeEventBit(HAVE_TURTLE_FIGURINE);
-    setLifeEventBit(HAVE_INVINCILE_KATORI);
+    setLifeEventBit(HAVE_INVINCIBLE_KATORI);
     setLifeEventBit(HAVE_STUFFED_HORSE);
     setLifeEventBit(HAVE_CUTE_CLOCK);
     setLifeEventBit(HAVE_CUSHION);

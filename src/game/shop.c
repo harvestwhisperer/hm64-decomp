@@ -111,11 +111,11 @@ u16 itemDescriptionTextIndices[TOTAL_SHOP_ITEMS] = {
     0,   // TAVERN_LIQUOR_ITEM
     0,   // TAVERN_BEER_ITEM
     0,   // TAVERN_MILK_ITEM
-    0,   // TAVERN_WATERN_ITEM
+    0,   // TAVERN_WATER_ITEM
     0,   // HORSE_RACE_TEA
     0,   // HORSE_RACE_MILK
     0,   // DOG_RACE_TEA
-    0,   // DOR_RACE_MILK
+    0,   // DOG_RACE_MILK
     0,   // RACE_COOKIES
     0,   // FESTIVAL_COTTON_CANDY
     0,   // FESTIVAL_FRIED_OCTOPUS
@@ -170,11 +170,11 @@ u16 purchaseConfirmationTextIndices[TOTAL_SHOP_ITEMS] = {
     0,   // TAVERN_LIQUOR_ITEM
     0,   // TAVERN_BEER_ITEM
     0,   // TAVERN_MILK_ITEM
-    0,   // TAVERN_WATERN_ITEM
+    0,   // TAVERN_WATER_ITEM
     0,   // HORSE_RACE_TEA
     0,   // HORSE_RACE_MILK
     0,   // DOG_RACE_TEA
-    0,   // DOR_RACE_MILK
+    0,   // DOG_RACE_MILK
     0,   // RACE_COOKIES
     0,   // FESTIVAL_COTTON_CANDY
     0,   // FESTIVAL_FRIED_OCTOPUS
@@ -229,11 +229,11 @@ u16 declinePurchaseTextIndices[TOTAL_SHOP_ITEMS] = {
     0,   // TAVERN_LIQUOR_ITEM
     0,   // TAVERN_BEER_ITEM
     0,   // TAVERN_MILK_ITEM
-    0,   // TAVERN_WATERN_ITEM
+    0,   // TAVERN_WATER_ITEM
     0,   // HORSE_RACE_TEA
     0,   // HORSE_RACE_MILK
     0,   // DOG_RACE_TEA
-    0,   // DOR_RACE_MILK
+    0,   // DOG_RACE_MILK
     0,   // RACE_COOKIES
     0,   // FESTIVAL_COTTON_CANDY
     0,   // FESTIVAL_FRIED_OCTOPUS
@@ -288,11 +288,11 @@ u16 postPurchaseTextIndices[TOTAL_SHOP_ITEMS] = {
     123, // TAVERN_LIQUOR_ITEM
     123, // TAVERN_BEER_ITEM
     124, // TAVERN_MILK_ITEM
-    124, // TAVERN_WATERN_ITEM
+    124, // TAVERN_WATER_ITEM
     19,  // HORSE_RACE_TEA
     19,  // HORSE_RACE_MILK
     19,  // DOG_RACE_TEA
-    19,  // DOR_RACE_MILK
+    19,  // DOG_RACE_MILK
     19,  // RACE_COOKIES
     30,  // FESTIVAL_COTTON_CANDY
     30,  // FESTIVAL_FRIED_OCTOPUS
@@ -347,11 +347,11 @@ u16 notEnoughMoneyTextIndices[TOTAL_SHOP_ITEMS] = {
     57,  // TAVERN_LIQUOR_ITEM
     57,  // TAVERN_BEER_ITEM
     57,  // TAVERN_MILK_ITEM
-    57,  // TAVERN_WATERN_ITEM
+    57,  // TAVERN_WATER_ITEM
     21,  // HORSE_RACE_TEA
     21,  // HORSE_RACE_MILK
     21,  // DOG_RACE_TEA
-    21,  // DOR_RACE_MILK
+    21,  // DOG_RACE_MILK
     21,  // RACE_COOKIES
     32,  // FESTIVAL_COTTON_CANDY
     32,  // FESTIVAL_FRIED_OCTOPUS
@@ -406,11 +406,11 @@ u16 exceedMaxQuantityTextIndices[TOTAL_SHOP_ITEMS] = {
     0,   // TAVERN_LIQUOR_ITEM
     0,   // TAVERN_BEER_ITEM
     0,   // TAVERN_MILK_ITEM
-    0,   // TAVERN_WATERN_ITEM
+    0,   // TAVERN_WATER_ITEM
     0,   // HORSE_RACE_TEA
     0,   // HORSE_RACE_MILK
     0,   // DOG_RACE_TEA
-    0,   // DOR_RACE_MILK
+    0,   // DOG_RACE_MILK
     0,   // RACE_COOKIES
     0,   // FESTIVAL_COTTON_CANDY
     0,   // FESTIVAL_FRIED_OCTOPUS
@@ -466,11 +466,11 @@ u16 sendToFarmTextIndices[TOTAL_SHOP_ITEMS] = {
     0,   // TAVERN_LIQUOR_ITEM
     0,   // TAVERN_BEER_ITEM
     0,   // TAVERN_MILK_ITEM
-    0,   // TAVERN_WATERN_ITEM
+    0,   // TAVERN_WATER_ITEM
     0,   // HORSE_RACE_TEA
     0,   // HORSE_RACE_MILK
     0,   // DOG_RACE_TEA
-    0,   // DOR_RACE_MILK
+    0,   // DOG_RACE_MILK
     0,   // RACE_COOKIES
     0,   // FESTIVAL_COTTON_CANDY
     0,   // FESTIVAL_FRIED_OCTOPUS
@@ -525,11 +525,11 @@ u16 shopItemTextAddressesIndex[TOTAL_SHOP_ITEMS] = {
     LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_LIQUOR_ITEM
     LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_BEER_ITEM
     LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_MILK_ITEM
-    LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_WATERN_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_WATER_ITEM
     FESTIVALS_TEXT_INDEX,          // HORSE_RACE_TEA
     FESTIVALS_TEXT_INDEX,          // HORSE_RACE_MILK
     FESTIVALS_TEXT_INDEX,          // DOG_RACE_TEA
-    FESTIVALS_TEXT_INDEX,          // DOR_RACE_MILK
+    FESTIVALS_TEXT_INDEX,          // DOG_RACE_MILK
     FESTIVALS_TEXT_INDEX,          // RACE_COOKIES
     FESTIVALS_TEXT_INDEX,          // FESTIVAL_COTTON_CANDY
     FESTIVALS_TEXT_INDEX,          // FESTIVAL_FRIED_OCTOPUS
@@ -584,11 +584,11 @@ u16 prices[TOTAL_SHOP_ITEMS] = {
     300,   // TAVERN_LIQUOR_ITEM
     350,   // TAVERN_BEER_ITEM
     150,   // TAVERN_MILK_ITEM
-    0,     // TAVERN_WATERN_ITEM
+    0,     // TAVERN_WATER_ITEM
     150,   // HORSE_RACE_TEA
     200,   // HORSE_RACE_MILK
     150,   // DOG_RACE_TEA
-    200,   // DOR_RACE_MILK
+    200,   // DOG_RACE_MILK
     300,   // RACE_COOKIES
     120,   // FESTIVAL_COTTON_CANDY
     200,   // FESTIVAL_FRIED_OCTOPUS
@@ -643,11 +643,11 @@ u16 shopItemMaxQuantities[TOTAL_SHOP_ITEMS] = {
     1,  // TAVERN_LIQUOR_ITEM
     1,  // TAVERN_BEER_ITEM
     1,  // TAVERN_MILK_ITEM
-    1,  // TAVERN_WATERN_ITEM
+    1,  // TAVERN_WATER_ITEM
     1,  // HORSE_RACE_TEA
     1,  // HORSE_RACE_MILK
     1,  // DOG_RACE_TEA
-    1,  // DOR_RACE_MILK
+    1,  // DOG_RACE_MILK
     1,  // RACE_COOKIES
     1,  // FESTIVAL_COTTON_CANDY
     1,  // FESTIVAL_FRIED_OCTOPUS
@@ -702,11 +702,11 @@ u16 shopItemAnimationIndices[TOTAL_SHOP_ITEMS] = {
     0,                      // TAVERN_LIQUOR_ITEM
     0,                      // TAVERN_BEER_ITEM
     0,                      // TAVERN_MILK_ITEM
-    0,                      // TAVERN_WATERN_ITEM
+    0,                      // TAVERN_WATER_ITEM
     0,                      // HORSE_RACE_TEA
     0,                      // HORSE_RACE_MILK
     0,                      // DOG_RACE_TEA
-    0,                      // DOR_RACE_MILK
+    0,                      // DOG_RACE_MILK
     0,                      // RACE_COOKIES
     0,                      // FESTIVAL_COTTON_CANDY
     0,                      // FESTIVAL_FRIED_OCTOPUS
@@ -761,11 +761,11 @@ Vec3f shopItemMapCoordinates[TOTAL_SHOP_ITEMS] = {
     { 0.0f, 0.0f, 0.0f },        // TAVERN_LIQUOR_ITEM
     { 0.0f, 0.0f, 0.0f },        // TAVERN_BEER_ITEM
     { 0.0f, 0.0f, 0.0f },        // TAVERN_MILK_ITEM
-    { 0.0f, 0.0f, 0.0f },        // TAVERN_WATERN_ITEM
+    { 0.0f, 0.0f, 0.0f },        // TAVERN_WATER_ITEM
     { 0.0f, 0.0f, 0.0f },        // HORSE_RACE_TEA
     { 0.0f, 0.0f, 0.0f },        // HORSE_RACE_MILK
     { 0.0f, 0.0f, 0.0f },        // DOG_RACE_TEA
-    { 0.0f, 0.0f, 0.0f },        // DOR_RACE_MILK
+    { 0.0f, 0.0f, 0.0f },        // DOG_RACE_MILK
     { 0.0f, 0.0f, 0.0f },        // RACE_COOKIES
     { 0.0f, 0.0f, 0.0f },        // FESTIVAL_COTTON_CANDY
     { 0.0f, 0.0f, 0.0f },        // FESTIVAL_FRIED_OCTOPUS
@@ -820,11 +820,11 @@ u8 *shopItemTextureBuffers[TOTAL_SHOP_ITEMS][2] = {
     { 0, 0 },                                                                                                // TAVERN_LIQUOR_ITEM
     { 0, 0 },                                                                                                // TAVERN_BEER_ITEM
     { 0, 0 },                                                                                                // TAVERN_MILK_ITEM
-    { 0, 0 },                                                                                                // TAVERN_WATERN_ITEM
+    { 0, 0 },                                                                                                // TAVERN_WATER_ITEM
     { 0, 0 },                                                                                                // HORSE_RACE_TEA
     { 0, 0 },                                                                                                // HORSE_RACE_MILK
     { 0, 0 },                                                                                                // DOG_RACE_TEA
-    { 0, 0 },                                                                                                // DOR_RACE_MILK
+    { 0, 0 },                                                                                                // DOG_RACE_MILK
     { 0, 0 },                                                                                                // RACE_COOKIES
     { 0, 0 },                                                                                                // FESTIVAL_COTTON_CANDY
     { 0, 0 },                                                                                                // FESTIVAL_FRIED_OCTOPUS
@@ -880,11 +880,11 @@ u8 shopItemSpriteIndexOffsets[TOTAL_SHOP_ITEMS] = {
     SHOP_ITEM_NO_SPRITE, // TAVERN_LIQUOR_ITEM
     SHOP_ITEM_NO_SPRITE, // TAVERN_BEER_ITEM
     SHOP_ITEM_NO_SPRITE, // TAVERN_MILK_ITEM
-    SHOP_ITEM_NO_SPRITE, // TAVERN_WATERN_ITEM
+    SHOP_ITEM_NO_SPRITE, // TAVERN_WATER_ITEM
     SHOP_ITEM_NO_SPRITE, // HORSE_RACE_TEA
     SHOP_ITEM_NO_SPRITE, // HORSE_RACE_MILK
     SHOP_ITEM_NO_SPRITE, // DOG_RACE_TEA
-    SHOP_ITEM_NO_SPRITE, // DOR_RACE_MILK
+    SHOP_ITEM_NO_SPRITE, // DOG_RACE_MILK
     SHOP_ITEM_NO_SPRITE, // RACE_COOKIES
     SHOP_ITEM_NO_SPRITE, // FESTIVAL_COTTON_CANDY
     SHOP_ITEM_NO_SPRITE, // FESTIVAL_FRIED_OCTOPUS
@@ -939,11 +939,11 @@ u8 shopItemSkipsHeldDisplay[TOTAL_SHOP_ITEMS] = {
     FALSE, // TAVERN_LIQUOR_ITEM
     FALSE, // TAVERN_BEER_ITEM
     FALSE, // TAVERN_MILK_ITEM
-    FALSE, // TAVERN_WATERN_ITEM
+    FALSE, // TAVERN_WATER_ITEM
     FALSE, // HORSE_RACE_TEA
     FALSE, // HORSE_RACE_MILK
     FALSE, // DOG_RACE_TEA
-    FALSE, // DOR_RACE_MILK
+    FALSE, // DOG_RACE_MILK
     FALSE, // RACE_COOKIES
     FALSE, // FESTIVAL_COTTON_CANDY
     FALSE, // FESTIVAL_FRIED_OCTOPUS
@@ -998,11 +998,11 @@ u8 shopItemPickUpEnabled[TOTAL_SHOP_ITEMS] = {
     FALSE, // TAVERN_LIQUOR_ITEM
     FALSE, // TAVERN_BEER_ITEM
     FALSE, // TAVERN_MILK_ITEM
-    FALSE, // TAVERN_WATERN_ITEM
+    FALSE, // TAVERN_WATER_ITEM
     FALSE, // HORSE_RACE_TEA
     FALSE, // HORSE_RACE_MILK
     FALSE, // DOG_RACE_TEA
-    FALSE, // DOR_RACE_MILK
+    FALSE, // DOG_RACE_MILK
     FALSE, // RACE_COOKIES
     FALSE, // FESTIVAL_COTTON_CANDY
     FALSE, // FESTIVAL_FRIED_OCTOPUS
@@ -1057,11 +1057,11 @@ u8 shopItemToItemInfoIndices[TOTAL_SHOP_ITEMS] = {
     9, // TAVERN_LIQUOR_ITEM
     9, // TAVERN_BEER_ITEM
     9, // TAVERN_MILK_ITEM
-    9, // TAVERN_WATERN_ITEM
+    9, // TAVERN_WATER_ITEM
     9, // HORSE_RACE_TEA
     9, // HORSE_RACE_MILK
     9, // DOG_RACE_TEA
-    9, // DOR_RACE_MILK
+    9, // DOG_RACE_MILK
     9, // RACE_COOKIES
     9, // FESTIVAL_COTTON_CANDY
     9, // FESTIVAL_FRIED_OCTOPUS
@@ -1118,11 +1118,11 @@ u8 shopItemHasPurchaseConfirmation[TOTAL_SHOP_ITEMS] = {
     TRUE,  // TAVERN_LIQUOR_ITEM
     TRUE,  // TAVERN_BEER_ITEM
     TRUE,  // TAVERN_MILK_ITEM
-    TRUE,  // TAVERN_WATERN_ITEM
+    TRUE,  // TAVERN_WATER_ITEM
     TRUE,  // HORSE_RACE_TEA
     TRUE,  // HORSE_RACE_MILK
     TRUE,  // DOG_RACE_TEA
-    TRUE,  // DOR_RACE_MILK
+    TRUE,  // DOG_RACE_MILK
     TRUE,  // RACE_COOKIES
     TRUE,  // FESTIVAL_COTTON_CANDY
     TRUE,  // FESTIVAL_FRIED_OCTOPUS
@@ -1177,11 +1177,11 @@ u8 shopItemStartingMode[TOTAL_SHOP_ITEMS] = {
     SHOP_MODE_COMMIT_PURCHASE,  // TAVERN_LIQUOR_ITEM
     SHOP_MODE_COMMIT_PURCHASE,  // TAVERN_BEER_ITEM
     SHOP_MODE_COMMIT_PURCHASE,  // TAVERN_MILK_ITEM
-    SHOP_MODE_COMMIT_PURCHASE,  // TAVERN_WATERN_ITEM
+    SHOP_MODE_COMMIT_PURCHASE,  // TAVERN_WATER_ITEM
     SHOP_MODE_COMMIT_PURCHASE,  // HORSE_RACE_TEA
     SHOP_MODE_COMMIT_PURCHASE,  // HORSE_RACE_MILK
     SHOP_MODE_COMMIT_PURCHASE,  // DOG_RACE_TEA
-    SHOP_MODE_COMMIT_PURCHASE,  // DOR_RACE_MILK
+    SHOP_MODE_COMMIT_PURCHASE,  // DOG_RACE_MILK
     SHOP_MODE_COMMIT_PURCHASE,  // RACE_COOKIES
     SHOP_MODE_COMMIT_PURCHASE,  // FESTIVAL_COTTON_CANDY
     SHOP_MODE_COMMIT_PURCHASE,  // FESTIVAL_FRIED_OCTOPUS
@@ -1236,11 +1236,11 @@ u8 playerShopActionPhase[TOTAL_SHOP_ITEMS] = {
     0, // TAVERN_LIQUOR_ITEM
     0, // TAVERN_BEER_ITEM
     0, // TAVERN_MILK_ITEM
-    0, // TAVERN_WATERN_ITEM
+    0, // TAVERN_WATER_ITEM
     0, // HORSE_RACE_TEA
     0, // HORSE_RACE_MILK
     0, // DOG_RACE_TEA
-    0, // DOR_RACE_MILK
+    0, // DOG_RACE_MILK
     0, // RACE_COOKIES
     0, // FESTIVAL_COTTON_CANDY
     0, // FESTIVAL_FRIED_OCTOPUS
@@ -1295,11 +1295,11 @@ u8 playerShopEndActionPhase[TOTAL_SHOP_ITEMS] = {
     0xFF, // TAVERN_LIQUOR_ITEM
     0xFF, // TAVERN_BEER_ITEM
     0xFF, // TAVERN_MILK_ITEM
-    0xFF, // TAVERN_WATERN_ITEM
+    0xFF, // TAVERN_WATER_ITEM
     0xFF, // HORSE_RACE_TEA
     0xFF, // HORSE_RACE_MILK
     0xFF, // DOG_RACE_TEA
-    0xFF, // DOR_RACE_MILK
+    0xFF, // DOG_RACE_MILK
     0xFF, // RACE_COOKIES
     0xFF, // FESTIVAL_COTTON_CANDY
     0xFF, // FESTIVAL_FRIED_OCTOPUS
@@ -1355,11 +1355,11 @@ AnimationIndices playerShopAnimationIndices[TOTAL_SHOP_ITEMS] = {
     { DRINKING, ANIM_DRINKING },        // TAVERN_LIQUOR_ITEM
     { DRINKING, ANIM_DRINKING },        // TAVERN_BEER_ITEM
     { DRINKING, ANIM_DRINKING },        // TAVERN_MILK_ITEM
-    { DRINKING, ANIM_DRINKING },        // TAVERN_WATERN_ITEM
+    { DRINKING, ANIM_DRINKING },        // TAVERN_WATER_ITEM
     { DRINKING, ANIM_DRINKING },        // HORSE_RACE_TEA
     { DRINKING, ANIM_DRINKING },        // HORSE_RACE_MILK
     { DRINKING, ANIM_DRINKING },        // DOG_RACE_TEA
-    { DRINKING, ANIM_DRINKING },        // DOR_RACE_MILK
+    { DRINKING, ANIM_DRINKING },        // DOG_RACE_MILK
     { EATING, ANIM_EATING },            // RACE_COOKIES
     { EATING, ANIM_EATING },            // FESTIVAL_COTTON_CANDY
     { EATING, ANIM_EATING },            // FESTIVAL_FRIED_OCTOPUS
@@ -2167,7 +2167,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                 initializePlayerHeldItem();
                 break;
 
-            case TAVERN_WATERN_ITEM:
+            case TAVERN_WATER_ITEM:
                 gPlayer.heldItem = BOTTLE_WITH_WATER_HELD_ITEM;
                 initializePlayerHeldItem();
                 break;
@@ -2187,7 +2187,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                 initializePlayerHeldItem();
                 break;
 
-            case DOR_RACE_MILK:
+            case DOG_RACE_MILK:
                 gPlayer.heldItem = BOTTLE_WITH_MILK_HELD_ITEM;
                 initializePlayerHeldItem();
                 break;
@@ -2203,7 +2203,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                 break;
 
             case FESTIVAL_FRIED_OCTOPUS:
-                gPlayer.heldItem = FRIED_OCTUPUS_HELD_ITEM;
+                gPlayer.heldItem = FRIED_OCTOPUS_HELD_ITEM;
                 initializePlayerHeldItem();
                 break;
 

@@ -181,7 +181,7 @@ void namingScreenCallback(void) {
     s32 screenState = (namingScreenContext.flags & NAMING_SCREEN_SCREEN_STATE_MASK) >> NAMING_SCREEN_SCREEN_STATE_SHIFT;
     s32 selectedSeason;
 
-    if (globalSprites[LANDSCAPE_BACKGROUND].stateFlags & SPRITE_RGBA_IN_PROGRESS) {
+    if (globalSprites[LANDSCAPE_BACKGROUND].stateFlags & SPRITE_RGBA_FINISHED) {
         
         if (namingScreenContext.flags & NAMING_SCREEN_GOTO_SEASON_SELECT) {
 

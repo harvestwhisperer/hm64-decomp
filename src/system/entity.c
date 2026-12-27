@@ -236,7 +236,7 @@ void deactivateSprites(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/entity", loadEntity);
 
-bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
+bool loadEntity(u16 index, u16 entityAssetIndex, bool applyWorldTransform) {
 
     bool result = FALSE;
     
@@ -245,7 +245,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
         if (entities[index].flags & ENTITY_ACTIVE) {
 
             entities[index].entityAssetIndex = entityAssetIndex;
-            entities[index].transformExempt = transformExempt;
+            entities[index].applyWorldTransform = applyWorldTransform;
 
             if (entityAssetDescriptors[entities[index].entityAssetIndex].flags & ENTITY_ASSET_IS_TYPE_1_SPRITE) {
 
@@ -263,7 +263,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     entities[index].vaddrTextureToPaletteLookup,
                     entities[index].vaddrSpritesheetIndex,
                     1,
-                    entities[index].transformExempt                    
+                    entities[index].applyWorldTransform                    
                     );
                 
             } else {
@@ -282,7 +282,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     entities[index].vaddrTextureToPaletteLookup,
                     NULL,
                     entityAssetDescriptors[entities[index].entityAssetIndex].flags & ENTITY_ASSET_IS_TYPE_1_SPRITE == TRUE,
-                    entities[index].transformExempt                    
+                    entities[index].applyWorldTransform                    
                     );
                 
             }
@@ -303,7 +303,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrAnimationMetadata, 
                     NULL, 
                     NULL, 
-                    entities[index].transformExempt
+                    entities[index].applyWorldTransform
                     );
 
                 setSpriteBlendMode(entities[index].shadowSpriteIndex, SPRITE_BLEND_ALPHA_MODULATED);
@@ -619,7 +619,7 @@ bool loadPendingEntity(u16 index) {
 
         if ((entities[index].flags & ENTITY_ACTIVE) && (entities[index].flags & ENTITY_INITIALIZED) && (entities[index].flags & ENTITY_LOAD_PENDING)) {
             
-            loadEntity(index, entities[index].entityAssetIndex, entities[index].transformExempt);
+            loadEntity(index, entities[index].entityAssetIndex, entities[index].applyWorldTransform);
 
             entities[index].flags |= ENTITY_IS_CURRENTLY_ANIMATED;
             entities[index].flags &= ~ENTITY_LOAD_PENDING;

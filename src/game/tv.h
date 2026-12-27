@@ -55,7 +55,7 @@ extern void tvMainLoopCallback(void);
 #define VARIETY_THE_MONMON_SHOW 14
 #define VARIETY_SPORTS 15
 #define VARIETY_RED_STRING_OF_FATE 16
-#define VARIETY_SECRET_SOLIDER 17
+#define VARIETY_SECRET_SOLDIER 17
 #define VARIETY_ICHIGO 18
 
 #define TV_MODE_LOAD 0

@@ -40,7 +40,6 @@ FarmAnimal gFarmAnimals[MAX_FARM_ANIMALS];
 Dog dogInfo;
 Horse horseInfo;
 
-// watched cow stalls
 u8 mrsManaCow1Index;
 u8 mrsManaCow2Index;
 u8 mrsManaCow3Index;
@@ -49,21 +48,15 @@ u8 mrsManaCow3Index;
 u8 bornChickenIndex;
 u8 bornAnimalIndex;
 u8 gCowFestivalEnteredCowIndex;
-// price
 u32 gAnimalSalePrice;
 
-// game variable strings
 u8 gMilkTypeString[2];
-u8 D_801886D4[6];
+u8 gCowFestivalPlacementString[6];
 u8 gDeadAnimalName[6];
 
 u8 bornChickenIndex;
-// newest animal index (generic)?
 u8 gSelectedAnimalIndex;
-// dead animal count
-// TODO: label
 u16 deadAnimalCount;
-// purchased animal type
 u8 selectedAnimalType;
 
 
@@ -10960,12 +10953,12 @@ void generateMilkTypeString(u8 index) {
 // same as setCowFestivalPlacementString
 // unused
 void clearCowFestivalPlacementString(void) {
-    D_801886D4[0] = 0xF6;
-    D_801886D4[1] = 0xF6;
-    D_801886D4[2] = 0xF6;
-    D_801886D4[3] = 0xF6;
-    D_801886D4[4] = 0xF6;
-    D_801886D4[5] = 0xF6;
+    gCowFestivalPlacementString[0] = 0xF6;
+    gCowFestivalPlacementString[1] = 0xF6;
+    gCowFestivalPlacementString[2] = 0xF6;
+    gCowFestivalPlacementString[3] = 0xF6;
+    gCowFestivalPlacementString[4] = 0xF6;
+    gCowFestivalPlacementString[5] = 0xF6;
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/animals", getBestCowFestivalPlacement);

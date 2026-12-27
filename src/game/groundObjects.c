@@ -258,7 +258,7 @@ GroundObjectInfo groundObjectsInfo[MAX_FIELD_OBJECTS] = {
 };
 
 // forward declarations
-u8 getGroundObjectIndexFromTilePosition(u8 mapIndex, u8 heightIndex, u8 widthIndex);
+u8 getGroundObjectIndexFromTilePosition(u8 mapIndex, u8 widthIndex, u8 heightIndex);
 
 
 //INCLUDE_ASM("asm/nonmatchings/game/groundObjects", setMapGroundObjects);
@@ -864,7 +864,7 @@ u8 getGroundObjectPlayerInteractionsFlags(u8 index) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/groundObjects", getGroundObjectIndexFromTilePosition);
 
-u8 getGroundObjectIndexFromTilePosition(u8 mapIndex, u8 heightIndex, u8 widthIndex) {
+u8 getGroundObjectIndexFromTilePosition(u8 mapIndex, u8 widthIndex, u8 heightIndex) {
     
     u8 groundObjectIndex;
     
@@ -949,35 +949,35 @@ u8 getGroundObjectIndexFromTilePosition(u8 mapIndex, u8 heightIndex, u8 widthInd
             break;
             
         case FARM:
-            groundObjectIndex = farmFieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = farmFieldTiles[heightIndex][widthIndex];
             break;
         case GREENHOUSE:
-            groundObjectIndex = greenhouseFieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = greenhouseFieldTiles[heightIndex][widthIndex];
             break;
         case MOUNTAIN_1:
-            groundObjectIndex = mountain1FieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = mountain1FieldTiles[heightIndex][widthIndex];
             break;
         case MOUNTAIN_2:
-            groundObjectIndex = mountain2FieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = mountain2FieldTiles[heightIndex][widthIndex];
             break;
         case TOP_OF_MOUNTAIN_1:
-            groundObjectIndex = topOfMountain1FieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = topOfMountain1FieldTiles[heightIndex][widthIndex];
             break;
         case MOON_MOUNTAIN:
-            groundObjectIndex = moonMountainFieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = moonMountainFieldTiles[heightIndex][widthIndex];
             break;
         case POND:
-            groundObjectIndex = pondFieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = pondFieldTiles[heightIndex][widthIndex];
             break;
         case CAVE:
-            groundObjectIndex = caveFieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = caveFieldTiles[heightIndex][widthIndex];
             break;
         case MINE:
         case MINE_2:
-            groundObjectIndex = mineFieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = mineFieldTiles[heightIndex][widthIndex];
             break;
         case RANCH:
-            groundObjectIndex = ranchFieldTiles[widthIndex][heightIndex];
+            groundObjectIndex = ranchFieldTiles[heightIndex][widthIndex];
             break;
 
         }
@@ -988,87 +988,87 @@ u8 getGroundObjectIndexFromTilePosition(u8 mapIndex, u8 heightIndex, u8 widthInd
 
 //INCLUDE_ASM("asm/nonmatchings/game/groundObjects", setFieldTile);
 
-bool setFieldTile(u8 mapIndex, u8 groundObjectIndex, u8 heightIndex, u8 widthIndex) {
+bool setFieldTile(u8 mapIndex, u8 groundObjectIndex, u8 widthIndex, u8 heightIndex) {
 
     bool set = FALSE;
 
     switch (mapIndex) {
 
         case FARM:
-            farmFieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+            farmFieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             set = TRUE;
             break;
 
         case GREENHOUSE:
-            greenhouseFieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+            greenhouseFieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             set = TRUE;
             break;
 
         case MOUNTAIN_1:
             if (groundObjectIndex != BASE_TILE) {
-                mountain1FieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+                mountain1FieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             } else {
-                mountain1FieldTiles[widthIndex][heightIndex] = 0;
+                mountain1FieldTiles[heightIndex][widthIndex] = 0;
             }
             set = TRUE;
             break;
 
         case MOUNTAIN_2:
             if (groundObjectIndex != BASE_TILE) {
-                mountain2FieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+                mountain2FieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             } else {
-                mountain2FieldTiles[widthIndex][heightIndex] = 0;
+                mountain2FieldTiles[heightIndex][widthIndex] = 0;
             }
             set = TRUE;
             break;
 
         case TOP_OF_MOUNTAIN_1:
             if (groundObjectIndex != BASE_TILE) {
-                topOfMountain1FieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+                topOfMountain1FieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             } else {
-                topOfMountain1FieldTiles[widthIndex][heightIndex] = 0;
+                topOfMountain1FieldTiles[heightIndex][widthIndex] = 0;
             }
             set = TRUE;
             break;
 
         case MOON_MOUNTAIN:
             if (groundObjectIndex != BASE_TILE) {
-                moonMountainFieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+                moonMountainFieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             } else {
-                moonMountainFieldTiles[widthIndex][heightIndex] = 0;
+                moonMountainFieldTiles[heightIndex][widthIndex] = 0;
             }
             set = TRUE;
             break;
 
         case POND:
             if (groundObjectIndex != BASE_TILE) {
-                pondFieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+                pondFieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             } else {
-                pondFieldTiles[widthIndex][heightIndex] = 0;
+                pondFieldTiles[heightIndex][widthIndex] = 0;
             }
             set = TRUE;
             break;
         
         case CAVE:
             if (groundObjectIndex != BASE_TILE) {
-                caveFieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+                caveFieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             } else {
-                caveFieldTiles[widthIndex][heightIndex] = 0;
+                caveFieldTiles[heightIndex][widthIndex] = 0;
             }
             set = TRUE;
             break;
 
         case MINE:
         case MINE_2:
-            mineFieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+            mineFieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             set = TRUE;
             break;
 
         case RANCH:
             if (groundObjectIndex != BASE_TILE) {
-                ranchFieldTiles[widthIndex][heightIndex] = groundObjectIndex;
+                ranchFieldTiles[heightIndex][widthIndex] = groundObjectIndex;
             } else {
-                ranchFieldTiles[widthIndex][heightIndex] = 0;
+                ranchFieldTiles[heightIndex][widthIndex] = 0;
             }
             set = TRUE;
             break;

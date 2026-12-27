@@ -182,8 +182,8 @@ void setMasterCarpenterLocation(void);
 void setHarvestSprite1Location(void);
 void setHarvestSprite2Location(void);
 void setHarvestSprite3Location(void);
-void setSydneyLocation(void);
 void setBarleyLocation(void);
+void setSydneyLocation(void);
 void setMrsManaLocation(void);
 void setJohnLocation(void);
 void setGourmetJudgeLocation(void);
@@ -350,8 +350,8 @@ u8 setupNPCEntity(u8 npcIndex, int currentEntityOffset) {
             case HARVEST_SPRITE_1:                                
             case HARVEST_SPRITE_2:                                
             case HARVEST_SPRITE_3:                                
-            case SYDNEY:                                
             case BARLEY:                                
+            case SYDNEY:                                
             case MRS_MANA:
             default:
                 npcs[npcIndex].entityIndex = ENTITY_NPC_BASE + (u8)currentEntityIndex;
@@ -978,8 +978,8 @@ void setNPCSpawningLocations(void) {
         setHarvestSprite1Location();
         setHarvestSprite2Location();
         setHarvestSprite3Location();
-        setSydneyLocation();
         setBarleyLocation();
+        setSydneyLocation();
         setMrsManaLocation();
         setJohnLocation();
         setGourmetJudgeLocation();
@@ -6567,45 +6567,6 @@ void setHarvestSprite3Location(void) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/npc", setSydneyLocation);
-
-void setSydneyLocation(void) {
-
-    npcs[SYDNEY].wanderRadiusX = 64;
-    npcs[SYDNEY].wanderRadiusZ = 64;
-    npcs[SYDNEY].idleAnimation = 0;
-    npcs[SYDNEY].movingAnimation = 8;
-
-    if (gSeason != WINTER && gWeather == SUNNY && npcs[SYDNEY].location >= 2 && (7 < gHour && gHour < 17)) {
-
-        npcs[SYDNEY].levelIndex = MOON_MOUNTAIN;
-        npcs[SYDNEY].startingCoordinates.y = 0.0f;
-        npcs[SYDNEY].direction = DIRECTION_W;
-        npcs[SYDNEY].defaultAnimationMode = NPC_ANIMATION_WANDER;
-
-        npcs[SYDNEY].startingCoordinates.x = 64.0F;
-        npcs[SYDNEY].startingCoordinates.z = -32.0f;
-
-        npcs[SYDNEY].flags |= NPC_ACTIVE;
-        
-    } else if (7 < gHour && gHour < 17) {
-        
-        npcs[SYDNEY].levelIndex = DUMPLING_HOUSE;
-        npcs[SYDNEY].startingCoordinates.y = 0.0f;
-        npcs[SYDNEY].direction = DIRECTION_E;
-        npcs[SYDNEY].defaultAnimationMode = NPC_ANIMATION_IDLE;
-
-        npcs[SYDNEY].startingCoordinates.x = -128.0f;
-        npcs[SYDNEY].startingCoordinates.z = -128.0f;
-
-        npcs[SYDNEY].flags |= NPC_ACTIVE;
-
-    }
-
-    npcs[SYDNEY].animationMode =  npcs[SYDNEY].defaultAnimationMode;
-    
-}
-
 //INCLUDE_ASM("asm/nonmatchings/game/npc", setBarleyLocation);
 
 void setBarleyLocation(void) {
@@ -6615,33 +6576,72 @@ void setBarleyLocation(void) {
     npcs[BARLEY].idleAnimation = 0;
     npcs[BARLEY].movingAnimation = 8;
 
-    if (npcs[BARLEY].location < 2 && (7 < gHour && gHour < 17)) {
+    if (gSeason != WINTER && gWeather == SUNNY && npcs[BARLEY].location >= 2 && (7 < gHour && gHour < 17)) {
 
-        npcs[BARLEY].levelIndex = DUMPLING_HOUSE;
+        npcs[BARLEY].levelIndex = MOON_MOUNTAIN;
         npcs[BARLEY].startingCoordinates.y = 0.0f;
-        npcs[BARLEY].direction = DIRECTION_S;
+        npcs[BARLEY].direction = DIRECTION_W;
         npcs[BARLEY].defaultAnimationMode = NPC_ANIMATION_WANDER;
 
-        npcs[BARLEY].startingCoordinates.x = -32.0f;
-        npcs[BARLEY].startingCoordinates.z = -128.0f;
+        npcs[BARLEY].startingCoordinates.x = 64.0F;
+        npcs[BARLEY].startingCoordinates.z = -32.0f;
 
         npcs[BARLEY].flags |= NPC_ACTIVE;
         
     } else if (7 < gHour && gHour < 17) {
         
         npcs[BARLEY].levelIndex = DUMPLING_HOUSE;
-        npcs[BARLEY].startingCoordinates.x = 0.0f;
         npcs[BARLEY].startingCoordinates.y = 0.0f;
-        npcs[BARLEY].direction = DIRECTION_S;
+        npcs[BARLEY].direction = DIRECTION_E;
         npcs[BARLEY].defaultAnimationMode = NPC_ANIMATION_IDLE;
 
-        npcs[BARLEY].startingCoordinates.z = -192.0f;
+        npcs[BARLEY].startingCoordinates.x = -128.0f;
+        npcs[BARLEY].startingCoordinates.z = -128.0f;
 
         npcs[BARLEY].flags |= NPC_ACTIVE;
 
     }
 
     npcs[BARLEY].animationMode =  npcs[BARLEY].defaultAnimationMode;
+    
+}
+
+//INCLUDE_ASM("asm/nonmatchings/game/npc", setSydneyLocation);
+
+void setSydneyLocation(void) {
+
+    npcs[SYDNEY].wanderRadiusX = 64;
+    npcs[SYDNEY].wanderRadiusZ = 64;
+    npcs[SYDNEY].idleAnimation = 0;
+    npcs[SYDNEY].movingAnimation = 8;
+
+    if (npcs[SYDNEY].location < 2 && (7 < gHour && gHour < 17)) {
+
+        npcs[SYDNEY].levelIndex = DUMPLING_HOUSE;
+        npcs[SYDNEY].startingCoordinates.y = 0.0f;
+        npcs[SYDNEY].direction = DIRECTION_S;
+        npcs[SYDNEY].defaultAnimationMode = NPC_ANIMATION_WANDER;
+
+        npcs[SYDNEY].startingCoordinates.x = -32.0f;
+        npcs[SYDNEY].startingCoordinates.z = -128.0f;
+
+        npcs[SYDNEY].flags |= NPC_ACTIVE;
+        
+    } else if (7 < gHour && gHour < 17) {
+        
+        npcs[SYDNEY].levelIndex = DUMPLING_HOUSE;
+        npcs[SYDNEY].startingCoordinates.x = 0.0f;
+        npcs[SYDNEY].startingCoordinates.y = 0.0f;
+        npcs[SYDNEY].direction = DIRECTION_S;
+        npcs[SYDNEY].defaultAnimationMode = NPC_ANIMATION_IDLE;
+
+        npcs[SYDNEY].startingCoordinates.z = -192.0f;
+
+        npcs[SYDNEY].flags |= NPC_ACTIVE;
+
+    }
+
+    npcs[SYDNEY].animationMode =  npcs[SYDNEY].defaultAnimationMode;
     
 }
 
@@ -8762,26 +8762,6 @@ void handleHarvestSprite3Animation(void) {
 
 void handleSydneyAnimation(void) {
 
-    if (npcs[SYDNEY].flags & NPC_ENTITY_LOADED) {
-        
-        if (checkEntityAnimationStateChanged(npcs[SYDNEY].entityIndex) && !npcs[SYDNEY].animationTimer) {
-            updateAnimation(SYDNEY);
-        }
-
-        if (npcs[SYDNEY].animationTimer) {
-            npcs[SYDNEY].animationTimer--; 
-        } 
-        
-        updateNPCMovement(SYDNEY);
-
-    }   
-
-}
-
-//INCLUDE_ASM("asm/nonmatchings/game/npc", handleBarleyAnimation);
-
-void handleBarleyAnimation(void) {
-
     if (npcs[BARLEY].flags & NPC_ENTITY_LOADED) {
         
         if (checkEntityAnimationStateChanged(npcs[BARLEY].entityIndex) && !npcs[BARLEY].animationTimer) {
@@ -8793,6 +8773,26 @@ void handleBarleyAnimation(void) {
         } 
         
         updateNPCMovement(BARLEY);
+
+    }   
+
+}
+
+//INCLUDE_ASM("asm/nonmatchings/game/npc", handleBarleyAnimation);
+
+void handleBarleyAnimation(void) {
+
+    if (npcs[SYDNEY].flags & NPC_ENTITY_LOADED) {
+        
+        if (checkEntityAnimationStateChanged(npcs[SYDNEY].entityIndex) && !npcs[SYDNEY].animationTimer) {
+            updateAnimation(SYDNEY);
+        }
+
+        if (npcs[SYDNEY].animationTimer) {
+            npcs[SYDNEY].animationTimer--; 
+        } 
+        
+        updateNPCMovement(SYDNEY);
     
     }   
 

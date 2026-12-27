@@ -131,7 +131,7 @@
 
 #define SELECT_A_DIARY 130
 #define DELETE_BUTTON 131
-#define MOVE_BUTON 132
+#define MOVE_BUTTON 132
 #define FARM_RANKING_BUTTON 173 // Japanese version only
 #define DIARY_1_ROW_BACKGROUND 133
 #define DIARY_2_ROW_BACKGROUND 134

@@ -147,7 +147,7 @@ extern u8 spiritFestivalAssistant2;
 extern u8 spiritFestivalAssistant1;
 extern u8 spiritFestivalAssistant3;  
 
-extern u16 D_801886D2;
+extern u16 gCutsceneVariable2;
 
 extern u8 gFarmName[6];
 extern u8 gWifeName[6];
@@ -197,21 +197,21 @@ extern u8 D_801C3B64;
 extern u8 D_801C4214;
 
 // unused strings
-extern u8 D_801594E0[3];
-extern u8 D_801594E6[3];
-extern u8 D_8016F6E0[3];
+extern u8 gItemUsesString[3];
+extern u8 gFlowerShopPointsString[3];
+extern u8 gBakeryCardPointsString[3];
 extern u8 D_80170268[6];
 extern u8 D_801806C8[2];
 extern u8 D_80182D90[11][3];
-extern u8 D_801A8B50[8];
+extern u8 gPriceString[8];
 extern u8 D_801FB5C4[6];
 extern u8 D_801FC152[2];
 extern u8 D_801FC156[6];
 extern u8 D_80204B3C[6];
-extern u8 D_80205210[3];
-extern u8 D_8020563B[4];
+extern u8 gFodderQuantityString[3];
+extern u8 gMedalBalanceString[4];
 extern u8 D_80237380[6];
-extern u8 D_80237418[3];
+extern u8 gLumberQuantityString[3];
 
 static inline void resetGlobalLighting() {
 

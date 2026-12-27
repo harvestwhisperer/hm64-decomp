@@ -4276,8 +4276,8 @@
     EXECUTE_SUBROUTINE .wait_loop
 
 .player_horse_tick:
-    BRANCH_IF_U16_PTR_IN_RANGE var9, D_80180710, progressCeiling, .branch_12F390
-    BRANCH_IF_U16_PTR_IN_RANGE var9, D_801886D2, progressCeiling, .branch_12F370
+    BRANCH_IF_U16_PTR_IN_RANGE var9, gCutsceneVariable3, progressCeiling, .branch_12F390
+    BRANCH_IF_U16_PTR_IN_RANGE var9, gCutsceneVariable2, progressCeiling, .branch_12F370
     BRANCH_ON_RANDOM 0, 50, .branch_12F564
 
 .player_horse_run_anim:
@@ -4292,11 +4292,11 @@
     EXECUTE_SUBROUTINE .player_horse_timer_tick
 
 .player_horse_input_poll:
-    BRANCH_IF_U16_PTR_IN_RANGE var9, D_80189824, progressCeiling, .branch_12F49C
+    BRANCH_IF_U16_PTR_IN_RANGE var9, gCutsceneVariable1, progressCeiling, .branch_12F49C
     BRANCH_ON_SPECIAL_BIT 0, var0, .branch_12F348
-    BRANCH_IF_U16_PTR_IN_RANGE var9, D_801886D2, progressCeiling, .branch_12F35C
+    BRANCH_IF_U16_PTR_IN_RANGE var9, gCutsceneVariable2, progressCeiling, .branch_12F35C
     BRANCH_ON_SPECIAL_BIT 1, var0, .branch_12F348
-    BRANCH_IF_U16_PTR_IN_RANGE var9, D_80180710, progressCeiling, .branch_12F37C
+    BRANCH_IF_U16_PTR_IN_RANGE var9, gCutsceneVariable3, progressCeiling, .branch_12F37C
 
 .branch_12F348:
     BRANCH_ON_BUTTON_PRESSED 0, 32768, .branch_12F4BC

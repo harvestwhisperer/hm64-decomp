@@ -30,7 +30,7 @@
 static u8 mode;
 static u8 rowHighlighted;
 static u8 dogAnimationIndex;
-static u16 unk_4; // counter for grass animations
+static u16 scrollFrameCounter; // frames of the scroll from the start sign to the menu signs
 static u16 dogIdleCounter;
 static f32 centerCoordinate;
 static u32 frameCounter;
@@ -50,7 +50,7 @@ void initializeTitleScreen(u8 skipToMenu) {
     
     rowHighlighted = TITLE_MENU_PLAY;
     dogAnimationIndex = 0;
-    unk_4 = 0;
+    scrollFrameCounter = 0;
     dogIdleCounter = 0;
     centerCoordinate = -160.0f;
 
@@ -441,7 +441,7 @@ void titleScreenMainLoopCallback(void) {
         // move to other sign
         case TITLE_MODE_SCROLL_TO_MENU:
 
-            if (unk_4 < 64) {
+            if (scrollFrameCounter < 64) {
 
                 adjustSpriteViewSpacePosition(PUSH_THE_START_SIGN_1, 5.0f, 0.0f, 0.0f);
                 adjustSpriteViewSpacePosition(PLAY_SIGN, 5.0f, 0, 0);
@@ -468,10 +468,10 @@ void titleScreenMainLoopCallback(void) {
 
             } else {
                 mode = TITLE_MODE_SETUP_MENU;
-                unk_4 = 0;
+                scrollFrameCounter = 0;
             }
 
-            unk_4++;
+            scrollFrameCounter++;
             
             break;
         

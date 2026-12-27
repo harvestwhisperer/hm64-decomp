@@ -34,8 +34,8 @@
  * corresponding src/bytecode/dialogues/*.dialogue files. */
 
 /* shopDialogue.dialogue */
-#define DIALOGUE_SHOP_BAKERY_FOOD_MENU    11
-#define DIALOGUE_SHOP_BAKERY_DRINK_MENU          12
+#define DIALOGUE_SHOP_BAKERY_DRINK_MENU   11
+#define DIALOGUE_SHOP_BAKERY_FOOD_MENU           12
 #define DIALOGUE_SHOP_RANCH_STORE_MAIN_MENU            13
 #define DIALOGUE_SHOP_RANCH_STORE_BUY_MENU             14
 #define DIALOGUE_SHOP_RANCH_STORE_SELL_CONFIRM         15

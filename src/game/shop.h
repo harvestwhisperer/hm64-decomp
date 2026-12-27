@@ -76,13 +76,13 @@
 #define TAVERN_LIQUOR_ITEM 41
 #define TAVERN_BEER_ITEM 42
 #define TAVERN_MILK_ITEM 43
-#define TAVERN_WATERN_ITEM 44
+#define TAVERN_WATER_ITEM 44
 
 /* Races */
 #define HORSE_RACE_TEA 45
 #define HORSE_RACE_MILK 46
 #define DOG_RACE_TEA 47
-#define DOR_RACE_MILK 48
+#define DOG_RACE_MILK 48
 #define RACE_COOKIES 49
 
 /* Festival salls */

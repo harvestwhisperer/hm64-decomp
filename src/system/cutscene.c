@@ -1395,7 +1395,7 @@ void cutsceneHandlerSetU8Value(u16 index) {
 //INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerSetU16Value);
 
 // set u16 value
-// sets D_80189824
+// sets gCutsceneVariable1
 void cutsceneHandlerSetU16Value(u16 index) {
 
     CutsceneSetU16ValueCmd* cmd = (CutsceneSetU16ValueCmd*)cutsceneExecutors[index].bytecodePtr;
@@ -1423,20 +1423,20 @@ void cutsceneHandlerSetU32Value(u16 index) {
 
     CutsceneSetU32ValueCmd* cmd = (CutsceneSetU32ValueCmd*)cutsceneExecutors[index].bytecodePtr;
 
-    u32 cutsceneIndex;
-    u32* cutsceneIndexPtr;
+    u32 value;
+    u32* address;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    cutsceneIndex = cmd->cutsceneIndex;
+    value = cmd->value;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    cutsceneIndexPtr = cmd->cutsceneIndexPtr;
+    address = cmd->address;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    *cutsceneIndexPtr = cutsceneIndex;
+    *address = value;
     
 }
 
@@ -2757,7 +2757,7 @@ void cutsceneHandlerBranchOnEntityDirection(u16 index) {
     CutsceneBranchOnEntityDirectionCmd* cmd = (CutsceneBranchOnEntityDirectionCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 entityIndex;
-    u8 targetDirecton;
+    u8 targetDirection;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2765,12 +2765,12 @@ void cutsceneHandlerBranchOnEntityDirection(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    targetDirecton = cmd->targetDirecton;
+    targetDirection = cmd->targetDirection;
     
     cutsceneExecutors[index].bytecodePtr++;
     cutsceneExecutors[index].bytecodePtr++;
     
-    if (convertScreenDirectionToWorldDirection(entities[entityIndex].direction, gMainMapIndex) == targetDirecton) {
+    if (convertScreenDirectionToWorldDirection(entities[entityIndex].direction, gMainMapIndex) == targetDirection) {
 
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 2;
         cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr;
@@ -3347,7 +3347,7 @@ void cutsceneHandlerUpdateMessageBoxRGBA(u16 index) {
     u8 g;
     u8 b;
     u8 a;
-    s16 flags;
+    s16 rate;
 
     CutsceneUpdateMessageBoxRgbaCmd* cmd = (CutsceneUpdateMessageBoxRgbaCmd*)cutsceneExecutors[index].bytecodePtr;
 
@@ -3373,11 +3373,11 @@ void cutsceneHandlerUpdateMessageBoxRGBA(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr++;
 
-    flags = *(u16*)cutsceneExecutors[index].bytecodePtr;
+    rate = *(u16*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
     
-    setMessageBoxRGBAWithTransition(messageBoxIndex, r, g, b, a, flags);
+    setMessageBoxRGBAWithTransition(messageBoxIndex, r, g, b, a, rate);
     
 }
 
@@ -3411,7 +3411,7 @@ void cutsceneHandlerSetSpriteBilinearFiltering(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    useBilinearFiltering = cmd->useBilinearFilterng;
+    useBilinearFiltering = cmd->useBilinearFiltering;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 

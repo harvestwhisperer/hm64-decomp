@@ -141,21 +141,21 @@ u8 D_801C3B64;
 u8 D_801C4214;
 
 // unused strings
-u8 D_801594E0[3];
-u8 D_801594E6[3];
-u8 D_8016F6E0[3];
+u8 gItemUsesString[3];
+u8 gFlowerShopPointsString[3];
+u8 gBakeryCardPointsString[3];
 u8 D_80170268[6];
 u8 D_801806C8[2];
 u8 D_80182D90[11][3];
-u8 D_801A8B50[8];
+u8 gPriceString[8];
 u8 D_801FB5C4[6];
 u8 D_801FC152[2];
 u8 D_801FC156[6];
 u8 D_80204B3C[6];
-u8 D_80205210[3];
-u8 D_8020563B[4];
+u8 gFodderQuantityString[3];
+u8 gMedalBalanceString[4];
 u8 D_80237380[6];
-u8 D_80237418[3];
+u8 gLumberQuantityString[3];
 
 Vec4f previousLightingRGBA;
 
@@ -512,8 +512,8 @@ void setSpecialDialogues(void) {
         }
 
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_MARIA_DIALOGUE);
-        clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE);
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE);
+        clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE);
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ANN_DIALOGUE);
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_KAREN_DIALOGUE);
         clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_HARRIS_DIALOGUE);
@@ -830,10 +830,10 @@ void showDialogueTextBox(u8 dialogueMenuIndex) {
             
         // shop selection
         case DIALOGUE_MENU_BAKERY_FOOD:
-            showMessageBox(TEXT_BOX_WITH_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_BAKERY_DRINK_MENU, DIALOGUE_KEEP_MESSAGE_BOX_OPEN, TEXT_RENDER_MODE_CHARACTER);
+            showMessageBox(TEXT_BOX_WITH_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_BAKERY_FOOD_MENU, DIALOGUE_KEEP_MESSAGE_BOX_OPEN, TEXT_RENDER_MODE_CHARACTER);
             break;         
         case DIALOGUE_MENU_BAKERY_DRINK_MENU:
-            showMessageBox(TEXT_BOX_WITH_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_BAKERY_FOOD_MENU, DIALOGUE_KEEP_MESSAGE_BOX_OPEN, TEXT_RENDER_MODE_CHARACTER);
+            showMessageBox(TEXT_BOX_WITH_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_BAKERY_DRINK_MENU, DIALOGUE_KEEP_MESSAGE_BOX_OPEN, TEXT_RENDER_MODE_CHARACTER);
             break;          
         case DIALOGUE_MENU_TAVERN_MENU:
             showMessageBox(TEXT_BOX_WITH_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_TAVERN_MENU, DIALOGUE_KEEP_MESSAGE_BOX_OPEN, TEXT_RENDER_MODE_CHARACTER);
@@ -1501,7 +1501,7 @@ void dialogueMenuCallback() {
                 break;
 
             case DIALOGUE_MENU_TAVERN_MENU:       
-                pickUpShopItemFiveOptions(selectedMenuRow, TAVERN_WINE_ITEM, TAVERN_LIQUOR_ITEM, TAVERN_BEER_ITEM, TAVERN_MILK_ITEM, TAVERN_WATERN_ITEM);
+                pickUpShopItemFiveOptions(selectedMenuRow, TAVERN_WINE_ITEM, TAVERN_LIQUOR_ITEM, TAVERN_BEER_ITEM, TAVERN_MILK_ITEM, TAVERN_WATER_ITEM);
                 break;
 
             case DIALOGUE_MENU_RANCH_STORE_ANIMALS_ROOT:                                     
@@ -1661,7 +1661,7 @@ void dialogueMenuCallback() {
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         break;    
                     case 1:                                 
-                        handlePickUpShopItem(DOR_RACE_MILK);
+                        handlePickUpShopItem(DOG_RACE_MILK);
                         setMainLoopCallbackFunctionIndex(MAIN_GAME);
                         break;    
                     case 2:                                 
@@ -2340,8 +2340,7 @@ void dialogueMenuCallback() {
 
                     case 0:                 
                     
-                        // TODO: could move this condition to a macro
-                        if (calculateHouseExtensionScore() == 6 && checkLifeEventBit(MARRIED) && npcAffection[gWife] >= 250 && checkLifeEventBit(HAVE_BABY) && dogInfo.affection >= 200 && getSumNpcAffection() >= 2500 && getFarmGrassTilesSum() >= 384 && gMaximumStamina >= 190 && gHappiness >= 250 && getHealthyChickenCount() && D_801886D2 >= 10) {          
+                        if (calculateHouseExtensionScore() == 6 && checkLifeEventBit(MARRIED) && npcAffection[gWife] >= 250 && checkLifeEventBit(HAVE_BABY) && dogInfo.affection >= 200 && getSumNpcAffection() >= 2500 && getFarmGrassTilesSum() >= 384 && gMaximumStamina >= 190 && gHappiness >= 250 && getHealthyChickenCount() && gCutsceneVariable2 >= 10) {          
                             albumBits |= PHOTO_PARTY;  
                         }
                         
@@ -3155,48 +3154,48 @@ void setCowFestivalPlacementString(u8 cowFestivalPlacement) {
 
     switch (cowFestivalPlacement) {
         case 0:              
-            D_801886D4[0] = 0x24;
-            D_801886D4[1] = 2;
-            D_801886D4[2] = 0xB;
-            D_801886D4[3] = 0x49;
-            D_801886D4[4] = 2;
-            D_801886D4[5] = 0xFF;
+            gCowFestivalPlacementString[0] = 0x24;
+            gCowFestivalPlacementString[1] = 2;
+            gCowFestivalPlacementString[2] = 0xB;
+            gCowFestivalPlacementString[3] = 0x49;
+            gCowFestivalPlacementString[4] = 2;
+            gCowFestivalPlacementString[5] = 0xFF;
             break;
         case 1:
-            D_801886D4[0] = 0xD6;
-            D_801886D4[1] = 0x13;
-            D_801886D4[2] = 2;
-            D_801886D4[3] = 0xB;
-            D_801886D4[4] = 0x49;
-            D_801886D4[5] = 2;
+            gCowFestivalPlacementString[0] = 0xD6;
+            gCowFestivalPlacementString[1] = 0x13;
+            gCowFestivalPlacementString[2] = 2;
+            gCowFestivalPlacementString[3] = 0xB;
+            gCowFestivalPlacementString[4] = 0x49;
+            gCowFestivalPlacementString[5] = 2;
             break;
         case 2:
-            D_801886D4[0] = 0xD7;
-            D_801886D4[1] = 0x13;
-            D_801886D4[2] = 2;
-            D_801886D4[3] = 0xB;
-            D_801886D4[4] = 0x49;
-            D_801886D4[5] = 0x2;
+            gCowFestivalPlacementString[0] = 0xD7;
+            gCowFestivalPlacementString[1] = 0x13;
+            gCowFestivalPlacementString[2] = 2;
+            gCowFestivalPlacementString[3] = 0xB;
+            gCowFestivalPlacementString[4] = 0x49;
+            gCowFestivalPlacementString[5] = 0x2;
             break;
         default:
-            D_801886D4[0] = 0xF6;
-            D_801886D4[1] = 0xF6;
-            D_801886D4[2] = 0xF6;
-            D_801886D4[3] = 0xF6;
-            D_801886D4[4] = 0xF6;
-            D_801886D4[5] = 0xF6;
+            gCowFestivalPlacementString[0] = 0xF6;
+            gCowFestivalPlacementString[1] = 0xF6;
+            gCowFestivalPlacementString[2] = 0xF6;
+            gCowFestivalPlacementString[3] = 0xF6;
+            gCowFestivalPlacementString[4] = 0xF6;
+            gCowFestivalPlacementString[5] = 0xF6;
             break;
     }
     
 }
 #else
 void setCowFestivalPlacementString(u8 cowFestivalPlacement) {
-    D_801886D4[0] = 0xF6;
-    D_801886D4[1] = 0xF6;
-    D_801886D4[2] = 0xF6;
-    D_801886D4[3] = 0xF6;
-    D_801886D4[4] = 0xF6;
-    D_801886D4[5] = 0xF6;
+    gCowFestivalPlacementString[0] = 0xF6;
+    gCowFestivalPlacementString[1] = 0xF6;
+    gCowFestivalPlacementString[2] = 0xF6;
+    gCowFestivalPlacementString[3] = 0xF6;
+    gCowFestivalPlacementString[4] = 0xF6;
+    gCowFestivalPlacementString[5] = 0xF6;
 }
 #endif
 
@@ -3286,9 +3285,9 @@ u8 getBacholeretteWithHighestAffection(u8 affectionLevel) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/game", setSpritiFestivalRecruits);
+//INCLUDE_ASM("asm/nonmatchings/game/game", setSpiritFestivalRecruits);
 
-inline void setSpritiFestivalRecruits(u8 numberOfSpiritFestivalAssistants, u8 npcIndex) {
+inline void setSpiritFestivalRecruits(u8 numberOfSpiritFestivalAssistants, u8 npcIndex) {
     switch (numberOfSpiritFestivalAssistants) {                   
         case 1:
             spiritFestivalAssistant1 = npcIndex;
@@ -3304,7 +3303,7 @@ inline void setSpritiFestivalRecruits(u8 numberOfSpiritFestivalAssistants, u8 np
 
 static inline void setSpiritFestivalAssistant(u8 npcIndex) {
     numberOfSpiritFestivalAssistantsRecruited++;
-    setSpritiFestivalRecruits(numberOfSpiritFestivalAssistantsRecruited, npcIndex);
+    setSpiritFestivalRecruits(numberOfSpiritFestivalAssistantsRecruited, npcIndex);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/game", recruitSpiritFestivalAssistants);
@@ -3316,13 +3315,13 @@ void recruitSpiritFestivalAssistants(void) {
         setSpiritFestivalAssistant(MARIA+1);
     }
     
-    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE)) {
-        clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE);
+    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE)) {
+        clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE);
         setSpiritFestivalAssistant(ELLI+1);
     }
 
-    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE)) {
-        clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_ELLI_DIALOGUE);
+    if (checkSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE)) {
+        clearSpecialDialogueBit(SPIRIT_FESTIVAL_RECRUITING_POPURI_DIALOGUE);
         setSpiritFestivalAssistant(POPURI+1);
     }
     

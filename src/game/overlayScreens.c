@@ -371,7 +371,7 @@ static u32 powerNutBits[] = {
     BASIL_POWER_NUT,
 };
 
-u16 D_80116F4C[] = {
+u16 toolDescriptionTextIndices[] = {
     0,
     47,
     48,
@@ -404,7 +404,7 @@ u16 D_80116F4C[] = {
     66,
 };
 
-u16 D_80116F88[] = {
+u16 heldItemDescriptionTextIndices[] = {
     0,
     133,
     132,
@@ -631,7 +631,7 @@ u16 D_80116F88[] = {
     0,
 };
 
-u16 D_80117148[] = {
+u16 keyItemDescriptionTextIndices[] = {
     0,
     170,
     135,
@@ -762,7 +762,7 @@ void handleGetDogRacePrize(u8 prize);
 void handleGetHorseRacePrize(u8 prize);
 void loadLotteryScreenSprites(void);
 void fadeInLotterySprites(void);
-bool checkAvailableFlowerShopPrize(u8 prize);
+bool checkAlreadyHaveFlowerShopPrize(u8 prize);
 void handleGetFlowerShopPrize(u8 prize);
 bool checkAvailableBakeryPrize(u8 prize);
 void handleGetBakeryPrize(u8 prize);
@@ -941,14 +941,14 @@ static inline void fadeOutClock() {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", loadMoneySprites);
 
 // unused or inline
-void loadMoneySprites(f32 x, f32 y, f32 z, u16 renderingLayer, u32 gold) {
+void loadMoneySprites(f32 x, f32 y, f32 z, u16 blendMode, u32 gold) {
 
     // background and "g"
     dmaSprite(MONEY_BACKGROUND, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)GOLD_UI_TEXTURE_BUFFER, NULL, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(MONEY_BACKGROUND, x, y, z);
     setBilinearFiltering(MONEY_BACKGROUND, TRUE);
     setSpriteColor(MONEY_BACKGROUND, 255, 255, 255, 0);
-    setSpriteBlendMode(MONEY_BACKGROUND, renderingLayer);
+    setSpriteBlendMode(MONEY_BACKGROUND, blendMode);
     startSpriteAnimation(MONEY_BACKGROUND, 0, 0);
 
     setNumberSprites(1, 145, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, 
@@ -1203,12 +1203,12 @@ void loadDiarySelectScreen(void) {
         startSpriteAnimation(DELETE_BUTTON, 3, 0);
         
         // MOVE button
-        dmaSprite(MOVE_BUTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(MOVE_BUTON, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(MOVE_BUTON, 0, 0, 0, 0);
-        setSpriteBlendMode(MOVE_BUTON, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(MOVE_BUTON, TRUE);
-        startSpriteAnimation(MOVE_BUTON, 1, 0);
+        dmaSprite(MOVE_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(MOVE_BUTTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(MOVE_BUTTON, 0, 0, 0, 0);
+        setSpriteBlendMode(MOVE_BUTTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(MOVE_BUTTON, TRUE);
+        startSpriteAnimation(MOVE_BUTTON, 1, 0);
 
 #ifdef _JP
         dmaSprite(FARM_RANKING_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
@@ -1362,12 +1362,12 @@ void loadDiarySelectScreen(void) {
         startSpriteAnimation(DELETE_BUTTON, 3, 0);
         
         // MOVE button
-        dmaSprite(MOVE_BUTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(MOVE_BUTON, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(MOVE_BUTON, 0, 0, 0, 0);
-        setSpriteBlendMode(MOVE_BUTON, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(MOVE_BUTON, TRUE);
-        startSpriteAnimation(MOVE_BUTON, 1, 0);
+        dmaSprite(MOVE_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(MOVE_BUTTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(MOVE_BUTTON, 0, 0, 0, 0);
+        setSpriteBlendMode(MOVE_BUTTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(MOVE_BUTTON, TRUE);
+        startSpriteAnimation(MOVE_BUTTON, 1, 0);
 
 #ifdef _JP
         dmaSprite(FARM_RANKING_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
@@ -1467,7 +1467,7 @@ void fadeInLoadGameScreen(void) {
     updateSpriteRGBA(CHECKERBOARD_BACKGROUND, 255, 255, 255, 255, 24);
     updateSpriteRGBA(SELECT_A_DIARY, 255, 255, 255, 255, 24);
     updateSpriteRGBA(DELETE_BUTTON, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(MOVE_BUTON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(MOVE_BUTTON, 255, 255, 255, 255, 24);
     updateSpriteRGBA(DIARY_1_ICON, 255, 255, 255, 255, 24);
     updateSpriteRGBA(DIARY_2_ICON, 255, 255, 255, 255, 24);
     updateSpriteRGBA(DIARY_3_ICON, 255, 255, 255, 255, 24);
@@ -1490,7 +1490,7 @@ void setLoadGameScreenFullAlpha(void) {
     setSpriteColor(CHECKERBOARD_BACKGROUND, 255, 255, 255, 255);
     setSpriteColor(SELECT_A_DIARY, 255, 255, 255, 255);
     setSpriteColor(DELETE_BUTTON, 255, 255, 255, 255);
-    setSpriteColor(MOVE_BUTON, 255, 255, 255, 255);
+    setSpriteColor(MOVE_BUTTON, 255, 255, 255, 255);
     setSpriteColor(DIARY_1_ICON, 255, 255, 255, 255);
     setSpriteColor(DIARY_2_ICON, 255, 255, 255, 255);
     setSpriteColor(DIARY_3_ICON, 255, 255, 255, 255);
@@ -1513,7 +1513,7 @@ void fadeOutLoadGameScreen(void) {
     updateSpriteRGBA(CHECKERBOARD_BACKGROUND, 0, 0, 0, 0, 24);
     updateSpriteRGBA(SELECT_A_DIARY, 0, 0, 0, 0, 24);
     updateSpriteRGBA(DELETE_BUTTON, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(MOVE_BUTON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(MOVE_BUTTON, 0, 0, 0, 0, 24);
     updateSpriteRGBA(DIARY_1_ICON, 0, 0, 0, 0, 24);
     updateSpriteRGBA(DIARY_2_ICON, 0, 0, 0, 0, 24);
     updateSpriteRGBA(DIARY_3_ICON, 0, 0, 0, 0, 24);
@@ -1694,8 +1694,8 @@ void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, boo
                     break;
 
                 case 1:
-                    resetAnimationState(MOVE_BUTON);
-                    startSpriteAnimation(MOVE_BUTON, 1, 1);
+                    resetAnimationState(MOVE_BUTTON);
+                    startSpriteAnimation(MOVE_BUTTON, 1, 1);
                     break;
 
                 case 2:
@@ -1715,8 +1715,8 @@ void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, boo
                     break;
 
                 case 1:
-                    resetAnimationState(MOVE_BUTON);
-                    startSpriteAnimation(MOVE_BUTON, 1, 0);
+                    resetAnimationState(MOVE_BUTTON);
+                    startSpriteAnimation(MOVE_BUTTON, 1, 0);
                     break;
 
                 case 2:
@@ -1792,8 +1792,8 @@ void animateDiarySelected(u8 diaryHighlighted, u8 actionColumnHighlighted) {
                 startSpriteAnimation(DELETE_BUTTON, 3, 2);
                 break;
             case 1:
-                resetAnimationState(MOVE_BUTON);
-                startSpriteAnimation(MOVE_BUTON, 1, 2);
+                resetAnimationState(MOVE_BUTTON);
+                startSpriteAnimation(MOVE_BUTTON, 1, 2);
                 break;    
             case 2:
                 resetAnimationState(FARM_RANKING_BUTTON);
@@ -8076,15 +8076,15 @@ void setItemDescriptionVariable(u8 type, u8 itemOrToolIndex) {
     switch (type) {
         case ITEM_DESCRIPTION_TOOL:
             index = itemOrToolIndex;
-            textIndices = D_80116F4C;
+            textIndices = toolDescriptionTextIndices;
             break;
         case ITEM_DESCRIPTION_HELD_ITEM:
             index = itemOrToolIndex;
-            textIndices = D_80116F88;
+            textIndices = heldItemDescriptionTextIndices;
             break;
         case ITEM_DESCRIPTION_KEY_ITEM:
             index = itemOrToolIndex;
-            textIndices = D_80117148;
+            textIndices = keyItemDescriptionTextIndices;
             break;
         // FIXME: seems fake
         default:
@@ -8383,7 +8383,7 @@ void loadRaceBettingScreenCallback(void) {
     gRacingContext.playerBets[gRacingContext.currentRaceIndex][4] = 0;
     gRacingContext.playerBets[gRacingContext.currentRaceIndex][5] = 0;
 
-    setMainLoopCallbackFunctionIndex(HORSE_RACE_BETTING);
+    setMainLoopCallbackFunctionIndex(RACE_BETTING);
     
 }
 
@@ -9394,7 +9394,7 @@ void loadRaceResultsScreenCallback(void) {
     overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
     overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
     
-    setMainLoopCallbackFunctionIndex(HORSE_RACE_RESULTS);
+    setMainLoopCallbackFunctionIndex(RACE_RESULTS);
     
     gRacingContext.finishOrder[0] = gRaceFinishOrder[0] - 1;
     gRacingContext.finishOrder[1] = gRaceFinishOrder[1] - 1;
@@ -9691,7 +9691,7 @@ void loadRaceGiftsScreenCallback(void) {
     overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
     overlayScreenTable.screenState = RACE_GIFTS_LOAD_SPRITES;
     
-    setMainLoopCallbackFunctionIndex(HORSE_RACE_GIFTS);
+    setMainLoopCallbackFunctionIndex(RACE_GIFTS);
     
 }
 
@@ -10265,7 +10265,7 @@ void lotteryScreenCallback(void) {
 
                         case FLOWER_SHOP_PRIZE_CUSHION:     
                             
-                            if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_CUSHION))) {
+                            if (!(checkAlreadyHaveFlowerShopPrize(FLOWER_SHOP_PRIZE_CUSHION))) {
                                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 56, 0);
                                 overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                                 handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_CUSHION);
@@ -10279,7 +10279,7 @@ void lotteryScreenCallback(void) {
                         
                     case FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS:               
                         
-                        if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS))) {
+                        if (!(checkAlreadyHaveFlowerShopPrize(FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS))) {
                             initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 57, 0);
                             overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                             handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS);
@@ -10293,7 +10293,7 @@ void lotteryScreenCallback(void) {
                         
                     case FLOWER_SHOP_PRIZE_CALENDAR_STICKERS:                             
                         
-                        if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_CALENDAR_STICKERS))) {
+                        if (!(checkAlreadyHaveFlowerShopPrize(FLOWER_SHOP_PRIZE_CALENDAR_STICKERS))) {
                             initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 58, 0);
                             overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                             handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_CALENDAR_STICKERS);
@@ -10307,7 +10307,7 @@ void lotteryScreenCallback(void) {
                         
                     case FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS: 
                         
-                        if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS))) {
+                        if (!(checkAlreadyHaveFlowerShopPrize(FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS))) {
                             initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 59, 0);
                             overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
                             handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS);
@@ -10409,9 +10409,9 @@ void lotteryScreenCallback(void) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", checkAvailableFlowerShopPrize);
+//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", checkAlreadyHaveFlowerShopPrize);
 
-bool checkAvailableFlowerShopPrize(u8 prize) {
+bool checkAlreadyHaveFlowerShopPrize(u8 prize) {
 
     bool result = FALSE;
     

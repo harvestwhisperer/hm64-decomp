@@ -972,7 +972,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 
             }
             
-            if (checkLifeEventBit(HAVE_INVINCILE_KATORI)) {
+            if (checkLifeEventBit(HAVE_INVINCIBLE_KATORI)) {
 
                 dmaSprite(MAP_OBJECT_3, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_HOME_ITEM_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
                 setSpriteScale(MAP_OBJECT_3, 1.0f, 1.0f, 1.0f);
@@ -1867,7 +1867,7 @@ void setAdditionalMapAdditionsForLevel(u16 mapIndex) {
             } else if (checkLifeEventBit(HAVE_RUG)) {
                 setStaticMapAddition(MAIN_MAP_INDEX, 5);
             }
-            if (checkLifeEventBit(HAVE_INVINCILE_KATORI)) {
+            if (checkLifeEventBit(HAVE_INVINCIBLE_KATORI)) {
                 setStaticMapAddition(MAIN_MAP_INDEX, 11);
             }
             break;

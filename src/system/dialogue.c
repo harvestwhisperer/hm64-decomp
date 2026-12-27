@@ -157,7 +157,7 @@ bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 closeSfxIndex, u32
 //INCLUDE_ASM("asm/nonmatchings/system/dialogue", setDialogueButtonIcon1);
 
 bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, 
-    u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, 
+    u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, 
     u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
@@ -170,7 +170,7 @@ bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32
         dialogues[index].dialogueButtonIcon1.romIndexEnd = romIndexEnd;
   
         dialogues[index].dialogueButtonIcon1.vaddrTexture = vaddrTexture;
-        dialogues[index].dialogueButtonIcon1.vaddrPalette = vaddrTextureEnd;
+        dialogues[index].dialogueButtonIcon1.vaddrPalette = vaddrPalette;
         dialogues[index].dialogueButtonIcon1.vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         dialogues[index].dialogueButtonIcon1.vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
         dialogues[index].dialogueButtonIcon1.vaddrSpritesheetIndex = vaddrSpritesheetIndex;
@@ -194,7 +194,7 @@ bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32
 //INCLUDE_ASM("asm/nonmatchings/system/dialogue", setDialogueButtonIcon2);
 
 bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, 
-    u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, 
+    u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, 
     u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
@@ -207,7 +207,7 @@ bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32
         dialogues[index].dialogueButtonIcon2.romIndexEnd = romIndexEnd;
   
         dialogues[index].dialogueButtonIcon2.vaddrTexture = vaddrTexture;
-        dialogues[index].dialogueButtonIcon2.vaddrPalette = vaddrTextureEnd;
+        dialogues[index].dialogueButtonIcon2.vaddrPalette = vaddrPalette;
         dialogues[index].dialogueButtonIcon2.vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         dialogues[index].dialogueButtonIcon2.vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
         dialogues[index].dialogueButtonIcon2.vaddrSpritesheetIndex = vaddrSpritesheetIndex;
@@ -231,7 +231,7 @@ bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32
 //INCLUDE_ASM("asm/nonmatchings/system/dialogue", setDialogueButtonIcon3);
  
 bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, 
-    u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, 
+    u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, 
     u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
@@ -244,7 +244,7 @@ bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32
         dialogues[index].dialogueButtonIcon3.romIndexEnd = romIndexEnd;
   
         dialogues[index].dialogueButtonIcon3.vaddrTexture = vaddrTexture;
-        dialogues[index].dialogueButtonIcon3.vaddrPalette = vaddrTextureEnd;
+        dialogues[index].dialogueButtonIcon3.vaddrPalette = vaddrPalette;
         dialogues[index].dialogueButtonIcon3.vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         dialogues[index].dialogueButtonIcon3.vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
         dialogues[index].dialogueButtonIcon3.vaddrSpritesheetIndex = vaddrSpritesheetIndex;

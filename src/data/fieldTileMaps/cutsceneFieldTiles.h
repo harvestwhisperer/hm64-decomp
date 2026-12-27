@@ -3,13 +3,13 @@
 #include "game/groundObjects.h"
 
 extern u8 demoCutsceneFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_80115030[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_80115210[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_801153F0[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_801155D0[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_801157B0[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_80115990[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_80115B70[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_80115D50[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_80115F30[FIELD_HEIGHT][FIELD_WIDTH];
-extern u8 D_80116110[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayRucksackFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayClearingFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayTillingFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlaySeedsFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayWateringFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayHarvestFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayChickensFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayCowsFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlaySheepFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
+extern u8 howToPlayHorseAndDogFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];

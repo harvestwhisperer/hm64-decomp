@@ -374,7 +374,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 41, .timer_tick
     DEACTIVATE_SELF
 
@@ -387,7 +387,7 @@
 ; ============================================================
 ; Festival timer and outro orchestration
 ; ============================================================
-; Slot 41 counts up D_80189824 once per frame (skipped while
+; Slot 41 counts up gCutsceneVariable1 once per frame (skipped while
 ; var0 bit 0 is set, i.e. while the player is in a dialogue).
 ; When the counter reaches 1000, the mayor calls everyone home
 ; and the close scene is dispatched based on marriage and
@@ -396,8 +396,8 @@
 .timer_tick:
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT 0, var0, .timer_tick
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, D_80189824, .timer_expired
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, gCutsceneVariable1, .timer_expired
     EXECUTE_SUBROUTINE .timer_tick
 
 .timer_expired:

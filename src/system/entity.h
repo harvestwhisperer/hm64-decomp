@@ -82,7 +82,7 @@ typedef struct {
 	s16 yOffset;
 	u8 unk_66;
 	u8 direction;  // 0x67
-	bool transformExempt; // 0x68
+	bool applyWorldTransform; // 0x68
 	u16 flags; // 0x6A
 } Entity;
 
@@ -122,7 +122,7 @@ extern void initializeEntities(void);
 extern bool initializeEntityAsset(u16 entityAssetIndex, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32 romSpritesheetIndexStart, u32 romSpritesheetIndexEnd, u8 isType1Sprite, u8 shadowSpriteIndex, u16* animationScripts);
 extern bool initializeEntity(u16 entityIndex, u16 globalSpriteIndex, u16 shadowSpriteIndex, u8* vaddrTexture1, u8* vaddrTexture2, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u32* vaddrSpritesheetIndex);
 extern bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u32* vaddrSpritesheetIndex);
-extern bool loadEntity(u16 index, u16 entityAssetIndex, u8 transformExempt);      
+extern bool loadEntity(u16 index, u16 entityAssetIndex, u8 applyWorldTransform);      
 extern void loadAllPendingEntities(void);
 extern bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, u16* vaddrUnknownAssetSheet, u16* vaddrAnimationMetadata, u16 animationIndex, u8 frameIndex);           
 extern bool setEntityAttachmentOffset(u16 entityIndex, s16 x, s16 y, s16 z);

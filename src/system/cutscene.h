@@ -93,8 +93,8 @@ typedef struct {
 typedef struct {
     u16 functionIndex;
     u16 padding;
-    u32 cutsceneIndex;
-    u32* cutsceneIndexPtr;
+    u32 value;
+    u32* address;
 } CutsceneSetU32ValueCmd;
 
 typedef struct {
@@ -260,10 +260,10 @@ typedef struct {
     u16 functionIndex;
     u16 messageBoxIndex;
     u8 r;
-    u8 b;
     u8 g;
+    u8 b;
     u8 a;
-    s32 flags;
+    s32 rate;
 } CutsceneUpdateMessageBoxRgbaCmd;
 
 typedef struct {
@@ -389,7 +389,7 @@ typedef struct {
 typedef struct {
     u16 functionIndex;
     u16 entityIndex;
-    u8 targetDirecton;
+    u8 targetDirection;
 } CutsceneBranchOnEntityDirectionCmd;
 
 typedef struct {
@@ -482,7 +482,7 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 useBilinearFilterng;
+    u16 useBilinearFiltering;
 } CutsceneSetSpriteBilinearCmd;
 
 typedef struct {
