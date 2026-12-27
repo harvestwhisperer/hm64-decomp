@@ -21,7 +21,7 @@ extern u16 getCantEnterTextIndex(u16);
 
 extern void setupLevelMap(u16);        
 extern u8 getLevelFlags(u16);    
-extern void setSpawnPoint(u16 entranceIndex);  
+extern void setSpawnPoint(u16 spawnPointIndex);  
 
 extern u8 gBaseMapIndex;
 extern u8 gSpawnPointIndex;

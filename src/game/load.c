@@ -14,7 +14,7 @@
 extern u8 gSumGirlsWithHighAffection;
 extern u8 gAverageFarmAnimalAffection;
 
-void func_800598E0(void) {
+void initializeDay(void) {
 
     resetDailyBits();
     

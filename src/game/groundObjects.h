@@ -16,6 +16,15 @@
 #define GROUND_OBJECT_WATERABLE 0x10
 #define GROUND_OBJECT_PLANTABLE 0x20
 
+/* ground object player interaction flags */
+#define GROUND_OBJECT_GROWS_OVERNIGHT 1
+#define GROUND_OBJECT_DRIES_OVERNIGHT 2
+#define GROUND_OBJECT_REGROWS_OVERNIGHT 4
+#define GROUND_OBJECT_PLACEABLE 8 // player, animals, and tools can be put on it
+
+// ground object index when the position isn't on a field
+#define OUTSIDE_OF_FIELD 0xFF
+
 /* field tiles */
 #define BASE_TILE 1
 #define TILLED 2	
@@ -30,7 +39,7 @@
 #define TURNIP_PLANTED_STAGE_2_WATERED 11
 #define TURNIP_SPROUT_STAGE_1 12
 #define TURNIP_SPROUT_STAGE_1_WATERED 13
-#define TURNIP_SPRPUT_STAGE_2 14
+#define TURNIP_SPROUT_STAGE_2 14
 #define TURNIP_SPROUT_STAGE_2_WATERED 15
 #define TURNIP_RIPE 16
 #define TURNIP_RIPE_WATERED 17
@@ -199,7 +208,7 @@
 #define BLUE_MIST_FLOWER_PLANTED_STAGE_2 180
 #define BLUE_MIST_FLOWER_PLANTED_STAGE_2_WATERED 181
 #define BLUE_MIST_FLOWER_PLANTED_STAGE_3 182
-#define BLUE_MIST_FLOWER_PLANTED_STAGE_4_WATERED 183
+#define BLUE_MIST_FLOWER_PLANTED_STAGE_3_WATERED 183
 #define BLUE_MIST_FLOWER_SPROUT_STAGE_1 184
 #define BLUE_MIST_FLOWER_SPROUT_STAGE_1_WATERED 185
 #define BLUE_MIST_FLOWER_SPROUT_STAGE_2 186
@@ -213,9 +222,15 @@
 #define BLUE_MIST_FLOWER_RIPE 194
 #define BLUE_MIST_FLOWER_RIPE_WATERED 195
 #define BOULDER 196
-// 0xC5-0xC7 invisible spaces to trigger collision 
+// invisible spaces to trigger collision
+#define BOULDER_NE 197
+#define BOULDER_SW 198
+#define BOULDER_SE 199
 #define STUMP 200
-// 0xC9-0xCB = invisible spaces to trigger collision
+// invisible spaces to trigger collision
+#define STUMP_NE 201
+#define STUMP_SW 202
+#define STUMP_SE 203
 #define MEDICINAL_HERB_FIELD 204
 #define EDIBLE_HERB_FIELD 205
 #define VERYBERRY_FRUIT_FIELD 206
@@ -226,14 +241,16 @@
 #define POISONOUS_MUSHROOM_FIELD 211
 #define BERRY_OF_FULLMOON_FIELD 212
 #define MOONDROP_PLANT_FIELD 213
-#define INVALID_GROUND_OBJECT 215
+#define MOONDROP_PLANT_FIELD_WATERED 214
+#define OUT_OF_SEASON_GROUND_OBJECT 215
+#define OUT_OF_SEASON_GROUND_OBJECT_WATERED 216
 
 typedef struct {
     u8 mapAdditionIndex;
     u8 spriteIndex;
     u8 heldItemIndex;
     u8 toolInteractionFlags;
-    u8 playerInteractionFlags;
+    u8 flags;
 } GroundObjectInfo;
 
 extern u8 topOfMountain1FieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
@@ -247,27 +264,27 @@ extern u8 mountain2FieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
 extern u8 ranchFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
 extern u8 farmFieldTiles[FIELD_HEIGHT][FIELD_WIDTH];
 
-extern void setMapGroundObjects(u8);   
-extern bool checkAnimalCanEatGrass(void);               
+extern void setMapGroundObjects(u8 mapIndex);   
+extern bool handleAnimalEatGrass(void);               
 extern void setDefaultGroundObjectsForLevel(); 
-extern u8 getGroundObjectMapAdditionIndex(u8);              
-extern u8 getHeldItemIndexFromGroundObject(u8);                 
-extern u8 getGroundObjectToolInteractionFlags(u8);
-extern u8 getGroundObjectPlayerInteractionsFlags(u8 index);     
+extern u8 getGroundObjectMapAdditionIndex(u8 index);              
+extern u8 getHeldItemIndexFromGroundObject(u8 index);                 
+extern u8 getGroundObjectToolInteractionFlags(u8 groundObjectIndex);
+extern u8 getGroundObjectFlags(u8 index);     
 extern u8 setFieldTile(u8, u8, u8, u8); 
 extern void addGroundObjectToMap(u8, u8, u8, u8);
-extern void addGroundObjectToMapFromPlayerPosition(u8, f32, u8);    
-extern u8 getGroundObjectIndexFromPlayerPosition(f32, u8);  
-extern u8 getGroundObjectIndexFromCoordinates(f32, f32); 
+extern void addGroundObjectToMapFromPlayerPosition(u8 groundObjectIndex, f32 range, u8 directionalOffset);    
+extern u8 getGroundObjectIndexFromPlayerPosition(f32 range, u8 directionalOffset);  
+extern u8 getGroundObjectIndexFromCoordinates(f32 x, f32 z); 
 extern void updateGroundObjectsOvernight();                
 extern void updateCropsIfRain();
 extern u8 applyRainToSownCrop(u8);
 extern void randomlyAddWeedsToFarmField();     
-extern void randomlyBreakLogPieces(u8);             
+extern void randomlyBreakLogPieces(u8 randomRange);             
 extern void clearForagableObjects(u8 mapIndex);
-extern void randomlyCutGrass(u8);       
-extern void randomlyDestroyCrops(u8);   
-extern void randomlyResetGreenhouseTiles(u8);         
+extern void randomlyCutGrass(u8 randomRange);       
+extern void randomlyDestroyCrops(u8 randomRange);   
+extern void randomlyResetGreenhouseTiles(u8 randomRange);         
 extern u16 getFarmGrassTilesSum();     
 extern u16 getFarmMoondropFlowerCount();       
 extern u16 getGreenhouseMoondropFlowerCount(void);

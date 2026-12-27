@@ -13,19 +13,13 @@
 #define CUTSCENE_REINIT_ANIMALS_ON_COMPLETION        0x08
 #define CUTSCENE_DEACTIVATE_ANIMALS_ON_COMPLETION    0x10
 
-typedef union {
-    u16 displayOddsBottom[3];
-    u8 racerNameLookup[1][6];
-} RacerOddsUnion;
-
 // 0x801C3DA0
 typedef struct {
-    u16 displayOddsTop[3];
-    RacerOddsUnion oddsAndNames;
+    u16 displayOdds[6];
     u8 racerNames[6][6]; // game variable strings 0x2A-0x2F, 0x801C3DAC
     u8 playerBets[3][6];
     u8 racerOdds[3][6];
-    u8 racerNameIndices[6][3];
+    u8 racerNameIndices[3][6];
     u8 finishOrder[6]; // 0x801C3E06
     u8 currentRaceIndex;
     u8 playerRaceNumber;
@@ -34,7 +28,7 @@ typedef struct {
 } RacingContext;
 
 extern u16 setLevelCutscene(u16 mapIndex);
-extern u16 handleTimedDailyCutscenes(u8);  
+extern u16 handleTimedDailyCutscenes(u8 mapIndex);  
 extern u16 handleStartOfDayCutscenes();        
 extern u16 setDreamCutscenes();   
 extern void handleCutsceneCompletion();   
@@ -46,9 +40,9 @@ extern s32 gCutsceneCompletionFlags;
 extern u16 gCutsceneBytecodeSegmentIndex;
 
 // sum of girls' affection
-extern u16 D_80215DF0;
-// cow festival winner affection (gCowFestivalEnteredCowIndex)
-extern u16 D_801886D2;
+extern u16 gTotalBacheloretteAffection;
+// general cutscene variable, used by several cutscenes
+extern u16 gCutsceneVariable2;
 
 extern u8 cutsceneLevelInteractionIndex;
 extern u8 interactedWithLevelInteractionIndex;

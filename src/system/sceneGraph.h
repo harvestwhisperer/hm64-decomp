@@ -45,10 +45,10 @@ typedef struct {
 extern void initializeSceneNodes(void);   
 extern u16 addSceneNode(Gfx *dl, u16 flags);
 extern bool addSceneNodePosition(u16 index, f32 x, f32 y, f32 z);
-extern bool addSceneNodeScaling(u16 index, f32 arg1, f32 arg2, f32 arg3);
-extern bool addSceneNodeRotation(u16 index, f32 arg1, f32 arg2, f32 arg3);
+extern bool addSceneNodeScaling(u16 index, f32 x, f32 y, f32 z);
+extern bool addSceneNodeRotation(u16 index, f32 x, f32 y, f32 z);
 extern void func_800293B8(void);
-extern Gfx* renderSceneGraph(Gfx* dl, SceneMatrices* arg1);
+extern Gfx* renderSceneGraph(Gfx* dl, SceneMatrices* matrices);
 extern void resetSceneNodeCounter(void);
 
 extern Vec3f previousWorldRotationAngles;

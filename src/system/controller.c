@@ -43,7 +43,7 @@ void controllerInit(void) {
         c->analogStick.direction = 0;
         c->analogStick.magnitude = 0;
 
-        for (j = 0; j < 24; j++) {
+        for (j = 0; j < CONTROLLER_BUTTON_COUNT; j++) {
             c->buttonFrameCounters[j] = 0;
         }
 
@@ -59,7 +59,7 @@ void controllerInit(void) {
         gc->analogStick.direction = 0;
         gc->analogStick.magnitude = 0;
 
-        for (j = 0; j < 24; j++) {
+        for (j = 0; j < CONTROLLER_BUTTON_COUNT; j++) {
             gc->buttonFrameCounters[j] = 0;
         }
     }
@@ -98,7 +98,7 @@ void readControllerData(void) {
                 c->buttonReleased =  (c->button ^ c->buttonHeld) & c->buttonHeld;
                 c->buttonHeld = c->button;
 
-                for (j = 0; j < 24; j++) {
+                for (j = 0; j < CONTROLLER_BUTTON_COUNT; j++) {
 
                     // if bit set
                     if ((c->button >> j) & 1) {
@@ -202,9 +202,9 @@ void calculateAnalogStickDirection(u8 controllerIndex) {
     c->analogStick.direction = 0;
 
     if (analogStick.direction < 3 && analogStick.magnitude < 3) {
-        
-        c->analogStick.direction = 0xFF;
-        
+
+        c->analogStick.direction = DIRECTION_NONE;
+
     } else {
         
         if (analogStick.direction > analogStick.magnitude) {
@@ -212,19 +212,19 @@ void calculateAnalogStickDirection(u8 controllerIndex) {
             c->analogStick.magnitude = analogStick.direction - analogStick.magnitude;
             
             if ((analogStick.direction / 2) < c->analogStick.magnitude) {
-                if ((analogStick.rawX << 0x18) < 0) {
+                if ((analogStick.rawX << 24) < 0) {
                     c->analogStick.direction = DIRECTION_W;
                 } else {
                     c->analogStick.direction = DIRECTION_E;
                 }
-            } else if ((analogStick.rawY << 0x18) < 0) {
-                if ((analogStick.rawX << 0x18) < 0) {
+            } else if ((analogStick.rawY << 24) < 0) {
+                if ((analogStick.rawX << 24) < 0) {
                     c->analogStick.direction = DIRECTION_SW;
                 } else {
                     c->analogStick.direction = DIRECTION_SE;
                 }
             } else {
-                if ((analogStick.rawX << 0x18) < 0) {
+                if ((analogStick.rawX << 24) < 0) {
                     c->analogStick.direction = DIRECTION_NW;
                 } else {
                     c->analogStick.direction = DIRECTION_NE;
@@ -262,45 +262,45 @@ void calculateAnalogStickDirection(u8 controllerIndex) {
             
         }
      }
-    
-    if (c->analogStick.magnitude >= MAX_DIRECTIONS) {
-        c->analogStick.magnitude = DIRECTION_E;
+
+    if (c->analogStick.magnitude >= 7) {
+        c->analogStick.magnitude = 6;
     }
     
     c->button |= (0x10000 << (c->analogStick.direction)); 
    
 }
 
-bool func_8004D788(u8 contIndex) {
+bool openControllerPak(u8 contIndex) {
 
     Controller *c = &controllers[contIndex];
     
     bool result;
     u32 error;
-    
-    bool temp;
-    
+
+    bool retry;
+
     nuContPakOpen(&c->pak, contIndex);
-    
-    result = c->pak.type != 2;
-    
-    error = 2;
-    
+
+    result = c->pak.type != NU_CONT_PAK_TYPE_RUMBLE;
+
+    error = PFS_ERR_NEW_PACK;
+
     if (c->pak.error) {
-        
-        temp = c->pak.error == 2;
+
+        retry = c->pak.error == PFS_ERR_NEW_PACK;
 
         result = FALSE;
-        
-        if (c->pak.error == 10)  {
+
+        if (c->pak.error == PFS_ERR_ID_FATAL)  {
             nuContPakRepairId(&c->pak);
             if (c->pak.error == error) {
-                temp = TRUE;
+                retry = TRUE;
             }
         }
-        
-        if (temp) {
-            if (func_8004D788(contIndex)) {
+
+        if (retry) {
+            if (openControllerPak(contIndex)) {
                 result = TRUE;
             }
         }
@@ -311,35 +311,35 @@ bool func_8004D788(u8 contIndex) {
     
 }
 
-s32 func_8004D87C(u8 contIndex) {
+s32 getControllerPakFreeBytes(u8 contIndex) {
     return nuContPakGetFree(&controllers[contIndex].pak);
 }
 
-u32 func_8004D8B4(u8 contIndex, s32 *max_files, s32 *used_files) {
+u32 getControllerPakFileCounts(u8 contIndex, s32 *max_files, s32 *used_files) {
 
     Controller *c = &controllers[contIndex];
     nuContPakFileNum(&c->pak, max_files, used_files);
     return c->pak.error == 0;
 }
 
-u32 func_8004D904(u8 contIndex, u8 *companyCode, u8 *gameCode) {
+u32 setControllerPakCodes(u8 contIndex, u8 *companyCode, u8 *gameCode) {
     nuContPakCodeSet(companyCode, gameCode);
     return !controllers[contIndex].pak.error;
 }
 
-u8 func_8004D954(u8 contIndex, u8* noteName, u8 *extName) {
+u8 openControllerPakFile(u8 contIndex, u8* noteName, u8 *extName) {
     nuContPakFileOpenJis(&controllers[contIndex].pak, noteName, extName, NU_CONT_PAK_MODE_NOCREATE, 0);
     return !controllers[contIndex].pak.error;
 }
 
-u32 func_8004D9AC(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size, s32 buf) {
+u32 readControllerPakFile(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size, s32 buf) {
 
     Controller *c = &controllers[contIndex];
 
     nuContPakFileOpenJis(&c->pak, noteName, extName, NU_CONT_PAK_MODE_NOCREATE, 0);
 
     if (!c->pak.error) {
-        nuContPakFileReadWrite(&c->pak, offset, size, buf, 0);
+        nuContPakFileReadWrite(&controllers[contIndex].pak, offset, size, buf, NU_CONT_PAK_READ);
         return !c->pak.error;
     }
     
@@ -347,14 +347,14 @@ u32 func_8004D9AC(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size,
 
 }
 
-u32 func_8004DA48(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size, u8* buf) {
+u32 writeControllerPakFile(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size, u8* buf) {
 
     Controller *c = &controllers[contIndex];
 
-    nuContPakFileOpenJis(&c->pak, noteName, extName, 1, size);
+    nuContPakFileOpenJis(&controllers[contIndex].pak, noteName, extName, NU_CONT_PAK_MODE_CREATE, size);
 
     if (!c->pak.error) {
-        nuContPakFileReadWrite(&c->pak, offset, size, buf, NU_CONT_PAK_MODE_CREATE);
+        nuContPakFileReadWrite(&controllers[contIndex].pak, offset, size, buf, NU_CONT_PAK_WRITE);
         return !c->pak.error;
     }
 
@@ -362,10 +362,10 @@ u32 func_8004DA48(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size,
 
 }
 
-u32 func_8004DAF4(u8 contIndex, u8 *noteName, u8 *extName) {
+u32 deleteControllerPakFile(u8 contIndex, u8 *noteName, u8 *extName) {
 
     Controller *c = &controllers[contIndex];
-    
+
     nuContPakFileOpenJis(&c->pak, noteName, extName, NU_CONT_PAK_MODE_NOCREATE, 0);
 
     if (!c->pak.error) {

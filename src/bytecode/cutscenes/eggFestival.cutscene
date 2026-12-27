@@ -75,8 +75,8 @@
     INIT_MAP_ADDITION 11, 0
     INIT_MAP_ADDITION 12, 0
     SET_SPECIAL_BIT 0, var0
-    SET_U16_VALUE 0, D_801886D2
-    SET_U16_VALUE 0, D_80180710
+    SET_U16_VALUE 0, gCutsceneVariable2
+    SET_U16_VALUE 0, gCutsceneVariable3
     SPAWN_EXECUTOR 1, .executor_1_mayor
     SPAWN_EXECUTOR 2, .executor_2_kent_pre
     SPAWN_EXECUTOR 3, .executor_3_stu_pre
@@ -164,7 +164,7 @@
     SET_OTHER_EXECUTOR_PTR 10, .executor_10_kai_hunt
     SET_OTHER_EXECUTOR_PTR 11, .executor_11_cliff_hunt
     SET_OTHER_EXECUTOR_PTR 12, .executor_12_gray_or_doug_hunt
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 41, .executor_41_timer
     EXECUTE_SUBROUTINE .mayor_show_egg_wait
 
@@ -225,12 +225,12 @@
     EXECUTE_SUBROUTINE .mayor_wrong
 
 .mayor_correct_advance:
-    UPDATE_U16_VALUE 1, 999, D_801886D2
+    UPDATE_U16_VALUE 1, 999, gCutsceneVariable2
     DEACTIVATE_EXECUTOR 32
     DEACTIVATE_EXECUTOR 33
     DEACTIVATE_EXECUTOR 41
     CLEAR_SPECIAL_BIT 13, dailyEventBits
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 999, D_80180710, .mayor_zero_points_ending
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 999, gCutsceneVariable3, .mayor_zero_points_ending
     INIT_MESSAGE_BOX_TYPE1 0, EGG_FESTIVAL_TEXT_INDEX, 4
 
 .mayor_correct_continue:
@@ -244,7 +244,7 @@
     UNPAUSE_ENTITIES
     CLEAR_SPECIAL_BIT 9, var0
     CLEAR_SPECIAL_BIT 8, var0
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 41, .executor_41_timer
     EXECUTE_SUBROUTINE .mayor_show_egg_wait
 
@@ -367,7 +367,7 @@
     RESET_MESSAGE_BOX_AVATAR 0
     SET_WAIT_FRAMES 30
     SPAWN_EXECUTOR 37, .executor_37_post_hunt_exit
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 99, D_801886D2, .ending_player_wins
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 99, gCutsceneVariable2, .ending_player_wins
     BRANCH_ON_RANDOM 0, 20, .ending_harris_wins
     BRANCH_ON_RANDOM 21, 40, .ending_jeff_wins
     BRANCH_ON_RANDOM 41, 60, .ending_kai_wins
@@ -380,7 +380,7 @@
     SET_WAIT_FRAMES 20
     SET_SFX 84, 128
     SET_WAIT_FRAMES 60
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, D_801886D2, .prize_random_branch
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, gCutsceneVariable2, .prize_random_branch
     BRANCH_ON_SPECIAL_BIT 8, acquiredPowerNutBits, .prize_check_turtle
     INIT_MESSAGE_BOX_TYPE1 0, EGG_FESTIVAL_TEXT_INDEX, 56
     WAIT_MESSAGE_BOX_CLOSED 0
@@ -422,7 +422,7 @@
 
 .prize_random_branch:
     BRANCH_ON_RANDOM 0, 50, .prize_lumber_path
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, D_801886D2, .prize_fodder_message
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, gCutsceneVariable2, .prize_fodder_message
 #ifdef _JP
     UPDATE_U16_VALUE 150, 999, gLumber
 #else
@@ -434,7 +434,7 @@
     EXECUTE_SUBROUTINE .prize_message_close
 
 .prize_lumber_path:
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, D_801886D2, .prize_lumber_message
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, gCutsceneVariable2, .prize_lumber_message
     UPDATE_U16_VALUE 150, 999, gLumber
 
 .prize_lumber_message:
@@ -1159,7 +1159,7 @@
     EXECUTE_SUBROUTINE .wait_loop
 
 .executor_32_mayor_holds_egg:
-    UPDATE_U16_VALUE 1, 999, D_80180710
+    UPDATE_U16_VALUE 1, 999, gCutsceneVariable3
     SETUP_ENTITY 22, ENTITY_ASSET_STATIC_ITEM, 1
     SET_ENTITY_ANIMATIONS 22, 0, 0, 0, 0, 0, 0
     SET_BEHAVIOR_FLAGS 0
@@ -1262,8 +1262,8 @@
 .executor_41_timer:
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT 9, var0, .executor_41_timer
-    BRANCH_U16_VAR_WITHIN_RANGE 900, 9999, D_80189824, .timer_expired
-    UPDATE_U16_VALUE 1, 9999, D_80189824
+    BRANCH_U16_VAR_WITHIN_RANGE 900, 9999, gCutsceneVariable1, .timer_expired
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
     EXECUTE_SUBROUTINE .executor_41_timer
 
 .timer_expired:
@@ -1274,7 +1274,7 @@
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
     CLEAR_SPECIAL_BIT 31, var0
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 999, D_80180710, .timer_restart_round
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 999, gCutsceneVariable3, .timer_restart_round
     UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8
     SET_WAIT_FRAMES 32
     UNPAUSE_ENTITIES

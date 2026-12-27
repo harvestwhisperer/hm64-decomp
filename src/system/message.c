@@ -19,7 +19,7 @@
 
 // bss
 MessageBox messageBoxes[MAX_MESSAGE_BOXES];
-GameVariableString gameVariableStrings[64];
+GameVariableString gameVariableStrings[MAX_GAME_VARIABLE_STRINGS];
 TextAddresses textAddresses[TOTAL_TEXTS];
 
 // text buffer of current displayed lines in game string characters; each line is size 0x20 (0x10 u16s)
@@ -37,25 +37,13 @@ CharacterAvatar characterAvatars[1];
 DialogueWindow dialogueWindows[3];
 OverlayIcon overlayIcons[2];
 
-// rodata
-static const u32 powersOfTen[8];
-static const u8 digitCharacterCodes[16];
-static const u8 controlByteBitMasks[8];
-
-static const Gfx D_8011EE98;
-static const Gfx D_8011EEA0;
-static const Gfx D_8011EEA8;
-static const Gfx D_8011EEB0;
-static const Gfx D_8011EEB8;
-static const Gfx D_8011EEC0;
-
 // forward delcarations
-bool setMessageBoxBaseRGBA(u16 index, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
-bool setMessageBoxRGBA(u16 index, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
+bool setMessageBoxBaseRGBA(u16 index, u8 r, u8 g, u8 b, u8 a);
+bool setMessageBoxRGBA(u16 index, u8 r, u8 g, u8 b, u8 a);
 void clearTextBuffer(void);
 bool clearMessageBoxTextBuffer(u16 index);
 void updateScrollDownAnimation(u16 index);
-u8 countTextLines(u16 index, u16 arg1);
+u8 countTextLines(u16 index, u16 textIndex);
 void advanceToLine(u16, u8); 
 void updateScrollUpAnimation(u16 index);
 void processText(u16);                               
@@ -63,9 +51,9 @@ void updateMessageBoxText(u16);
 u16 readCompressedCharacter(u16 index);
 u8 readGameVariableChar(u16 index);
 Gfx* setupMessageBoxScissor(Gfx* dl, MessageBox* messageBox);
-Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 arg2, s32 arg3); 
+Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 totalProcessedCharacterCount);
 void addMessageCharSceneNode(MessageBox* messageBox, u8 line, Gfx* dl);    
-u32 getTextAddress(u16 index, u16 offset);
+u32 getTextAddress(u16 index, u16 textIndex);
 void unpackFontCI2Data(u16, MessageBoxFont*, u8*);
 
 void initializeMessageBoxes(void) {
@@ -82,8 +70,8 @@ void initializeMessageBoxes(void) {
         
         mb->currentCompressionControlByte = 0;
         mb->compressionBitIndex = 0;
-         
-        mb->unk_7C = 0;
+
+        mb->textInterpolationRate = 0;
 
         mb->scrollCount = 0;
         mb->totalLinesToPrint = 0;
@@ -93,9 +81,9 @@ void initializeMessageBoxes(void) {
         mb->characterSpacing = 0;
         mb->lineSpacing = 0;
 
-        mb->characterPrintSfx = 0xFF;
-        mb->messageOpenSfx = 0xFF;
-        mb->messageCloseSfx = 0xFF;
+        mb->characterPrintSfx = MESSAGE_BOX_NO_SFX;
+        mb->messageOpenSfx = MESSAGE_BOX_NO_SFX;
+        mb->messageCloseSfx = MESSAGE_BOX_NO_SFX;
 
         mb->totalCharactersProcessed = 0;
         mb->charactersProcessedPerLine = 0;
@@ -113,19 +101,19 @@ void initializeMessageBoxes(void) {
         mb->textBoxLineCharWidth = 0;
         mb->textBoxVisibleRows = 0;
 
+        mb->currentRGBA.r = 255.0f;
+        mb->currentRGBA.g = 255.0f;
+        mb->currentRGBA.b = 255.0f;
+        mb->currentRGBA.a = 255.0f;
+
         mb->targetRGBA.r = 255.0f;
         mb->targetRGBA.g = 255.0f;
         mb->targetRGBA.b = 255.0f;
         mb->targetRGBA.a = 255.0f;
 
-        mb->currentRGBA.r = 255.0f;
-        mb->currentRGBA.g = 255.0f;
-        mb->currentRGBA.b = 255.0f;
-        mb->currentRGBA.a = 255.0f;
-       
-        initializeInterpolator((Interpolator*)&mb->unk_64, 0, 0);
+        initializeInterpolator((Interpolator*)&messageBoxes[i].textInterpolator, 0, 0);
         initializeInterpolator((Interpolator*)&mb->scrollInterpolator, 0, 0);
-         
+
         mb->unk_9D = 0;
         
     }
@@ -156,9 +144,9 @@ bool initializeEmptyMessageBox(u16 messageBoxIndex, u8* textBufferAddr) {
             mb->currentCharCountOnLine = 0;
             mb->currentLineBeingPrinted = 0;
 
-            mb->characterPrintSfx = 0xFF;
-            mb->messageOpenSfx = 0xFF;
-            mb->messageCloseSfx = 0xFF;
+            mb->characterPrintSfx = MESSAGE_BOX_NO_SFX;
+            mb->messageOpenSfx = MESSAGE_BOX_NO_SFX;
+            mb->messageCloseSfx = MESSAGE_BOX_NO_SFX;
 
             mb->textBufferBase = textBufferAddr;
             
@@ -242,7 +230,7 @@ bool initializeMessageBox(u16 messageBoxIndex, u16 textAddressesIndex, u16 textI
             mb->currentCharPtr = mb->textBufferBase;
 
             mb->flags &= ~MESSAGE_BOX_TEXT_COMPLETE;
-            mb->flags &= ~0x4000;
+            mb->flags &= ~MESSAGE_BOX_WAITING_AT_TEXT_END;
             mb->flags |= MESSAGE_BOX_INITIALIZED;
 
             mb->flags &= ~MESSAGE_BOX_MODE_NO_AUTO_RESET;
@@ -269,7 +257,7 @@ bool initializeMessageBox(u16 messageBoxIndex, u16 textAddressesIndex, u16 textI
 
             if (mb->flags & MESSAGE_BOX_HAS_OVERLAY_ICON) {
                 OverlayIcon *oi = &overlayIcons[mb->overlayIconIndex];
-                dmaSprite(oi->spriteIndex, oi->romTextureStart, oi->romTextureEnd, oi->romIndexStart, oi->romIndexEnd, NULL, NULL, oi->vaddrTexture, NULL, oi->vaddrPalette, oi->vaddrAnimationFrameMetadata, oi->vaddrTextureToPaletteLookup, oi->unk_20, 0, 0);
+                dmaSprite(oi->spriteIndex, oi->romTextureStart, oi->romTextureEnd, oi->romIndexStart, oi->romIndexEnd, NULL, NULL, oi->vaddrTexture, NULL, oi->vaddrPalette, oi->vaddrAnimationFrameMetadata, oi->vaddrTextureToPaletteLookup, oi->vaddrSpritesheetIndex, 0, 0);
                 setBilinearFiltering(oi->spriteIndex, TRUE);
                 setSpriteColor(oi->spriteIndex, 255, 255, 255, 255);
                 setSpriteAnchorAlignment(oi->spriteIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
@@ -287,7 +275,7 @@ bool initializeMessageBox(u16 messageBoxIndex, u16 textAddressesIndex, u16 textI
 
             if (mb->flags & MESSAGE_BOX_HAS_DIALOGUE_WINDOW) {
                 DialogueWindow *dw = &dialogueWindows[mb->dialogueWindowIndex];
-                dmaSprite(dw->spriteIndex, dw->romTextureStart, dw->romTextureEnd, dw->romIndexStart, dw->romIndexEnd, NULL, NULL, dw->vaddrTexture, NULL, dw->vaddrPalette, dw->vaddrAnimationFrameMetadata, dw->vaddrTextureToPaletteLookup, dw->unk_20, 0, 0);
+                dmaSprite(dw->spriteIndex, dw->romTextureStart, dw->romTextureEnd, dw->romIndexStart, dw->romIndexEnd, NULL, NULL, dw->vaddrTexture, NULL, dw->vaddrPalette, dw->vaddrAnimationFrameMetadata, dw->vaddrTextureToPaletteLookup, dw->vaddrSpritesheetIndex, 0, 0);
                 setBilinearFiltering(dw->spriteIndex, TRUE);
                 setSpriteColor(dw->spriteIndex, 255, 255, 255, 255);
                 setSpriteAnchorAlignment(dw->spriteIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
@@ -316,17 +304,17 @@ bool setMessageBoxRGBA(u16 index, u8 r, u8 g, u8 b, u8 a) {
     if (index < MAX_MESSAGE_BOXES) { 
 
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
-            
-            mb->targetRGBA.r = (mb->baseRGBA.r * r) / 255.0f;
-            mb->targetRGBA.g = (mb->baseRGBA.g * g) / 255.0f;
-            mb->targetRGBA.b = (mb->baseRGBA.b * b) / 255.0f;
-            mb->targetRGBA.a = (mb->baseRGBA.a * a) / 255.0f;
-    
+
             mb->currentRGBA.r = (mb->baseRGBA.r * r) / 255.0f;
             mb->currentRGBA.g = (mb->baseRGBA.g * g) / 255.0f;
             mb->currentRGBA.b = (mb->baseRGBA.b * b) / 255.0f;
             mb->currentRGBA.a = (mb->baseRGBA.a * a) / 255.0f;
-    
+
+            mb->targetRGBA.r = (mb->baseRGBA.r * r) / 255.0f;
+            mb->targetRGBA.g = (mb->baseRGBA.g * g) / 255.0f;
+            mb->targetRGBA.b = (mb->baseRGBA.b * b) / 255.0f;
+            mb->targetRGBA.a = (mb->baseRGBA.a * a) / 255.0f;
+
             result = TRUE;
      
         }
@@ -347,11 +335,11 @@ bool adjustMessageBoxTargetRGBA(u16 index, s8 r, s8 g, s8 b, s8 a) {
 
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
 
-            mb->targetRGBA.r += r;
-            mb->targetRGBA.g += g;
-            mb->targetRGBA.b += b;
-            mb->targetRGBA.a += a;
-            
+            mb->currentRGBA.r += r;
+            mb->currentRGBA.g += g;
+            mb->currentRGBA.b += b;
+            mb->currentRGBA.a += a;
+
             result = TRUE;
             
         }
@@ -365,8 +353,8 @@ bool setMessageBoxRGBAWithTransition(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate
 
     MessageBox *mb = &messageBoxes[index];
 
-    f32 tempF;
-    s16 temp = getAbsoluteValue(rate);
+    f32 difference;
+    s16 absoluteRate = getAbsoluteValue(rate);
 
     bool result = FALSE;
     
@@ -374,58 +362,58 @@ bool setMessageBoxRGBAWithTransition(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate
 
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
 
-            mb->currentRGBA.r = (mb->baseRGBA.r * r) / 255.0f;
-            mb->currentRGBA.g = (mb->baseRGBA.g * g) / 255.0f;
-            mb->currentRGBA.b = (mb->baseRGBA.b * b) / 255.0f;
-            mb->currentRGBA.a = (mb->baseRGBA.a * a) / 255.0f;
-            
+            mb->targetRGBA.r = (mb->baseRGBA.r * r) / 255.0f;
+            mb->targetRGBA.g = (mb->baseRGBA.g * g) / 255.0f;
+            mb->targetRGBA.b = (mb->baseRGBA.b * b) / 255.0f;
+            mb->targetRGBA.a = (mb->baseRGBA.a * a) / 255.0f;
+
             mb->flags &= ~MESSAGE_BOX_RGBA_COMPLETE;
 
-            if (mb->currentRGBA.r < mb->targetRGBA.r) {
-                tempF = mb->targetRGBA.r - mb->currentRGBA.r;
+            if (mb->targetRGBA.r < mb->currentRGBA.r) {
+                difference = mb->currentRGBA.r - mb->targetRGBA.r;
             } else {
-                tempF = mb->currentRGBA.r - mb->targetRGBA.r;
+                difference = mb->targetRGBA.r - mb->currentRGBA.r;
             }
 
-            mb->deltaRGBA.r = (tempF * temp) / mb->baseRGBA.r;
-            
-            if (mb->currentRGBA.g < mb->targetRGBA.g) {
-                tempF = mb->targetRGBA.g - mb->currentRGBA.g;
+            mb->deltaRGBA.r = (difference * absoluteRate) / mb->baseRGBA.r;
+
+            if (mb->targetRGBA.g < mb->currentRGBA.g) {
+                difference = mb->currentRGBA.g - mb->targetRGBA.g;
             } else {
-                tempF = mb->currentRGBA.g - mb->targetRGBA.g;
+                difference = mb->targetRGBA.g - mb->currentRGBA.g;
             }
 
-            mb->deltaRGBA.g = (tempF * temp) / mb->baseRGBA.g;
-            
-            if (mb->currentRGBA.b < mb->targetRGBA.b) {
-                tempF = mb->targetRGBA.b - mb->currentRGBA.b;
+            mb->deltaRGBA.g = (difference * absoluteRate) / mb->baseRGBA.g;
+
+            if (mb->targetRGBA.b < mb->currentRGBA.b) {
+                difference = mb->currentRGBA.b - mb->targetRGBA.b;
             } else {
-                tempF = mb->currentRGBA.b - mb->targetRGBA.b;
+                difference = mb->targetRGBA.b - mb->currentRGBA.b;
             }
 
-            mb->deltaRGBA.b = (tempF * temp) / mb->baseRGBA.b;
+            mb->deltaRGBA.b = (difference * absoluteRate) / mb->baseRGBA.b;
 
-            if (mb->currentRGBA.a < mb->targetRGBA.a) {
-                tempF = mb->targetRGBA.a - mb->currentRGBA.a;
+            if (mb->targetRGBA.a < mb->currentRGBA.a) {
+                difference = mb->currentRGBA.a - mb->targetRGBA.a;
             } else {
-                tempF = mb->currentRGBA.a - mb->targetRGBA.a;
+                difference = mb->targetRGBA.a - mb->currentRGBA.a;
             }
 
-            mb->deltaRGBA.a = (tempF * temp) / mb->baseRGBA.a;
-        
+            mb->deltaRGBA.a = (difference * absoluteRate) / mb->baseRGBA.a;
+
             if (mb->flags & MESSAGE_BOX_HAS_DIALOGUE_WINDOW) {
                 updateSpriteRGBA(dialogueWindows[mb->dialogueWindowIndex].spriteIndex, 
-                    r, g, b, a, temp);
+                    r, g, b, a, absoluteRate);
             }
 
             if (mb->flags & MESSAGE_BOX_HAS_CHARACTER_AVATAR) {
                 updateSpriteRGBA(characterAvatars[mb->characterAvatarIndex].spriteIndex, 
-                    r, g, b, a, temp);
+                    r, g, b, a, absoluteRate);
             }
 
             if (mb->flags & MESSAGE_BOX_HAS_OVERLAY_ICON) {
                 updateSpriteRGBA(overlayIcons[mb->overlayIconIndex].spriteIndex, 
-                    r, g, b, a, temp);
+                    r, g, b, a, absoluteRate);
             }
             
             result = TRUE;
@@ -439,13 +427,13 @@ bool setMessageBoxRGBAWithTransition(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate
 }
 
 // unused
-// bool setMessageBoxAlphaWithTransition(u16 index, u8 arg1, s16 arg2) {
+// bool setMessageBoxAlphaWithTransition(u16 index, u8 a, s16 rate) {
 
 //     bool result;
-//     s16 temp;
-//     f32 tempF;
+//     s16 absoluteRate;
+//     f32 difference;
 
-//     temp = getAbsoluteValue(arg2);
+//     absoluteRate = getAbsoluteValue(rate);
 
 //     result = FALSE;
     
@@ -453,17 +441,17 @@ bool setMessageBoxRGBAWithTransition(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate
 
 //         if (messageBoxes[index].flags & MESSAGE_BOX_ACTIVE) {
 
-//             messageBoxes[index].currentRGBA.a = (messageBoxes[index].baseRGBA.a * arg1) / 255.0f;
+//             messageBoxes[index].targetRGBA.a = (messageBoxes[index].baseRGBA.a * a) / 255.0f;
 
 //             messageBoxes[index].flags &= ~(MESSAGE_BOX_RGBA_COMPLETE);
 
-//             if (messageBoxes[index].currentRGBA.a < messageBoxes[index].targetRGBA.a) {
-//                 tempF = messageBoxes[index].targetRGBA.a - messageBoxes[index].currentRGBA.a;
+//             if (messageBoxes[index].targetRGBA.a < messageBoxes[index].currentRGBA.a) {
+//                 difference = messageBoxes[index].currentRGBA.a - messageBoxes[index].targetRGBA.a;
 //             } else {
-//                 tempF = messageBoxes[index].currentRGBA.a - messageBoxes[index].targetRGBA.a;
+//                 difference = messageBoxes[index].targetRGBA.a - messageBoxes[index].currentRGBA.a;
 //             }
 
-//             messageBoxes[index].deltaRGBA.a = (tempF * temp) / messageBoxes[index].baseRGBA.a;
+//             messageBoxes[index].deltaRGBA.a = (difference * absoluteRate) / messageBoxes[index].baseRGBA.a;
 
 //             result = TRUE;
             
@@ -484,7 +472,7 @@ bool checkMessageBoxRGBAComplete(u16 index) {
     if (index < MAX_MESSAGE_BOXES) {
 
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
-            result = (mb->flags >> 0x15) & 1;
+            result = (mb->flags >> 21) & 1;
         }
         
     }
@@ -576,10 +564,10 @@ bool resetMessageBoxAnimation(u16 index) {
     
 //     if (index < MAX_MESSAGE_BOXES && (messageBoxes[index].flags & MESSAGE_BOX_ACTIVE)) {
 
-//         messageBoxes[index].unk_7C = rate;
-        
-//         initializeInterpolator((Interpolator*)&messageBoxes[index].unk_64, rate, 0);
-        
+//         messageBoxes[index].textInterpolationRate = rate;
+
+//         initializeInterpolator((Interpolator*)&messageBoxes[index].textInterpolator, rate, 0);
+
 //         result = TRUE;
             
 //     }
@@ -619,25 +607,25 @@ bool setMessageBoxInterpolationWithFlags(u16 index, s16 rate, u8 interpolationMo
         
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
 
-            mb->unk_7C = rate;
-            initializeInterpolator((Interpolator*)&mb->unk_64, rate, 0);
+            mb->textInterpolationRate = rate;
+            initializeInterpolator((Interpolator*)&messageBoxes[index].textInterpolator, rate, 0);
 
             mb->flags &= ~(MESSAGE_BOX_INTERPOLATION_MODE_1 | MESSAGE_BOX_INTERPOLATION_MODE_2);
 
             switch (interpolationMode) {
 
-                case 0:
+                case TEXT_RENDER_MODE_CHARACTER:
                     break;
-                
-                case 1:
+
+                case TEXT_RENDER_MODE_LINE:
                     mb->flags |= MESSAGE_BOX_INTERPOLATION_MODE_1;
                     break;
 
-                case 2:
+                case TEXT_RENDER_MODE_INSTANT:
                     mb->flags |= MESSAGE_BOX_INTERPOLATION_MODE_2;
                     break;                    
 
-                case 3:
+                case TEXT_RENDER_MODE_MANUAL_SCROLL:
                     mb->flags |= (MESSAGE_BOX_INTERPOLATION_MODE_1 | MESSAGE_BOX_INTERPOLATION_MODE_2);
                     break;               
                 
@@ -653,7 +641,7 @@ bool setMessageBoxInterpolationWithFlags(u16 index, s16 rate, u8 interpolationMo
     
 }
 
-bool setMessageBoxFont(u16 index, u8 arg1, u8 arg2, u8* compressedCI2FontData, u16* fontPalettePtr) {
+bool setMessageBoxFont(u16 index, u8 characterCellWidth, u8 characterCellHeight, u8* compressedCI2FontData, u16* fontPalettePtr) {
 
     MessageBox *mb = &messageBoxes[index];
     
@@ -662,9 +650,9 @@ bool setMessageBoxFont(u16 index, u8 arg1, u8 arg2, u8* compressedCI2FontData, u
     if (index < MAX_MESSAGE_BOXES) {
         
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
-            
-            mb->fontContext.characterCellWidth = arg1;
-            mb->fontContext.characterCellHeight = arg2;
+
+            mb->fontContext.characterCellWidth = characterCellWidth;
+            mb->fontContext.characterCellHeight = characterCellHeight;
             mb->fontContext.compressedCI2FontData = compressedCI2FontData;
             mb->fontContext.fontPalettePtr = fontPalettePtr;
              
@@ -678,7 +666,7 @@ bool setMessageBoxFont(u16 index, u8 arg1, u8 arg2, u8* compressedCI2FontData, u
     
 }
 
-bool setMessageBoxSfx(u16 index, u32 arg1, u32 arg2, u32 arg3) {
+bool setMessageBoxSfx(u16 index, u32 characterPrintSfx, u32 messageOpenSfx, u32 messageCloseSfx) {
 
     MessageBox *mb = &messageBoxes[index];
 
@@ -688,10 +676,10 @@ bool setMessageBoxSfx(u16 index, u32 arg1, u32 arg2, u32 arg3) {
 
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
 
-            mb->characterPrintSfx = arg1;
-            mb->messageOpenSfx = arg2;
-            mb->messageCloseSfx = arg3;
-            
+            mb->characterPrintSfx = characterPrintSfx;
+            mb->messageOpenSfx = messageOpenSfx;
+            mb->messageCloseSfx = messageCloseSfx;
+
             result = TRUE;
         
         }
@@ -726,7 +714,7 @@ bool setMessageBoxViewSpacePosition(u16 index, f32 x, f32 y, f32 z) {
 
 }
 
-bool setMessageBoxLineAndRowSizes(u16 index, u8 arg1, u8 arg2) {
+bool setMessageBoxLineAndRowSizes(u16 index, u8 lineCharWidth, u8 visibleRows) {
 
     MessageBox *mb = &messageBoxes[index];
 
@@ -736,9 +724,9 @@ bool setMessageBoxLineAndRowSizes(u16 index, u8 arg1, u8 arg2) {
 
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
 
-            mb->textBoxLineCharWidth = arg1;
-            mb->textBoxVisibleRows = arg2;
-            
+            mb->textBoxLineCharWidth = lineCharWidth;
+            mb->textBoxVisibleRows = visibleRows;
+
             result = TRUE;
             
         }
@@ -784,20 +772,20 @@ bool setMessageBoxSpriteIndices(u16 index, u8 dialogueWindowIndex, u8 overlayIco
             mb->dialogueWindowIndex = dialogueWindowIndex;
             mb->overlayIconIndex = overlayIconIndex;
             mb->characterAvatarIndex = characterAvatarIndex;
- 
-            if (mb->dialogueWindowIndex != 0xFF) {
+
+            if (mb->dialogueWindowIndex != MESSAGE_BOX_NO_SPRITE) {
                 mb->flags |= MESSAGE_BOX_HAS_DIALOGUE_WINDOW;
             } else {
                 mb->flags &= ~MESSAGE_BOX_HAS_DIALOGUE_WINDOW;
             }
 
-            if (mb->overlayIconIndex != 0xFF) {
+            if (mb->overlayIconIndex != MESSAGE_BOX_NO_SPRITE) {
                 mb->flags |= MESSAGE_BOX_HAS_OVERLAY_ICON;
             } else {
                 mb->flags &= ~MESSAGE_BOX_HAS_OVERLAY_ICON;
             }
 
-            if (mb->characterAvatarIndex != 0xFF) {
+            if (mb->characterAvatarIndex != MESSAGE_BOX_NO_SPRITE) {
                 mb->flags |= MESSAGE_BOX_HAS_CHARACTER_AVATAR;
             } else {
                 mb->flags &= ~MESSAGE_BOX_HAS_CHARACTER_AVATAR;
@@ -813,7 +801,7 @@ bool setMessageBoxSpriteIndices(u16 index, u8 dialogueWindowIndex, u8 overlayIco
     
 }
 
-bool setDialogueWindowSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
+bool setDialogueWindowSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z) {
 
     DialogueWindow *dw = &dialogueWindows[index];
 
@@ -831,7 +819,7 @@ bool setDialogueWindowSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u3
         dw->vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         dw->vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
 
-        dw->unk_20 = argA;
+        dw->vaddrSpritesheetIndex = vaddrSpritesheetIndex;
 
         dw->spriteIndex = spriteIndex;
         dw->spriteOffset = spriteOffset;
@@ -852,7 +840,7 @@ bool setDialogueWindowSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u3
 
 bool setOverlayIconSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, 
     u8* vaddrTexture, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, 
-    u32 argA, u16 offset, u8 flag, f32 x, f32 y, f32 z) {
+    u32 vaddrSpritesheetIndex, u16 offset, u8 flag, f32 x, f32 y, f32 z) {
 
     OverlayIcon *oi = &overlayIcons[index];
 
@@ -870,7 +858,7 @@ bool setOverlayIconSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 r
         oi->vaddrAnimationFrameMetadata = vaddrAnimationFrameMetadata;
         oi->vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
 
-        oi->unk_20 = argA;
+        oi->vaddrSpritesheetIndex = vaddrSpritesheetIndex;
         oi->spriteIndex = spriteIndex;
 
         oi->spriteOffset = offset;
@@ -931,11 +919,11 @@ bool setCharacterAvatarSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u
     
 }
 
-void setCharacterAvatarAnimationsPtr(u8* arg0) {
-    characterAvatarsAnimationsPtr = arg0;
+void setCharacterAvatarAnimationsPtr(u8* animationsPtr) {
+    characterAvatarsAnimationsPtr = animationsPtr;
 }
 
-bool setMessageBoxButtonMask(u16 index, u16 arg1) {
+bool setMessageBoxButtonMask(u16 index, u16 buttonMask) {
 
     MessageBox *mb = &messageBoxes[index];
 
@@ -943,7 +931,7 @@ bool setMessageBoxButtonMask(u16 index, u16 arg1) {
 
     if (index < MAX_MESSAGE_BOXES) {
         if (mb->flags & MESSAGE_BOX_ACTIVE) {
-            mb->buttonMask = arg1;
+            mb->buttonMask = buttonMask;
             result = TRUE;
         }
     }
@@ -992,6 +980,9 @@ bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType)
 
     GameVariableString *gvs = &gameVariableStrings[index];
 
+    u32 powersOfTen[8] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
+    u8 digitCharacterCodes[10] = { char_0, char_1, char_2, char_3, char_4, char_5, char_6, char_7, char_8, char_9 };
+
     u8 digitPosition;
     u8 position;
     bool startedOutputting;
@@ -1002,7 +993,7 @@ bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType)
 
     unprocessedDigits = number;
     position = 0;
-    startedOutputting = 0;
+    startedOutputting = FALSE;
 
     digitPosition = gvs->maxLength - 1;
 
@@ -1015,33 +1006,24 @@ bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType)
         // first non-zero significant digit or force output of a 0 if no value
         if (extractedDigit != 0 || digitPosition == 0) {
             startedOutputting = TRUE;
-            goto writeDigitChar;
+            gvs->ptr[position] = digitCharacterCodes[extractedDigit];
+        } else if (startedOutputting) {
+            gvs->ptr[position] = digitCharacterCodes[extractedDigit];
+        } else if (digitPosition == 0) {
+            gvs->ptr[position] = digitCharacterCodes[extractedDigit];
+        // leading zeros
+        } else if (terminatorType == STANDALONE) {
+            gvs->ptr[position] = char_SPACE;
+        } else {
+            gvs->ptr[position] = char_TERMINATOR;
         }
 
-        if (startedOutputting) goto writeDigitChar;
-
-        if (digitPosition) goto writePaddingChar;
-
-writeDigitChar:
-            gvs->ptr[position] = digitCharacterCodes[extractedDigit];
-
-            goto advancePosition;
-
-            // leading zeros
-writePaddingChar:
-            if (terminatorType == STANDALONE) {
-                gvs->ptr[position] = char_SPACE;
-            } else {
-                gvs->ptr[position] = char_TERMINATOR;
-            }
-
-advancePosition:
-            position++;
+        position++;
 
     } while (digitPosition--);
-    
-    return 0;
-    
+
+    return FALSE;
+
 }
 
 void clearTextBuffer(void) {
@@ -1099,7 +1081,7 @@ bool scrollMessageBoxDown(u16 index) {
         if ((mb->flags & MESSAGE_BOX_ACTIVE) && (mb->flags & MESSAGE_BOX_INITIALIZED) && !(mb->flags & (MESSAGE_BOX_SCROLLING_DOWN | MESSAGE_BOX_SCROLLING_UP))) {
 
             if (mb->totalLinesToPrint + 1 != mb->scrollCount + mb->textBoxVisibleRows) {
- 
+
                 initializeInterpolator((Interpolator*)&mb->scrollInterpolator, mb->defaultScrollSpeed, 0);
 
                 mb->flags |= MESSAGE_BOX_SCROLLING_DOWN;
@@ -1203,9 +1185,9 @@ void updateScrollDownAnimation(u16 index) {
     if ((u16)getInterpolatorValue((Interpolator*)&mb->scrollInterpolator) >= mb->fontContext.characterCellHeight + mb->lineSpacing) {
 
         mb->flags &= ~MESSAGE_BOX_SCROLLING_DOWN;
-         
+
         initializeInterpolator((Interpolator*)&mb->scrollInterpolator, 0, 0);
- 
+
         mb->scrollCount++;
         mb->currentLineBeingPrinted--;
         
@@ -1222,7 +1204,7 @@ void updateScrollUpAnimation(u16 index) {
     if ((u16)getInterpolatorValue((Interpolator*)&mb->scrollInterpolator) >= mb->fontContext.characterCellHeight + mb->lineSpacing) {
 
         mb->flags &= ~MESSAGE_BOX_SCROLLING_UP;
-        
+
         initializeInterpolator((Interpolator*)&mb->scrollInterpolator, 0, 0);
 
         mb->currentLineBeingPrinted--;
@@ -1231,19 +1213,6 @@ void updateScrollUpAnimation(u16 index) {
 
 }
 
-static const u32 powersOfTen[8] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", powersOfTen);
-
-static const u8 digitCharacterCodes[16] = {
-    222, 213, 214, 215, 
-    216, 217, 218, 219,
-    220, 221, 0, 0,
-    0, 0, 0, 0 
-};
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", digitCharacterCodes);
-
 u8 countTextLines(u16 index, u16 textIndex) {
 
     MessageBox *mb = &messageBoxes[index];
@@ -1251,10 +1220,10 @@ u8 countTextLines(u16 index, u16 textIndex) {
     u8 result = 0;
     
     bool done = FALSE;
-    
-    u8 count2 = 0;
-    u8 count = 0;
-    
+
+    u8 lineCharCount = 0;
+    u8 lineCount = 0;
+
     u8 i;
     u8 gameVariableStringIndex;
     
@@ -1270,29 +1239,29 @@ u8 countTextLines(u16 index, u16 textIndex) {
 
             case CHARACTER_CONTROL_LINEBREAK:
 
-                if (mb->maxCharsPerLine < count2) {
-                    mb->maxCharsPerLine = count2;
+                if (mb->maxCharsPerLine < lineCharCount) {
+                    mb->maxCharsPerLine = lineCharCount;
                 }
 
-                count2 = 0;
+                lineCharCount = 0;
                 result += 1;
-                count++;
+                lineCount++;
 
                 break;
 
             case CHARACTER_CONTROL_SOFTBREAK:
                 result += 1;
-                count++;
+                lineCount++;
                 break;
 
             case CHARACTER_CONTROL_TEXT_END:
 
-                if (mb->maxCharsPerLine < count2) {
-                    mb->maxCharsPerLine = count2;
+                if (mb->maxCharsPerLine < lineCharCount) {
+                    mb->maxCharsPerLine = lineCharCount;
                 }
 
                 done = TRUE;
-                count++;
+                lineCount++;
 
                 break;
 
@@ -1311,7 +1280,7 @@ u8 countTextLines(u16 index, u16 textIndex) {
                     while ((gvs->ptr[i] != char_TERMINATOR) && (i < gvs->maxLength)) {
                         i++;
                         // get length of string
-                        count2++;
+                        lineCharCount++;
                     }
 
                 }
@@ -1325,15 +1294,15 @@ u8 countTextLines(u16 index, u16 textIndex) {
                 break;
 
             default:
-                count2++;
+                lineCharCount++;
                 break;
 
         }
 
     } while (!done);
-    
-    mb->totalLines = count;
-    
+
+    mb->totalLines = lineCount;
+
     return result;
     
 }
@@ -1346,7 +1315,7 @@ void advanceToLine(u16 index, u8 linesToSkip) {
     u8 position;
     u16 character;
 
-    bool done = FALSE;
+    bool processingGameVariableString = FALSE;
 
     i = 0;
     
@@ -1354,60 +1323,60 @@ void advanceToLine(u16 index, u8 linesToSkip) {
     mb->compressionBitIndex = 0;
 
     mb->currentCharPtr = mb->textBufferBase;
-    
-    if (linesToSkip != 0) {
-        
-        do {
 
-            if (done) {
-                GameVariableString *gvs = &gameVariableStrings[mb->gameVariableStringIndex];
+    while (i < linesToSkip) {
 
+        if (processingGameVariableString) {
+
+            GameVariableString *gvs = &gameVariableStrings[mb->gameVariableStringIndex];
+
+            position++;
+
+            while ((gvs->ptr[position] == char_TERMINATOR) && (position < gvs->maxLength)) {
                 position++;
+            }
 
-                if (gvs->ptr[position] == char_TERMINATOR) {
+            character = char_SPACE;
 
-                    while ((gvs->ptr[position] == char_TERMINATOR) && (position < gvs->maxLength)) {
-                        position++;
-                    }
+            if (position == gvs->maxLength) {
+                processingGameVariableString = FALSE;
+            }
 
-                }
-
-                character = char_SPACE;
-
-                if (position == gvs->maxLength) {
-                    done = FALSE;
-                }
-
-            } else {
+        } else {
                 // loop back to here until done
-                character = readCompressedCharacter(index);
-            }
-            
+            character = readCompressedCharacter(index);
+        }
+
             // handle control character
-            switch (character) {
+        switch (character) {
 
-                case CHARACTER_CONTROL_TEXT_END:
-                    i = linesToSkip;
-                    break;
-                case CHARACTER_CONTROL_LINEBREAK:
-                case CHARACTER_CONTROL_SOFTBREAK:
-                    i++;
-                    break;
-                case CHARACTER_CONTROL_INSERT_GAME_VARIABLE:
-                    position = 0;
-                    done = TRUE;
-                    mb->currentCharPtr++;
-                    break;
-                case CHARACTER_CONTROL_WAIT:
-                case CHARACTER_CONTROL_CHARACTER_AVATAR:
-                    mb->currentCharPtr++;
-                    break;
-                default:
-                    break;
+            case CHARACTER_CONTROL_TEXT_END:
+                i = linesToSkip;
+                break;
 
-            }
+            case CHARACTER_CONTROL_LINEBREAK:
+                i++;
+                break;
 
-        } while (i < linesToSkip);
+            case CHARACTER_CONTROL_SOFTBREAK:
+                i++;
+                break;
+
+            case CHARACTER_CONTROL_INSERT_GAME_VARIABLE:
+                position = 0;
+                processingGameVariableString = TRUE;
+                mb->currentCharPtr++;
+                break;
+
+            case CHARACTER_CONTROL_WAIT:
+                mb->currentCharPtr++;
+                break;
+
+            case CHARACTER_CONTROL_CHARACTER_AVATAR:
+                mb->currentCharPtr++;
+                break;
+
+        }
 
     }
 
@@ -1432,18 +1401,18 @@ void processText(u16 index) {
     u16 bufferPosition;
     
     switch ((mb->flags >> 4) & 3) {
-            
-        case 0:
-            renderMode = 0;
+
+        case TEXT_RENDER_MODE_CHARACTER:
+            renderMode = TEXT_RENDER_MODE_CHARACTER;
             break;
-        case 1:
-            renderMode = 1;
+        case TEXT_RENDER_MODE_LINE:
+            renderMode = TEXT_RENDER_MODE_LINE;
             break;
-        case 2:
-            renderMode = 2;
+        case TEXT_RENDER_MODE_INSTANT:
+            renderMode = TEXT_RENDER_MODE_INSTANT;
             break;
-        case 3:
-            renderMode = 3;
+        case TEXT_RENDER_MODE_MANUAL_SCROLL:
+            renderMode = TEXT_RENDER_MODE_MANUAL_SCROLL;
             break;
 
     }
@@ -1471,9 +1440,9 @@ void processText(u16 index) {
             }
             
             if (character != char_TERMINATOR) {
-                character += 0xB;
+                character += CHARACTER_FONT_INDEX_OFFSET;
             } else {
-                character = 0xFFFF;
+                character = CHARACTER_NONE;
             }
             
             if (gameVariableStringPosition == gameVariableStringLength) {
@@ -1501,11 +1470,11 @@ void processText(u16 index) {
                     
             case CHARACTER_CONTROL_TEXT_END:
 
-                if (renderMode == 3) {
-                    
+                if (renderMode == TEXT_RENDER_MODE_MANUAL_SCROLL) {
+
                     mb->currentCharPtr--;
-                    
-                } else if (!(mb->flags & 0x4000) || 
+
+                } else if (!(mb->flags & MESSAGE_BOX_WAITING_AT_TEXT_END) ||
                           (mb->savedCharPtr != mb->currentCharPtr)) {
                     
                     characterPositionOnLine = 0;
@@ -1549,14 +1518,14 @@ void processText(u16 index) {
             default:
                 textBuffer[mb->totalCharactersProcessed + 
                                    (currentLine * mb->textBoxLineCharWidth) + 
-                                   characterPositionOnLine] = character - 0xB;
-                
+                                   characterPositionOnLine] = character - CHARACTER_FONT_INDEX_OFFSET;
+
                 characterPositionOnLine++;
 
                 break;
 
             case CHARACTER_CONTROL_WAIT_WITH_ICON:
-            case 0xFFFF:
+            case CHARACTER_NONE:
                 break;
 
         }
@@ -1570,7 +1539,7 @@ void updateMessageBoxText(u16 index) {
     
     Swap16 swap;
 
-    u8 temp;
+    u8 lastRowOffset;
     u8 temp2;
 
     u16 character;
@@ -1583,24 +1552,24 @@ void updateMessageBoxText(u16 index) {
     bool continueProcessing;
         
     switch ((mb->flags >> 4) & 3) {
-                
-        case 0:
-            renderMode = 0;
+
+        case TEXT_RENDER_MODE_CHARACTER:
+            renderMode = TEXT_RENDER_MODE_CHARACTER;
             break;
-        case 1:
-            renderMode = 1;
+        case TEXT_RENDER_MODE_LINE:
+            renderMode = TEXT_RENDER_MODE_LINE;
             break;
-        case 2:
-            renderMode = 2;
+        case TEXT_RENDER_MODE_INSTANT:
+            renderMode = TEXT_RENDER_MODE_INSTANT;
             break;
-        case 3:
-            renderMode = 3;
+        case TEXT_RENDER_MODE_MANUAL_SCROLL:
+            renderMode = TEXT_RENDER_MODE_MANUAL_SCROLL;
             break;
                 
     }
 
-    temp = (((mb->flags >> 4) & 3) / 3) ^ 1;
-    
+    lastRowOffset = (((mb->flags >> 4) & 3) / 3) ^ 1;
+
     continueProcessing = FALSE;
     
     while (!continueProcessing) {
@@ -1608,19 +1577,19 @@ void updateMessageBoxText(u16 index) {
         if (mb->flags & MESSAGE_BOX_PROCESSING_GAME_VARIABLE) {
             
             character = readGameVariableChar(index);
-            
-            if (character == 0xFF) {
-                character = 0xFFFF;
+
+            if (character == char_TERMINATOR) {
+                character = CHARACTER_NONE;
             } else {
-                character += 0xB;
+                character += CHARACTER_FONT_INDEX_OFFSET;
             }
-            
-        } else if ((mb->flags & MESSAGE_BOX_WAITING_WITH_ICON) || (mb->flags & 0x4000)) {
-            
+
+        } else if ((mb->flags & MESSAGE_BOX_WAITING_WITH_ICON) || (mb->flags & MESSAGE_BOX_WAITING_AT_TEXT_END)) {
+
             if (mb->flags & MESSAGE_BOX_WAITING_WITH_ICON) {
-                character = 4;
+                character = CHARACTER_CONTROL_WAIT_WITH_ICON;
             } else {
-                character = 2;
+                character = CHARACTER_CONTROL_TEXT_END;
             }
             
         } else {
@@ -1634,11 +1603,11 @@ void updateMessageBoxText(u16 index) {
                 currentLine = mb->currentLineBeingPrinted;
                 
                 // Check if need to scroll
-                if (currentLine >= (mb->textBoxVisibleRows - temp)) {
-                    
-                    if (renderMode != 3) {
-                                
-                        if (checkButtonHeld(CONTROLLER_1, mb->buttonMask) || (renderMode == 2)) {
+                if (currentLine >= (mb->textBoxVisibleRows - lastRowOffset)) {
+
+                    if (renderMode != TEXT_RENDER_MODE_MANUAL_SCROLL) {
+
+                        if (checkButtonHeld(CONTROLLER_1, mb->buttonMask) || (renderMode == TEXT_RENDER_MODE_INSTANT)) {
                             // fast scroll if button held
                             initializeInterpolator(&mb->scrollInterpolator, 4, 0);
                         } else {
@@ -1665,8 +1634,8 @@ void updateMessageBoxText(u16 index) {
                 }   
             
                 mb->currentCharCountOnLine = 0;
-                
-                if (renderMode < 2) {
+
+                if (renderMode < TEXT_RENDER_MODE_INSTANT) {
                     continueProcessing = TRUE;
                 }
                 
@@ -1685,12 +1654,12 @@ void updateMessageBoxText(u16 index) {
                 break;
                     
             case CHARACTER_CONTROL_TEXT_END:
-                
-                if (renderMode == 3) {
+
+                if (renderMode == TEXT_RENDER_MODE_MANUAL_SCROLL) {
                     mb->flags |= MESSAGE_BOX_TEXT_END_REACHED;
                 } else {
-                
-                    mb->flags |= 0x4000;
+
+                    mb->flags |= MESSAGE_BOX_WAITING_AT_TEXT_END;
                     mb->savedCharPtr = mb->currentCharPtr;
                     
                     if ((mb->flags & MESSAGE_BOX_HAS_OVERLAY_ICON) && !(mb->flags & MESSAGE_BOX_MODE_NO_INPUT)) {
@@ -1709,8 +1678,8 @@ void updateMessageBoxText(u16 index) {
                     }
                     
                     if ((mb->flags & MESSAGE_BOX_BUTTON_PRESSED) || (mb->flags & MESSAGE_BOX_SILENT)) {
-                        
-                        mb->flags &= ~0x4000;
+
+                        mb->flags &= ~MESSAGE_BOX_WAITING_AT_TEXT_END;
                         mb->flags |= MESSAGE_BOX_TEXT_COMPLETE;
                         
                         if (!(mb->flags & MESSAGE_BOX_MODE_KEEP_ANIMATION)) {
@@ -1720,9 +1689,9 @@ void updateMessageBoxText(u16 index) {
                         resetAnimationState(overlayIcons[mb->overlayIconIndex].spriteIndex);
                         
                         // play close sound effect
-                        if (!(mb->flags & MESSAGE_BOX_SILENT) && (mb->characterPrintSfx != 0xFF)) {
+                        if (!(mb->flags & MESSAGE_BOX_SILENT) && (mb->characterPrintSfx != MESSAGE_BOX_NO_SFX)) {
                             setSfx(mb->messageCloseSfx + 1);
-                            setSfxVolume(mb->messageCloseSfx + 1, 0x80);
+                            setSfxVolume(mb->messageCloseSfx + 1, 128);
                         }
                         
                     }
@@ -1734,9 +1703,9 @@ void updateMessageBoxText(u16 index) {
                 break;
                 
             case CHARACTER_CONTROL_WAIT:
-                
-                initializeInterpolator(&mb->unk_64, -(s16)*mb->currentCharPtr, 0);
-                
+
+                initializeInterpolator(&messageBoxes[index].textInterpolator, -(s16)*mb->currentCharPtr, 0);
+
                 mb->currentCharPtr++;
                 mb->flags |= MESSAGE_BOX_NEEDS_INTERPOLATOR_INIT;
                 continueProcessing = TRUE;
@@ -1765,8 +1734,8 @@ void updateMessageBoxText(u16 index) {
                     mb->flags &= ~MESSAGE_BOX_WAITING_WITH_ICON;
                     
                     resetAnimationState(overlayIcons[mb->overlayIconIndex].spriteIndex);
-                    
-                    if (mb->characterPrintSfx != 0xFF) {
+
+                    if (mb->characterPrintSfx != MESSAGE_BOX_NO_SFX) {
                         setSfx(mb->messageOpenSfx + 1);
                         setSfxVolume(mb->messageOpenSfx + 1, 0x80);
                     }
@@ -1819,12 +1788,12 @@ void updateMessageBoxText(u16 index) {
                 break;
                 
             case CHARACTER_CONTROL_WAIT_ALTERNATE: 
-            
-                mb->flags |= 0x4000;
+
+                mb->flags |= MESSAGE_BOX_WAITING_AT_TEXT_END;
                 mb->savedCharPtr = mb->currentCharPtr;
                 
                 if (mb->flags & MESSAGE_BOX_BUTTON_PRESSED) {
-                    mb->flags = (mb->flags & ~0x4000) | MESSAGE_BOX_TEXT_COMPLETE;
+                    mb->flags = (mb->flags & ~MESSAGE_BOX_WAITING_AT_TEXT_END) | MESSAGE_BOX_TEXT_COMPLETE;
                 } else {
                     continueProcessing = TRUE;
                 }
@@ -1847,31 +1816,31 @@ void updateMessageBoxText(u16 index) {
 
                 break;
             }
-                
-            case 0xFFFF:
+
+            case CHARACTER_NONE:
                 break;
 
-            case 0xA:
+            case 10:
                 break;
                 
             default:
                 
                 textBuffer[mb->totalCharactersProcessed + 
                     (mb->currentLineBeingPrinted * mb->textBoxLineCharWidth) + 
-                    mb->currentCharCountOnLine] = character - 0xB;
-                
+                    mb->currentCharCountOnLine] = character - CHARACTER_FONT_INDEX_OFFSET;
+
                 mb->currentCharCountOnLine++;
-                
-                if (renderMode != 0) break;
-                
-                if (mb->characterPrintSfx != 0xFF) {
-                    
+
+                if (renderMode != TEXT_RENDER_MODE_CHARACTER) break;
+
+                if (mb->characterPrintSfx != MESSAGE_BOX_NO_SFX) {
+
                     // skip space characters
-                    if ((character - 0xB) != 0xEE) {
-                            
+                    if ((character - CHARACTER_FONT_INDEX_OFFSET) != char_SPACE) {
+
                         setSfx(mb->characterPrintSfx + 1);
-                        setSfxVolume(mb->characterPrintSfx + 1, 0x80);
-                        
+                        setSfxVolume(mb->characterPrintSfx + 1, 128);
+
                     }
             
                 }
@@ -1883,20 +1852,21 @@ void updateMessageBoxText(u16 index) {
         }
             
     } 
-    
-    calculateInterpolatorStep((Interpolator*)&mb->unk_64);
-    
+
+    calculateInterpolatorStep((Interpolator*)&messageBoxes[index].textInterpolator);
+
 }
 
 u16 readCompressedCharacter(u16 index) {
 
     MessageBox *mb = &messageBoxes[index];
-    
+
+    u8 controlByteBitMasks[8] = { 0x80, 0x40, 0x20, 0x10, 8, 4, 2, 1 };
+
     u16 character;
-    
-    u8 lower;
-    u32 higher;
-    
+
+    Swap16 swap;
+
     // every 8 characters, store control byte (which determines how to read 8 character stream)
     if ((mb->compressionBitIndex % 8) == 0) {
         mb->currentCompressionControlByte = *mb->currentCharPtr;        
@@ -1905,15 +1875,15 @@ u16 readCompressedCharacter(u16 index) {
     
     // get two-byte value if needed
     if (mb->currentCompressionControlByte & controlByteBitMasks[mb->compressionBitIndex % 8]) {
-        
-        lower = *mb->currentCharPtr;
+
+        swap.byte[1] = *mb->currentCharPtr;
         mb->currentCharPtr++;
-        
-        higher = *mb->currentCharPtr;
+
+        swap.byte[0] = *mb->currentCharPtr;
         mb->currentCharPtr++;
-        
-        character = (lower | (higher << 8));
-        
+
+        character = swap.halfword;
+
     } else {
         character = *mb->currentCharPtr; 
         mb->currentCharPtr++;
@@ -2048,19 +2018,19 @@ void unpackFontCI2Data(u16 characterIndex, MessageBoxFont* fontContext, u8 outpu
 Gfx* setupMessageBoxScissor(Gfx* dl, MessageBox* messageBox) {
 
     u16 ulx, uly, lrx, lry;
-    u16 temp;
-    
-    *dl++ = D_8011EE98;
-    *dl++ = D_8011EEA0;
+    u16 halfCellSize;
 
-    temp = (messageBox->fontContext.characterCellWidth / 2);
+    gDPSetCombineMode(dl++, G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
+    gDPSetRenderMode(dl++, G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
 
-    ulx = messageBox->viewSpacePosition.x + 160.0f - temp - ((messageBox->textBoxLineCharWidth * messageBox->fontContext.characterCellWidth) / 2) + temp - ((messageBox->textBoxLineCharWidth * messageBox->characterSpacing) / 2);
+    halfCellSize = (messageBox->fontContext.characterCellWidth / 2);
 
-    temp = (messageBox->fontContext.characterCellHeight / 2);
+    ulx = messageBox->viewSpacePosition.x + 160.0f - halfCellSize - ((messageBox->textBoxLineCharWidth * messageBox->fontContext.characterCellWidth) / 2) + halfCellSize - ((messageBox->textBoxLineCharWidth * messageBox->characterSpacing) / 2);
 
-    uly = 120.0f - messageBox->viewSpacePosition.y - temp - (messageBox->textBoxVisibleRows * messageBox->fontContext.characterCellHeight / 2) + temp - (messageBox->textBoxVisibleRows * messageBox->lineSpacing / 2);
-    
+    halfCellSize = (messageBox->fontContext.characterCellHeight / 2);
+
+    uly = 120.0f - messageBox->viewSpacePosition.y - halfCellSize - (messageBox->textBoxVisibleRows * messageBox->fontContext.characterCellHeight / 2) + halfCellSize - (messageBox->textBoxVisibleRows * messageBox->lineSpacing / 2);
+
     lrx = ulx  + (messageBox->textBoxLineCharWidth * messageBox->fontContext.characterCellWidth) 
         + (messageBox->textBoxLineCharWidth * messageBox->characterSpacing);
 
@@ -2068,14 +2038,14 @@ Gfx* setupMessageBoxScissor(Gfx* dl, MessageBox* messageBox) {
         + (messageBox->textBoxVisibleRows * messageBox->lineSpacing);
 
     gDPSetScissor(dl++, G_SC_NON_INTERLACE, ulx, uly, lrx, lry);
-    
-    *dl++ = D_8011EEA8;
+
+    gDPSetTextureFilter(dl++, G_TF_BILERP);
 
     return dl++;
     
 }
 
-Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 arg3) {
+Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 totalProcessedCharacterCount) {
 
     FontBitmap sprite;
     
@@ -2111,10 +2081,10 @@ Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 ar
                 ((messageBox->fontContext.characterCellWidth + messageBox->characterSpacing)*i),
                 0,
                 flags,
-                messageBox->targetRGBA.r,
-                messageBox->targetRGBA.g,
-                messageBox->targetRGBA.b,
-                messageBox->targetRGBA.a
+                messageBox->currentRGBA.r,
+                messageBox->currentRGBA.g,
+                messageBox->currentRGBA.b,
+                messageBox->currentRGBA.a
             );
 
             sprite.timg = fontTexturesBuffer[gGraphicsBufferIndex][messageBox->totalCharactersProcessed + charOffset].timg;
@@ -2123,18 +2093,16 @@ Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 ar
 
             sprite.width = messageBox->fontContext.characterCellWidth;
             sprite.height = messageBox->fontContext.characterCellHeight;
-            sprite.fmt = 2; // CI2
-            sprite.pixelSize = 0;
+            sprite.fmt = G_IM_FMT_CI; // CI2
+            sprite.pixelSize = G_IM_SIZ_4b;
 
             dl = loadBitmapTexture(dl, (BitmapObject*)&sprite, 0, sprite.height);
-            
+
             gSPVertex(dl++, &fontVertices[gGraphicsBufferIndex][messageBox->totalCharactersProcessed + charOffset][0], 4, 0);
 
-            // set triangle
-            *dl++ = D_8011EEB0;
-            // pipe sync
-            *dl++ = D_8011EEB8;
-            
+            gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
+            gDPPipeSync(dl++);
+
         }
 
         characterCount++;
@@ -2142,10 +2110,8 @@ Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 ar
 
     }
 
-    // pipe sync
-    *dl++ = D_8011EEB8;
-    // end display list
-    *dl++ = D_8011EEC0;
+    gDPPipeSync(dl++);
+    gSPEndDisplayList(dl++);
 
     messageBox->charactersProcessedPerLine += characterCount;
     
@@ -2157,19 +2123,19 @@ void addMessageCharSceneNode(MessageBox* messageBox, u8 line, Gfx* dl) {
 
     Vec3f vec;
 
-    f32 f1, f2;
+    f32 scrollStartOffset, scrollOffset;
     u16 sceneNodeIndex;
     
     if (messageBox->flags & MESSAGE_BOX_SCROLLING_UP) {
-        f1 = messageBox->fontContext.characterCellHeight + messageBox->lineSpacing;
+        scrollStartOffset = messageBox->fontContext.characterCellHeight + messageBox->lineSpacing;
     } else {
-        f1 = 0.0f;
+        scrollStartOffset = 0.0f;
     }
 
     if (messageBox->flags & MESSAGE_BOX_SCROLLING_UP) {
-        f2 = -(f32)getInterpolatorValue((Interpolator*)&messageBox->scrollInterpolator);
+        scrollOffset = -(f32)getInterpolatorValue((Interpolator*)&messageBox->scrollInterpolator);
     } else {
-        f2 = getInterpolatorValue((Interpolator*)&messageBox->scrollInterpolator);
+        scrollOffset = getInterpolatorValue((Interpolator*)&messageBox->scrollInterpolator);
     }
     
     sceneNodeIndex = addSceneNode(dl, (0x8 | SCENE_NODE_TRANSFORM_EXEMPT));
@@ -2179,7 +2145,7 @@ void addMessageCharSceneNode(MessageBox* messageBox, u8 line, Gfx* dl) {
         + (messageBox->fontContext.characterCellWidth / 2) 
         - ((messageBox->textBoxLineCharWidth * messageBox->characterSpacing) / 2);
 
-    vec.y = messageBox->viewSpacePosition.y + f2 + f1
+    vec.y = messageBox->viewSpacePosition.y + scrollOffset + scrollStartOffset
         + (-line * messageBox->fontContext.characterCellHeight)
         + (-line * messageBox->lineSpacing) 
         + ((messageBox->textBoxVisibleRows * messageBox->fontContext.characterCellHeight) / 2)
@@ -2192,34 +2158,6 @@ void addMessageCharSceneNode(MessageBox* messageBox, u8 line, Gfx* dl) {
     
 }
 
-static const u8 controlByteBitMasks[8] = { 0x80, 0x40, 0x20, 0x10, 8, 4, 2, 1 };
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", controlByteBitMasks);
-
-static const Gfx D_8011EE98 = gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EE98);
-
-static const Gfx D_8011EEA0 = gsDPSetRenderMode(G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEA0);
-
-static const Gfx D_8011EEA8 = gsDPSetTextureFilter(G_TF_BILERP);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEA8);
-
-static const Gfx D_8011EEB0 = gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEB0);
-
-static const Gfx D_8011EEB8 = gsDPPipeSync();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEB8);
-
-static const Gfx D_8011EEC0 = gsSPEndDisplayList();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEC0);
-
 static inline u8 updateMessageBoxRGBA(u16 i) {
 
     MessageBox *mb = &messageBoxes[i];
@@ -2227,96 +2165,96 @@ static inline u8 updateMessageBoxRGBA(u16 i) {
     // bug: never initialized in the original
     u8 count = 0;
 
-    if (mb->targetRGBA.r < mb->currentRGBA.r) {
+    if (mb->currentRGBA.r < mb->targetRGBA.r) {
 
-        mb->targetRGBA.r += mb->deltaRGBA.r;
-        
-            if (mb->targetRGBA.r >= mb->currentRGBA.r) {
-                mb->targetRGBA.r = mb->currentRGBA.r;
+        mb->currentRGBA.r += mb->deltaRGBA.r;
+
+            if (mb->currentRGBA.r >= mb->targetRGBA.r) {
+                mb->currentRGBA.r = mb->targetRGBA.r;
             } else {
                 count++;
         }
 
     }
 
-    if (mb->targetRGBA.r > mb->currentRGBA.r) {
-        
-        mb->targetRGBA.r -= mb->deltaRGBA.r;
+    if (mb->currentRGBA.r > mb->targetRGBA.r) {
 
-        if (mb->targetRGBA.r <= mb->currentRGBA.r) {
-                mb->targetRGBA.r = mb->currentRGBA.r;
-            } else {
-                count++;
-            }
-            
-    }
-    
-    if (mb->targetRGBA.g < mb->currentRGBA.g) {
-        
-        mb->targetRGBA.g += mb->deltaRGBA.g;
-        
-        if (mb->targetRGBA.g >= mb->currentRGBA.g) {
-            mb->targetRGBA.g = mb->currentRGBA.g;
+        mb->currentRGBA.r -= mb->deltaRGBA.r;
+
+        if (mb->currentRGBA.r <= mb->targetRGBA.r) {
+                mb->currentRGBA.r = mb->targetRGBA.r;
             } else {
                 count++;
             }
             
     }
 
-    if (mb->targetRGBA.g > mb->currentRGBA.g) {
-        
-        mb->targetRGBA.g -= mb->deltaRGBA.g;
-        
-        if (mb->targetRGBA.g <= mb->currentRGBA.g) {
-            mb->targetRGBA.g = mb->currentRGBA.g;
+    if (mb->currentRGBA.g < mb->targetRGBA.g) {
+
+        mb->currentRGBA.g += mb->deltaRGBA.g;
+
+        if (mb->currentRGBA.g >= mb->targetRGBA.g) {
+            mb->currentRGBA.g = mb->targetRGBA.g;
+            } else {
+                count++;
+            }
+            
+    }
+
+    if (mb->currentRGBA.g > mb->targetRGBA.g) {
+
+        mb->currentRGBA.g -= mb->deltaRGBA.g;
+
+        if (mb->currentRGBA.g <= mb->targetRGBA.g) {
+            mb->currentRGBA.g = mb->targetRGBA.g;
         } else {
             count++;
         }
         
     }
 
-    if (mb->targetRGBA.b < mb->currentRGBA.b) {
-        
-        mb->targetRGBA.b += mb->deltaRGBA.b;
-        
-        if (mb->targetRGBA.b >= mb->currentRGBA.b) {
-            mb->targetRGBA.b = mb->currentRGBA.b;
+    if (mb->currentRGBA.b < mb->targetRGBA.b) {
+
+        mb->currentRGBA.b += mb->deltaRGBA.b;
+
+        if (mb->currentRGBA.b >= mb->targetRGBA.b) {
+            mb->currentRGBA.b = mb->targetRGBA.b;
         } else {
             count++;
         }
     
     }
 
-    if (mb->targetRGBA.b > mb->currentRGBA.b) {
-        
-        mb->targetRGBA.b -= mb->deltaRGBA.b;
-        
-        if (mb->targetRGBA.b <= mb->currentRGBA.b) {
-            mb->targetRGBA.b = mb->currentRGBA.b;
+    if (mb->currentRGBA.b > mb->targetRGBA.b) {
+
+        mb->currentRGBA.b -= mb->deltaRGBA.b;
+
+        if (mb->currentRGBA.b <= mb->targetRGBA.b) {
+            mb->currentRGBA.b = mb->targetRGBA.b;
         } else {
             count++;
         }
         
     }
-    
-    if (mb->targetRGBA.a < mb->currentRGBA.a) {
 
-    mb->targetRGBA.a += mb->deltaRGBA.a;
+    if (mb->currentRGBA.a < mb->targetRGBA.a) {
 
-        if (mb->targetRGBA.a >= mb->currentRGBA.a) {
-            mb->targetRGBA.a = mb->currentRGBA.a;
+    mb->currentRGBA.a += mb->deltaRGBA.a;
+
+        if (mb->currentRGBA.a >= mb->targetRGBA.a) {
+            mb->currentRGBA.a = mb->targetRGBA.a;
         } else {
             count++;
         }
         
     }
-    
-    if (mb->targetRGBA.a > mb->currentRGBA.a) {
-        
-        mb->targetRGBA.a -= mb->deltaRGBA.a;
 
-        if (mb->targetRGBA.a <= mb->currentRGBA.a) {
-            mb->targetRGBA.a = mb->currentRGBA.a;
+    if (mb->currentRGBA.a > mb->targetRGBA.a) {
+
+        mb->currentRGBA.a -= mb->deltaRGBA.a;
+
+        if (mb->currentRGBA.a <= mb->targetRGBA.a) {
+            mb->currentRGBA.a = mb->targetRGBA.a;
         } else {
             count++;
     }
@@ -2337,8 +2275,8 @@ void updateMessageBox(void) {
     
     Gfx* dl;
     Gfx* dlStartingPosition;
-    
-    s16 temp;
+
+    s16 textUpdateCount;
     u16 totalProcessedCharacterCount;
 
     dl = messageBoxDisplayList[gGraphicsBufferIndex];
@@ -2376,7 +2314,7 @@ void updateMessageBox(void) {
 
                     if (!(mb->flags & (MESSAGE_BOX_SCROLLING_DOWN | MESSAGE_BOX_SCROLLING_UP))) {
 
-                        temp = calculateInterpolatorStep((Interpolator*)&mb->unk_64);
+                        textUpdateCount = calculateInterpolatorStep((Interpolator*)&messageBoxes[i].textInterpolator);
                         j = 0;
                         
                         if (checkButtonPressed(CONTROLLER_1, mb->buttonMask)) {
@@ -2388,13 +2326,13 @@ void updateMessageBox(void) {
                         }
 
                         if (checkButtonHeld(CONTROLLER_1, mb->buttonMask) && !(mb->flags & MESSAGE_BOX_SILENT)) {
-                            temp = 1;
+                            textUpdateCount = 1;
                         }
 
-                        while (j < temp) {
+                        while (j < textUpdateCount) {
 
                             if (mb->flags & MESSAGE_BOX_NEEDS_INTERPOLATOR_INIT) {
-                                initializeInterpolator((Interpolator*)&mb->unk_64, mb->unk_7C, 0);
+                                initializeInterpolator((Interpolator*)&messageBoxes[i].textInterpolator, mb->textInterpolationRate, 0);
                                 mb->flags &= ~MESSAGE_BOX_NEEDS_INTERPOLATOR_INIT;    
                             }
 

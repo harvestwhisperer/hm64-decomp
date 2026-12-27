@@ -100,9 +100,9 @@ void updateAudio(void) {
 
         if (sfx->flags & AUDIO_ACTIVE) {
 
-            if (sfx->flags & 2) {
+            if (sfx->flags & AUDIO_START) {
                 sfx->handle = nuAuStlSndPlayerPlay(sfx->sfxIndex);
-                sfx->flags &= ~2;
+                sfx->flags &= ~AUDIO_START;
             }
 
             if (sfx->flags & AUDIO_STOP) {
@@ -128,13 +128,13 @@ void setAudioSequenceBank(u8 *pBankStart, u8 *pBankEnd, u8 *wBankStart) {
     nuAuStlBankSet(pBankStart, pBankEnd - pBankStart, wBankStart);
 }
 
-bool setAudioSequence(u16 sequenceIndex, u8 *sequenceAddrStart, u8 *sequenceAddrEnd) {
+bool setAudioSequence(u16 sequenceSlot, u8 *sequenceAddrStart, u8 *sequenceAddrEnd) {
 
-    SequenceInfo *seq = &gAudioSequences[sequenceIndex];
-    
+    SequenceInfo *seq = &gAudioSequences[sequenceSlot];
+
     bool result = FALSE;
-    
-    if (sequenceIndex < MAX_ACTIVE_SEQUENCES) {
+
+    if (sequenceSlot < MAX_ACTIVE_SEQUENCES) {
 
         if (!(seq->flags & AUDIO_ACTIVE)) {
 
@@ -178,14 +178,14 @@ bool stopAudioSequenceWithFadeOut(u16 index, u32 speed) {
 
 }
 
-bool stopAudioSequence(u16 sequenceIndex) {
+bool stopAudioSequence(u16 sequenceSlot) {
 
-    SequenceInfo *seq = &gAudioSequences[sequenceIndex];
+    SequenceInfo *seq = &gAudioSequences[sequenceSlot];
 
     bool result = FALSE;
 
-    if (sequenceIndex < MAX_ACTIVE_SEQUENCES) {
-    
+    if (sequenceSlot < MAX_ACTIVE_SEQUENCES) {
+
         if (seq->flags & AUDIO_ACTIVE) {
             
             MusHandleStop(seq->handle, 0);
@@ -211,16 +211,16 @@ bool setAudioSequenceVolumes(u16 index, s32 targetVolume, s16 fadeInRate) {
          
         if (seq->flags & AUDIO_ACTIVE) {
 
-            targetVolume &= (~targetVolume >> 0x1F);
-            
+            targetVolume &= (~targetVolume >> 31);
+
             if (targetVolume > MAX_VOLUME) {
                 targetVolume = MAX_VOLUME;
             }
             
             seq->volumes.targetValue = targetVolume;
-            
+
             initializeInterpolator(&seq->volumes, fadeInRate, targetVolume);
-            
+
             result = TRUE;
 
         }
@@ -231,24 +231,24 @@ bool setAudioSequenceVolumes(u16 index, s32 targetVolume, s16 fadeInRate) {
 }
 
 // unused
-// bool func_8003D4E4(u16 sequenceIndex, s32 arg1) {
-    
+// bool func_8003D4E4(u16 sequenceSlot, s32 value) {
+
 //     bool result = FALSE;
 
-//     if (sequenceIndex < MAX_ACTIVE_SEQUENCES) {
-        
-//         if (gAudioSequences[sequenceIndex].flags & AUDIO_ACTIVE) {
-        
-//             gAudioSequences[sequenceIndex].unused1 = arg1;
-        
-//             if (arg1 < 0) {
-//                  gAudioSequences[sequenceIndex].unused1 = 0;
+//     if (sequenceSlot < MAX_ACTIVE_SEQUENCES) {
+
+//         if (gAudioSequences[sequenceSlot].flags & AUDIO_ACTIVE) {
+
+//             gAudioSequences[sequenceSlot].unused1 = value;
+
+//             if (value < 0) {
+//                  gAudioSequences[sequenceSlot].unused1 = 0;
 //             }
         
 //             result = TRUE;
-        
-//             if (gAudioSequences[sequenceIndex].unused1 >= 257) {
-//                  gAudioSequences[sequenceIndex].unused1 = 256;
+
+//             if (gAudioSequences[sequenceSlot].unused1 >= 257) {
+//                  gAudioSequences[sequenceSlot].unused1 = 256;
 //             }
 //         }
 //     }
@@ -258,22 +258,22 @@ bool setAudioSequenceVolumes(u16 index, s32 targetVolume, s16 fadeInRate) {
 // }
 
 // unused
-// bool func_8003D570(u16 sequenceIndex, s32 arg1) {
-    
+// bool func_8003D570(u16 sequenceSlot, s32 value) {
+
 //     bool result = FALSE;
 
-//     if (sequenceIndex < MAX_ACTIVE_SEQUENCES) {
-        
-//         if (gAudioSequences[sequenceIndex].flags & AUDIO_ACTIVE) {
-            
-//             gAudioSequences[sequenceIndex].unused2 = arg1;
-            
-//             if (arg1 < 0) {
-//                  gAudioSequences[sequenceIndex].unused2 = 0;
+//     if (sequenceSlot < MAX_ACTIVE_SEQUENCES) {
+
+//         if (gAudioSequences[sequenceSlot].flags & AUDIO_ACTIVE) {
+
+//             gAudioSequences[sequenceSlot].unused2 = value;
+
+//             if (value < 0) {
+//                  gAudioSequences[sequenceSlot].unused2 = 0;
 //             }
-            
-//             if (gAudioSequences[sequenceIndex].unused2 >= 257) {
-//                  gAudioSequences[sequenceIndex].unused2 = 256;
+
+//             if (gAudioSequences[sequenceSlot].unused2 >= 257) {
+//                  gAudioSequences[sequenceSlot].unused2 = 256;
 //             }
 
 //             result = TRUE;
@@ -411,7 +411,7 @@ bool setSfxFrequency(u32 sfxIndex, s32 frequency) {
 
 }
 
-bool setSfxPan(u32 sfxIndex, s32 arg1) {
+bool setSfxPan(u32 sfxIndex, s32 pan) {
 
     u16 i = 0;
     bool result = FALSE;
@@ -423,9 +423,9 @@ bool setSfxPan(u32 sfxIndex, s32 arg1) {
 
             if (sfx->sfxIndex == sfxIndex) {
 
-                sfx->pan = arg1;
+                sfx->pan = pan;
 
-                if (arg1 < 0) {
+                if (pan < 0) {
                     sfx->pan = 0;
                 }
 

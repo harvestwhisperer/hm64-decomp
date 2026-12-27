@@ -95,9 +95,12 @@ Gfx* renderSceneGraph(Gfx* dl, SceneMatrices* matrices) {
     f32 cosYCurrent;
     f32 cosXPrevious;
     f32 cosYPrevious;
-    
-    f32 x, y, z;
-    
+
+    f32 rotatedX;
+    f32 rotatedY;
+    f32 rotatedZ;
+    f32 tempZ;
+
     gDPPipeSync(dl++);
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
     gDPSetTextureLUT(dl++, G_TT_RGBA16);
@@ -166,18 +169,18 @@ Gfx* renderSceneGraph(Gfx* dl, SceneMatrices* matrices) {
 
             } else {
 
-                x = sn->positions.x;
-                y = sn->positions.y;
-                z = sn->positions.z;
+                rotatedX = (sn->positions.z * sinYCurrent) + (sn->positions.x * cosYCurrent);
+                tempZ = (sn->positions.z * cosYCurrent) - (sn->positions.x * sinYCurrent);
+                rotatedY = (-tempZ * sinXCurrent) + (sn->positions.y * cosXCurrent);
+                rotatedZ = (tempZ * cosXCurrent) + (sn->positions.y * sinXCurrent);
 
-                vec.x = (z * sinYCurrent) + (x * cosYCurrent);
-                vec.z = (z * cosYCurrent) - (x * sinYCurrent);
-                vec.y = ((-vec.z) * sinXCurrent) + (y * cosXCurrent);
-                vec.z = (vec.z * cosXCurrent) + (y * sinXCurrent);
+                vec.x = rotatedX;
+                vec.y = rotatedY;
+                vec.z = rotatedZ;
 
             }
 
-            if (sn->flags & 0x80) {
+            if (sn->flags & SCENE_NODE_Z_OFFSET) {
                 guTranslate(&sn->translation, vec.x, vec.y, vec.z + 24.0f);
             } else {
                 guTranslate(&sn->translation, vec.x, vec.y, vec.z);

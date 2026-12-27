@@ -18,6 +18,14 @@
 
 #define MAP_DATA_ADDRESS_ACTIVE 1
 
+/* startMapRotation direction */
+#define MAP_ROTATE_COUNTERCLOCKWISE 0
+#define MAP_ROTATE_CLOCKWISE 1
+#define MAP_ROTATE_SHORTEST 0xFF
+
+// target rotation: stop after one 45 degree step
+#define MAP_ROTATION_SINGLE_STEP 0xFF
+
 // 0x802055D8
 typedef struct {
 	u32 *mapDataIndex; // virtual address for map data dma
@@ -28,8 +36,8 @@ typedef struct {
 	Vec3f viewBoundsCorner3; 
 	u16 mainMapIndex;
 	u16 mapIndex;
-	u8 currentTileX;
-	u8 currentTileZ;
+	u8 viewExtentX;
+	u8 viewExtentZ;
 	u8 rotationFrameCounter;
 	u8 targetRotation;
 	u8 rotation;
@@ -56,17 +64,17 @@ extern void initializeMapControllers(void);
 extern bool initializeMapController(u16 index, u16 mapIndex, u32 *mapDataIndex);
 extern bool setMapDataAddresses(u16 mapIndex, void *start, void *end);
 extern bool func_8003BA44(u16 index, u16 mapIndex, u32 *levelMap);
-extern bool loadMap(u16 arg0, u16 mapIndex); 
+extern bool loadMap(u16 index, u16 mapIndex); 
 extern bool dmaMapAssets(u16, u16);   
 extern bool enableMapController(u16);                      
 extern bool setMapControllerViewPosition(u16, f32, f32, f32);  
-extern bool adjustMapControllerViewPosition(u16 arg0, f32 arg1, f32 arg2, f32 arg3);
+extern bool adjustMapControllerViewPosition(u16 mapIndex, f32 x, f32 y, f32 z);
 extern bool setMapControllerRGBA(u16, u8, u8, u8, u8);
 extern bool setMapControllerRGBAWithTransition(u16, u8, u8, u8, u8, s16);
 extern bool setInitialMapRotation(u16, u8);    
 extern void updateMapController(void);
 extern u8 getCurrentMapRotation(u16);
-extern bool setMapViewPositionAndCurrentTile(u16 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5);
+extern bool setMapViewPositionAndExtent(u16 mapIndex, f32 x, f32 y, f32 z, u8 viewExtentX, u8 viewExtentZ);
 extern bool unloadMapAssets(u16);     
 extern void deactivateAllMapControllers(void);
 extern bool startMapRotation(u16, u8, u8);

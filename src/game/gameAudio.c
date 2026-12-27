@@ -302,7 +302,7 @@ void setAudioSequenceVolume(u16 sequenceIndex, u32 targetVolume) {
 }
 
 // unused
-// void func_800ACC1C(u16 sequenceIndex) {
+// void fadeOutFirstSequence(u16 sequenceIndex) {
 //     if (sequenceIndex < TOTAL_SEQUENCES) {
 //         setAudioSequenceVolumes(0, 0, 32);
 //     }
@@ -340,7 +340,7 @@ u8 checkAllSfxInactive(void) {
             count++;
         }
     }
-    
-    return count == 4;
+
+    return count == MAX_ACTIVE_SFX;
 
 }

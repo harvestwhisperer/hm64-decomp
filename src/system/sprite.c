@@ -13,8 +13,8 @@
 u16 bitmapCounter;
 
 BitmapObject bitmaps[MAX_BITMAPS];
-Gfx spriteDisplayList[2][0x880] __attribute__((aligned(16)));
-Vtx bitmapVertices[2][0x80][4];
+Gfx spriteDisplayList[2][2176] __attribute__((aligned(16)));
+Vtx bitmapVertices[2][128][4];
 
 void initializeBitmaps(void) {
 
@@ -42,7 +42,7 @@ void initializeBitmaps(void) {
     }
 
     for (j = 0; j < 2; j++) {
-        for (k = 0; k < 0x80; k++) {
+        for (k = 0; k < 128; k++) {
             bitmapVertices[j][k][0].v.flag = 0;
             bitmapVertices[j][k][1].v.flag = 0;
             bitmapVertices[j][k][2].v.flag = 0;
@@ -81,7 +81,7 @@ void resetBitmaps(void) {
 //         bitmaps[bitmapCounter].height = height;
 //         bitmaps[bitmapCounter].fmt = fmt;
 //         bitmaps[bitmapCounter].pixelSize = size; 
-//         bitmaps[bitmapCounter].flags = flags | 1;
+//         bitmaps[bitmapCounter].flags = flags | BITMAP_ACTIVE;
 //         bitmaps[bitmapCounter].renderingFlags = 0;
 //         bitmapCounter++;
 //     } else { 
@@ -98,7 +98,7 @@ u16 setBitmap(u8 *timg, u16 *pal, u16 flags) {
     
     if (bitmapCounter < MAX_BITMAPS) {
         BitmapObject *bm = &bitmaps[bitmapCounter];
-        bm->flags = flags | 1;
+        bm->flags = flags | BITMAP_ACTIVE;
         bm->renderingFlags = 0;
         bm->timg = timg;
         bm->pal = pal;
@@ -111,14 +111,14 @@ u16 setBitmap(u8 *timg, u16 *pal, u16 flags) {
     
 }
 
-bool setBitmapAnchorAlignment(u16 index, u16 arg1, u16 arg2) {
+bool setBitmapAnchorAlignment(u16 index, u16 horizontalAlignment, u16 verticalAlignment) {
 
     BitmapObject *bm = &bitmaps[index];
     
     bool result = FALSE;
 
-    u32 temp1;
-    u32 temp2;
+    u32 horizontalFlags;
+    u32 verticalFlags;
 
     if (index < MAX_BITMAPS) {
 
@@ -126,11 +126,11 @@ bool setBitmapAnchorAlignment(u16 index, u16 arg1, u16 arg2) {
 
             bm->renderingFlags &= ~BITMAP_ANCHOR_MASK;
 
-            temp1 = arg1 << 3;
-            bm->renderingFlags |= temp1;
+            horizontalFlags = BITMAP_ANCHOR_H(horizontalAlignment);
+            bm->renderingFlags |= horizontalFlags;
 
-            temp2 = arg2 << 5;
-            bm->renderingFlags |= temp2;
+            verticalFlags = BITMAP_ANCHOR_V(verticalAlignment);
+            bm->renderingFlags |= verticalFlags;
 
             result = TRUE;
 
@@ -153,7 +153,7 @@ bool setBitmapAxisMapping(u16 index, u16 mode) {
         if (bm->flags & BITMAP_ACTIVE) {
             
             bm->renderingFlags &= ~BITMAP_AXIS_MAPPING_MASK;
-            temp = mode << 7;
+            temp = BITMAP_AXIS(mode);
             bm->renderingFlags |= temp;
             
             result = TRUE;
@@ -165,7 +165,7 @@ bool setBitmapAxisMapping(u16 index, u16 mode) {
 
 }
 
-bool setBitmapTriangleWinding(u16 index, u16 arg1) {
+bool setBitmapTriangleWinding(u16 index, u16 reverseWinding) {
 
     BitmapObject *bm = &bitmaps[index];
 
@@ -174,8 +174,8 @@ bool setBitmapTriangleWinding(u16 index, u16 arg1) {
     if (index < MAX_BITMAPS) {
         
         if (bm->flags & BITMAP_ACTIVE) {
-            
-            if (arg1) {
+
+            if (reverseWinding) {
                 bm->renderingFlags |= SPRITE_RENDERING_REVERSE_WINDING;
             } else {
                 bm->renderingFlags &= ~SPRITE_RENDERING_REVERSE_WINDING;
@@ -217,7 +217,7 @@ bool setBitmapFlip(u16 index, bool flipHorizontal, bool flipVertical) {
     
 }
 
-bool setBitmapBlendMode(u16 index, u16 flag) {
+bool setBitmapBlendMode(u16 index, u16 blendMode) {
 
     BitmapObject *bm = &bitmaps[index];
 
@@ -229,7 +229,7 @@ bool setBitmapBlendMode(u16 index, u16 flag) {
         if (bm->flags & BITMAP_ACTIVE) {
             
             bm->renderingFlags &= ~BITMAP_BLEND_MODE_MASK;
-            temp = flag << 10;
+            temp = BITMAP_BLEND(blendMode);
             bm->renderingFlags |= temp;
             
             result = TRUE;
@@ -242,7 +242,7 @@ bool setBitmapBlendMode(u16 index, u16 flag) {
     
 }
 
-bool setBitmapViewSpacePosition(u16 index, f32 arg1, f32 arg2, f32 arg3) {
+bool setBitmapViewSpacePosition(u16 index, f32 x, f32 y, f32 z) {
 
     BitmapObject *bm = &bitmaps[index];
     
@@ -251,11 +251,11 @@ bool setBitmapViewSpacePosition(u16 index, f32 arg1, f32 arg2, f32 arg3) {
     if (index < MAX_BITMAPS) {
         
         if (bm->flags & BITMAP_ACTIVE) {
-            
-            bm->viewSpacePosition.x = arg1;
-            bm->viewSpacePosition.y = arg2;
-            bm->viewSpacePosition.z = arg3;
-            
+
+            bm->viewSpacePosition.x = x;
+            bm->viewSpacePosition.y = y;
+            bm->viewSpacePosition.z = z;
+
             result = TRUE;
 
         }
@@ -265,7 +265,7 @@ bool setBitmapViewSpacePosition(u16 index, f32 arg1, f32 arg2, f32 arg3) {
 
 }
 
-bool setBitmapScale(u16 index, f32 arg1, f32 arg2, f32 arg3) {
+bool setBitmapScale(u16 index, f32 x, f32 y, f32 z) {
 
     BitmapObject *bm = &bitmaps[index];
     
@@ -274,11 +274,11 @@ bool setBitmapScale(u16 index, f32 arg1, f32 arg2, f32 arg3) {
     if (index < MAX_BITMAPS) {
         
         if (bm->flags & BITMAP_ACTIVE) {
-            
-            bm->scaling.x = arg1;
-            bm->scaling.y = arg2;
-            bm->scaling.z = arg3;
-            
+
+            bm->scaling.x = x;
+            bm->scaling.y = y;
+            bm->scaling.z = z;
+
             result = TRUE;
 
         }
@@ -288,7 +288,7 @@ bool setBitmapScale(u16 index, f32 arg1, f32 arg2, f32 arg3) {
 
 }
 
-bool setBitmapRotation(u16 index, f32 arg1, f32 arg2, f32 arg3) {
+bool setBitmapRotation(u16 index, f32 x, f32 y, f32 z) {
 
     BitmapObject *bm = &bitmaps[index];
 
@@ -297,11 +297,11 @@ bool setBitmapRotation(u16 index, f32 arg1, f32 arg2, f32 arg3) {
     if (index < MAX_BITMAPS) {
         
         if (bm->flags & BITMAP_ACTIVE) {
-            
-            bm->rotation.x = arg1;
-            bm->rotation.y = arg2;
-            bm->rotation.z = arg3;
-            
+
+            bm->rotation.x = x;
+            bm->rotation.y = y;
+            bm->rotation.z = z;
+
             result = TRUE;
 
         }
@@ -407,15 +407,9 @@ u32 getTextureLength(u16 spriteIndex, u32 spritesheetIndex[]) {
     
 }
 
-static const Gfx D_8011ECC0 = gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA);
-static const Gfx D_8011ECC8 = gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-static const Gfx D_8011ECD0 = gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
-static const Gfx D_8011ECD8 = gsDPSetRenderMode(G_RM_AA_ZB_TEX_EDGE, G_RM_AA_ZB_TEX_EDGE2);
-static const Gfx D_8011ECE0 = gsDPSetRenderMode(G_RM_AA_TEX_EDGE, G_RM_AA_TEX_EDGE2);
+inline Gfx* setBitmapBlendModeDisplayList(Gfx* dl, u16 blendMode) {
 
-inline Gfx* setBitmapBlendModeDisplayList(Gfx* dl, u16 flag) {
-
-    switch (flag) {
+    switch (blendMode) {
         case SPRITE_BLEND_DEFAULT:
             break;
         case SPRITE_BLEND_OPAQUE:
@@ -424,18 +418,18 @@ inline Gfx* setBitmapBlendModeDisplayList(Gfx* dl, u16 flag) {
             break;
         //  Alpha-modulated blending (for fading/transparency control)
         case SPRITE_BLEND_ALPHA_MODULATED:
-            *dl++ = D_8011ECC0;
-            *dl++ = D_8011ECC8;
+            gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
+            gDPSetRenderMode(dl++, G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
             break;
         // Alpha-decal with Z-buffer (for sprites with baked alpha)
         case SPRITE_BLEND_ALPHA_DECAL:
-            *dl++ = D_8011ECD0;
-            *dl++ = D_8011ECD8;
+            gDPSetCombineMode(dl++, G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
+            gDPSetRenderMode(dl++, G_RM_AA_ZB_TEX_EDGE, G_RM_AA_ZB_TEX_EDGE2);
             break;
         // Alpha-decal without Z-buffer
         case SPRITE_BLEND_ALPHA_DECAL_NO_Z:
-            *dl++ = D_8011ECD0;
-            *dl++ = D_8011ECE0;
+            gDPSetCombineMode(dl++, G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
+            gDPSetRenderMode(dl++, G_RM_AA_TEX_EDGE, G_RM_AA_TEX_EDGE2);
             break;
     }
     
@@ -464,81 +458,65 @@ inline void calculateSceneNodePosition(Vec3f* calculatedPosition, BitmapObject* 
     scaledWidth = (width / 2) * scaleX;
     scaledHeight  = (height / 2) * scaleY;
 
-    if (((sprite->renderingFlags >> 3) & 3) == 1) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_H_SHIFT) & 3) == SPRITE_ANCHOR_POSITIVE) {
         calculatedPosition->x = sprite->viewSpacePosition.x + scaledWidth;
     }
-    if (((sprite->renderingFlags >> 3) & 3) == 3) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_H_SHIFT) & 3) == SPRITE_ANCHOR_NEGATIVE) {
         calculatedPosition->x = sprite->viewSpacePosition.x - scaledWidth;
     }
-    if (((sprite->renderingFlags >> 5) & 3) == 1) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_V_SHIFT) & 3) == SPRITE_ANCHOR_POSITIVE) {
         calculatedPosition->y = sprite->viewSpacePosition.y + scaledHeight;
     }
-    if (((sprite->renderingFlags >> 5) & 3) == 3) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_V_SHIFT) & 3) == SPRITE_ANCHOR_NEGATIVE) {
         calculatedPosition->y = sprite->viewSpacePosition.y - scaledHeight;
     }
 
 }
 
-static const Gfx D_8011ED00 = gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-
-static const Gfx D_8011ED08 = gsDPSetTextureFilter(G_TF_BILERP);
-
-static const Gfx D_8011ED10 = gsDPSetTextureFilter(G_TF_POINT);
-
-static const Gfx D_8011ED18 = gsSP2Triangles(0, 2, 1, 0, 0, 3, 2, 0);
-
-static const Gfx D_8011ED20 = gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
-
-static const Gfx D_8011ED28 = gsDPPipeSync();
-
-static const Gfx D_8011ED30 = gsSPEndDisplayList();
-
 Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) {
 
     u16 vtxIndex;
 
-    u32 textureDimensions;
+    u32 textureByteOffset;
     u16 textureOffset;
     u16 textureHeight;
-    u16 textureWidth; 
+    u16 bytesPerRow;
     u16 textureSize;
 
     u16 remainingSize;
     
     bitmap->spriteNumber = spriteNumber;
 
-    dl = setBitmapBlendModeDisplayList(dl, (bitmap->renderingFlags >> 10) & 7);
+    dl = setBitmapBlendModeDisplayList(dl, (bitmap->renderingFlags >> BITMAP_BLEND_SHIFT) & 7);
 
-    *dl++ = D_8011ED00;
+    gSPTexture(dl++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
 
     if (bitmap->flags & BITMAP_USE_BILINEAR_FILTERING) {
-        // gsDPSetTextureFilter(G_TF_BILERP)
-        *dl++ = D_8011ED08;
+        gDPSetTextureFilter(dl++, G_TF_BILERP);
     } else {
-        // gsDPSetTextureFilter(G_TF_POINT)
-        *dl++ = D_8011ED10;;
+        gDPSetTextureFilter(dl++, G_TF_POINT);
     }
     
     switch (bitmap->pixelSize) {
         
         case G_IM_SIZ_4b:
             textureHeight = 4096 / bitmap->width;
-            textureWidth = bitmap->width / 2;
+            bytesPerRow = bitmap->width / 2;
             break;
             
         case G_IM_SIZ_8b:
             textureHeight = 2048 / bitmap->width;
-            textureWidth = bitmap->width;
+            bytesPerRow = bitmap->width;
             break;
         
         case G_IM_SIZ_16b:
             textureHeight = 2048 / bitmap->width;
-            textureWidth = bitmap->width * 2;
+            bytesPerRow = bitmap->width * 2;
             break;
             
         case G_IM_SIZ_32b:
             textureHeight = 2048 / bitmap->width;
-            textureWidth = bitmap->width * 4;
+            bytesPerRow = bitmap->width * 4;
             break;
 
     }
@@ -546,7 +524,7 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
     remainingSize = bitmap->height;
 
     textureOffset = 0;
-    textureDimensions = 0;
+    textureByteOffset = 0;
     vtxIndex = 0;
     
     do {
@@ -572,29 +550,29 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
             bitmap->rgba.b, 
             bitmap->rgba.a
         );
-        
-        dl = loadBitmapTexture(dl, bitmap, textureDimensions, textureSize);
-    
+
+        dl = loadBitmapTexture(dl, bitmap, textureByteOffset, textureSize);
+
         gSPVertex(dl++, &bitmapVertices[gGraphicsBufferIndex][bitmap->spriteNumber + vtxIndex][0], 4, 0);
-        
+
         // append triangle commands
         if (bitmap->renderingFlags & SPRITE_RENDERING_REVERSE_WINDING) {
-          *(dl++) = D_8011ED18;
+          gSP2Triangles(dl++, 0, 2, 1, 0, 0, 3, 2, 0);
         }
         else {
-          *(dl++) = D_8011ED20;
+          gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
         }
             
         remainingSize -= textureSize;
         textureOffset += textureSize;
         vtxIndex++;
-    
-        textureDimensions += textureSize * textureWidth;
-        *(dl++) = D_8011ED28;
-        
+
+        textureByteOffset += textureSize * bytesPerRow;
+        gDPPipeSync(dl++);
+
     } while (remainingSize);
-    
-    *(dl++) = D_8011ED30;
+
+    gSPEndDisplayList(dl++);
     bitmap->vtxIndex = vtxIndex;
     
     return dl;
@@ -640,12 +618,12 @@ void updateBitmaps(void) {
             processBitmapSceneNode(bm, dlStartPosition);
 
             spriteNumber += bm->vtxIndex;
-            bm->flags &= ~1;
+            bm->flags &= ~BITMAP_ACTIVE;
 
        }
    }
-    
-    if (dl - spriteDisplayList[gGraphicsBufferIndex] >= 0x880) {
+
+    if (dl - spriteDisplayList[gGraphicsBufferIndex] >= 2176) {
         __assert("EX", "s:/system/sprite.c", 820);
     }
 

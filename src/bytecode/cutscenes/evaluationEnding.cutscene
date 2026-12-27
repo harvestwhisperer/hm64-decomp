@@ -177,8 +177,8 @@
     SET_WAIT_FRAMES 20
     SET_ASSET_ROTATION 6
     SET_WAIT_FRAMES 10
-    BRANCH_U16_VAR_WITHIN_RANGE 4001, 65535, D_801C3B62, .mayor_talk_high
-    BRANCH_U16_VAR_WITHIN_RANGE 1001, 4000, D_801C3B62, .mayor_talk_mid
+    BRANCH_U16_VAR_WITHIN_RANGE 4001, 65535, gEvaluationNPCAffectionScore, .mayor_talk_high
+    BRANCH_U16_VAR_WITHIN_RANGE 1001, 4000, gEvaluationNPCAffectionScore, .mayor_talk_mid
     SPAWN_EXECUTOR 16, .mayor_held_item
     SET_ENTITY_ANIMATION 18
     WAIT_ENTITY_ANIMATION
@@ -225,8 +225,8 @@
     SET_ENTITY_DIRECTIONAL_ANIMATION 18
     WAIT_ENTITY_ANIMATION
     SET_ENTITY_DIRECTIONAL_ANIMATION 0
-    BRANCH_U16_VAR_WITHIN_RANGE 1001, 65535, D_80215DF0, .midwife_talk_high
-    BRANCH_U16_VAR_WITHIN_RANGE 251, 1000, D_80215DF0, .midwife_talk_mid
+    BRANCH_U16_VAR_WITHIN_RANGE 1001, 65535, gTotalBacheloretteAffection, .midwife_talk_high
+    BRANCH_U16_VAR_WITHIN_RANGE 251, 1000, gTotalBacheloretteAffection, .midwife_talk_mid
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 83
 
 .midwife_post_talk:
@@ -257,8 +257,8 @@
     SET_WAIT_FRAMES 20
     SET_ENTITY_ANIMATION 20
     WAIT_ENTITY_ANIMATION
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, D_801886E0, .potion_dealer_talk_low
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 9, D_801886E0, .potion_dealer_talk_mid
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 2, gEvaluationSickDays, .potion_dealer_talk_low
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 9, gEvaluationSickDays, .potion_dealer_talk_mid
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 86
 
 .potion_dealer_post_talk:
@@ -320,8 +320,8 @@
     SET_ENTITY_ANIMATION 17
     WAIT_ENTITY_ANIMATION
     SET_ENTITY_DIRECTIONAL_ANIMATION 0
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_801886A8, .doug_high_tier_check
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 999, D_801886A8, .doug_talk_low
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gEvaluationDeadAnimalCount, .doug_high_tier_check
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 999, gEvaluationDeadAnimalCount, .doug_talk_low
 
 .doug_talk_mid:
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 88
@@ -333,9 +333,9 @@
     EXECUTE_SUBROUTINE .wait_loop
 
 .doug_high_tier_check:
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 3, D_80205209, .doug_talk_mid
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, D_801D62C6, .doug_talk_mid
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, D_801886D0, .doug_talk_mid
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 3, gEvaluationCowCount, .doug_talk_mid
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, gEvaluationSheepCount, .doug_talk_mid
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, gEvaluationChickenCount, .doug_talk_mid
     BRANCH_ON_SPECIAL_BIT 5, lifeEventBits[0], .doug_talk_high_animal_care
     EXECUTE_SUBROUTINE .doug_talk_mid
 
@@ -366,7 +366,7 @@
     SET_ENTITY_ANIMATION 24
     WAIT_ENTITY_ANIMATION
     SET_ENTITY_DIRECTIONAL_ANIMATION 0
-    BRANCH_U32_VAR_WITHIN_RANGE 9000, 99999999, D_801C3E1C, .shipper_talk_high_followup
+    BRANCH_U32_VAR_WITHIN_RANGE 9000, 99999999, gEvaluationTotalShipped, .shipper_talk_high_followup
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 94
 
 .shipper_post_talk:
@@ -392,8 +392,8 @@
     SET_ENTITY_ANIMATION 24
     WAIT_ENTITY_ANIMATION
     SET_ENTITY_DIRECTIONAL_ANIMATION 0
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_80189824, .shipper_followup_low_milk
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .shipper_followup_low_eggs
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable1, .shipper_followup_low_milk
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .shipper_followup_low_eggs
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 93
     EXECUTE_SUBROUTINE .shipper_post_talk
 
@@ -446,8 +446,8 @@
 .master_carpenter_evaluation_intro:
     SET_OTHER_EXECUTOR_PTR 1, .face_north
     SET_WAIT_FRAMES 20
-    BRANCH_U8_VAR_WITHIN_RANGE 6, 255, D_8017026E, .master_carpenter_talk_high
-    BRANCH_U8_VAR_WITHIN_RANGE 3, 5, D_8017026E, .master_carpenter_talk_mid
+    BRANCH_U8_VAR_WITHIN_RANGE 6, 255, gEvaluationHouseExtensionScore, .master_carpenter_talk_high
+    BRANCH_U8_VAR_WITHIN_RANGE 3, 5, gEvaluationHouseExtensionScore, .master_carpenter_talk_mid
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 100
 
 .master_carpenter_post_talk:
@@ -485,8 +485,8 @@
 .greg_evaluation_intro:
     SET_OTHER_EXECUTOR_PTR 1, .face_east
     SET_WAIT_FRAMES 20
-    BRANCH_U16_VAR_WITHIN_RANGE 201, 999, D_801D62C4, .greg_talk_high
-    BRANCH_U16_VAR_WITHIN_RANGE 31, 200, D_801D62C4, .greg_talk_mid
+    BRANCH_U16_VAR_WITHIN_RANGE 201, 999, gEvaluationFishCaught, .greg_talk_high
+    BRANCH_U16_VAR_WITHIN_RANGE 31, 200, gEvaluationFishCaught, .greg_talk_mid
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 97
 
 .greg_post_talk:
@@ -548,8 +548,8 @@
     SET_ENTITY_ANIMATION 16
     WAIT_ENTITY_ANIMATION
     SET_ENTITY_DIRECTIONAL_ANIMATION 0
-    BRANCH_U8_VAR_WITHIN_RANGE 35, 255, D_80188F68, .gourmet_judge_talk_high
-    BRANCH_U8_VAR_WITHIN_RANGE 6, 34, D_80188F68, .gourmet_judge_talk_mid
+    BRANCH_U8_VAR_WITHIN_RANGE 35, 255, gEvaluationRecipesTotal, .gourmet_judge_talk_high
+    BRANCH_U8_VAR_WITHIN_RANGE 6, 34, gEvaluationRecipesTotal, .gourmet_judge_talk_mid
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 106
 
 .gourmet_judge_post_talk:
@@ -584,8 +584,8 @@
 .basil_evaluation_intro:
     SET_OTHER_EXECUTOR_PTR 1, .face_south
     SET_WAIT_FRAMES 20
-    BRANCH_U16_VAR_WITHIN_RANGE 120, 999, D_80205638, .basil_talk_high
-    BRANCH_U16_VAR_WITHIN_RANGE 51, 119, D_80205638, .basil_talk_mid
+    BRANCH_U16_VAR_WITHIN_RANGE 120, 999, gEvaluationGrassScore, .basil_talk_high
+    BRANCH_U16_VAR_WITHIN_RANGE 51, 119, gEvaluationGrassScore, .basil_talk_mid
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 103
 
 .basil_post_talk:
@@ -657,7 +657,7 @@
 ;      wife and runs her greeting/tribute scene; unmarried path
 ;      goes straight to .tribute_dispatch_start.
 ;   3. Tribute chain spawns one .tribute_<npc> executor for
-;      every villager whose npcAffection >= 160; D_801886D2
+;      every villager whose npcAffection >= 160; gCutsceneVariable2
 ;      tracks how many tributes have been placed.
 ;   4. Once dispatch finishes, DAD reacts to the crowd size,
 ;      then .cutscene_1553_ending_frame_fade tears everything
@@ -688,11 +688,11 @@
     EXECUTE_SUBROUTINE .wait_loop
 
 .cutscene_1550_gate_check:
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, D_80205209, .cutscene_1550_start
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, D_801D62C6, .cutscene_1550_start
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, D_801886D0, .cutscene_1550_start
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, gEvaluationCowCount, .cutscene_1550_start
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, gEvaluationSheepCount, .cutscene_1550_start
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, gEvaluationChickenCount, .cutscene_1550_start
     BRANCH_ON_SPECIAL_BIT MARRIED, lifeEventBits[0], .cutscene_1550_start
-    BRANCH_U16_VAR_WITHIN_RANGE 301, 65535, D_801C3B62, .cutscene_1550_start
+    BRANCH_U16_VAR_WITHIN_RANGE 301, 65535, gEvaluationNPCAffectionScore, .cutscene_1550_start
     SET_SPECIAL_BIT 0, var0
     SET_AUDIO_SEQUENCE 0, _goodbyeSegmentRomStart, _goodbyeSegmentRomEnd
     SET_AUDIO_SEQUENCE_VOLUME 0, 128, 8
@@ -732,40 +732,40 @@
     EXECUTE_SUBROUTINE .wait_loop
 
 .cutscene_1553_gold_prompt:
-    SET_U16_VALUE 0, D_80180710
+    SET_U16_VALUE 0, gCutsceneVariable3
     BRANCH_U32_VAR_WITHIN_RANGE 0, 99999, gGold, .cutscene_1553_affection_dispatch
-    UPDATE_U16_VALUE 1, 255, D_80180710
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable3
     INIT_DIALOGUE_SESSION 0, DIALOGUE_TEXT_50, 3
     WAIT_FOR_DIALOGUE_INPUT 0
     EXECUTE_SUBROUTINE .cutscene_1553_affection_dispatch
 
 .cutscene_1553_extras_check_d3:
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, D_801D62C6, .cutscene_1553_happiness_conditional
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, gEvaluationSheepCount, .cutscene_1553_happiness_conditional
     EXECUTE_SUBROUTINE .cutscene_1553_check_all_good_stats
 
 .cutscene_1553_extras_check_d2:
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 1, D_801D62C6, .cutscene_1553_happiness_conditional
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 1, gEvaluationSheepCount, .cutscene_1553_happiness_conditional
     EXECUTE_SUBROUTINE .cutscene_1553_check_all_good_stats
 
 .cutscene_1553_extras_check_d1:
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 2, D_801D62C6, .cutscene_1553_happiness_conditional
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 2, gEvaluationSheepCount, .cutscene_1553_happiness_conditional
     EXECUTE_SUBROUTINE .cutscene_1553_check_all_good_stats
 
 .cutscene_1553_extras_check_d0:
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 3, D_801D62C6, .cutscene_1553_happiness_conditional
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 3, gEvaluationSheepCount, .cutscene_1553_happiness_conditional
     EXECUTE_SUBROUTINE .cutscene_1553_check_all_good_stats
 
 .cutscene_1553_affection_dispatch:
     SET_OTHER_EXECUTOR_PTR 0, .player_walk_NE_64
     SET_OTHER_EXECUTOR_PTR 1, .wife_walk_NE_64
     SET_WAIT_FRAMES 64
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, D_80205209, .cutscene_1553_extras_check_d0
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, D_80205209, .cutscene_1553_extras_check_d1
-    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, D_80205209, .cutscene_1553_extras_check_d2
-    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, D_80205209, .cutscene_1553_extras_check_d3
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 0, gEvaluationCowCount, .cutscene_1553_extras_check_d0
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, gEvaluationCowCount, .cutscene_1553_extras_check_d1
+    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, gEvaluationCowCount, .cutscene_1553_extras_check_d2
+    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, gEvaluationCowCount, .cutscene_1553_extras_check_d3
 
 .cutscene_1553_check_all_good_stats:
-    BRANCH_U8_VAR_WITHIN_RANGE 0, 3, D_801886D0, .cutscene_1553_happiness_conditional
+    BRANCH_U8_VAR_WITHIN_RANGE 0, 3, gEvaluationChickenCount, .cutscene_1553_happiness_conditional
     BRANCH_ON_SPECIAL_BIT 5, lifeEventBits[0], .cutscene_1553_extra_dialogue_session_4
     EXECUTE_SUBROUTINE .cutscene_1553_happiness_conditional
 
@@ -777,7 +777,7 @@
     SET_OTHER_EXECUTOR_PTR 1, .face_northeast
     SET_WAIT_FRAMES 20
     SET_SPECIAL_BIT 1, var0
-    UPDATE_U16_VALUE 1, 255, D_80180710
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable3
     INIT_DIALOGUE_SESSION 0, DIALOGUE_TEXT_50, 4
     WAIT_FOR_DIALOGUE_INPUT 0
 
@@ -785,14 +785,14 @@
     SET_OTHER_EXECUTOR_PTR 0, .player_walk_NE_64
     SET_OTHER_EXECUTOR_PTR 1, .wife_walk_NE_64
     SET_WAIT_FRAMES 64
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 3599, D_801C3B62, .cutscene_1553_high_happiness_sequence
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 3599, gEvaluationNPCAffectionScore, .cutscene_1553_high_happiness_sequence
     SET_OTHER_EXECUTOR_PTR 0, .face_southwest
     SET_WAIT_FRAMES 20
     SET_OTHER_EXECUTOR_PTR 1, .face_southeast
     SET_WAIT_FRAMES 20
     SET_OTHER_EXECUTOR_PTR 1, .face_northeast
     SET_WAIT_FRAMES 20
-    UPDATE_U16_VALUE 1, 255, D_80180710
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable3
     INIT_DIALOGUE_SESSION 0, DIALOGUE_TEXT_50, 5
     WAIT_FOR_DIALOGUE_INPUT 0
 
@@ -802,7 +802,7 @@
     SET_WAIT_FRAMES 16
     SET_OTHER_EXECUTOR_PTR 1, .wife_walk_high_happiness_path
     SET_WAIT_FRAMES 144
-    UPDATE_U16_VALUE 1, 255, D_80180710
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable3
     INIT_DIALOGUE_SESSION 0, DIALOGUE_TEXT_50, 7
     WAIT_FOR_DIALOGUE_INPUT 0
     SET_OTHER_EXECUTOR_PTR 0, .player_walk_NW_112
@@ -811,13 +811,13 @@
 
 .dad_final_line_dispatch:
     BRANCH_ON_SPECIAL_BIT 1, var0, .dad_final_after_extras
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_80189824, .dad_talk_needs_more_animals
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable1, .dad_talk_needs_more_animals
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 47
     EXECUTE_SUBROUTINE .cutscene_1553_after_dad_final
 
 .dad_final_after_extras:
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_80189824, .dad_talk_needs_more_animals
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_80189824, .dad_talk_proud_high
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable1, .dad_talk_needs_more_animals
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable1, .dad_talk_proud_high
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 48
     EXECUTE_SUBROUTINE .cutscene_1553_after_dad_final
 
@@ -850,14 +850,14 @@
 ; falls through to the next check. Wife-related skips guard
 ; the eligible-romance NPCs from being tributed when they are
 ; the active spouse. The whole chain bails out via the
-; D_801886D2 == 10 cap to avoid overflowing the tribute slots.
+; gCutsceneVariable2 == 10 cap to avoid overflowing the tribute slots.
 .tribute_dispatch_start:
     SET_WAIT_FRAMES 15
     SET_OTHER_EXECUTOR_PTR 0, .face_southwest
     SET_OTHER_EXECUTOR_PTR 1, .face_southwest
     SET_WAIT_FRAMES 15
     SET_OTHER_EXECUTOR_PTR 2, .wife_hostess_walk_NE_face_SW
-    SET_U16_VALUE 0, D_801886D2
+    SET_U16_VALUE 0, gCutsceneVariable2
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[NPC_SHIPPER], .spawn_tribute_shipper
 
 .tribute_dispatch_after_shipper:
@@ -888,19 +888,19 @@
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[NPC_MAYOR_WIFE], .spawn_tribute_mayor_wife
 
 .tribute_dispatch_after_mayor_wife:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[NPC_DOUG], .spawn_tribute_doug
 
 .tribute_dispatch_after_doug:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[NPC_KENT], .spawn_tribute_kent
 
 .tribute_dispatch_after_kent:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[NPC_STU], .spawn_tribute_stu
 
 .tribute_dispatch_after_stu:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_ON_SPECIAL_BIT 15, lifeEventBits[1], .tribute_dispatch_after_karen
     BRANCH_ON_SPECIAL_BIT MARRIED, lifeEventBits[0], .tribute_karen_wife_skip
     EXECUTE_SUBROUTINE .tribute_karen_check
@@ -912,12 +912,12 @@
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[KAREN], .spawn_tribute_karen
 
 .tribute_dispatch_after_karen:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_ON_SPECIAL_BIT 14, lifeEventBits[1], .tribute_dispatch_after_kai
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[KAI], .spawn_tribute_kai
 
 .tribute_dispatch_after_kai:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_ON_SPECIAL_BIT MARRIED, lifeEventBits[0], .tribute_popuri_wife_skip
     EXECUTE_SUBROUTINE .tribute_popuri_check
 
@@ -928,11 +928,11 @@
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[POPURI], .spawn_tribute_popuri
 
 .tribute_dispatch_after_popuri:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[GRAY], .spawn_tribute_gray
 
 .tribute_dispatch_after_gray:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_ON_SPECIAL_BIT MARRIED, lifeEventBits[0], .tribute_elli_wife_skip
     EXECUTE_SUBROUTINE .tribute_elli_check
 
@@ -943,11 +943,11 @@
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[ELLI], .spawn_tribute_elli
 
 .tribute_dispatch_after_elli:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[JEFF], .spawn_tribute_jeff
 
 .tribute_dispatch_after_jeff:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_ON_SPECIAL_BIT MARRIED, lifeEventBits[0], .tribute_ann_wife_skip
     EXECUTE_SUBROUTINE .tribute_ann_check
 
@@ -958,12 +958,12 @@
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[ANN], .spawn_tribute_ann
 
 .tribute_dispatch_after_ann:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_ON_SPECIAL_BIT 13, lifeEventBits[1], .tribute_dispatch_after_cliff
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[CLIFF], .spawn_tribute_cliff
 
 .tribute_dispatch_after_cliff:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_ON_SPECIAL_BIT MARRIED, lifeEventBits[0], .tribute_maria_wife_skip
     EXECUTE_SUBROUTINE .tribute_maria_check
 
@@ -974,15 +974,15 @@
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[MARIA], .spawn_tribute_maria
 
 .tribute_dispatch_after_maria:
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_dispatch_finalize
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_dispatch_finalize
     BRANCH_U8_VAR_WITHIN_RANGE 160, 255, npcAffection[HARRIS], .spawn_tribute_harris
 
 ; ----- After all tributes placed -----
 ; DAD picks one of three lines based on tribute count
-; (D_801886D2): low (0..3), mid (4..7), or fallthrough high.
+; (gCutsceneVariable2): low (0..3), mid (4..7), or fallthrough high.
 .tribute_dispatch_finalize:
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 3, D_801886D2, .dad_crowd_talk_low
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 7, D_801886D2, .dad_crowd_talk_mid
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 3, gCutsceneVariable2, .dad_crowd_talk_low
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 7, gCutsceneVariable2, .dad_crowd_talk_mid
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 66
 
 .dad_crowd_aftermath:
@@ -1014,13 +1014,13 @@
 ; ----- Pre-tribute wife greetings -----
 ; Five variants (one per wife) for the wife calling DAD over
 ; before the tribute walk-in starts. Each has an alternate
-; all-attended line when D_801886D2 hits 10.
+; all-attended line when gCutsceneVariable2 hits 10.
 .maria_greet_dad_intro:
     SET_OTHER_EXECUTOR_PTR 0, .face_northwest
     SET_OTHER_EXECUTOR_PTR 1, .face_northwest
     SET_OTHER_EXECUTOR_PTR 2, .face_southeast
     SET_WAIT_FRAMES 10
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .maria_greet_dad_all_attended
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .maria_greet_dad_all_attended
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 67
 
 .wife_greet_dad_transition:
@@ -1456,7 +1456,7 @@
     SET_OTHER_EXECUTOR_PTR 1, .face_northwest
     SET_OTHER_EXECUTOR_PTR 2, .face_southeast
     SET_WAIT_FRAMES 10
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .popuri_greet_dad_all_attended
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .popuri_greet_dad_all_attended
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 108
     EXECUTE_SUBROUTINE .wife_greet_dad_transition
 
@@ -1469,7 +1469,7 @@
     SET_OTHER_EXECUTOR_PTR 1, .face_northwest
     SET_OTHER_EXECUTOR_PTR 2, .face_southeast
     SET_WAIT_FRAMES 10
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .elli_greet_dad_all_attended
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .elli_greet_dad_all_attended
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 117
     EXECUTE_SUBROUTINE .wife_greet_dad_transition
 
@@ -1482,7 +1482,7 @@
     SET_OTHER_EXECUTOR_PTR 1, .face_northwest
     SET_OTHER_EXECUTOR_PTR 2, .face_southeast
     SET_WAIT_FRAMES 10
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .ann_greet_dad_all_attended
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .ann_greet_dad_all_attended
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 126
     EXECUTE_SUBROUTINE .wife_greet_dad_transition
 
@@ -1495,7 +1495,7 @@
     SET_OTHER_EXECUTOR_PTR 1, .face_northwest
     SET_OTHER_EXECUTOR_PTR 2, .face_southeast
     SET_WAIT_FRAMES 10
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .karen_greet_dad_all_attended
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .karen_greet_dad_all_attended
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 135
     EXECUTE_SUBROUTINE .wife_greet_dad_transition
 
@@ -1504,120 +1504,120 @@
     EXECUTE_SUBROUTINE .wife_greet_dad_transition
 
 ; ----- Spawn-tribute thunks -----
-; Each branch increments D_801886D2 (UPDATE_U16_VALUE 1, 255,
-; D_801886D2) and spawns the tribute executor at a unique slot.
+; Each branch increments gCutsceneVariable2 (UPDATE_U16_VALUE 1, 255,
+; gCutsceneVariable2) and spawns the tribute executor at a unique slot.
 .spawn_tribute_maria:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 4, .tribute_maria
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_popuri:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 5, .tribute_popuri
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_elli:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 6, .tribute_elli
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_ann:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 7, .tribute_ann
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_karen:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 8, .tribute_karen
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_harris:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 9, .tribute_harris
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_gray:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 10, .tribute_gray
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_jeff:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 11, .tribute_jeff
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_cliff:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 12, .tribute_cliff
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_kai:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 13, .tribute_kai
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_kent:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 14, .tribute_kent
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_stu:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 15, .tribute_stu
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_may:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 16, .tribute_may
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_shipper:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 17, .tribute_shipper
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_pastor:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 18, .tribute_pastor
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_rick:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 19, .tribute_rick
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_gotz:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 20, .tribute_gotz
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_sasha:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 21, .tribute_sasha
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_lillia:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 22, .tribute_lillia
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_basil:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 23, .tribute_basil
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_mayor:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 24, .tribute_mayor
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_mayor_wife:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 25, .tribute_mayor_wife
     EXECUTE_SUBROUTINE .wait_loop
 
 .spawn_tribute_doug:
-    UPDATE_U16_VALUE 1, 255, D_801886D2
+    UPDATE_U16_VALUE 1, 255, gCutsceneVariable2
     SPAWN_EXECUTOR 26, .tribute_doug
     EXECUTE_SUBROUTINE .wait_loop
 
@@ -1787,18 +1787,18 @@
 
 ; ----- Tribute walk paths -----
 ; Each path takes the tribute from the entry point to its slot
-; in the crowd. Selected by D_801886D2 (1..9); tribute 10+
+; in the crowd. Selected by gCutsceneVariable2 (1..9); tribute 10+
 ; falls through to .tribute_walk_path_overflow.
 .tribute_walk_to_position:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_walk_path_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_walk_path_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_walk_path_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_walk_path_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_walk_path_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_walk_path_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_walk_path_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_walk_path_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_walk_path_9
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_walk_path_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_walk_path_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_walk_path_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_walk_path_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_walk_path_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_walk_path_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_walk_path_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_walk_path_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_walk_path_9
     EXECUTE_SUBROUTINE .tribute_walk_path_overflow
 
 .tribute_walk_path_1:
@@ -1910,7 +1910,7 @@
 ; Tribute executors - 23 villagers
 ; ============================================================
 ; Each .tribute_<npc> executor:
-;   1. dispatches on D_801886D2 (1..N) into a per-slot setup
+;   1. dispatches on gCutsceneVariable2 (1..N) into a per-slot setup
 ;      branch that calls SETUP_ENTITY at the matching slot
 ;      (slot 25 = 1st tribute, 26 = 2nd, ... 34 = 10th);
 ;   2. runs .tribute_walk_in_path to walk the NPC on-screen;
@@ -1919,16 +1919,16 @@
 ;   5. chains executor 41 to the next link in the dispatch
 ;      chain so the next tribute can be considered.
 .tribute_maria:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_maria_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_maria_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_maria_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_maria_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_maria_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_maria_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_maria_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_maria_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_maria_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_maria_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_maria_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_maria_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_maria_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_maria_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_maria_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_maria_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_maria_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_maria_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_maria_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_maria_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 51
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -1986,16 +1986,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_popuri:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_popuri_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_popuri_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_popuri_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_popuri_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_popuri_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_popuri_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_popuri_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_popuri_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_popuri_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_popuri_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_popuri_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_popuri_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_popuri_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_popuri_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_popuri_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_popuri_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_popuri_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_popuri_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_popuri_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_popuri_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 52
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2053,16 +2053,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_elli:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_elli_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_elli_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_elli_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_elli_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_elli_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_elli_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_elli_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_elli_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_elli_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_elli_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_elli_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_elli_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_elli_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_elli_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_elli_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_elli_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_elli_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_elli_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_elli_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_elli_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 53
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2120,16 +2120,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_ann:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_ann_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_ann_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_ann_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_ann_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_ann_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_ann_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_ann_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_ann_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_ann_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_ann_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_ann_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_ann_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_ann_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_ann_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_ann_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_ann_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_ann_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_ann_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_ann_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_ann_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 54
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2187,16 +2187,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_karen:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_karen_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_karen_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_karen_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_karen_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_karen_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_karen_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_karen_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_karen_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_karen_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_karen_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_karen_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_karen_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_karen_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_karen_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_karen_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_karen_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_karen_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_karen_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_karen_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_karen_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 55
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2254,16 +2254,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_harris:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_harris_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_harris_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_harris_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_harris_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_harris_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_harris_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_harris_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_harris_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_harris_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_harris_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_harris_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_harris_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_harris_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_harris_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_harris_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_harris_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_harris_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_harris_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_harris_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_harris_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 56
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2321,16 +2321,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_gray:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_gray_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_gray_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_gray_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_gray_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_gray_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_gray_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_gray_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_gray_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_gray_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_gray_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_gray_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_gray_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_gray_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_gray_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_gray_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_gray_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_gray_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_gray_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_gray_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_gray_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 57
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2388,16 +2388,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_jeff:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_jeff_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_jeff_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_jeff_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_jeff_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_jeff_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_jeff_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_jeff_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_jeff_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_jeff_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_jeff_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_jeff_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_jeff_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_jeff_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_jeff_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_jeff_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_jeff_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_jeff_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_jeff_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_jeff_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_jeff_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 58
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2455,16 +2455,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_cliff:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_cliff_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_cliff_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_cliff_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_cliff_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_cliff_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_cliff_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_cliff_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_cliff_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_cliff_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_cliff_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_cliff_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_cliff_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_cliff_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_cliff_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_cliff_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_cliff_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_cliff_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_cliff_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_cliff_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_cliff_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 59
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2522,16 +2522,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_kai:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_kai_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_kai_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_kai_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_kai_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_kai_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_kai_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_kai_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_kai_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_kai_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_kai_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_kai_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_kai_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_kai_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_kai_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_kai_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_kai_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_kai_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_kai_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_kai_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_kai_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 60
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2589,16 +2589,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_kent:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_kent_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_kent_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_kent_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_kent_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_kent_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_kent_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_kent_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_kent_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_kent_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_kent_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_kent_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_kent_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_kent_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_kent_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_kent_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_kent_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_kent_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_kent_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_kent_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_kent_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 61
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2656,16 +2656,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_stu:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_stu_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_stu_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_stu_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_stu_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_stu_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_stu_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_stu_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_stu_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_stu_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_stu_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_stu_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_stu_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_stu_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_stu_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_stu_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_stu_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_stu_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_stu_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_stu_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_stu_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 62
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2683,8 +2683,8 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_may:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_may_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_may_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_may_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_may_slot_2
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 63
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2716,9 +2716,9 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_pastor:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_pastor_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_pastor_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_pastor_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_pastor_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_pastor_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_pastor_slot_3
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 145
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2746,10 +2746,10 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_rick:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_rick_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_rick_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_rick_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_rick_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_rick_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_rick_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_rick_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_rick_slot_4
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 146
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2782,11 +2782,11 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_gotz:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_gotz_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_gotz_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_gotz_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_gotz_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_gotz_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_gotz_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_gotz_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_gotz_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_gotz_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_gotz_slot_5
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 147
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2824,12 +2824,12 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_sasha:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_sasha_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_sasha_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_sasha_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_sasha_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_sasha_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_sasha_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_sasha_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_sasha_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_sasha_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_sasha_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_sasha_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_sasha_slot_6
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 148
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2872,13 +2872,13 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_lillia:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_lillia_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_lillia_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_lillia_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_lillia_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_lillia_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_lillia_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_lillia_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_lillia_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_lillia_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_lillia_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_lillia_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_lillia_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_lillia_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_lillia_slot_7
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 149
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2926,14 +2926,14 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_basil:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_basil_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_basil_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_basil_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_basil_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_basil_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_basil_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_basil_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_basil_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_basil_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_basil_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_basil_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_basil_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_basil_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_basil_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_basil_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_basil_slot_8
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 150
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -2986,15 +2986,15 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_mayor:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_mayor_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_mayor_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_mayor_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_mayor_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_mayor_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_mayor_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_mayor_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_mayor_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_mayor_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_mayor_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_mayor_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_mayor_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_mayor_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_mayor_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_mayor_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_mayor_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_mayor_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_mayor_slot_9
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 151
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -3052,16 +3052,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_mayor_wife:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_mayor_wife_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_mayor_wife_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_mayor_wife_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_mayor_wife_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_mayor_wife_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_mayor_wife_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_mayor_wife_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_mayor_wife_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_mayor_wife_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_mayor_wife_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_mayor_wife_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_mayor_wife_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_mayor_wife_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_mayor_wife_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_mayor_wife_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_mayor_wife_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_mayor_wife_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_mayor_wife_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_mayor_wife_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_mayor_wife_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 152
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -3119,16 +3119,16 @@
     RETURN_FROM_SUBROUTINE
 
 .tribute_doug:
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .tribute_doug_slot_1
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .tribute_doug_slot_2
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .tribute_doug_slot_3
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .tribute_doug_slot_4
-    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, D_801886D2, .tribute_doug_slot_5
-    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, D_801886D2, .tribute_doug_slot_6
-    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, D_801886D2, .tribute_doug_slot_7
-    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, D_801886D2, .tribute_doug_slot_8
-    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, D_801886D2, .tribute_doug_slot_9
-    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, D_801886D2, .tribute_doug_slot_10
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .tribute_doug_slot_1
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .tribute_doug_slot_2
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .tribute_doug_slot_3
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .tribute_doug_slot_4
+    BRANCH_U16_VAR_WITHIN_RANGE 5, 5, gCutsceneVariable2, .tribute_doug_slot_5
+    BRANCH_U16_VAR_WITHIN_RANGE 6, 6, gCutsceneVariable2, .tribute_doug_slot_6
+    BRANCH_U16_VAR_WITHIN_RANGE 7, 7, gCutsceneVariable2, .tribute_doug_slot_7
+    BRANCH_U16_VAR_WITHIN_RANGE 8, 8, gCutsceneVariable2, .tribute_doug_slot_8
+    BRANCH_U16_VAR_WITHIN_RANGE 9, 9, gCutsceneVariable2, .tribute_doug_slot_9
+    BRANCH_U16_VAR_WITHIN_RANGE 10, 10, gCutsceneVariable2, .tribute_doug_slot_10
     EXECUTE_SUBROUTINE .tribute_walk_in_path
     INIT_MESSAGE_BOX_TYPE1 0, SEA_FESTIVAL_AND_EVALUATION_TEXT_INDEX, 153
     EXECUTE_SUBROUTINE .tribute_walk_post_greet
@@ -3311,20 +3311,20 @@
     SET_WAIT_FRAMES 40
     IDLE_WHILE_SEQUENCE_PLAYING 0
     SET_WAIT_FRAMES 30
-    SET_U16_VALUE 0, D_80180710
+    SET_U16_VALUE 0, gCutsceneVariable3
     BRANCH_ON_SPECIAL_BIT 0, var0, .credits_bad_ending_flag_set
     EXECUTE_SUBROUTINE .exit_demo
 
 .credits_bad_ending_flag_set:
-    SET_U16_VALUE 65535, D_80180710
+    SET_U16_VALUE 65535, gCutsceneVariable3
     EXECUTE_SUBROUTINE .exit_demo
 
 .cutscene_1553_gate_check:
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, D_80205209, .cutscene_1553_start
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, D_801D62C6, .cutscene_1553_start
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, D_801886D0, .cutscene_1553_start
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, gEvaluationCowCount, .cutscene_1553_start
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, gEvaluationSheepCount, .cutscene_1553_start
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, gEvaluationChickenCount, .cutscene_1553_start
     BRANCH_ON_SPECIAL_BIT MARRIED, lifeEventBits[0], .cutscene_1553_start
-    BRANCH_U16_VAR_WITHIN_RANGE 301, 65535, D_801C3B62, .cutscene_1553_start
+    BRANCH_U16_VAR_WITHIN_RANGE 301, 65535, gEvaluationNPCAffectionScore, .cutscene_1553_start
     SET_SPECIAL_BIT 0, var0
     EXECUTE_SUBROUTINE .cutscene_1553_start
 

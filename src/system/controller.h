@@ -5,6 +5,9 @@
 
 #define CONTROLLER_1 0
 
+// 16 buttons + 8 analog stick directions
+#define CONTROLLER_BUTTON_COUNT 24
+
 #define BUTTON_C_RIGHT       1
 #define BUTTON_C_LEFT        2
 #define BUTTON_C_DOWN        4
@@ -19,14 +22,14 @@
 #define BUTTON_Z             0x2000
 #define BUTTON_B             0x4000
 #define BUTTON_A             0x8000
-#define BUTTON_STICK_SOUTHWEST   0x10000  
-#define BUTTON_STICK_WEST        0x20000  
-#define BUTTON_STICK_NORTHWEST   0x40000  
-#define BUTTON_STICK_NORTH       0x80000  
-#define BUTTON_STICK_NORTHEAST   0x100000  
-#define BUTTON_STICK_EAST        0x200000  
-#define BUTTON_STICK_SOUTHEAST   0x400000  
-#define BUTTON_STICK_SOUTH       0x800000
+#define BUTTON_STICK_SOUTH       0x10000
+#define BUTTON_STICK_SOUTHWEST   0x20000
+#define BUTTON_STICK_WEST        0x40000
+#define BUTTON_STICK_NORTHWEST   0x80000
+#define BUTTON_STICK_NORTH       0x100000
+#define BUTTON_STICK_NORTHEAST   0x200000
+#define BUTTON_STICK_EAST        0x400000
+#define BUTTON_STICK_SOUTHEAST   0x800000
 
 typedef struct {
     s8 rawX;
@@ -45,7 +48,7 @@ typedef struct {
     u32 buttonReleased;
     u32 buttonRepeat;
     u32 buttonRepeatState;
-    u8 buttonFrameCounters[24];
+    u8 buttonFrameCounters[CONTROLLER_BUTTON_COUNT];
 } Controller;
 
 extern void controllerInit(void);
@@ -64,14 +67,14 @@ extern u8 getAnalogStickMagnitude(u8 contIndex);
 extern void calculateAnalogStickDirection(u8 controllerIndex);
 
 /* mem pak */
-extern u8 func_8004D788(u8 contIndex);
-extern s32 func_8004D87C(u8 contIndex);
-extern u32 func_8004D8B4(u8 contIndex, s32 *max_files, s32 *used_files);
-extern u32 func_8004D904(u8 contIndex, u8 *companyCode, u8 *gameCode);
-extern u8 func_8004D954(u8 contIndex, u8* noteName, u8 *extName);
-extern u32 func_8004D9AC(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size, s32 buf);
-extern u32 func_8004DA48(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size, u8* buf);
-extern u32 func_8004DAF4(u8 contIndex, u8 *noteName, u8 *extName);
+extern u8 openControllerPak(u8 contIndex);
+extern s32 getControllerPakFreeBytes(u8 contIndex);
+extern u32 getControllerPakFileCounts(u8 contIndex, s32 *max_files, s32 *used_files);
+extern u32 setControllerPakCodes(u8 contIndex, u8 *companyCode, u8 *gameCode);
+extern u8 openControllerPakFile(u8 contIndex, u8* noteName, u8 *extName);
+extern u32 readControllerPakFile(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size, s32 buf);
+extern u32 writeControllerPakFile(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size, u8* buf);
+extern u32 deleteControllerPakFile(u8 contIndex, u8 *noteName, u8 *extName);
 
 
 extern NUContData contData[NU_CONT_MAXCONTROLLERS];

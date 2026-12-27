@@ -11,6 +11,6 @@ u16 characterAvatarsPaletteBuffer[0x600];
 // 0x8023EF00
 AnimationFrameMetadata characterAvatarsAnimationMetadataBuffer[0x400];
 // 0x8023FF00
-u32 characterAvatarsSpritesheetIndexBuffer[0x200];
+u32 characterAvatarsTextureToPaletteLookupBuffer[0x200];
 // 0x80240000
-u32 characterAvatarsTextureToPaletteLookupBuffer[0x40];
+u32 characterAvatarsSpritesheetIndexBuffer[0x40];

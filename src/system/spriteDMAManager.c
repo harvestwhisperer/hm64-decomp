@@ -26,7 +26,7 @@ bool setSpriteAssetDescriptors(u8 *romAddr, u8 *vaddr, u32 length) {
     if (spritesToLoadCounter< MAX_SPRITE_ASSET_DESCRIPTORS) {
         SpriteAssetDescriptor *sad = &spriteAssetDescriptors[spritesToLoadCounter];
 
-        if (!(sad->flags & 1)) {
+        if (!(sad->flags & NEED_DMA)) {
 
             sad->romAddr = romAddr;
             sad->vaddr = vaddr;

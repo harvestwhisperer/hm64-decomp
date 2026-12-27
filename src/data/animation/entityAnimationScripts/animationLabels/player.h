@@ -416,7 +416,7 @@
 #define PLAYER_ANIMATION_CHICKEN_FEED_NE                 366
 #define PLAYER_ANIMATION_CHICKEN_FEED_E                  367
 #define PLAYER_ANIMATION_CHICKEN_FEED_SE                 368
-#define PLAYER_ANIMATION_TOOL_ACQUISTION_POSE            369
+#define PLAYER_ANIMATION_TOOL_ACQUISITION_POSE           369
 #define PLAYER_ANIMATION_370                             370
 #define PLAYER_ANIMATION_371                             371
 #define PLAYER_ANIMATION_372                             372

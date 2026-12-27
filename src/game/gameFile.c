@@ -27,7 +27,9 @@
 #include "game/title.h"
 #include "game/weather.h"
 
+#include "assetIndices/sequences.h"
 #include "assetIndices/sfxs.h"
+#include "assetIndices/sprites.h"
 
 #include "buffers/buffers.h"
 
@@ -36,30 +38,30 @@
 #include "ld_symbols.h"
 
 // foward declarations
-u8 loadGameFromSram(u8, u8);                 
-void resetGamePakState(void);
-void handleSramOperation(u8 srcSlot, bool srcGamePak, u8 destSlot, bool destGamePak);
-void deleteSaveSlot(u8 saveSlot, bool gamePakEnabled);
+u8 loadGameFromSram(u8 saveSlot, u8 controllerPakEnabled);
+void resetControllerPakState(void);
+void handleSramOperation(u8 srcSlot, bool srcControllerPak, u8 destSlot, bool destControllerPak);
+void deleteSaveSlot(u8 saveSlot, bool controllerPakEnabled);
 void showDiarySelectScreen(u8 fadeIn, u8 diaryIndex);
 void loadAllDiarySlots(void);
 void setupDiaryMessageBoxes(void);
-void loadDiarySlotData(u8 slot, u8 source, u8 operation);
-void clearFarmRankingSlot(u8);
+void loadDiarySlotData(u8 slot, u8 controllerPakEnabled, u8 status);
+void clearFarmRankingSlot(u8 slot);
 void loadFarmRankingScreen(void);
-void setupRankingListMessageBoxes(u8);                 
-void setupRankingDetailMessageBoxes(u8);                
-void loadFarmRankingFromSram(u8);                  
-void saveFarmRankingToSram(u8);          
-void loadTempRankingFromSave(u8, u8);                              
-void calculateFarmRankingScore(u8);
+void setupRankingListMessageBoxes(u8 noFadeIn);
+void setupRankingDetailMessageBoxes(u8 slot);
+void loadFarmRankingFromSram(u8 slot);
+void saveFarmRankingToSram(u8 slot);
+void loadTempRankingFromSave(u8 saveSlot, u8 controllerPakEnabled);
+void calculateFarmRankingScore(u8 slot);
 void setRankingGrassTiles(u8 slot);               
-void countRankingPhotos(u8);                                 
+void countRankingPhotos(u8 slot);
 void setRankingRecipeCount(u8 slot);
 void countRankingHouseExtensions(u8 slot);                       
 void sortFarmRankings();                                  
 u8 findMatchingFarmRanking();      
 void copyFarmRankingSlot(u8 destSlot, u8 srcSlot);
-void swapFarmRankingSlots(u8, u8);
+void swapFarmRankingSlots(u8 slotA, u8 slotB);
 void initializeNewGameState(void);
  
 // bss
@@ -69,9 +71,9 @@ u8 gCurrentGameIndex;
 s32 farmRankingRawScore;
 
 // unused
-u32 D_8018A080;
-u32 D_8018A728;
-u32 D_801D6F2C;
+u32 unusedRankingScore3;
+u32 unusedRankingScore1;
+u32 unusedRankingScore2;
 
 u32 D_801C3F3C;
 u32 D_801C3F40;
@@ -79,12 +81,12 @@ u32 D_8016FFF0;
 u32 D_8016FFF4;
 
 // unused
-u32 D_80204DF0;
-u32 D_802226E4;
+u32 unusedRankingScore5;
+u32 unusedRankingScore4;
 
 // data
 // "PACKINSOFT FARM2" in ASCII
-u8 sramSignature[16] = { 0x50, 0x41, 0x43, 0x4B, 0x49, 0x4E, 0x53, 0x4F, 0x46, 0x54, 0x20, 0x46, 0x41, 0x52, 0x4D, 0x32 };
+u8 sramSignature[SRAM_SIGNATURE_LENGTH] = { 0x50, 0x41, 0x43, 0x4B, 0x49, 0x4E, 0x53, 0x4F, 0x46, 0x54, 0x20, 0x46, 0x41, 0x52, 0x4D, 0x32 };
 
 #define RANKING_LIST_NUMBER_X 48.0f
 #define RANKING_DETAIL_NUMBER_X1 48.0f
@@ -97,96 +99,96 @@ void initializeLoadGameScreen(bool returningFromRanking) {
 
     if (!returningFromRanking) {
         loadGameScreenContext.showControllerPakScreen = FALSE;
-        loadGameScreenContext.actionColumnHighlighted = 0;
+        loadGameScreenContext.actionColumnHighlighted = DIARY_ACTION_DELETE;
         loadGameScreenContext.action = LOAD_GAME_ACTION_FADE_IN_DIARY;
         loadGameScreenContext.diaryHighlighted = 0;
     } else {
         loadGameScreenContext.action = LOAD_GAME_ACTION_FADE_IN_COLUMN;
     }
 
-    loadGameScreenContext.gamePakExtension[0] = 0x45;
-    loadGameScreenContext.gamePakExtension[1] = 0x39;
-    loadGameScreenContext.gamePakExtension[2] = 0x4E;
-    loadGameScreenContext.gamePakExtension[3] = 0x59;
-    loadGameScreenContext.gamePakExtension[4] = 0x57;
-    loadGameScreenContext.gamePakExtension[5] = 0x45;
+    loadGameScreenContext.controllerPakCodes[0] = 0x45;
+    loadGameScreenContext.controllerPakCodes[1] = 0x39;
+    loadGameScreenContext.controllerPakCodes[2] = 0x4E;
+    loadGameScreenContext.controllerPakCodes[3] = 0x59;
+    loadGameScreenContext.controllerPakCodes[4] = 0x57;
+    loadGameScreenContext.controllerPakCodes[5] = 0x45;
 
-    loadGameScreenContext.gamePakNoteNameA[0] = 0x48;
-    loadGameScreenContext.gamePakNoteNameA[1] = 0x41;
-    loadGameScreenContext.gamePakNoteNameA[2] = 0x52;
-    loadGameScreenContext.gamePakNoteNameA[3] = 0x56;
-    loadGameScreenContext.gamePakNoteNameA[4] = 0x45;
-    loadGameScreenContext.gamePakNoteNameA[5] = 0x53;
-    loadGameScreenContext.gamePakNoteNameA[6] = 0x54;
-    loadGameScreenContext.gamePakNoteNameA[7] = 0x4D;
-    loadGameScreenContext.gamePakNoteNameA[8] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameA[9] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameA[10] = 0x4E;
-    loadGameScreenContext.gamePakNoteNameA[11] = 0;
-    loadGameScreenContext.gamePakNoteNameA[12] = 0;
-    loadGameScreenContext.gamePakNoteNameA[13] = 0;
-    loadGameScreenContext.gamePakNoteNameA[14] = 0;
-    loadGameScreenContext.gamePakNoteNameA[15] = 0;
-    loadGameScreenContext.gamePakNoteNameA[16] = 0x41;
-    loadGameScreenContext.gamePakNoteNameA[17] = 0;
-    loadGameScreenContext.gamePakNoteNameA[18] = 0;
-    loadGameScreenContext.gamePakNoteNameA[19] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[0] = 0x48;
+    loadGameScreenContext.controllerPakNoteNameA[1] = 0x41;
+    loadGameScreenContext.controllerPakNoteNameA[2] = 0x52;
+    loadGameScreenContext.controllerPakNoteNameA[3] = 0x56;
+    loadGameScreenContext.controllerPakNoteNameA[4] = 0x45;
+    loadGameScreenContext.controllerPakNoteNameA[5] = 0x53;
+    loadGameScreenContext.controllerPakNoteNameA[6] = 0x54;
+    loadGameScreenContext.controllerPakNoteNameA[7] = 0x4D;
+    loadGameScreenContext.controllerPakNoteNameA[8] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameA[9] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameA[10] = 0x4E;
+    loadGameScreenContext.controllerPakNoteNameA[11] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[12] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[13] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[14] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[15] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[16] = 0x41;
+    loadGameScreenContext.controllerPakNoteNameA[17] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[18] = 0;
+    loadGameScreenContext.controllerPakNoteNameA[19] = 0;
 
-    loadGameScreenContext.gamePakNoteNameB[0] = 0x48;
-    loadGameScreenContext.gamePakNoteNameB[1] = 0x41;
-    loadGameScreenContext.gamePakNoteNameB[2] = 0x52;
-    loadGameScreenContext.gamePakNoteNameB[3] = 0x56;
-    loadGameScreenContext.gamePakNoteNameB[4] = 0x45;
-    loadGameScreenContext.gamePakNoteNameB[5] = 0x53;
-    loadGameScreenContext.gamePakNoteNameB[6] = 0x54;
-    loadGameScreenContext.gamePakNoteNameB[7] = 0x4D;
-    loadGameScreenContext.gamePakNoteNameB[8] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameB[9] = 0x4F;
-    loadGameScreenContext.gamePakNoteNameB[10] = 0x4E;
-    loadGameScreenContext.gamePakNoteNameB[11] = 0;
-    loadGameScreenContext.gamePakNoteNameB[12] = 0;
-    loadGameScreenContext.gamePakNoteNameB[13] = 0;
-    loadGameScreenContext.gamePakNoteNameB[14] = 0;
-    loadGameScreenContext.gamePakNoteNameB[15] = 0;
-    loadGameScreenContext.gamePakNoteNameB[16] = 0x42;
-    loadGameScreenContext.gamePakNoteNameB[17] = 0;
-    loadGameScreenContext.gamePakNoteNameB[18] = 0;
-    loadGameScreenContext.gamePakNoteNameB[19] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[0] = 0x48;
+    loadGameScreenContext.controllerPakNoteNameB[1] = 0x41;
+    loadGameScreenContext.controllerPakNoteNameB[2] = 0x52;
+    loadGameScreenContext.controllerPakNoteNameB[3] = 0x56;
+    loadGameScreenContext.controllerPakNoteNameB[4] = 0x45;
+    loadGameScreenContext.controllerPakNoteNameB[5] = 0x53;
+    loadGameScreenContext.controllerPakNoteNameB[6] = 0x54;
+    loadGameScreenContext.controllerPakNoteNameB[7] = 0x4D;
+    loadGameScreenContext.controllerPakNoteNameB[8] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameB[9] = 0x4F;
+    loadGameScreenContext.controllerPakNoteNameB[10] = 0x4E;
+    loadGameScreenContext.controllerPakNoteNameB[11] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[12] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[13] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[14] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[15] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[16] = 0x42;
+    loadGameScreenContext.controllerPakNoteNameB[17] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[18] = 0;
+    loadGameScreenContext.controllerPakNoteNameB[19] = 0;
 
-    setGameVariableString(0, loadGameScreenContext.playerNames[0], 6);
+    setGameVariableString(0, loadGameScreenContext.playerNames[0], NAME_LENGTH);
     setGameVariableString(1, loadGameScreenContext.dateNumbers[0], 2);
     setGameVariableString(2, loadGameScreenContext.seasonNames[0], sizeof(loadGameScreenContext.seasonNames[0]));
     setGameVariableString(3, loadGameScreenContext.dateEndings[0], 2);
 
-    setGameVariableString(4, loadGameScreenContext.playerNames[1], 6);
+    setGameVariableString(4, loadGameScreenContext.playerNames[1], NAME_LENGTH);
     setGameVariableString(5, loadGameScreenContext.dateNumbers[1], 2);
     setGameVariableString(6, loadGameScreenContext.seasonNames[1], sizeof(loadGameScreenContext.seasonNames[0]));
     setGameVariableString(7, loadGameScreenContext.dateEndings[1], 2);
 
-    setGameVariableString(8, loadGameScreenContext.playerNames[2], 6);
+    setGameVariableString(8, loadGameScreenContext.playerNames[2], NAME_LENGTH);
     setGameVariableString(9, loadGameScreenContext.dateNumbers[2], 2);
     setGameVariableString(10, loadGameScreenContext.seasonNames[2], sizeof(loadGameScreenContext.seasonNames[0]));
     setGameVariableString(11, loadGameScreenContext.dateEndings[2], 2);
 
-    setGameVariableString(12, loadGameScreenContext.playerNames[3], 6);
+    setGameVariableString(12, loadGameScreenContext.playerNames[3], NAME_LENGTH);
     setGameVariableString(13, loadGameScreenContext.dateNumbers[3], 2);
     setGameVariableString(14, loadGameScreenContext.seasonNames[3], sizeof(loadGameScreenContext.seasonNames[0]));
     setGameVariableString(15, loadGameScreenContext.dateEndings[3], 2);
 
-    showDiarySelectScreen(1, loadGameScreenContext.diaryHighlighted);
+    showDiarySelectScreen(TRUE, loadGameScreenContext.diaryHighlighted);
 
     setMainLoopCallbackFunctionIndex(SELECT_GAME);
 
 }
 
-void resetGamePakState(void) {
+void resetControllerPakState(void) {
 
     u32 padding[4];
-    
-    loadGameScreenContext.gamePakEnabled = FALSE;
+
+    loadGameScreenContext.controllerPakEnabled = FALSE;
     loadGameScreenContext.controllerPakStatus = 0;
-    loadGameScreenContext.unk_29 = 0;
-    loadGameScreenContext.unk_3C = 0;
+    loadGameScreenContext.controllerPakStatusB = 0;
+    loadGameScreenContext.controllerPakOpened = FALSE;
 
 }
 
@@ -255,30 +257,30 @@ void showDiarySelectScreen(bool fadeIn, u8 diaryIndex) {
 
 void loadAllDiarySlots(void) {
 
-    resetGamePakState();
+    resetControllerPakState();
 
     if (loadGameScreenContext.showControllerPakScreen == FALSE) {
-        loadDiarySlotData(0, 0, 0);
-        loadDiarySlotData(1, 0, 0);
-        loadDiarySlotData(2, 0, 0);
-        loadDiarySlotData(3, 0, 0);
+        loadDiarySlotData(0, FALSE, DIARY_SLOT_LOAD);
+        loadDiarySlotData(1, FALSE, DIARY_SLOT_LOAD);
+        loadDiarySlotData(2, FALSE, DIARY_SLOT_LOAD);
+        loadDiarySlotData(3, FALSE, DIARY_SLOT_LOAD);
     } else {
 
-        if (loadGameScreenContext.controllerPakStatus & 2) {
-            loadDiarySlotData(0, 1, 0);
-        } else if (loadGameScreenContext.controllerPakStatus & 1) {
-            loadDiarySlotData(0, 1, 1);
+        if (loadGameScreenContext.controllerPakStatus & CONTROLLER_PAK_NOTE_EXISTS) {
+            loadDiarySlotData(0, TRUE, DIARY_SLOT_LOAD);
+        } else if (loadGameScreenContext.controllerPakStatus & CONTROLLER_PAK_NOTE_AVAILABLE) {
+            loadDiarySlotData(0, TRUE, DIARY_SLOT_EMPTY);
         } else {
-            loadDiarySlotData(0, 1, 2);
+            loadDiarySlotData(0, TRUE, DIARY_SLOT_UNAVAILABLE);
         }
 
-        if (loadGameScreenContext.unk_29 & 2) {
-            loadDiarySlotData(1, 1, 0);
+        if (loadGameScreenContext.controllerPakStatusB & CONTROLLER_PAK_NOTE_EXISTS) {
+            loadDiarySlotData(1, TRUE, DIARY_SLOT_LOAD);
         } else {
-            if (loadGameScreenContext.unk_29 & 1) {
-                loadDiarySlotData(1, 1, 1);
+            if (loadGameScreenContext.controllerPakStatusB & CONTROLLER_PAK_NOTE_AVAILABLE) {
+                loadDiarySlotData(1, TRUE, DIARY_SLOT_EMPTY);
             } else {
-                loadDiarySlotData(1, 1, 2);   
+                loadDiarySlotData(1, TRUE, DIARY_SLOT_UNAVAILABLE);
             }
         }
     }
@@ -291,57 +293,57 @@ void setupDiaryMessageBoxes(void) {
 
     if (loadGameScreenContext.showControllerPakScreen == FALSE) {
 
-        if (loadGameScreenContext.flags[0] & 1) { 
+        if (loadGameScreenContext.flags[0] & GAME_SLOT_AVAILABLE) {
             deactivateMessageBox(0);
             initializeEmptyMessageBox(0, (u8*)MESSAGE_BOX_1_TEXT_BUFFER);
             setMessageBoxViewSpacePosition(0, 16.0f, 52.0f, 0);
             setMessageBoxLineAndRowSizes(0, 12, 2);
             setMessageBoxSpacing(0, 0, 2);
             setMessageBoxFont(0, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(0, -4, 2);
-            setMessageBoxSpriteIndices(0, 0xFF, 0, 0);
+            setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
+            setMessageBoxSpriteIndices(0, MESSAGE_BOX_NO_SPRITE, 0, 0);
             setMessageBoxButtonMask(0, BUTTON_A);
             setMessageBoxScrollSpeed(0, 1);
             initializeMessageBox(0, TEXT_1_TEXT_INDEX, 1, MESSAGE_BOX_MODE_NO_INPUT);
         }
 
-        if (loadGameScreenContext.flags[1] & 1) {
+        if (loadGameScreenContext.flags[1] & GAME_SLOT_AVAILABLE) {
             deactivateMessageBox(1);
             initializeEmptyMessageBox(1, (u8*)MESSAGE_BOX_2_TEXT_BUFFER);
             setMessageBoxViewSpacePosition(1, 16.0f, 8.0f, 0);
             setMessageBoxLineAndRowSizes(1, 12, 2);
             setMessageBoxSpacing(1, 0, 2);
             setMessageBoxFont(1, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(1, -4, 2);
-            setMessageBoxSpriteIndices(1, 0xFF, 0, 0);
+            setMessageBoxInterpolationWithFlags(1, -4, TEXT_RENDER_MODE_INSTANT);
+            setMessageBoxSpriteIndices(1, MESSAGE_BOX_NO_SPRITE, 0, 0);
             setMessageBoxButtonMask(1, BUTTON_A);
             setMessageBoxScrollSpeed(1, 1);
             initializeMessageBox(1, TEXT_1_TEXT_INDEX, 2, MESSAGE_BOX_MODE_NO_INPUT);
         }
 
-        if (loadGameScreenContext.flags[2] & 1) {
+        if (loadGameScreenContext.flags[2] & GAME_SLOT_AVAILABLE) {
             deactivateMessageBox(2);
             initializeEmptyMessageBox(2, (u8*)MESSAGE_BOX_3_TEXT_BUFFER);
             setMessageBoxViewSpacePosition(2, 16.0f, -36.0f, 0);
             setMessageBoxLineAndRowSizes(2, 12, 2);
             setMessageBoxSpacing(2, 0, 2);
             setMessageBoxFont(2, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(2, -4, 2);
-            setMessageBoxSpriteIndices(2, 0xFF, 0, 0);
+            setMessageBoxInterpolationWithFlags(2, -4, TEXT_RENDER_MODE_INSTANT);
+            setMessageBoxSpriteIndices(2, MESSAGE_BOX_NO_SPRITE, 0, 0);
             setMessageBoxButtonMask(2, BUTTON_A);
             setMessageBoxScrollSpeed(2, 1);
             initializeMessageBox(2, TEXT_1_TEXT_INDEX, 3, MESSAGE_BOX_MODE_NO_INPUT);
         }
 
-        if (loadGameScreenContext.flags[3] & 1) {
+        if (loadGameScreenContext.flags[3] & GAME_SLOT_AVAILABLE) {
             deactivateMessageBox(3);
             initializeEmptyMessageBox(3, (u8*)MESSAGE_BOX_4_TEXT_BUFFER);
             setMessageBoxViewSpacePosition(3, 16.0f, -80.0f, 0);
             setMessageBoxLineAndRowSizes(3, 12, 2);
             setMessageBoxSpacing(3, 0, 2);
             setMessageBoxFont(3, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(3, -4, 2);
-            setMessageBoxSpriteIndices(3, 0xFF, 0, 0);
+            setMessageBoxInterpolationWithFlags(3, -4, TEXT_RENDER_MODE_INSTANT);
+            setMessageBoxSpriteIndices(3, MESSAGE_BOX_NO_SPRITE, 0, 0);
             setMessageBoxButtonMask(3, BUTTON_A);
             setMessageBoxScrollSpeed(3, 1);
             initializeMessageBox(3, TEXT_1_TEXT_INDEX, 4, MESSAGE_BOX_MODE_NO_INPUT);
@@ -349,29 +351,29 @@ void setupDiaryMessageBoxes(void) {
 
     } else {
 
-        if (loadGameScreenContext.flags[0] & 1) {
+        if (loadGameScreenContext.flags[0] & GAME_SLOT_AVAILABLE) {
             deactivateMessageBox(0);
             initializeEmptyMessageBox(0, (u8*)MESSAGE_BOX_1_TEXT_BUFFER);
             setMessageBoxViewSpacePosition(0, 16.0f, 52.0f, 0);
             setMessageBoxLineAndRowSizes(0, 12, 2);
             setMessageBoxSpacing(0, 0, 2);
             setMessageBoxFont(0, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(0, -4, 2);
-            setMessageBoxSpriteIndices(0, 0xFF, 0, 0);
+            setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
+            setMessageBoxSpriteIndices(0, MESSAGE_BOX_NO_SPRITE, 0, 0);
             setMessageBoxButtonMask(0, BUTTON_A);
             setMessageBoxScrollSpeed(0, 1);
             initializeMessageBox(0, TEXT_1_TEXT_INDEX, 1, MESSAGE_BOX_MODE_NO_INPUT);
         }
-        
-        if (loadGameScreenContext.flags[1] & 1) {
+
+        if (loadGameScreenContext.flags[1] & GAME_SLOT_AVAILABLE) {
             deactivateMessageBox(1);
             initializeEmptyMessageBox(1, (u8*)MESSAGE_BOX_2_TEXT_BUFFER);
             setMessageBoxViewSpacePosition(1, 16.0f, 8.0f, 0);
             setMessageBoxLineAndRowSizes(1, 12, 2);
             setMessageBoxSpacing(1, 0, 2);
             setMessageBoxFont(1, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(1, -4, 2);
-            setMessageBoxSpriteIndices(1, 0xFF, 0, 0);
+            setMessageBoxInterpolationWithFlags(1, -4, TEXT_RENDER_MODE_INSTANT);
+            setMessageBoxSpriteIndices(1, MESSAGE_BOX_NO_SPRITE, 0, 0);
             setMessageBoxButtonMask(1, BUTTON_A);
             setMessageBoxScrollSpeed(1, 1);
             initializeMessageBox(1, TEXT_1_TEXT_INDEX, 2, MESSAGE_BOX_MODE_NO_INPUT);
@@ -384,13 +386,13 @@ void setupDiaryMessageBoxes(void) {
 void gameSelectCallback(void) {
 
     bool set = FALSE;
-    u8 temp;
+    u8 diaryIndex;
 
     switch (loadGameScreenContext.action) {
 
         case LOAD_GAME_ACTION_FADE_IN_DIARY:
 
-            if (checkSpriteRGBAUpdateFinished(0x80)) {
+            if (checkSpriteRGBAUpdateFinished(CHECKERBOARD_BACKGROUND)) {
                 setDiaryCursorPosition(0, loadGameScreenContext.diaryHighlighted, 0xFF);
                 loadGameScreenContext.action = LOAD_GAME_ACTION_SELECT_DIARY;
             }
@@ -400,9 +402,9 @@ void gameSelectCallback(void) {
         case LOAD_GAME_ACTION_SELECT_DIARY:
 
             if (loadGameScreenContext.showControllerPakScreen == FALSE) {
-                
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
+
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted) {
                             loadGameScreenContext.diaryHighlighted--;
@@ -412,26 +414,26 @@ void gameSelectCallback(void) {
                     }
                     
                 }
-                 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
+
                     if (!set) {
 
                         if (loadGameScreenContext.diaryHighlighted == 3) {
-                            
-                            if (loadGameScreenContext.gamePakEnabled) {
-                                
+
+                            if (loadGameScreenContext.controllerPakEnabled) {
+
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
                                 
                                 closeOverlayScreen();
-                                deactivateSprite(0x80);
+                                deactivateSprite(CHECKERBOARD_BACKGROUND);
                                 deactivateMessageBox(0);
                                 deactivateMessageBox(1);
                                 deactivateMessageBox(2);
                                 deactivateMessageBox(3);
-                                showDiarySelectScreen(0, 0);
-                                
+                                showDiarySelectScreen(FALSE, 0);
+
                             } else {
                                 set = TRUE;
                             }
@@ -446,9 +448,9 @@ void gameSelectCallback(void) {
                 }
                 
             } else {
-                
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
+
                     if (!set) {
                         
                         if (loadGameScreenContext.diaryHighlighted) {
@@ -458,18 +460,18 @@ void gameSelectCallback(void) {
                         } else {
                             loadGameScreenContext.showControllerPakScreen = FALSE;
                             closeOverlayScreen();
-                            deactivateSprite(0x80);
+                            deactivateSprite(CHECKERBOARD_BACKGROUND);
                             deactivateMessageBox(0);
                             deactivateMessageBox(1);
                             deactivateMessageBox(2);
                             deactivateMessageBox(3);
-                            showDiarySelectScreen(0, 3);
+                            showDiarySelectScreen(FALSE, 3);
                             set = TRUE;
                         }
                     }
                 }
-                
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted != 1) {
                             loadGameScreenContext.diaryHighlighted++;
@@ -479,9 +481,9 @@ void gameSelectCallback(void) {
                     }
                 }
             }
-            
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
-                
+
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
+
                 if (!set) {
                     if (loadGameScreenContext.action != LOAD_GAME_ACTION_SELECT_COLUMN) {
                         loadGameScreenContext.action = LOAD_GAME_ACTION_SELECT_COLUMN;
@@ -495,10 +497,10 @@ void gameSelectCallback(void) {
             updateDiaryHighlighted(1, 0xFF, FALSE);
             updateDiaryHighlighted(2, 0xFF, FALSE);
             updateDiaryHighlighted(3, 0xFF, FALSE);
-            updateDiaryHighlighted(0xFF, 0, FALSE);
-            updateDiaryHighlighted(0xFF, 1, FALSE);
-            updateDiaryHighlighted(0xFF, 2, FALSE);
-            
+            updateDiaryHighlighted(0xFF, DIARY_ACTION_DELETE, FALSE);
+            updateDiaryHighlighted(0xFF, DIARY_ACTION_MOVE, FALSE);
+            updateDiaryHighlighted(0xFF, DIARY_ACTION_FARM_RANKING, FALSE);
+
             updateDiaryHighlighted(loadGameScreenContext.diaryHighlighted, 0xFF, TRUE);
             setDiaryCursorPosition(0, loadGameScreenContext.diaryHighlighted, 0xFF);
             
@@ -509,17 +511,17 @@ void gameSelectCallback(void) {
                     // select diary
                     if (loadGameScreenContext.showControllerPakScreen == FALSE) {
                         animateDiarySelected(loadGameScreenContext.diaryHighlighted, 0xFF);
-                        deactivateSprite(0x79);
+                        deactivateSprite(CURSOR_HAND);
                         hideDownArrow();
                         hideUpArrow();
                         fadeOutLoadGameScreen();
-                        setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 0x18);
-                        setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 0x18);
-                        setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 0x18);
-                        setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 0x18);
+                        setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 24);
+                        setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 24);
+                        setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 24);
+                        setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 24);
                         loadGameScreenContext.action = LOAD_GAME_ACTION_LOAD_DIARY;
                         playSfx(SELECT_1_SFX);
-                        stopAudioSequenceWithDefaultFadeOut(1);
+                        stopAudioSequenceWithDefaultFadeOut(TITLE_THEME);
                     } 
                     
                     set = TRUE;
@@ -528,17 +530,17 @@ void gameSelectCallback(void) {
             }
             
             if ((checkButtonPressed(CONTROLLER_1, BUTTON_B)) && !set) {
-                
-                deactivateSprite(0x79);
+
+                deactivateSprite(CURSOR_HAND);
                 hideDownArrow();
                 hideUpArrow();
                 fadeOutLoadGameScreen();
-                setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 0x18);
-                setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 0x18);
-                setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 0x18);
-                setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 0x18);
+                setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 24);
+                setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 24);
+                setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 24);
+                setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 24);
                 loadGameScreenContext.action = LOAD_GAME_ACTION_RETURN_TO_TITLE;
-                stopAudioSequenceWithDefaultFadeOut(1);
+                stopAudioSequenceWithDefaultFadeOut(TITLE_THEME);
                 playSfx(CLOSE_SFX);
                 
             }
@@ -547,7 +549,7 @@ void gameSelectCallback(void) {
 
         case LOAD_GAME_ACTION_SELECT_COLUMN:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 if (!set) {
                     if (loadGameScreenContext.actionColumnHighlighted) {
                         loadGameScreenContext.actionColumnHighlighted--;
@@ -556,18 +558,18 @@ void gameSelectCallback(void) {
                     set = TRUE;
                 }
             }
-            
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 if (!set) {
-                    if (loadGameScreenContext.actionColumnHighlighted != 2) {
+                    if (loadGameScreenContext.actionColumnHighlighted != DIARY_ACTION_FARM_RANKING) {
                         loadGameScreenContext.actionColumnHighlighted++;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                     set = TRUE;
                 }
             }
-            
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
                 if (!set) {
                     if (loadGameScreenContext.action != LOAD_GAME_ACTION_SELECT_DIARY) {
                         loadGameScreenContext.action = LOAD_GAME_ACTION_SELECT_DIARY;
@@ -581,10 +583,10 @@ void gameSelectCallback(void) {
             updateDiaryHighlighted(1, 0xFF, FALSE);
             updateDiaryHighlighted(2, 0xFF, FALSE);
             updateDiaryHighlighted(3, 0xFF, FALSE);
-            updateDiaryHighlighted(0xFF, 0, FALSE);
-            updateDiaryHighlighted(0xFF, 1, FALSE);
-            updateDiaryHighlighted(0xFF, 2, FALSE);
-            
+            updateDiaryHighlighted(0xFF, DIARY_ACTION_DELETE, FALSE);
+            updateDiaryHighlighted(0xFF, DIARY_ACTION_MOVE, FALSE);
+            updateDiaryHighlighted(0xFF, DIARY_ACTION_FARM_RANKING, FALSE);
+
             updateDiaryHighlighted(0xFF, loadGameScreenContext.actionColumnHighlighted, TRUE);
             setDiaryCursorPosition(0, 0xFF, loadGameScreenContext.actionColumnHighlighted);
             
@@ -595,21 +597,21 @@ void gameSelectCallback(void) {
                     animateDiarySelected(0xFF, loadGameScreenContext.actionColumnHighlighted);
                     
                     switch (loadGameScreenContext.actionColumnHighlighted) {                
-                        case 0:                          
+                        case DIARY_ACTION_DELETE:
                             loadGameScreenContext.action = LOAD_GAME_ACTION_PICK_DELETE_TARGET;
                             break;
-                        case 1:                            
+                        case DIARY_ACTION_MOVE:
                             loadGameScreenContext.action = LOAD_GAME_ACTION_PICK_MOVE_SOURCE;
                             break;
-                        case 2:                             
-                            deactivateSprite(0x79);
+                        case DIARY_ACTION_FARM_RANKING:
+                            deactivateSprite(CURSOR_HAND);
                             hideDownArrow();
                             hideUpArrow();
                             fadeOutLoadGameScreen();
-                            setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 0x18);
-                            setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 0x18);
-                            setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 0x18);
-                            setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 0x18);
+                            setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 24);
+                            setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 24);
+                            setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 24);
+                            setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 24);
                             loadGameScreenContext.action = LOAD_GAME_ACTION_OPEN_RANKING;
                             playSfx(SELECT_1_SFX);
                             break;
@@ -622,16 +624,16 @@ void gameSelectCallback(void) {
             }
             
             if ((checkButtonPressed(CONTROLLER_1, BUTTON_B)) && !set) {
-                deactivateSprite(0x79);
+                deactivateSprite(CURSOR_HAND);
                 hideDownArrow();
                 hideUpArrow();
                 fadeOutLoadGameScreen();
-                setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 0x18);
-                setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 0x18);
-                setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 0x18);
-                setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 0x18);
+                setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 24);
+                setMessageBoxRGBAWithTransition(1, 0, 0, 0, 0, 24);
+                setMessageBoxRGBAWithTransition(2, 0, 0, 0, 0, 24);
+                setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 24);
                 loadGameScreenContext.action = LOAD_GAME_ACTION_RETURN_TO_TITLE;
-                stopAudioSequenceWithDefaultFadeOut(1);
+                stopAudioSequenceWithDefaultFadeOut(TITLE_THEME);
                 playSfx(CLOSE_SFX);
             }
             
@@ -641,7 +643,7 @@ void gameSelectCallback(void) {
 
             if (loadGameScreenContext.showControllerPakScreen == FALSE) {
 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted) {
                             loadGameScreenContext.diaryHighlighted--;
@@ -651,22 +653,22 @@ void gameSelectCallback(void) {
                     }
                 }
 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
-                    
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
+
                     if (!set) {
                         
                         if (loadGameScreenContext.diaryHighlighted == 3) {
-                            
-                            if (loadGameScreenContext.gamePakEnabled) {
+
+                            if (loadGameScreenContext.controllerPakEnabled) {
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
                                 closeOverlayScreen();
-                                deactivateSprite(0x80);
+                                deactivateSprite(CHECKERBOARD_BACKGROUND);
                                 deactivateMessageBox(0);
                                 deactivateMessageBox(1);
                                 deactivateMessageBox(2);
                                 deactivateMessageBox(3);
-                                showDiarySelectScreen(0, 0);
+                                showDiarySelectScreen(FALSE, 0);
                             } else {
                                 set = TRUE;
                             }
@@ -681,9 +683,9 @@ void gameSelectCallback(void) {
                 }
                 
             } else {
-        
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
+
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted) {
                             loadGameScreenContext.diaryHighlighted--;
@@ -692,19 +694,19 @@ void gameSelectCallback(void) {
                         } else {
                             loadGameScreenContext.showControllerPakScreen = FALSE;
                             closeOverlayScreen();
-                            deactivateSprite(0x80);
+                            deactivateSprite(CHECKERBOARD_BACKGROUND);
                             deactivateMessageBox(0);
                             deactivateMessageBox(1);
                             deactivateMessageBox(2);
                             deactivateMessageBox(3);
-                            showDiarySelectScreen(0, 3);
+                            showDiarySelectScreen(FALSE, 3);
                             set = TRUE;
                         }
                     }
                 }
-            
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
+
                     if (!set) {
     
                         if (loadGameScreenContext.diaryHighlighted != 1) {
@@ -726,8 +728,8 @@ void gameSelectCallback(void) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (!set) {
-                    if (loadGameScreenContext.flags[loadGameScreenContext.diaryHighlighted] & 2) {
-                        startSpriteAnimation(0xAC, 2, 0);
+                    if (loadGameScreenContext.flags[loadGameScreenContext.diaryHighlighted] & GAME_SLOT_ACTIVE) {
+                        startSpriteAnimation(DIARY_OK_BUTTON, 2, 0);
                         loadGameScreenContext.action = LOAD_GAME_ACTION_CONFIRM_DELETE;
                         playSfx(SELECT_1_SFX);
                     }
@@ -748,7 +750,7 @@ void gameSelectCallback(void) {
 
             if (loadGameScreenContext.showControllerPakScreen == FALSE) {
 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted) {
                             loadGameScreenContext.diaryHighlighted--;
@@ -758,22 +760,22 @@ void gameSelectCallback(void) {
                     }
                 }
 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
-                    
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
+
                     if (!set) {
                     
                         if ((loadGameScreenContext.diaryHighlighted) == 3) {
-                            if (loadGameScreenContext.gamePakEnabled) {
+                            if (loadGameScreenContext.controllerPakEnabled) {
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
                                 // show extra game pak diaries
                                 closeOverlayScreen();
-                                deactivateSprite(0x80);
+                                deactivateSprite(CHECKERBOARD_BACKGROUND);
                                 deactivateMessageBox(0);
                                 deactivateMessageBox(1);
                                 deactivateMessageBox(2);
                                 deactivateMessageBox(3);
-                                showDiarySelectScreen(0, 0);
+                                showDiarySelectScreen(FALSE, 0);
                             } else {
                                 set = TRUE;
                             }
@@ -789,8 +791,8 @@ void gameSelectCallback(void) {
                 
             } else {
 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
-                    
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
+
                     if (!set) {
                         
                         if (loadGameScreenContext.diaryHighlighted) {
@@ -800,20 +802,20 @@ void gameSelectCallback(void) {
                         } else {
                             loadGameScreenContext.showControllerPakScreen = FALSE;
                             closeOverlayScreen();
-                            deactivateSprite(0x80);
+                            deactivateSprite(CHECKERBOARD_BACKGROUND);
                             deactivateMessageBox(0);
                             deactivateMessageBox(1);
                             deactivateMessageBox(2);
                             deactivateMessageBox(3);
-                            showDiarySelectScreen(0, 3);
+                            showDiarySelectScreen(FALSE, 3);
                             set = TRUE;
                         }
                     }
                     
                 }
 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
-                    
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
+
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted != 1) {
                             loadGameScreenContext.diaryHighlighted++;
@@ -836,12 +838,12 @@ void gameSelectCallback(void) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 
                 if (!set) {
-                    
-                    if (loadGameScreenContext.flags[loadGameScreenContext.diaryHighlighted] & 2) {
+
+                    if (loadGameScreenContext.flags[loadGameScreenContext.diaryHighlighted] & GAME_SLOT_ACTIVE) {
                         setDiaryCursorPosition(1, loadGameScreenContext.diaryHighlighted, 0xFF);
                         loadGameScreenContext.action = LOAD_GAME_ACTION_PICK_MOVE_DEST;
-                        loadGameScreenContext.unk_72 = loadGameScreenContext.diaryHighlighted;
-                        loadGameScreenContext.unk_74 = loadGameScreenContext.showControllerPakScreen;
+                        loadGameScreenContext.moveSourceDiary = loadGameScreenContext.diaryHighlighted;
+                        loadGameScreenContext.moveSourceIsControllerPak = loadGameScreenContext.showControllerPakScreen;
                         playSfx(SELECT_1_SFX);
                     
                     }
@@ -866,13 +868,13 @@ void gameSelectCallback(void) {
         case LOAD_GAME_ACTION_PICK_MOVE_DEST:
 
             if (loadGameScreenContext.showControllerPakScreen == FALSE) {
-                
-                if (loadGameScreenContext.unk_74 == FALSE) {
-                    setDiaryCursorPosition(1, loadGameScreenContext.unk_72, 0xFF);
+
+                if (loadGameScreenContext.moveSourceIsControllerPak == FALSE) {
+                    setDiaryCursorPosition(1, loadGameScreenContext.moveSourceDiary, 0xFF);
                 }
-                
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
+
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted) {
                             loadGameScreenContext.diaryHighlighted--;
@@ -882,23 +884,23 @@ void gameSelectCallback(void) {
                     }
 
                 }
-                
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
+
                     if (!set) {
 
                         if (loadGameScreenContext.diaryHighlighted == 3) {
-                        
-                            if (loadGameScreenContext.gamePakEnabled) {
+
+                            if (loadGameScreenContext.controllerPakEnabled) {
                                 loadGameScreenContext.showControllerPakScreen = TRUE;
                                 set = TRUE;
                                 closeOverlayScreen();
-                                deactivateSprite(0x80);
+                                deactivateSprite(CHECKERBOARD_BACKGROUND);
                                 deactivateMessageBox(0);
                                 deactivateMessageBox(1);
                                 deactivateMessageBox(2);
                                 deactivateMessageBox(3);
-                                showDiarySelectScreen(0, 0);
+                                showDiarySelectScreen(FALSE, 0);
                             } else {
                                 set = TRUE;
                             }
@@ -914,13 +916,13 @@ void gameSelectCallback(void) {
                 }
 
             } else {
-                
-                if (loadGameScreenContext.showControllerPakScreen == loadGameScreenContext.unk_74) {
-                    setDiaryCursorPosition(1, loadGameScreenContext.unk_72, 0xFF);
+
+                if (loadGameScreenContext.showControllerPakScreen == loadGameScreenContext.moveSourceIsControllerPak) {
+                    setDiaryCursorPosition(1, loadGameScreenContext.moveSourceDiary, 0xFF);
                 }
-                
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
-                    
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
+
                     if (!set) {
                     
                         if (loadGameScreenContext.diaryHighlighted) {
@@ -930,19 +932,19 @@ void gameSelectCallback(void) {
                         } else {
                             loadGameScreenContext.showControllerPakScreen = FALSE;
                             closeOverlayScreen();
-                            deactivateSprite(0x80);
+                            deactivateSprite(CHECKERBOARD_BACKGROUND);
                             deactivateMessageBox(0);
                             deactivateMessageBox(1);
                             deactivateMessageBox(2);
                             deactivateMessageBox(3);
-                            showDiarySelectScreen(0, 3);
+                            showDiarySelectScreen(FALSE, 3);
                             set = TRUE;
                         }
                     
                     }
                 }
-            
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                     if (!set) {
                         if (loadGameScreenContext.diaryHighlighted != 1) {
                             loadGameScreenContext.diaryHighlighted++;
@@ -964,9 +966,9 @@ void gameSelectCallback(void) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 
                 if (!set) {
-                    
-                    if (loadGameScreenContext.flags[loadGameScreenContext.diaryHighlighted] & 1) {
-                        startSpriteAnimation(0xAC, 2, 0);
+
+                    if (loadGameScreenContext.flags[loadGameScreenContext.diaryHighlighted] & GAME_SLOT_AVAILABLE) {
+                        startSpriteAnimation(DIARY_OK_BUTTON, 2, 0);
                         loadGameScreenContext.action = LOAD_GAME_ACTION_CONFIRM_MOVE;
                         playSfx(SELECT_1_SFX);
                     }
@@ -975,7 +977,7 @@ void gameSelectCallback(void) {
             }
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
-                resetAnimationState(0xB2);
+                resetAnimationState(DIARY_MOVE_SOURCE_CURSOR_HAND);
                 loadGameScreenContext.action = LOAD_GAME_ACTION_SELECT_COLUMN;
                 playSfx(CLOSE_SFX);
             }
@@ -983,23 +985,23 @@ void gameSelectCallback(void) {
             break;
 
         case LOAD_GAME_ACTION_LOAD_DIARY:
-            
-            if (checkSpriteRGBAUpdateFinished(0x80) && checkDefaultSequenceChannelOpen(1)) {
-                
+
+            if (checkSpriteRGBAUpdateFinished(CHECKERBOARD_BACKGROUND) && checkDefaultSequenceChannelOpen(TITLE_THEME)) {
+
                 closeOverlayScreen();
-                deactivateSprite(0x80);
+                deactivateSprite(CHECKERBOARD_BACKGROUND);
                 deactivateMessageBox(0);
                 deactivateMessageBox(1);
                 deactivateMessageBox(2);
                 deactivateMessageBox(3);
-                
-                temp = loadGameScreenContext.diaryHighlighted;
-                gCurrentGameIndex = temp;
-                
+
+                diaryIndex = loadGameScreenContext.diaryHighlighted;
+                gCurrentGameIndex = diaryIndex;
+
                 initializeMainMessageBoxes();
                 
                 if (loadGameScreenContext.flags[gCurrentGameIndex] & GAME_SLOT_ACTIVE) {
-                    loadGameFromSram(gCurrentGameIndex, 0);
+                    loadGameFromSram(gCurrentGameIndex, FALSE);
                     startGame();
                 } else {
                     initializeNewGameState();
@@ -1007,7 +1009,7 @@ void gameSelectCallback(void) {
 #if TESTING
                     startGame();
 #else
-                    initializeNamingScreen(gPlayer.name, 0);
+                    initializeNamingScreen(gPlayer.name, NAMING_SCREEN_TYPE_PLAYER);
 #endif
                 }
             }
@@ -1015,25 +1017,25 @@ void gameSelectCallback(void) {
             break;
         
         case LOAD_GAME_ACTION_RETURN_TO_TITLE:
-            
-            if (checkSpriteRGBAUpdateFinished(0x80) && checkDefaultSequenceChannelOpen(1)) {
+
+            if (checkSpriteRGBAUpdateFinished(CHECKERBOARD_BACKGROUND) && checkDefaultSequenceChannelOpen(TITLE_THEME)) {
                 closeOverlayScreen();
-                deactivateSprite(0x80);
+                deactivateSprite(CHECKERBOARD_BACKGROUND);
                 deactivateMessageBox(0);
                 deactivateMessageBox(1);
                 deactivateMessageBox(2);
                 deactivateMessageBox(3);
-                initializeTitleScreen(1);
+                initializeTitleScreen(TRUE);
             }
             
             break;
 
         case LOAD_GAME_ACTION_CONFIRM_DELETE:
-            
-            setDiaryCursorPosition(0, 0xFF, 3);
-            
+
+            setDiaryCursorPosition(0, 0xFF, DIARY_ACTION_OK);
+
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A) && !set) {
-                resetAnimationState(0xAC);
+                resetAnimationState(DIARY_OK_BUTTON);
                 set = TRUE;
                 deleteSaveSlot(loadGameScreenContext.diaryHighlighted, loadGameScreenContext.showControllerPakScreen);
                 loadAllDiarySlots();
@@ -1042,7 +1044,7 @@ void gameSelectCallback(void) {
             }
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
-                resetAnimationState(0xAC);
+                resetAnimationState(DIARY_OK_BUTTON);
                 loadGameScreenContext.action = LOAD_GAME_ACTION_PICK_DELETE_TARGET;
                 playSfx(CLOSE_SFX);
             }
@@ -1050,16 +1052,16 @@ void gameSelectCallback(void) {
             break;
 
             case LOAD_GAME_ACTION_CONFIRM_MOVE:
-            
-            setDiaryCursorPosition(0, 0xFF, 3);
-            
+
+            setDiaryCursorPosition(0, 0xFF, DIARY_ACTION_OK);
+
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A) && !set) {
-                
-                resetAnimationState(0xAC);
-                resetAnimationState(0xB2);
-                
+
+                resetAnimationState(DIARY_OK_BUTTON);
+                resetAnimationState(DIARY_MOVE_SOURCE_CURSOR_HAND);
+
                 set = TRUE;
-                handleSramOperation(loadGameScreenContext.unk_72, loadGameScreenContext.unk_74, loadGameScreenContext.diaryHighlighted, loadGameScreenContext.showControllerPakScreen);
+                handleSramOperation(loadGameScreenContext.moveSourceDiary, loadGameScreenContext.moveSourceIsControllerPak, loadGameScreenContext.diaryHighlighted, loadGameScreenContext.showControllerPakScreen);
                 loadAllDiarySlots();
                 loadGameScreenContext.action = LOAD_GAME_ACTION_SELECT_COLUMN;
                 playSfx(SELECT_1_SFX);
@@ -1067,7 +1069,7 @@ void gameSelectCallback(void) {
             }
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
-                resetAnimationState(0xAC);
+                resetAnimationState(DIARY_OK_BUTTON);
                 loadGameScreenContext.action = LOAD_GAME_ACTION_PICK_MOVE_DEST;
                 playSfx(CLOSE_SFX);
             }
@@ -1075,12 +1077,12 @@ void gameSelectCallback(void) {
             break;
             
         case LOAD_GAME_ACTION_OPEN_RANKING:
-            
-            if (checkSpriteRGBAUpdateFinished(0x80)) {
+
+            if (checkSpriteRGBAUpdateFinished(CHECKERBOARD_BACKGROUND)) {
 
                 // deactivate overlay screen sprites
                 closeOverlayScreen();
-                deactivateSprite(0x80);
+                deactivateSprite(CHECKERBOARD_BACKGROUND);
 
                 // message boxes
                 deactivateMessageBox(0);
@@ -1095,8 +1097,8 @@ void gameSelectCallback(void) {
             break;
             
         case LOAD_GAME_ACTION_FADE_IN_COLUMN:
-            
-            if (checkSpriteRGBAUpdateFinished(0x80)) {
+
+            if (checkSpriteRGBAUpdateFinished(CHECKERBOARD_BACKGROUND)) {
                 setDiaryCursorPosition(0, 0xFF, loadGameScreenContext.actionColumnHighlighted);
                 loadGameScreenContext.action = LOAD_GAME_ACTION_SELECT_COLUMN; 
             }
@@ -1110,7 +1112,7 @@ void gameSelectCallback(void) {
 inline bool verifySramSignature(u8 buffer[]) {
 
     u8 i = 0;
-    bool result = 0;
+    bool result = FALSE;
 
     if (buffer[0] == sramSignature[0]) {
 
@@ -1120,7 +1122,7 @@ inline bool verifySramSignature(u8 buffer[]) {
 
     }
 
-    if (i == 16) {
+    if (i == SRAM_SIGNATURE_LENGTH) {
         result = TRUE;
     }
 
@@ -1128,13 +1130,13 @@ inline bool verifySramSignature(u8 buffer[]) {
 
 }
 
-void loadDiarySlotData(u8 slot, u8 source, u8 status) {
+void loadDiarySlotData(u8 slot, u8 controllerPakEnabled, u8 status) {
 
     switch (status) {
 
-        case 0:
+        case DIARY_SLOT_LOAD:
 
-            if (loadGameFromSram(slot, source)) {
+            if (loadGameFromSram(slot, controllerPakEnabled)) {
 
                 setGlobalSeasonName(gSeason);
 
@@ -1147,35 +1149,35 @@ void loadDiarySlotData(u8 slot, u8 source, u8 status) {
 
                 switch (gYear) {
                     case 1:
-                        loadGameScreenContext.dateEndings[slot][0] = 0xCD;
-                        loadGameScreenContext.dateEndings[slot][1] = 0xCE;
+                        loadGameScreenContext.dateEndings[slot][0] = char_s;
+                        loadGameScreenContext.dateEndings[slot][1] = char_t;
                         break;
                     case 2:
-                        loadGameScreenContext.dateEndings[slot][0] = 0xC8;
-                        loadGameScreenContext.dateEndings[slot][1] = 0xBE;
+                        loadGameScreenContext.dateEndings[slot][0] = char_n;
+                        loadGameScreenContext.dateEndings[slot][1] = char_d;
                         break;
                     case 3:
-                        loadGameScreenContext.dateEndings[slot][0] = 0xCC;
-                        loadGameScreenContext.dateEndings[slot][1] = 0xBE;
+                        loadGameScreenContext.dateEndings[slot][0] = char_r;
+                        loadGameScreenContext.dateEndings[slot][1] = char_d;
                         break;
                     default:
-                        loadGameScreenContext.dateEndings[slot][0] = 0xCE;
-                        loadGameScreenContext.dateEndings[slot][1] = 0xC2;
+                        loadGameScreenContext.dateEndings[slot][0] = char_t;
+                        loadGameScreenContext.dateEndings[slot][1] = char_h;
                         break;
                 }
 
                 switch (slot) {
                     case 0:
-                        convertNumberToGameVariableString(1, gYear, 1);
+                        convertNumberToGameVariableString(1, gYear, STANDALONE);
                         break;
                     case 1:
-                        convertNumberToGameVariableString(5, gYear, 1);
+                        convertNumberToGameVariableString(5, gYear, STANDALONE);
                         break;
                     case 2:
-                        convertNumberToGameVariableString(9, gYear, 1);
+                        convertNumberToGameVariableString(9, gYear, STANDALONE);
                         break;
                     case 3:
-                        convertNumberToGameVariableString(13, gYear, 1);
+                        convertNumberToGameVariableString(13, gYear, STANDALONE);
                         break;
                     default:
                         break;
@@ -1188,7 +1190,7 @@ void loadDiarySlotData(u8 slot, u8 source, u8 status) {
                 loadGameScreenContext.playerNames[slot][4] = gPlayer.name[4];
                 loadGameScreenContext.playerNames[slot][5] = gPlayer.name[5];
 
-                loadGameScreenContext.flags[slot] = 3;
+                loadGameScreenContext.flags[slot] = GAME_SLOT_AVAILABLE | GAME_SLOT_ACTIVE;
 
             } else {
 
@@ -1212,12 +1214,12 @@ void loadDiarySlotData(u8 slot, u8 source, u8 status) {
                 loadGameScreenContext.dateEndings[slot][0] = 0xF6;
                 loadGameScreenContext.dateEndings[slot][1] = 0xF6;
 
-                loadGameScreenContext.flags[slot] = 1;
+                loadGameScreenContext.flags[slot] = GAME_SLOT_AVAILABLE;
             }
 
             break;
 
-        case 1:
+        case DIARY_SLOT_EMPTY:
 
             loadGameScreenContext.playerNames[slot][0] = 0xF6;
             loadGameScreenContext.playerNames[slot][1] = 0xF6;
@@ -1239,31 +1241,31 @@ void loadDiarySlotData(u8 slot, u8 source, u8 status) {
             loadGameScreenContext.dateEndings[slot][0] = 0xF6;
             loadGameScreenContext.dateEndings[slot][1] = 0xF6;
 
-            loadGameScreenContext.flags[slot] = 1;
+            loadGameScreenContext.flags[slot] = GAME_SLOT_AVAILABLE;
 
             break;
 
-        case 2:
+        case DIARY_SLOT_UNAVAILABLE:
 
-            loadGameScreenContext.playerNames[slot][0] = 0xEE;
-            loadGameScreenContext.playerNames[slot][1] = 0xEE;
-            loadGameScreenContext.playerNames[slot][2] = 0xEE;
-            loadGameScreenContext.playerNames[slot][3] = 0xEE;
-            loadGameScreenContext.playerNames[slot][4] = 0xEE;
-            loadGameScreenContext.playerNames[slot][5] = 0xEE;
+            loadGameScreenContext.playerNames[slot][0] = char_SPACE;
+            loadGameScreenContext.playerNames[slot][1] = char_SPACE;
+            loadGameScreenContext.playerNames[slot][2] = char_SPACE;
+            loadGameScreenContext.playerNames[slot][3] = char_SPACE;
+            loadGameScreenContext.playerNames[slot][4] = char_SPACE;
+            loadGameScreenContext.playerNames[slot][5] = char_SPACE;
 
-            loadGameScreenContext.dateNumbers[slot][0] = 0xEE;
-            loadGameScreenContext.dateNumbers[slot][1] = 0xEE;
+            loadGameScreenContext.dateNumbers[slot][0] = char_SPACE;
+            loadGameScreenContext.dateNumbers[slot][1] = char_SPACE;
 
-            loadGameScreenContext.seasonNames[slot][0] = 0xEE;
-            loadGameScreenContext.seasonNames[slot][1] = 0xEE;
-            loadGameScreenContext.seasonNames[slot][2] = 0xEE;
-            loadGameScreenContext.seasonNames[slot][3] = 0xEE;
-            loadGameScreenContext.seasonNames[slot][4] = 0xEE;
-            loadGameScreenContext.seasonNames[slot][5] = 0xEE;
+            loadGameScreenContext.seasonNames[slot][0] = char_SPACE;
+            loadGameScreenContext.seasonNames[slot][1] = char_SPACE;
+            loadGameScreenContext.seasonNames[slot][2] = char_SPACE;
+            loadGameScreenContext.seasonNames[slot][3] = char_SPACE;
+            loadGameScreenContext.seasonNames[slot][4] = char_SPACE;
+            loadGameScreenContext.seasonNames[slot][5] = char_SPACE;
 
-            loadGameScreenContext.dateEndings[slot][0] = 0xEE;
-            loadGameScreenContext.dateEndings[slot][1] = 0xEE;
+            loadGameScreenContext.dateEndings[slot][0] = char_SPACE;
+            loadGameScreenContext.dateEndings[slot][1] = char_SPACE;
 
             loadGameScreenContext.flags[slot] = 0;
 
@@ -1456,12 +1458,12 @@ void initializeNewGameState(void) {
     gPlayer.toolUseCounters[3] = 0;
     gPlayer.toolUseCounters[4] = 0;
 
-    gPlayer.toolLevels[0] = 0;
-    gPlayer.toolLevels[1] = 0;
-    gPlayer.toolLevels[2] = 0;
-    gPlayer.toolLevels[3] = 0;
-    gPlayer.toolLevels[4] = 0;
-    
+    gPlayer.toolLevels[0] = TOOL_LEVEL_BASIC;
+    gPlayer.toolLevels[1] = TOOL_LEVEL_BASIC;
+    gPlayer.toolLevels[2] = TOOL_LEVEL_BASIC;
+    gPlayer.toolLevels[3] = TOOL_LEVEL_BASIC;
+    gPlayer.toolLevels[4] = TOOL_LEVEL_BASIC;
+
     gPlayer.bottleContents = BOTTLE_CONTENTS_EMPTY;
 
     tvContext.channelIndex = 0;
@@ -1524,16 +1526,16 @@ void initializeNewGameState(void) {
     for (j = 0; j < 32; j++) {
         cabinetItemSlots[j] = 0;
     }
-    
-    for (j = 0; j < 9; j++) {
+
+    for (j = 0; j < MAX_RUCKSACK_SLOTS; j++) {
         gPlayer.belongingsSlots[j] = 0;
     }
 
-    for (j = 0; j < 9; j++) {
+    for (j = 0; j < MAX_TOOL_SLOTS_RUCKSACK; j++) {
         gPlayer.toolSlots[j] = 0;
     }
 
-    for (j = 0; j < 24; j++) {
+    for (j = 0; j < MAX_KEY_ITEMS; j++) {
         gPlayer.keyItemSlots[j] = 0;
     }
 
@@ -1625,8 +1627,8 @@ void initializeNewGameState(void) {
         gFarmAnimals[j].motherName[5] = 0;
         gFarmAnimals[j].birthdaySeason = 0;
         gFarmAnimals[j].birthdayDayOfMonth = 0;
-        gFarmAnimals[j].milkType = 0;
-        
+        gFarmAnimals[j].cowFestivalPlacement = 0;
+
     }
     
     for (i = 0; i < FIELD_HEIGHT; i++) {
@@ -1677,7 +1679,7 @@ void initializeNewGameState(void) {
     
 }
 
-bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
+bool loadGameFromSram(u8 saveSlot, bool controllerPakEnabled) {
 
     u32 devAddr;
     u32 vaddr;
@@ -1693,19 +1695,19 @@ bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
     bool result;
 
     // Get SRAM address (each save is 0x1000 bytes)
-    devAddr = (saveSlot << 12) + 0x08000000;
+    devAddr = (saveSlot << 12) + SRAM_START_ADDR;
     vaddr = SRAM_BUFFER;
     buff = (SramBuffer*)vaddr;
 
-    if (gamePakEnabled == FALSE) {
-        sramLoad(devAddr, vaddr, 0x1000);
+    if (controllerPakEnabled == FALSE) {
+        sramLoad(devAddr, vaddr, SAVE_DATA_SIZE);
     } else {
-        resetGamePakState();
-        if (loadGameScreenContext.gamePakEnabled) {
-            func_8004D9AC(CONTROLLER_1,
-                &loadGameScreenContext.gamePakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot],
-                &loadGameScreenContext.gamePakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5],
-                0, 0x1000, vaddr);
+        resetControllerPakState();
+        if (loadGameScreenContext.controllerPakEnabled) {
+            readControllerPakFile(CONTROLLER_1,
+                &loadGameScreenContext.controllerPakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot],
+                &loadGameScreenContext.controllerPakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5],
+                0, SAVE_DATA_SIZE, vaddr);
         }
     }
 
@@ -1758,7 +1760,7 @@ bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
     gHouseExtensionSelection = buff->houseExtensionSelection;
     houseExtensionConstructionCounter = buff->houseExtensionConstructionCounter;
     chickenFeedQuantity = buff->chickenFeedQuantity;
-    gCameraRotationOffset = buff->unk_42;
+    gCameraRotationOffset = buff->cameraRotationOffset;
 
     gHarvestKing = buff->harvestKing;
     gHarvestCoinFinder = buff->harvestCoinFinder;
@@ -1786,13 +1788,13 @@ bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
     bakeryCardPoints = buff->bakeryCardPoints;
     gElliGrievingCounter = buff->elliGrievingCounter;
 
-    totalTurnipsShipped = buff->unk_60;
-    totalPotatoesShipped = buff->unk_64;
-    totalEggplantsShipped = buff->unk_68;
-    totalCabbageShipped = buff->unk_6E;
-    totalStrawberriesShipped = buff->unk_70;
-    totalTomatoesShipped = buff->unk_74;
-    totalCornShipped = buff->unk_78;
+    totalTurnipsShipped = buff->totalTurnipsShipped;
+    totalPotatoesShipped = buff->totalPotatoesShipped;
+    totalEggplantsShipped = buff->totalEggplantsShipped;
+    totalCabbageShipped = buff->totalCabbageShipped;
+    totalStrawberriesShipped = buff->totalStrawberriesShipped;
+    totalTomatoesShipped = buff->totalTomatoesShipped;
+    totalCornShipped = buff->totalCornShipped;
 
     gTotalMilkShipped = buff->totalMilkShipped;
     gTotalEggsShipped = buff->totalEggsShipped;
@@ -1883,16 +1885,16 @@ bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
     for (i = 0; i < 32; i++) {
         cabinetItemSlots[i] = *((u8*)buff + 0x3C0 + i);
     }
- 
-    for (i = 0; i < 9; i++) {
+
+    for (i = 0; i < MAX_RUCKSACK_SLOTS; i++) {
         gPlayer.belongingsSlots[i] = *((u8*)buff + 0x400 + i);
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < MAX_TOOL_SLOTS_RUCKSACK; i++) {
         gPlayer.toolSlots[i] = *((u8*)buff + 0x410 + i);
     }
 
-    for (i = 0; i < 24; i++) {
+    for (i = 0; i < MAX_KEY_ITEMS; i++) {
         gPlayer.keyItemSlots[i] = *((u8*)buff + 0x420 + i);
     } 
 
@@ -1978,7 +1980,7 @@ bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
         gFarmAnimals[i].motherName[5] = *((u8*)buff + 0x81B + (i << 5));
         gFarmAnimals[i].birthdaySeason = *((u8*)buff + 0x81C + (i << 5));
         gFarmAnimals[i].birthdayDayOfMonth = *((u8*)buff + 0x81D + (i << 5));
-        gFarmAnimals[i].milkType = *((u8*)buff + 0x81E + (i << 5));
+        gFarmAnimals[i].cowFestivalPlacement = *((u8*)buff + 0x81E + (i << 5));
     }
 
     row = 0;
@@ -2051,9 +2053,9 @@ bool loadGameFromSram(u8 saveSlot, bool gamePakEnabled) {
 bool saveGameToSram(u8 saveSlot) {
 
     SramBuffer* buff = (SramBuffer*)SRAM_BUFFER;
-    u32 temp = saveSlot << 12;
-    u32 devAddr = temp + 0x08000000;
-    
+    u32 sramOffset = saveSlot << 12;
+    u32 devAddr = sramOffset + SRAM_START_ADDR;
+
     bool result = FALSE;
 
     u8 i, j;
@@ -2128,7 +2130,7 @@ bool saveGameToSram(u8 saveSlot) {
     sramBuffer.houseExtensionSelection = gHouseExtensionSelection;
     sramBuffer.houseExtensionConstructionCounter = houseExtensionConstructionCounter;
     sramBuffer.chickenFeedQuantity = chickenFeedQuantity;
-    sramBuffer.unk_42 = gCameraRotationOffset;
+    sramBuffer.cameraRotationOffset = gCameraRotationOffset;
 
     sramBuffer.harvestKing = gHarvestKing;
     sramBuffer.harvestCoinFinder = gHarvestCoinFinder;
@@ -2156,13 +2158,13 @@ bool saveGameToSram(u8 saveSlot) {
     sramBuffer.bakeryCardPoints = bakeryCardPoints;
     sramBuffer.elliGrievingCounter = gElliGrievingCounter;
 
-    sramBuffer.unk_60 = totalTurnipsShipped;
-    sramBuffer.unk_64 = totalPotatoesShipped;
-    sramBuffer.unk_68 = totalEggplantsShipped;
-    sramBuffer.unk_6E = totalCabbageShipped;
-    sramBuffer.unk_70 = totalStrawberriesShipped;
-    sramBuffer.unk_74 = totalTomatoesShipped;
-    sramBuffer.unk_78 = totalCornShipped;
+    sramBuffer.totalTurnipsShipped = totalTurnipsShipped;
+    sramBuffer.totalPotatoesShipped = totalPotatoesShipped;
+    sramBuffer.totalEggplantsShipped = totalEggplantsShipped;
+    sramBuffer.totalCabbageShipped = totalCabbageShipped;
+    sramBuffer.totalStrawberriesShipped = totalStrawberriesShipped;
+    sramBuffer.totalTomatoesShipped = totalTomatoesShipped;
+    sramBuffer.totalCornShipped = totalCornShipped;
 
     sramBuffer.totalMilkShipped = gTotalMilkShipped;
     sramBuffer.totalEggsShipped = gTotalEggsShipped;
@@ -2254,15 +2256,15 @@ bool saveGameToSram(u8 saveSlot) {
         *((u8*)buff + 0x3C0 + i) = cabinetItemSlots[i];
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < MAX_RUCKSACK_SLOTS; i++) {
         *((u8*)buff + 0x400 + i) = gPlayer.belongingsSlots[i];
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < MAX_TOOL_SLOTS_RUCKSACK; i++) {
         *((u8*)buff + 0x410 + i) = gPlayer.toolSlots[i];
     }
 
-    for (i = 0; i < 24; i++) {
+    for (i = 0; i < MAX_KEY_ITEMS; i++) {
         *((u8*)buff + 0x420 + i) = gPlayer.keyItemSlots[i];
     }
 
@@ -2348,7 +2350,7 @@ bool saveGameToSram(u8 saveSlot) {
         *((u8*)buff + 0x81B + (i << 5)) = gFarmAnimals[i].motherName[5];
         *((u8*)buff + 0x81C + (i << 5)) = gFarmAnimals[i].birthdaySeason;
         *((u8*)buff + 0x81D + (i << 5)) = gFarmAnimals[i].birthdayDayOfMonth;
-        *((u8*)buff + 0x81E + (i << 5)) = gFarmAnimals[i].milkType;
+        *((u8*)buff + 0x81E + (i << 5)) = gFarmAnimals[i].cowFestivalPlacement;
     }
 
     row = 0;
@@ -2407,7 +2409,7 @@ bool saveGameToSram(u8 saveSlot) {
 
     buff->checksum = calculateSaveChecksum(buff);
 
-    sramWrite(devAddr, buff, 0x1000);
+    sramWrite(devAddr, buff, SAVE_DATA_SIZE);
 
     result = FALSE;
 
@@ -2421,51 +2423,51 @@ bool saveGameToSram(u8 saveSlot) {
     
 }
 
-void handleSramOperation(u8 srcSlot, bool srcGamePak, u8 destSlot, bool destGamePak) {
+void handleSramOperation(u8 srcSlot, bool srcControllerPak, u8 destSlot, bool destControllerPak) {
 
     u32 devAddr;
     u32 vaddr;
-    u32 temp;
+    u32 sramOffset;
 
-    temp =  srcSlot << 12;
+    sramOffset =  srcSlot << 12;
 
-    devAddr = temp + 0x08000000;
+    devAddr = sramOffset + SRAM_START_ADDR;
     vaddr = SRAM_BUFFER;
 
-    if (srcGamePak == FALSE) {
-        sramLoad(devAddr, vaddr, 0x1000);
+    if (srcControllerPak == FALSE) {
+        sramLoad(devAddr, vaddr, SAVE_DATA_SIZE);
     } else {
 
-        resetGamePakState();
+        resetControllerPakState();
 
-        if (loadGameScreenContext.gamePakEnabled) {
-            func_8004D9AC(CONTROLLER_1, &loadGameScreenContext.gamePakNoteNameA[(srcSlot * 4 + srcSlot) * 4 + srcSlot], &loadGameScreenContext.gamePakNoteNameB[(srcSlot * 4 + srcSlot) * 4 + srcSlot - 5], 0, 0x1000, vaddr);
+        if (loadGameScreenContext.controllerPakEnabled) {
+            readControllerPakFile(CONTROLLER_1, &loadGameScreenContext.controllerPakNoteNameA[(srcSlot * 4 + srcSlot) * 4 + srcSlot], &loadGameScreenContext.controllerPakNoteNameB[(srcSlot * 4 + srcSlot) * 4 + srcSlot - 5], 0, SAVE_DATA_SIZE, vaddr);
         }
 
     }
 
-    temp = destSlot << 12;
-    devAddr = temp + 0x08000000;
+    sramOffset = destSlot << 12;
+    devAddr = sramOffset + SRAM_START_ADDR;
 
-    if (destGamePak == FALSE) {
-        sramWrite(devAddr, vaddr, 0x1000);
+    if (destControllerPak == FALSE) {
+        sramWrite(devAddr, vaddr, SAVE_DATA_SIZE);
     } else {
 
-        resetGamePakState();
+        resetControllerPakState();
 
-        if (loadGameScreenContext.gamePakEnabled) {
-            func_8004DA48(CONTROLLER_1, &loadGameScreenContext.gamePakNoteNameA[(destSlot * 4 + destSlot) * 4 + destSlot], &loadGameScreenContext.gamePakNoteNameB[(destSlot * 4 + destSlot) * 4 + destSlot - 5], 0, 0x1000, vaddr);
+        if (loadGameScreenContext.controllerPakEnabled) {
+            writeControllerPakFile(CONTROLLER_1, &loadGameScreenContext.controllerPakNoteNameA[(destSlot * 4 + destSlot) * 4 + destSlot], &loadGameScreenContext.controllerPakNoteNameB[(destSlot * 4 + destSlot) * 4 + destSlot - 5], 0, SAVE_DATA_SIZE, vaddr);
         }
 
     }
 
 }
 
-void deleteSaveSlot(u8 saveSlot, bool gamePakEnabled) {
+void deleteSaveSlot(u8 saveSlot, bool controllerPakEnabled) {
 
     u32 devAddr;
     u32 vaddr;
-    u32 temp;
+    u32 sramOffset;
 
     sramBuffer.signature[0] = 0;
     sramBuffer.signature[1] = 0;
@@ -2484,18 +2486,18 @@ void deleteSaveSlot(u8 saveSlot, bool gamePakEnabled) {
     sramBuffer.signature[14] = 0;
     sramBuffer.signature[15] = 0;
 
-    temp =  saveSlot << 12;
-    devAddr = temp + 0x08000000;
+    sramOffset =  saveSlot << 12;
+    devAddr = sramOffset + SRAM_START_ADDR;
     vaddr = SRAM_BUFFER;
 
-    if (gamePakEnabled == FALSE) {
-        sramWrite(devAddr, vaddr, 0x10);
+    if (controllerPakEnabled == FALSE) {
+        sramWrite(devAddr, vaddr, SRAM_SIGNATURE_LENGTH);
     } else {
 
-        resetGamePakState();
+        resetControllerPakState();
 
-        if (loadGameScreenContext.gamePakEnabled) {
-            func_8004DAF4(CONTROLLER_1, &loadGameScreenContext.gamePakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot], &loadGameScreenContext.gamePakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5]);
+        if (loadGameScreenContext.controllerPakEnabled) {
+            deleteControllerPakFile(CONTROLLER_1, &loadGameScreenContext.controllerPakNoteNameA[(saveSlot * 4 + saveSlot) * 4 + saveSlot], &loadGameScreenContext.controllerPakNoteNameB[(saveSlot * 4 + saveSlot) * 4 + saveSlot - 5]);
         }
         
     }
@@ -2509,17 +2511,17 @@ void loadFarmRankingScreen(void) {
     u8 i = 0;
 
     // 0 initialize strings
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < FARM_RANKING_SLOTS_WITH_TEMP; i++) {
         clearFarmRankingSlot(i);
     } 
     
     // abbreviated player names on first screen
-    setGameVariableString(0, (u8*)&gFarmRankingData.farmNames[0], 6);
-    setGameVariableString(1, (u8*)&gFarmRankingData.farmNames[1], 6);
-    setGameVariableString(2, (u8*)&gFarmRankingData.farmNames[2], 6);
-    setGameVariableString(3, (u8*)&gFarmRankingData.farmNames[3], 6);
-    setGameVariableString(4, (u8*)&gFarmRankingData.farmNames[4], 6);
-    
+    setGameVariableString(0, (u8*)&gFarmRankingData.farmNames[0], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(1, (u8*)&gFarmRankingData.farmNames[1], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(2, (u8*)&gFarmRankingData.farmNames[2], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(3, (u8*)&gFarmRankingData.farmNames[3], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(4, (u8*)&gFarmRankingData.farmNames[4], FARM_RANKING_NAME_LENGTH);
+
     // load game state from sram and write farm ranking screen strings
     loadFarmRankingFromSram(0);
     loadFarmRankingFromSram(1);
@@ -2528,13 +2530,13 @@ void loadFarmRankingScreen(void) {
     loadFarmRankingFromSram(4);
 
     // set strings from game state
-    loadTempRankingFromSave(0, 0);
-    loadTempRankingFromSave(1, 0);
-    loadTempRankingFromSave(2, 0);
-    loadTempRankingFromSave(3, 0);
+    loadTempRankingFromSave(0, FALSE);
+    loadTempRankingFromSave(1, FALSE);
+    loadTempRankingFromSave(2, FALSE);
+    loadTempRankingFromSave(3, FALSE);
     // game pak
-    loadTempRankingFromSave(0, 1);
-    loadTempRankingFromSave(1, 1);
+    loadTempRankingFromSave(0, TRUE);
+    loadTempRankingFromSave(1, TRUE);
 
     // save/cache completion state into sram?
     saveFarmRankingToSram(0);
@@ -2544,7 +2546,7 @@ void loadFarmRankingScreen(void) {
     saveFarmRankingToSram(4);
 
     // set up sprites and message boxes
-    setupRankingListMessageBoxes(0);
+    setupRankingListMessageBoxes(FALSE);
 
     // overlay screen rankings sprites
     loadFarmRankingsListScreen();
@@ -2557,12 +2559,12 @@ void loadFarmRankingScreen(void) {
     gFarmRankingData.cursorIndex = 0;
 
     // unused  copies of scores
-    D_8018A728 = gFarmRankingData.scores[0];
-    D_801D6F2C = gFarmRankingData.scores[1];
-    D_8018A080 = gFarmRankingData.scores[2];
-    D_802226E4 = gFarmRankingData.scores[3];
-    D_80204DF0 = gFarmRankingData.scores[4];
-    
+    unusedRankingScore1 = gFarmRankingData.scores[0];
+    unusedRankingScore2 = gFarmRankingData.scores[1];
+    unusedRankingScore3 = gFarmRankingData.scores[2];
+    unusedRankingScore4 = gFarmRankingData.scores[3];
+    unusedRankingScore5 = gFarmRankingData.scores[4];
+
 }
 
 // setup/reset farm ranking screen strings
@@ -2673,8 +2675,8 @@ void setupRankingListMessageBoxes(bool noFadeIn) {
     setMessageBoxLineAndRowSizes(0, 10, 2);
     setMessageBoxSpacing(0, 0, 2);
     setMessageBoxFont(0, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(0, -4, 2);
-    setMessageBoxSpriteIndices(0, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(0, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(0, BUTTON_A);
     setMessageBoxScrollSpeed(0, 1);
     initializeMessageBox(0, TEXT_1_TEXT_INDEX, 7, MESSAGE_BOX_MODE_NO_INPUT);
@@ -2685,8 +2687,8 @@ void setupRankingListMessageBoxes(bool noFadeIn) {
     setMessageBoxLineAndRowSizes(1, 10, 2);
     setMessageBoxSpacing(1, 0, 2);
     setMessageBoxFont(1, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(1, -4, 2);
-    setMessageBoxSpriteIndices(1, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(1, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(1, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(1, BUTTON_A);
     setMessageBoxScrollSpeed(1, 1);
     initializeMessageBox(1, TEXT_1_TEXT_INDEX, 8, MESSAGE_BOX_MODE_NO_INPUT);
@@ -2697,8 +2699,8 @@ void setupRankingListMessageBoxes(bool noFadeIn) {
     setMessageBoxLineAndRowSizes(2, 10, 2);
     setMessageBoxSpacing(2, 0, 2);
     setMessageBoxFont(2, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(2, -4, 2);
-    setMessageBoxSpriteIndices(2, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(2, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(2, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(2, BUTTON_A);
     setMessageBoxScrollSpeed(2, 1);
     initializeMessageBox(2, TEXT_1_TEXT_INDEX, 9, MESSAGE_BOX_MODE_NO_INPUT);
@@ -2709,8 +2711,8 @@ void setupRankingListMessageBoxes(bool noFadeIn) {
     setMessageBoxLineAndRowSizes(3, 10, 2);
     setMessageBoxSpacing(3, 0, 2);
     setMessageBoxFont(3, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(3, -4, 2);
-    setMessageBoxSpriteIndices(3, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(3, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(3, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(3, BUTTON_A);
     setMessageBoxScrollSpeed(3, 1);
     initializeMessageBox(3, TEXT_1_TEXT_INDEX, 10, MESSAGE_BOX_MODE_NO_INPUT);
@@ -2721,44 +2723,44 @@ void setupRankingListMessageBoxes(bool noFadeIn) {
     setMessageBoxLineAndRowSizes(4, 10, 2);
     setMessageBoxSpacing(4, 0, 2);
     setMessageBoxFont(4, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(4, -4, 2);
-    setMessageBoxSpriteIndices(4, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(4, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(4, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(4, BUTTON_A);
     setMessageBoxScrollSpeed(4, 1);
     initializeMessageBox(4, TEXT_1_TEXT_INDEX, 11, MESSAGE_BOX_MODE_NO_INPUT);
 
     // render percentages
     if (gFarmRankingData.flags[0] & RANKING_FLAG_ACTIVE) {
-        setNumberSprites(0, 0x89, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, 40.0f, 16.0f, 10);
+        setNumberSprites(0, 137, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, 40.0f, 16.0f, 10);
         dmaNumberSprites(0, gFarmRankingData.years[0], 1, 3);
-        setNumberSprites(5, 0x8B, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, 40.0f, 16.0f, 10);
+        setNumberSprites(5, 139, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, 40.0f, 16.0f, 10);
         dmaNumberSprites(5, gFarmRankingData.scores[0], 2, 3);
     }
 
     if (gFarmRankingData.flags[1] & RANKING_FLAG_ACTIVE) {
-        setNumberSprites(1, 0x8E, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, 8.0f, 16.0f, 10);
+        setNumberSprites(1, 142, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, 8.0f, 16.0f, 10);
         dmaNumberSprites(1, gFarmRankingData.years[1], 1, 3);
-        setNumberSprites(6, 0x90, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, 8.0f, 16.0f, 10);
+        setNumberSprites(6, 144, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, 8.0f, 16.0f, 10);
         dmaNumberSprites(6, gFarmRankingData.scores[1], 2, 3);
     }
     
     if (gFarmRankingData.flags[2] & RANKING_FLAG_ACTIVE) {
-        setNumberSprites(2, 0x93, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, -24.0f, 16.0f, 10);
+        setNumberSprites(2, 147, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, -24.0f, 16.0f, 10);
         dmaNumberSprites(2, gFarmRankingData.years[2], 1, 3);
-        setNumberSprites(7, 0x95, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, -24.0f, 16.0f, 10);
+        setNumberSprites(7, 149, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, -24.0f, 16.0f, 10);
         dmaNumberSprites(7, gFarmRankingData.scores[2], 2, 3);
     }
     if (gFarmRankingData.flags[3] & RANKING_FLAG_ACTIVE) {
-        setNumberSprites(3, 0x98, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, -56.0f, 16.0f, 10);
+        setNumberSprites(3, 152, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, -56.0f, 16.0f, 10);
         dmaNumberSprites(3, gFarmRankingData.years[3], 1, 3);
-        setNumberSprites(8, 0x9A, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, -56.0f, 16.0f, 10);
+        setNumberSprites(8, 154, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, -56.0f, 16.0f, 10);
         dmaNumberSprites(8, gFarmRankingData.scores[3], 2, 3);
     }
     
     if (gFarmRankingData.flags[4] & RANKING_FLAG_ACTIVE) {
-        setNumberSprites(4, 0x9D, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, -88.0f, 16.0f, 10);
+        setNumberSprites(4, 157, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_LIST_NUMBER_X, -88.0f, 16.0f, 10);
         dmaNumberSprites(4, gFarmRankingData.years[4], 1, 3);
-        setNumberSprites(9, 0x9F, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, -88.0f, 16.0f, 10);
+        setNumberSprites(9, 159, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, -88.0f, 16.0f, 10);
         dmaNumberSprites(9, gFarmRankingData.scores[4], 2, 3);
     }
     
@@ -2823,22 +2825,22 @@ void setupRankingListMessageBoxes(bool noFadeIn) {
 
 void setupRankingDetailMessageBoxes(u8 slot) {
 
-    setGameVariableString(5, (u8*)&gFarmRankingData.farmNames[slot], 6);
-    setGameVariableString(6, (u8*)&gFarmRankingData.farmNames[slot + 7], 6);
-    setGameVariableString(7, (u8*)&gFarmRankingData.farmNames[slot + 14], 6);
-    setGameVariableString(8, (u8*)&gFarmRankingData.farmNames[slot + 21], 6);
-    setGameVariableString(9, (u8*)&gFarmRankingData.farmNames[slot + 28], 6);
-    setGameVariableString(10, (u8*)&gFarmRankingData.farmNames[slot + 35], 6);
+    setGameVariableString(5, (u8*)&gFarmRankingData.farmNames[slot], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(6, (u8*)&gFarmRankingData.farmNames[slot + 7], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(7, (u8*)&gFarmRankingData.farmNames[slot + 14], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(8, (u8*)&gFarmRankingData.farmNames[slot + 21], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(9, (u8*)&gFarmRankingData.farmNames[slot + 28], FARM_RANKING_NAME_LENGTH);
+    setGameVariableString(10, (u8*)&gFarmRankingData.farmNames[slot + 35], FARM_RANKING_NAME_LENGTH);
 
     deactivateMessageBox(0);
     
     initializeEmptyMessageBox(0, (u8*)MESSAGE_BOX_1_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(0, -28.0f, 72.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(0, 0xA, 2);
+    setMessageBoxLineAndRowSizes(0, 10, 2);
     setMessageBoxSpacing(0, 0, 2);
     setMessageBoxFont(0, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(0, -4, 2);
-    setMessageBoxSpriteIndices(0, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(0, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(0, BUTTON_A);
     setMessageBoxScrollSpeed(0, 1);
     initializeMessageBox(0, TEXT_1_TEXT_INDEX, 12, MESSAGE_BOX_MODE_NO_INPUT);
@@ -2846,42 +2848,42 @@ void setupRankingDetailMessageBoxes(u8 slot) {
 
     initializeEmptyMessageBox(1, (u8*)MESSAGE_BOX_2_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(1, -40.0f, 40.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(1, 0xA, 2);
+    setMessageBoxLineAndRowSizes(1, 10, 2);
     setMessageBoxSpacing(1, 0, 2);
     setMessageBoxFont(1, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(1, -4, 2);
-    setMessageBoxSpriteIndices(1, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(1, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(1, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(1, BUTTON_A);
     setMessageBoxScrollSpeed(1, 1);
 
     initializeMessageBox(1, TEXT_1_TEXT_INDEX, 13, MESSAGE_BOX_MODE_NO_INPUT);
 
-    if (gFarmRankingData.flags[slot] & 2) {
+    if (gFarmRankingData.flags[slot] & RANKING_FLAG_MARRIED) {
 
         deactivateMessageBox(2);
         initializeEmptyMessageBox(2, (u8*)MESSAGE_BOX_3_TEXT_BUFFER);
         setMessageBoxViewSpacePosition(2, -40.0f, 24.0f, 0.0f);
-        setMessageBoxLineAndRowSizes(2, 0xA, 2);
+        setMessageBoxLineAndRowSizes(2, 10, 2);
         setMessageBoxSpacing(2, 0, 2);
         setMessageBoxFont(2, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-        setMessageBoxInterpolationWithFlags(2, -4, 2);
-        setMessageBoxSpriteIndices(2, 0xFF, 0, 0);
-        setMessageBoxButtonMask(2, 0x8000);
+        setMessageBoxInterpolationWithFlags(2, -4, TEXT_RENDER_MODE_INSTANT);
+        setMessageBoxSpriteIndices(2, MESSAGE_BOX_NO_SPRITE, 0, 0);
+        setMessageBoxButtonMask(2, BUTTON_A);
         setMessageBoxScrollSpeed(2, 1);
         initializeMessageBox(2, TEXT_1_TEXT_INDEX, 14, MESSAGE_BOX_MODE_NO_INPUT);
 
     }
 
-    if (gFarmRankingData.flags[slot] & 4) {
+    if (gFarmRankingData.flags[slot] & RANKING_FLAG_HAVE_BABY) {
         deactivateMessageBox(3);
         initializeEmptyMessageBox(3, (u8*)MESSAGE_BOX_4_TEXT_BUFFER);
         setMessageBoxViewSpacePosition(3, -40.0f, 8.0f, 0.0f);
-        setMessageBoxLineAndRowSizes(3, 0xA, 2);
+        setMessageBoxLineAndRowSizes(3, 10, 2);
         setMessageBoxSpacing(3, 0, 2);
         setMessageBoxFont(3, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-        setMessageBoxInterpolationWithFlags(3, -4, 2);
-        setMessageBoxSpriteIndices(3, 0xFF, 0, 0);
-        setMessageBoxButtonMask(3, 0x8000);
+        setMessageBoxInterpolationWithFlags(3, -4, TEXT_RENDER_MODE_INSTANT);
+        setMessageBoxSpriteIndices(3, MESSAGE_BOX_NO_SPRITE, 0, 0);
+        setMessageBoxButtonMask(3, BUTTON_A);
         setMessageBoxScrollSpeed(3, 1);
         initializeMessageBox(3, TEXT_1_TEXT_INDEX, 15, MESSAGE_BOX_MODE_NO_INPUT);
     }
@@ -2892,58 +2894,58 @@ void setupRankingDetailMessageBoxes(u8 slot) {
     setMessageBoxLineAndRowSizes(4, 10, 2);
     setMessageBoxSpacing(4, 0, 2);
     setMessageBoxFont(4, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(4, -4, 2);
-    setMessageBoxSpriteIndices(4, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(4, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(4, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(4, BUTTON_A);
     setMessageBoxScrollSpeed(4, 1);
     initializeMessageBox(4, TEXT_1_TEXT_INDEX, 16, MESSAGE_BOX_MODE_NO_INPUT);
 
-    if (gFarmRankingData.flags[slot] & 8) {
+    if (gFarmRankingData.flags[slot] & RANKING_FLAG_HAVE_HORSE) {
         deactivateMessageBox(5);
         initializeEmptyMessageBox(5, (u8*)MESSAGE_BOX_6_TEXT_BUFFER);
         setMessageBoxViewSpacePosition(5, -40.0f, -24.0f, 0.0f);
         setMessageBoxLineAndRowSizes(5, 10, 2);
         setMessageBoxSpacing(5, 0, 2);
         setMessageBoxFont(5, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-        setMessageBoxInterpolationWithFlags(5, -4, 2);
-        setMessageBoxSpriteIndices(5, 0xFF, 0, 0);
+        setMessageBoxInterpolationWithFlags(5, -4, TEXT_RENDER_MODE_INSTANT);
+        setMessageBoxSpriteIndices(5, MESSAGE_BOX_NO_SPRITE, 0, 0);
         setMessageBoxButtonMask(5, BUTTON_A);
         setMessageBoxScrollSpeed(5, 1);
         initializeMessageBox(5, TEXT_1_TEXT_INDEX, 17, MESSAGE_BOX_MODE_NO_INPUT);
     }
 
-    setNumberSprites(0, 0x89, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X1, 80.0f, 16.0f, 10);
+    setNumberSprites(0, 137, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X1, 80.0f, 16.0f, 10);
     dmaNumberSprites(0, gFarmRankingData.years[slot], 1, 3);
 
-    setNumberSprites(1, 0x8B, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, 80.0f, 16.0f, 10);
+    setNumberSprites(1, 139, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, 116.0f, 80.0f, 16.0f, 10);
     dmaNumberSprites(1, gFarmRankingData.scores[slot], 2, 3);
 
-    setNumberSprites(2, 0xA4, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -32.0f, 16.0f, 10);
+    setNumberSprites(2, 164, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -32.0f, 16.0f, 10);
     dmaNumberSprites(2, gFarmRankingData.photoCount[slot], 1, 3);
-    
-    setNumberSprites(3, 0xA6, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -48.0f, 16.0f, 10);
+
+    setNumberSprites(3, 166, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -48.0f, 16.0f, 10);
     dmaNumberSprites(3, gFarmRankingData.recipeCount[slot], 1, 3);
-    
-    setNumberSprites(4, 0xA8, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -64.0f, 16.0f, 10);
+
+    setNumberSprites(4, 168, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -64.0f, 16.0f, 10);
     dmaNumberSprites(4, (gFarmRankingData.houseExtensions[slot] * 100) / 6, 2, 3);
-    
-    setNumberSprites(5, 0xAB, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -80.0f, 16.0f, 10);
+
+    setNumberSprites(5, 171, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X2, -80.0f, 16.0f, 10);
     dmaNumberSprites(5, gFarmRankingData.grassTiles[slot], 2, 3);
-    
-    setNumberSprites(6, 0x8E, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, 34.0f, 16.0f, 10);
+
+    setNumberSprites(6, 142, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, 34.0f, 16.0f, 10);
     dmaNumberSprites(6, gFarmRankingData.cropsShipped[slot], 4, 3);
-    
-    setNumberSprites(7, 0x93, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, 6.0f, 16.0f, 10);
+
+    setNumberSprites(7, 147, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, 6.0f, 16.0f, 10);
     dmaNumberSprites(7, gFarmRankingData.milkShipped[slot], 3, 3);
-    
-    setNumberSprites(8, 0x97, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, -22.0f, 16.0f, 10);
+
+    setNumberSprites(8, 151, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, -22.0f, 16.0f, 10);
     dmaNumberSprites(8, gFarmRankingData.eggsShipped[slot], 3, 3);
-    
-    setNumberSprites(9, 0x9B, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, -50.0f, 16.0f, 10);
+
+    setNumberSprites(9, 155, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, -50.0f, 16.0f, 10);
     dmaNumberSprites(9, gFarmRankingData.fishCaught[slot], 2, 3);
-    
-    setNumberSprites(0xA, 0x9E, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, -78.0f, 16.0f, 10);
-    dmaNumberSprites(0xA, gFarmRankingData.gold[slot], 5, 3);
+
+    setNumberSprites(10, 158, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, (u8*)FARM_RANKINGS_TEXTURE_BUFFER, (u16*)FARM_RANKINGS_PALETTE_BUFFER, (AnimationFrameMetadata*)FARM_RANKINGS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)FARM_RANKINGS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 4, 0, RANKING_DETAIL_NUMBER_X3, -78.0f, 16.0f, 10);
+    dmaNumberSprites(10, gFarmRankingData.gold[slot], 5, 3);
 
     setMessageBoxRGBA(0, 255, 255, 255, 255);
     setMessageBoxRGBA(1, 255, 255, 255, 255);
@@ -2975,7 +2977,7 @@ void farmRankingScreenCallback(void) {
 
         case FARM_RANKING_STATE_FADE_IN:
 
-            if (checkSpriteRGBAUpdateFinished(0x80)) {
+            if (checkSpriteRGBAUpdateFinished(FARM_RANKINGS_BACKGROUND)) {
                 setFarmRankingCursorPosition(gFarmRankingData.cursorIndex);
                 gFarmRankingData.screenState = FARM_RANKING_STATE_LIST;
             }
@@ -2983,9 +2985,9 @@ void farmRankingScreenCallback(void) {
             break;
 
         case FARM_RANKING_STATE_LIST:
-            
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
-                
+
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
+
                 if (!set) {
                     
                     if (gFarmRankingData.cursorIndex) {
@@ -2998,9 +3000,9 @@ void farmRankingScreenCallback(void) {
                 }
                 
             }
-            
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST) && !set) {
-                
+
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH) && !set) {
+
                 if (gFarmRankingData.cursorIndex != 4) {
                     gFarmRankingData.cursorIndex++;
                     playSfx(MOVE_CURSOR_SFX);
@@ -3015,20 +3017,20 @@ void farmRankingScreenCallback(void) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A) && !set) {
                 
                 if (gFarmRankingData.flags[gFarmRankingData.cursorIndex] & RANKING_FLAG_ACTIVE) {
-                    
-                    deactivateSprite(0x79);
-                    deactivateSprite(0x82);
-                    deactivateSprite(0x83);
-                    deactivateSprite(0x84);
-                    deactivateSprite(0x85);
-                    deactivateSprite(0x86);
-                    deactivateSprite(0x87);
-                    deactivateSprite(0xAE);
-                    deactivateSprite(0xAF);
-                    deactivateSprite(0xB0);
-                    deactivateSprite(0xB1);
-                    deactivateSprite(0xB2);
-                    
+
+                    deactivateSprite(CURSOR_HAND);
+                    deactivateSprite(FARM_RANKINGS_TITLE);
+                    deactivateSprite(FARM_RANKINGS_SLOT_1);
+                    deactivateSprite(FARM_RANKINGS_SLOT_2);
+                    deactivateSprite(FARM_RANKINGS_SLOT_3);
+                    deactivateSprite(FARM_RANKINGS_SLOT_4);
+                    deactivateSprite(FARM_RANKINGS_SLOT_5);
+                    deactivateSprite(GAME_1_SEASON);
+                    deactivateSprite(GAME_2_SEASON);
+                    deactivateSprite(GAME_3_SEASON);
+                    deactivateSprite(GAME_4_SEASON);
+                    deactivateSprite(GAME_5_SEASON);
+
                     deactivateMessageBox(0);
                     deactivateMessageBox(1);
                     deactivateMessageBox(2);
@@ -3056,9 +3058,9 @@ void farmRankingScreenCallback(void) {
             }
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
-                
-                deactivateSprite(0x79);
-                
+
+                deactivateSprite(CURSOR_HAND);
+
                 fadeOutFarmRankingScreen();
 
                 setMessageBoxRGBAWithTransition(0, 0, 0, 0, 0, 24);
@@ -3093,19 +3095,19 @@ void farmRankingScreenCallback(void) {
         case FARM_RANKING_STATE_DETAIL:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
-                
-                deactivateSprite(0x81);
-                deactivateSprite(0x82);
-                deactivateSprite(0x83);
-                deactivateSprite(0x84);
-                deactivateSprite(0x85);
-                deactivateSprite(0x86);
-                deactivateSprite(0xAE);
-                deactivateSprite(0xAF);
-                deactivateSprite(0xB0);
-                deactivateSprite(0xB1);
-                deactivateSprite(0xB2);
-                
+
+                deactivateSprite(FARM_RANKING_BANNER);
+                deactivateSprite(FARM_RANKING_SLOT);
+                deactivateSprite(PLAYER_ICON);
+                deactivateSprite(WIFE_ICON);
+                deactivateSprite(BABY_ICON);
+                deactivateSprite(HORSE_ICON);
+                deactivateSprite(WIFE_AFFECTION_LEVEL);
+                deactivateSprite(BABY_AFFECTION_LEVEL);
+                deactivateSprite(DOG_AFFECTION_LEVEL);
+                deactivateSprite(HORSE_AFFECTION_LEVEL);
+                deactivateSprite(FARM_RANKING_SEASON);
+
                 deactivateMessageBox(0);
                 deactivateMessageBox(1);
                 deactivateMessageBox(2);
@@ -3133,7 +3135,7 @@ void farmRankingScreenCallback(void) {
             break;
         
         case FARM_RANKING_STATE_RETURN_TO_LIST:
-            setupRankingListMessageBoxes(1);
+            setupRankingListMessageBoxes(TRUE);
             loadFarmRankingsListScreen();
             setFarmRankingScreenFullAlpha();
 
@@ -3141,13 +3143,13 @@ void farmRankingScreenCallback(void) {
             break;
 
         case FARM_RANKING_STATE_EXIT:
-            
-            if (checkSpriteRGBAUpdateFinished(0x80)) {
-                
+
+            if (checkSpriteRGBAUpdateFinished(FARM_RANKINGS_BACKGROUND)) {
+
                 closeOverlayScreen();
-                
-                deactivateSprite(0x80);
-                
+
+                deactivateSprite(FARM_RANKINGS_BACKGROUND);
+
                 deactivateMessageBox(0);
                 deactivateMessageBox(1);
                 deactivateMessageBox(2);
@@ -3178,15 +3180,15 @@ void farmRankingScreenCallback(void) {
 void loadFarmRankingFromSram(u8 slot) {
 
     FarmRankingsBuffer* buff = (FarmRankingsBuffer*)FARM_RANKINGS_BUFFER;
-    u32 devAddr = ((slot << 8) + 0x4000) | 0x08000000;
+    u32 devAddr = ((slot << 8) + FARM_RANKING_SRAM_OFFSET) | SRAM_START_ADDR;
 
-    sramLoad(devAddr, FARM_RANKINGS_BUFFER, 0x100);
+    sramLoad(devAddr, FARM_RANKINGS_BUFFER, FARM_RANKING_DATA_SIZE);
 
     if (verifySramSignature(buff->signature)) {
         
         if (verifyRankingChecksum((u8*)buff)) {
 
-            gFarmRankingData.flags[slot] = 1;
+            gFarmRankingData.flags[slot] = RANKING_FLAG_ACTIVE;
             gFarmRankingData.flags[slot] = buff->flags;
 
             gFarmRankingData.farmNames[slot][0] = buff->farmName[0];
@@ -3289,16 +3291,16 @@ void loadFarmRankingFromSram(u8 slot) {
 
 void saveFarmRankingToSram(u8 slot) {
 
-    u32 temp = (slot << 8) + 0x4000;
-    u32 devAddr = temp + 0x08000000;
+    u32 sramOffset = (slot << 8) + FARM_RANKING_SRAM_OFFSET;
+    u32 devAddr = sramOffset + SRAM_START_ADDR;
 
-    u32 temp1;
-    u32 temp2;
-    u32 temp3;
-    u32 temp4;
-    u32 temp5;
-    u16 temp6;
-    
+    u32 cropsShipped;
+    u32 eggsShipped;
+    u32 milkShipped;
+    u32 fishCaught;
+    u32 gold;
+    u16 grassTiles;
+
     FarmRankingsBuffer* buff = (FarmRankingsBuffer*)FARM_RANKINGS_BUFFER;
 
     // Write signature
@@ -3393,21 +3395,21 @@ void saveFarmRankingToSram(u8 slot) {
     farmRankingsBuffer.chickenCount = gFarmRankingData.chickenCounts[slot];
     farmRankingsBuffer.wife = gFarmRankingData.wife[slot];
 
-    temp1 = gFarmRankingData.cropsShipped[slot];
-    temp2 = gFarmRankingData.eggsShipped[slot];
-    temp3 = gFarmRankingData.milkShipped[slot];
-    temp4 = gFarmRankingData.fishCaught[slot];
-    temp5 = gFarmRankingData.gold[slot];
-    temp6 = gFarmRankingData.grassTiles[slot];
+    cropsShipped = gFarmRankingData.cropsShipped[slot];
+    eggsShipped = gFarmRankingData.eggsShipped[slot];
+    milkShipped = gFarmRankingData.milkShipped[slot];
+    fishCaught = gFarmRankingData.fishCaught[slot];
+    gold = gFarmRankingData.gold[slot];
+    grassTiles = gFarmRankingData.grassTiles[slot];
 
-    farmRankingsBuffer.cropsShipped = temp1;
-    farmRankingsBuffer.eggsShipped = temp2;
-    farmRankingsBuffer.milkShipped  = temp3;
-    farmRankingsBuffer.fishCaught = temp4;
-    farmRankingsBuffer.gold = temp5;
+    farmRankingsBuffer.cropsShipped = cropsShipped;
+    farmRankingsBuffer.eggsShipped = eggsShipped;
+    farmRankingsBuffer.milkShipped  = milkShipped;
+    farmRankingsBuffer.fishCaught = fishCaught;
+    farmRankingsBuffer.gold = gold;
 
-    farmRankingsBuffer.grassTiles = temp6;
-    
+    farmRankingsBuffer.grassTiles = grassTiles;
+
     farmRankingsBuffer.maxStamina = gFarmRankingData.maxStamina[slot];
     farmRankingsBuffer.photoCount = gFarmRankingData.photoCount[slot];
     farmRankingsBuffer.recipeCount = gFarmRankingData.recipeCount[slot];
@@ -3418,7 +3420,7 @@ void saveFarmRankingToSram(u8 slot) {
     
     buff->checksum = calculateRankingChecksum(buff->signature);
 
-    sramWrite(devAddr, buff, 0x100);
+    sramWrite(devAddr, buff, FARM_RANKING_DATA_SIZE);
 
 }
 
@@ -3441,7 +3443,7 @@ void clearFarmRankingBuffer(u8 slot) {
     farmRankingsBuffer.signature[14] = 0;
     farmRankingsBuffer.signature[15] = 0;
 
-    sramWrite(((slot * 0x100) + 0x4000) | 0x08000000, (FarmRankingsBuffer*)FARM_RANKINGS_BUFFER, 0x10);
+    sramWrite(((slot * FARM_RANKING_DATA_SIZE) + FARM_RANKING_SRAM_OFFSET) | SRAM_START_ADDR, (FarmRankingsBuffer*)FARM_RANKINGS_BUFFER, SRAM_SIGNATURE_LENGTH);
 
 } 
 
@@ -3452,8 +3454,8 @@ u8 countActiveFarmRankings(void) {
     if (gFarmRankingData.flags[0] & RANKING_FLAG_ACTIVE) {
 
 loop:
-        if (count < 5) {
-            
+        if (count < FARM_RANKING_SLOTS) {
+
             count++;
             
             if (gFarmRankingData.flags[count] & RANKING_FLAG_ACTIVE) {
@@ -3470,7 +3472,7 @@ loop:
 static inline void setBabyAffection() {
     if (checkLifeEventBit(HAVE_BABY)) {
         gFarmRankingData.babyAffection[RANKING_TEMP_SLOT] = npcAffection[BABY];
-        gFarmRankingData.tempFlags |= 4;
+        gFarmRankingData.tempFlags |= RANKING_FLAG_HAVE_BABY;
     } else {
         gFarmRankingData.babyAffection[RANKING_TEMP_SLOT] = 0;
     }
@@ -3479,18 +3481,18 @@ static inline void setBabyAffection() {
 static inline void setHorseAffection() {
     if (checkLifeEventBit(HAVE_HORSE)) {
         gFarmRankingData.horseAffection[RANKING_TEMP_SLOT] = horseInfo.affection;
-        gFarmRankingData.tempFlags |= 8;
+        gFarmRankingData.tempFlags |= RANKING_FLAG_HAVE_HORSE;
     } else {
         gFarmRankingData.horseAffection[RANKING_TEMP_SLOT] = 0;
     }
 }
 
-void loadTempRankingFromSave(u8 saveSlot, u8 source) {
+void loadTempRankingFromSave(u8 saveSlot, u8 controllerPakEnabled) {
 
-    if (loadGameFromSram(saveSlot, source)) {
+    if (loadGameFromSram(saveSlot, controllerPakEnabled)) {
 
-        gFarmRankingData.tempFlags = 1;
-        
+        gFarmRankingData.tempFlags = RANKING_FLAG_ACTIVE;
+
         gFarmRankingData.tempFarmName[0] = gFarmName[0];
         gFarmRankingData.tempFarmName[1] = gFarmName[1];
         gFarmRankingData.tempFarmName[2] = gFarmName[2];
@@ -3565,7 +3567,7 @@ void loadTempRankingFromSave(u8 saveSlot, u8 source) {
 
         if (checkLifeEventBit(MARRIED)) {
             gFarmRankingData.wifeAffection[RANKING_TEMP_SLOT] = npcAffection[gFarmRankingData.wife[RANKING_TEMP_SLOT]];
-            gFarmRankingData.tempFlags |= 2;
+            gFarmRankingData.tempFlags |= RANKING_FLAG_MARRIED;
         } else {
             gFarmRankingData.wifeAffection[RANKING_TEMP_SLOT] = 0;
         }
@@ -3634,13 +3636,13 @@ void loadTempRankingFromSave(u8 saveSlot, u8 source) {
 
         gFarmRankingData.maxStamina[RANKING_TEMP_SLOT] = gMaximumStamina;
         gFarmRankingData.happiness[RANKING_TEMP_SLOT] = gHappiness;
-        
-        setRankingGrassTiles(5);
-        countRankingPhotos(5);
-        setRankingRecipeCount(5);
-        countRankingHouseExtensions(5);
-        calculateFarmRankingScore(5);
-        
+
+        setRankingGrassTiles(RANKING_TEMP_SLOT);
+        countRankingPhotos(RANKING_TEMP_SLOT);
+        setRankingRecipeCount(RANKING_TEMP_SLOT);
+        countRankingHouseExtensions(RANKING_TEMP_SLOT);
+        calculateFarmRankingScore(RANKING_TEMP_SLOT);
+
         if (!(findMatchingFarmRanking())) {
             sortFarmRankings();
         }
@@ -3831,26 +3833,26 @@ void countRankingHouseExtensions(u8 slot) {
 // get highest percentage
 void sortFarmRankings(void) {
 
-    f32 f1, f2;
+    f32 bestScore, score;
     u8 i = 0;
     u8 j;
-    u8 temp = 0;
+    u8 bestSlot = 0;
 
-    while (i < 5) {
-        
-        temp = i;
+    while (i < FARM_RANKING_SLOTS) {
 
-        f1 = gFarmRankingData.scores[i];
+        bestSlot = i;
+
+        bestScore = gFarmRankingData.scores[i];
 
         j = i + 1;
         
         while (j < 6) {
 
-            f2 = gFarmRankingData.scores[j];
+            score = gFarmRankingData.scores[j];
 
-            if ((f1 < f2 || !(gFarmRankingData.flags[temp] & RANKING_FLAG_ACTIVE)) && gFarmRankingData.flags[j] & RANKING_FLAG_ACTIVE) {
-                temp = j;
-                f1 = f2;
+            if ((bestScore < score || !(gFarmRankingData.flags[bestSlot] & RANKING_FLAG_ACTIVE)) && gFarmRankingData.flags[j] & RANKING_FLAG_ACTIVE) {
+                bestSlot = j;
+                bestScore = score;
             }
 
             j++;
@@ -3858,7 +3860,7 @@ void sortFarmRankings(void) {
         } 
         
         // swap highest
-        swapFarmRankingSlots(i, temp);
+        swapFarmRankingSlots(i, bestSlot);
 
         i++;
         

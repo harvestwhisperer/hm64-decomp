@@ -93,15 +93,15 @@ bool handleMineLevelInteractions(u16, u8);
 u8 checkShippingBinInteraction(u16 mapIndex) {
 
     u8 result = 0xFF;
-    
-    u8 temp;
-    
+
+    u8 levelInteractionIndex;
+
     if ((mapIndex == FARM || mapIndex == COOP || mapIndex == BARN || mapIndex == GREENHOUSE)) {
 
-        temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
+        levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
 
-        if (temp == 0x10) {
-            result = temp;
+        if (levelInteractionIndex == 16) {
+            result = levelInteractionIndex;
         }
     }
 
@@ -112,16 +112,16 @@ u8 checkShippingBinInteraction(u16 mapIndex) {
 u8 checkBarnAnimalFeedInteraction(u16 mapIndex) {
 
     u8 result = 0xFF;
-    
-    u8 temp;
+
+    u8 levelInteractionIndex;
     u8 temp2;
     
     if (mapIndex == BARN) {
 
-        temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
-        
-        if (17 < temp && temp < 27) {
-            result = temp;
+        levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
+
+        if (17 < levelInteractionIndex && levelInteractionIndex < 27) {
+            result = levelInteractionIndex;
         }
     }
 
@@ -130,15 +130,15 @@ u8 checkBarnAnimalFeedInteraction(u16 mapIndex) {
 
 bool checkChickenFeedInteraction(u16 mapIndex) {
 
-    u8 temp;
+    u8 levelInteractionIndex;
     u8 result = 0xFF;
     
     if (mapIndex == COOP) {
-        
-        temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
 
-        if (18 < temp && temp < 25) {
-            result = temp;
+        levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
+
+        if (18 < levelInteractionIndex && levelInteractionIndex < 25) {
+            result = levelInteractionIndex;
         }
 
     }
@@ -158,7 +158,7 @@ u8 checkFarmDogBowlInteraction(u16 mapIndex) {
         //result = -(getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) != 0x17) | 1;
         //result = -((getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) != 0x17) ? 1 : 0) | 1;        
 
-        result = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 0x17 ? 1 : 0xFF;
+        result = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 23 ? 1 : 0xFF;
 
     }
 
@@ -168,24 +168,24 @@ u8 checkFarmDogBowlInteraction(u16 mapIndex) {
 u8 checkWaterSourceInteraction(u16 mapIndex) {
     
     u8 result;
-    u8 temp;
-     
+    u8 levelInteractionIndex;
+
     result = 0xFF;
     
     if (mapIndex == FARM) {
-        temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
-        result = ((0x1A < temp && temp < 0x1D) || temp == 0x1D) == FALSE ? 0xFF : 1;
+        levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
+        result = ((26 < levelInteractionIndex && levelInteractionIndex < 29) || levelInteractionIndex == 29) == FALSE ? 0xFF : 1;
     }
     
     if (mapIndex == MOUNTAIN_1) {
-        temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
-        if (temp == 0x10 || temp == 0x14) {
+        levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
+        if (levelInteractionIndex == 16 || levelInteractionIndex == 20) {
             result = TRUE;
         }
     }
     
     if (mapIndex == POND) {
-        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 0x10) {
+        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 16) {
             result = TRUE;
         }
     }
@@ -196,15 +196,15 @@ u8 checkWaterSourceInteraction(u16 mapIndex) {
 bool checkWaterableSoilInteraction(u16 mapIndex) {
 
     bool result = FALSE;
-    u8 temp;
-    
+    u8 levelInteractionIndex;
+
     if (mapIndex == FARM) {
-        temp = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
-        result = ((0x1A < temp && temp < 0x1D) || temp == 0x1D);
+        levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f);
+        result = ((26 < levelInteractionIndex && levelInteractionIndex < 29) || levelInteractionIndex == 29);
     }
 
     if (mapIndex == GREENHOUSE) {
-        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 0x12) { 
+        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 18) {
             result = TRUE;
         }
     }
@@ -218,7 +218,7 @@ bool checkWineBarrelInteraction(u16 mapIndex) {
     bool result = FALSE;
     
     if (mapIndex == VINEYARD_CELLAR_BASEMENT) {
-        result = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 0x11;
+        result = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 32.0f) == 17;
     }
 
     return result;
@@ -234,28 +234,28 @@ bool checkFishingSpotInteraction(u16 mapIndex) {
 
         levelInteractionIndex = getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 64.0f);
 
-        if (levelInteractionIndex == 0x10 || levelInteractionIndex == 0x14) {
-            gPlayer.fishingSpotType = 0;
+        if (levelInteractionIndex == 16 || levelInteractionIndex == 20) {
+            gPlayer.fishingSpotType = FISHING_SPOT_MOUNTAIN_1_UPPER;
             result = TRUE;
         }
-        
-        if (levelInteractionIndex == 0x12) {
-            gPlayer.fishingSpotType = 1;
+
+        if (levelInteractionIndex == 18) {
+            gPlayer.fishingSpotType = FISHING_SPOT_MOUNTAIN_1_LOWER;
             result = TRUE;
         }
 
     }
     
     if (mapIndex == MOUNTAIN_2) {
-        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 64.0f) == 0x10) {
-            gPlayer.fishingSpotType = 2;
+        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 64.0f) == 16) {
+            gPlayer.fishingSpotType = FISHING_SPOT_MOUNTAIN_2;
             result = TRUE;
         }
     }
     
     if (mapIndex == BEACH) {
-        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 64.0f) == 0x10) {
-            gPlayer.fishingSpotType = 3;
+        if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 64.0f) == 16) {
+            gPlayer.fishingSpotType = FISHING_SPOT_BEACH;
             result = TRUE;
         }
     }
@@ -479,7 +479,7 @@ bool handleLevelInteraction(u16 mapIndex) {
 
             }
 
-            if ((gSpawnPointIndex == COOP || gSpawnPointIndex == BATHROOM) && !checkLifeEventBit(MARRIED) && gSeason == SUMMER && gDayOfMonth == 1 && (18 < gHour && gHour < 21)) {
+            if ((gSpawnPointIndex == BAKERY_SPAWN_POINT_1 || gSpawnPointIndex == BAKERY_SPAWN_POINT_3) && !checkLifeEventBit(MARRIED) && gSeason == SUMMER && gDayOfMonth == 1 && (18 < gHour && gHour < 21)) {
                 textIndex = 0xFFFF;
             }
     
@@ -496,7 +496,7 @@ bool handleLevelInteraction(u16 mapIndex) {
 
                 switch (getMapForSpawnPoint(gSpawnPointIndex)) {
                     case KAREN_ROOM:
-                        showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, textIndex, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, textIndex, 0, TEXT_RENDER_MODE_CHARACTER);
                         setPlayerAction(WALKING_DOWN_STAIRS, ANIM_DEFAULT);
                         gPlayer.actionTimer = 32;
                         gPlayer.savedDirection = DIRECTION_E;
@@ -505,10 +505,10 @@ bool handleLevelInteraction(u16 mapIndex) {
                     case MARIA_ROOM:
                     case ANN_ROOM:
                     case ELLI_ROOM:
-                        showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, textIndex, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, textIndex, 0, TEXT_RENDER_MODE_CHARACTER);
                         break;
                     default:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, textIndex, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, textIndex, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     }
                     
@@ -570,7 +570,7 @@ bool handleFarmLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (gPlayer.direction == DIRECTION_N) {
                     result = TRUE;
-                    levelInteractionsInfo.mapAdditionsIndex = 0xD;
+                    levelInteractionsInfo.mapAdditionsIndex = 13;
                     levelInteractionsInfo.interactionSfxIndex = DOOR_OPEN_SFX;
                     setSpawnPoint(BATHROOM_SPAWN_POINT_2);
                 }
@@ -671,7 +671,7 @@ bool handleFarmLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 if (letterIndex != 0xFF) {
 
                     setAlbumPictureFromLetter(letterIndex);
-                    showTextBox(1, LETTERS_TEXT_INDEX, getTextIndexFromLetterIndex(letterIndex), 0, 2); // letter body, chosen by letter index
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LETTERS_TEXT_INDEX, getTextIndexFromLetterIndex(letterIndex), 0, TEXT_RENDER_MODE_INSTANT); // letter body, chosen by letter index
 
                     if (letterIndex == 35) {
                         acquireKeyItem(GOLD_PENDANT);
@@ -680,7 +680,7 @@ bool handleFarmLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 // no mail
                 } else {
-                    showTextBox(1, LETTERS_TEXT_INDEX, 58, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LETTERS_TEXT_INDEX, 58, 0, TEXT_RENDER_MODE_INSTANT);
                 }
 
                 result = TRUE;
@@ -694,8 +694,8 @@ bool handleFarmLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 
                 if (gPlayer.direction == DIRECTION_W) {
-                    convertNumberToGameVariableString(0x18, gLumber, 0);
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 163, 0, 2);
+                    convertNumberToGameVariableString(24, gLumber, INLINE_TEXT);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 163, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             }
@@ -706,8 +706,8 @@ bool handleFarmLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 20:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                convertNumberToGameVariableString(0x17, fodderQuantity, 0);
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 162, 0, 2);
+                convertNumberToGameVariableString(23, fodderQuantity, INLINE_TEXT);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 162, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -717,7 +717,7 @@ bool handleFarmLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 21:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 161, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 161, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -729,7 +729,7 @@ bool handleFarmLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
                 if (!checkHaveKeyItem(TREASURE_MAP)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 167, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 167, 0, TEXT_RENDER_MODE_INSTANT);
                     acquireKeyItem(TREASURE_MAP);
                     result = TRUE;
                     toolUse.musicBoxTileDigCounter = 0;
@@ -813,7 +813,7 @@ bool handleHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 loadTVCButtonIcons();
                 initializeTVAssets();
                 setPlayerAction(WATCHING_TV, ANIM_WATCHING_TV);
-                levelInteractionsInfo.interactionSfxIndex = 0x2F;
+                levelInteractionsInfo.interactionSfxIndex = 47;
                 result = 2;
             }
             break;
@@ -854,12 +854,12 @@ bool handleHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (checkDailyEventBit(PICKED_UP_BABY)) {
 
-                    if (gBabyAge < 30) {
+                    if (gBabyAge < BABY_CRAWLING_AGE) {
 
                         gPlayer.heldItem = BABY_HELD_ITEM;
                         
                         deactivateEntity(npcs[BABY].entityIndex);
-                        npcs[BABY].flags &= ~4;
+                        npcs[BABY].flags &= ~NPC_ANIMATION_SLEEPING;
 
                         setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
 
@@ -892,6 +892,7 @@ bool handleHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
     u8 result = 0;
+    u16 temp2;
 
     switch (levelInteractionIndex) {
         
@@ -912,7 +913,7 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 if (gPlayer.heldItem == 0 && fodderQuantity != 0) {
                         gPlayer.heldItem = FODDER_HELD_ITEM;
                         setPlayerAction(PICKING_UP_ITEM, ANIM_PICKING_UP_ITEM);
-                        fodderQuantity += adjustValue((s32) fodderQuantity, -1, 999);
+                        fodderQuantity += adjustValue((s32) fodderQuantity, -1, MAX_FODDER);
                         result = 2;
                 }
             }
@@ -935,10 +936,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[0].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
-                        case PREGNANT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[0].birthdaySeason);
 
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -948,17 +947,16 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                            convertNumberToGameVariableString(21, gFarmAnimals[0].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[0].birthdayDayOfMonth, STANDALONE);
                             generateMilkTypeString(0);
                             setGameVariableString(38, gFarmAnimals[0].motherName, 6);
-                            func_80061690(gFarmAnimals[0].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 229, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[0].cowFestivalPlacement);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 229, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 237, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 237, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -979,9 +977,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[1].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[1].birthdaySeason);
                         
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -991,19 +988,16 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                        
-                            convertNumberToGameVariableString(21, gFarmAnimals[1].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[1].birthdayDayOfMonth, STANDALONE);
                             generateMilkTypeString(1);
                             setGameVariableString(38, gFarmAnimals[1].motherName, 6);
-                            func_80061690(gFarmAnimals[1].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 230, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[1].cowFestivalPlacement);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 230, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case PREGNANT_COW:
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 238, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 238, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -1025,10 +1019,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[2].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
-                        case PREGNANT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[2].birthdaySeason);
 
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -1038,17 +1030,18 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                            convertNumberToGameVariableString(21, gFarmAnimals[2].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[2].birthdayDayOfMonth, STANDALONE);
+
                             generateMilkTypeString(2);
                             setGameVariableString(38, gFarmAnimals[2].motherName, 6);
-                            func_80061690(gFarmAnimals[2].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 231, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[2].cowFestivalPlacement);
+
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 231, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 239, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 239, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -1069,10 +1062,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[3].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
-                        case PREGNANT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[3].birthdaySeason);
 
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -1082,17 +1073,16 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                            convertNumberToGameVariableString(21, gFarmAnimals[3].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[3].birthdayDayOfMonth, STANDALONE);
                             generateMilkTypeString(3);
                             setGameVariableString(38, gFarmAnimals[3].motherName, 6);
-                            func_80061690(gFarmAnimals[3].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 232, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[3].cowFestivalPlacement);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 232, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 240, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 240, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -1113,10 +1103,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[4].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
-                        case PREGNANT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[4].birthdaySeason);
 
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -1126,17 +1114,16 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                            convertNumberToGameVariableString(21, gFarmAnimals[4].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[4].birthdayDayOfMonth, STANDALONE);
                             generateMilkTypeString(4);
                             setGameVariableString(38, gFarmAnimals[4].motherName, 6);
-                            func_80061690(gFarmAnimals[4].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 233, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[4].cowFestivalPlacement);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 233, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 241, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 241, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -1157,10 +1144,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[5].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
-                        case PREGNANT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[5].birthdaySeason);
 
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -1170,17 +1155,16 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                            convertNumberToGameVariableString(21, gFarmAnimals[5].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[5].birthdayDayOfMonth, STANDALONE);
                             generateMilkTypeString(5);
                             setGameVariableString(38, gFarmAnimals[5].motherName, 6);
-                            func_80061690(gFarmAnimals[5].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 234, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[5].cowFestivalPlacement);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 234, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 242, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 242, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -1201,10 +1185,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[6].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
-                        case PREGNANT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[6].birthdaySeason);
 
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -1214,17 +1196,16 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                            convertNumberToGameVariableString(21, gFarmAnimals[6].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[6].birthdayDayOfMonth, STANDALONE);
                             generateMilkTypeString(6);
                             setGameVariableString(38, gFarmAnimals[6].motherName, 6);
-                            func_80061690(gFarmAnimals[6].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 235, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[6].cowFestivalPlacement);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 235, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 243, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 243, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -1245,10 +1226,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     switch (gFarmAnimals[7].type) {
 
-                        case BABY_COW:
-                        case CALF:
-                        case ADULT_COW:
-                        case PREGNANT_COW:
+                        case BABY_COW ... PREGNANT_COW:
+
                             setGlobalSeasonName(gFarmAnimals[7].birthdaySeason);
 
                             gCurrentSeasonName[0] = gGlobalSeasonName[0];
@@ -1258,17 +1237,16 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                             gCurrentSeasonName[4] = gGlobalSeasonName[4];
                             gCurrentSeasonName[5] = gGlobalSeasonName[5];
 
-                            convertNumberToGameVariableString(21, gFarmAnimals[7].birthdayDayOfMonth, 1);
+                            convertNumberToGameVariableString(21, gFarmAnimals[7].birthdayDayOfMonth, STANDALONE);
                             generateMilkTypeString(7);
                             setGameVariableString(38, gFarmAnimals[7].motherName, 6);
-                            func_80061690(gFarmAnimals[7].milkType);
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 236, 0, 2);
+                            setCowFestivalPlacementString(gFarmAnimals[7].cowFestivalPlacement);
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 236, 0, TEXT_RENDER_MODE_INSTANT);
+
                             break;
 
-                        case BABY_SHEEP:
-                        case ADULT_SHEEP:
-                        case SHEARED_SHEEP:
-                            showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 244, 0, 2);
+                        case BABY_SHEEP ... SHEARED_SHEEP:
+                            showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 244, 0, TEXT_RENDER_MODE_INSTANT);
                             break;
 
                     }
@@ -1284,8 +1262,8 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 27:
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                convertNumberToGameVariableString(23, fodderQuantity, 0);
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 168, 0, 2);
+                convertNumberToGameVariableString(23, fodderQuantity, INLINE_TEXT);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 168, 0, TEXT_RENDER_MODE_INSTANT);
                 result = 1;
             }
 
@@ -1295,7 +1273,7 @@ u8 handleBarnLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 28:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 169, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 169, 0, TEXT_RENDER_MODE_INSTANT);
                 result = 1;
             }
             
@@ -1327,7 +1305,7 @@ bool handleCoopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         // incubator
         case 18:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 170, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 170, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
             break;
@@ -1336,7 +1314,7 @@ bool handleCoopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 19:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (gChickens[0].flags & CHICKEN_ACTIVE) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 245, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 245, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             }
@@ -1346,7 +1324,7 @@ bool handleCoopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 20:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (gChickens[1].flags & CHICKEN_ACTIVE) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 246, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 246, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             }
@@ -1356,7 +1334,7 @@ bool handleCoopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 21:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (gChickens[2].flags & CHICKEN_ACTIVE) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 247, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 247, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             }
@@ -1366,7 +1344,7 @@ bool handleCoopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 22:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (gChickens[3].flags & CHICKEN_ACTIVE) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 248, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 248, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             }
@@ -1376,7 +1354,7 @@ bool handleCoopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 23:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (gChickens[4].flags & CHICKEN_ACTIVE) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 249, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 249, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             }
@@ -1386,7 +1364,7 @@ bool handleCoopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 24:
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (gChickens[5].flags & CHICKEN_ACTIVE) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 250, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 250, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             }
@@ -1500,7 +1478,7 @@ bool handleBathroomLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 if (gPlayer.heldItem == 0 && entities[ENTITY_PLAYER].coordinates.x >= 42.0f && entities[ENTITY_PLAYER].coordinates.x < 50.0f) {
                     setDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
                     setPlayerAction(USING_TOILET, ANIM_DEFAULT);
-                    gHappiness += adjustValue(gHappiness, 2, 0xFF);
+                    gHappiness += adjustValue(gHappiness, 2, MAX_HAPPINESS);
                     result = 2;
                     levelInteractionsInfo.interactionSfxIndex = DOOR_OPEN_SFX;
                 }
@@ -1514,7 +1492,7 @@ bool handleBathroomLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
     
 }
 
-bool handleGreenhouseLevelInteractions(u16 arg0, u8 levelInteractionIndex) {
+bool handleGreenhouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
     bool result = FALSE;
 
@@ -1558,7 +1536,7 @@ bool handleVillage1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -1580,7 +1558,7 @@ bool handleVillage1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 if (gPlayer.direction == DIRECTION_N) {
                     
                     if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                         result = TRUE;
                     } else {
                         levelInteractionsInfo.mapAdditionsIndex = 1;
@@ -1602,7 +1580,7 @@ bool handleVillage1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 4;
@@ -1622,7 +1600,7 @@ bool handleVillage1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 3;
@@ -1642,7 +1620,7 @@ bool handleVillage1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     result = TRUE;
@@ -1661,7 +1639,7 @@ bool handleVillage1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     result = TRUE;
@@ -1762,7 +1740,7 @@ bool handleVillage1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
 
                 } else {
@@ -1804,7 +1782,7 @@ u8 handleFlowerShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = 1;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -1827,11 +1805,11 @@ u8 handleFlowerShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                         if (gPlayer.heldItem == 0) {
-                            if (adjustValue(flowerShopPoints, -10, 100) == -10) {
+                            if (adjustValue(flowerShopPoints, -10, MAX_FLOWER_SHOP_POINTS) == -10) {
                                 setMainLoopCallbackFunctionIndex(LOTTERY_LOAD);
                                 result = 1; 
                             } else {
-                                showTextBox(0, FESTIVALS_TEXT_INDEX, 62, 0, 0);
+                                showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 62, 0, TEXT_RENDER_MODE_CHARACTER);
                                 result = 1;
                             }
                         }
@@ -1840,7 +1818,7 @@ u8 handleFlowerShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 } else {
                     if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                        showMessageBox(0, DIALOGUE_SHOP, 39, 0x80, 0);
+                        showMessageBox(TEXT_BOX_WITH_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_FLOWER_SHOP_COUNTER, DIALOGUE_MESSAGE_BOX_AUTO_RESET, TEXT_RENDER_MODE_CHARACTER);
                         result = 1;
                     }
                 }
@@ -1856,16 +1834,16 @@ u8 handleFlowerShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 switch (gSeason) {
                     case SPRING:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 14, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 14, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case SUMMER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 15, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 15, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case AUTUMN:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 16, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 16, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case WINTER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 201, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 201, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     
                 }
@@ -1884,16 +1862,16 @@ u8 handleFlowerShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 switch (gSeason) {
 
                     case SPRING:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 17, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 17, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case SUMMER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 18, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 18, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case AUTUMN:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 19, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 19, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case WINTER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 20, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 20, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     
                 }
@@ -2062,7 +2040,7 @@ u8 handleFlowerShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 30:
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showMessageBox(0, DIALOGUE_SHOP, DIALOGUE_SHOP_POPURIS_NOTEBOOK, 0x80, 0);
+                showMessageBox(TEXT_BOX_WITH_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_POPURIS_NOTEBOOK, DIALOGUE_MESSAGE_BOX_AUTO_RESET, TEXT_RENDER_MODE_CHARACTER);
                 result = 1;
             }
 
@@ -2110,7 +2088,7 @@ bool handleBakeryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -2143,11 +2121,11 @@ bool handleBakeryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                     if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                         if (gPlayer.heldItem == 0) {
-                            if (adjustValue(bakeryCardPoints, -10, 100) == -10) {
+                            if (adjustValue(bakeryCardPoints, -10, MAX_BAKERY_CARD_POINTS) == -10) {
                                 setMainLoopCallbackFunctionIndex(LOTTERY_LOAD);
                                 result = TRUE; 
                             } else {
-                                showTextBox(0, FESTIVALS_TEXT_INDEX, 70, 0, 0);
+                                showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 70, 0, TEXT_RENDER_MODE_CHARACTER);
                                 result = TRUE;
                             }
                         }
@@ -2156,7 +2134,7 @@ bool handleBakeryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 } else {
                     if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                        showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 67, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 67, 0, TEXT_RENDER_MODE_CHARACTER);
                         result = TRUE;
                     }
                 }
@@ -2237,7 +2215,7 @@ bool handleRickStoreLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (gPlayer.direction == DIRECTION_N) {
-                        showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 68, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 68, 0, TEXT_RENDER_MODE_CHARACTER);
                         result = 1;
                 }
             
@@ -2348,7 +2326,7 @@ bool handleRickStoreLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 24:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 54, 0, 0);
+                showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 54, 0, TEXT_RENDER_MODE_CHARACTER);
                 result = 1;
             }
 
@@ -2360,7 +2338,7 @@ bool handleRickStoreLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
     
 }
 
-u8 handleSouvenirShopLevelInteractions(u16 arg0, u8 levelInteractionIndex) {
+u8 handleSouvenirShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
     u8 result = 0;
     
@@ -2409,7 +2387,7 @@ u8 handleSouvenirShopLevelInteractions(u16 arg0, u8 levelInteractionIndex) {
         case 19:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 202, 0, 0);
+                showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 202, 0, TEXT_RENDER_MODE_CHARACTER);
                 result = 1;
             }
             break;
@@ -2440,7 +2418,7 @@ bool handleChurchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 16:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 192, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 192, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -2450,7 +2428,7 @@ bool handleChurchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 17:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 191, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 191, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -2460,7 +2438,7 @@ bool handleChurchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 19:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 208, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 208, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -2472,7 +2450,7 @@ bool handleChurchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
     
 }
 
-bool handleTavernLevelInteractions(u16 arg0, u8 levelInteractionIndex) {
+bool handleTavernLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
     bool result = FALSE;
 
@@ -2492,7 +2470,7 @@ bool handleTavernLevelInteractions(u16 arg0, u8 levelInteractionIndex) {
         case 17:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 120, 0, 0);
+                showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 120, 0, TEXT_RENDER_MODE_CHARACTER);
                 result = TRUE;
             }
 
@@ -2518,16 +2496,16 @@ bool handleTavernLevelInteractions(u16 arg0, u8 levelInteractionIndex) {
                 switch (gSeason) {
 
                     case SPRING:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 203, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 203, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case SUMMER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 204, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 204, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case AUTUMN:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 205, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 205, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
                     case WINTER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 206, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 206, 0, TEXT_RENDER_MODE_INSTANT);
                         break;      
 
                 }
@@ -2576,7 +2554,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL) || checkDailyEventBit(MARIA_LOCATION_OVERRIDE)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 1;
@@ -2596,7 +2574,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -2616,7 +2594,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 3;
@@ -2636,7 +2614,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 2;
@@ -2665,7 +2643,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 184, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 184, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -2677,7 +2655,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 181, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 181, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -2689,7 +2667,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 352, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 352, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -2702,10 +2680,10 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
                 if (checkLifeEventBit(ANIMAL_FUNERAL)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 351, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 351, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 359, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 359, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
             
@@ -2718,7 +2696,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 353, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 353, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             
             }
@@ -2730,7 +2708,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 353, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 353, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             
             }
@@ -2742,7 +2720,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 354, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 354, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -2754,7 +2732,7 @@ bool handleVillage2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 355, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 355, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -2791,10 +2769,10 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 if (gPlayer.direction == DIRECTION_N) {
 
                     if (checkLifeEventBit(MARRIED) && gWife == MARIA) {
-                        showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 215, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 215, 0, TEXT_RENDER_MODE_CHARACTER);
                         result = TRUE;
                     } else {
-                        showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 214, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 214, 0, TEXT_RENDER_MODE_CHARACTER);
                         result = TRUE;
                     }
 
@@ -2811,7 +2789,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 0, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 0, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2827,7 +2805,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 1, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 1, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2843,7 +2821,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 2, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 2, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2859,7 +2837,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 3, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 3, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2875,7 +2853,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 4, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 4, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2891,7 +2869,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 5, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 5, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2907,7 +2885,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 6, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 6, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2923,7 +2901,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 7, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 7, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2939,7 +2917,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.direction == DIRECTION_W && gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 8, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 8, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2955,7 +2933,7 @@ bool handleLibraryLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
                 if (gPlayer.direction == DIRECTION_W && gPlayer.heldItem == 0) {
 
-                    showTextBox(1, LIBRARY_TEXT_INDEX, 9, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LIBRARY_TEXT_INDEX, 9, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                     
                 } 
@@ -2990,7 +2968,7 @@ bool handleMidwifeHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex)
         case 16:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 209, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 209, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -3024,7 +3002,7 @@ bool handleMayorHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -3049,7 +3027,7 @@ bool handleMayorHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                     case SUMMER:
                     case AUTUMN:
                     case WINTER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 207, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 207, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
 
                 }
@@ -3110,7 +3088,7 @@ u8 handlePotionShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = 1;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -3134,19 +3112,19 @@ u8 handlePotionShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                     switch (checkShopItemShouldBeDisplayed(POTION_SHOP_CURE_ALL_ITEM)) {
 
                         case 0:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 108, 0, 0);
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 108, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
-                        case 1:
+                        case POTION_SHOP_CAN_BUY:
                             handlePickUpShopItem(POTION_SHOP_CURE_ALL_ITEM);
                             result = 2;
                             break;
-                        case 2:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 111, 0, 0);
+                        case POTION_SHOP_BOTTLE_NOT_EMPTY:
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 111, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
-                        case 3:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 107, 0, 0);
+                        case POTION_SHOP_NO_BOTTLE:
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 107, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
 
@@ -3168,19 +3146,19 @@ u8 handlePotionShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                     switch (checkShopItemShouldBeDisplayed(POTION_SHOP_VITAMIN_ITEM)) {
 
                         case 0:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 108, 0, 0);
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 108, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
-                        case 1:
+                        case POTION_SHOP_CAN_BUY:
                             handlePickUpShopItem(POTION_SHOP_VITAMIN_ITEM);
                             result = 2;
                             break;
-                        case 2:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 111, 0, 0);
+                        case POTION_SHOP_BOTTLE_NOT_EMPTY:
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 111, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
-                        case 3:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 107, 0, 0);
+                        case POTION_SHOP_NO_BOTTLE:
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 107, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
 
@@ -3202,19 +3180,19 @@ u8 handlePotionShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                     switch (checkShopItemShouldBeDisplayed(POTION_SHOP_STRONG_VITAMINS_ITEM)) {
 
                         case 0:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 108, 0, 0);
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 108, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
-                        case 1:
+                        case POTION_SHOP_CAN_BUY:
                             handlePickUpShopItem(POTION_SHOP_STRONG_VITAMINS_ITEM);
                             result = 2;
                             break;
-                        case 2:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 111, 0, 0);
+                        case POTION_SHOP_BOTTLE_NOT_EMPTY:
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 111, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
-                        case 3:
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 107, 0, 0);
+                        case POTION_SHOP_NO_BOTTLE:
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 107, 0, TEXT_RENDER_MODE_CHARACTER);
                             result = 1;
                             break;
 
@@ -3231,7 +3209,7 @@ u8 handlePotionShopLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 112, 0, 0);
+                showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 112, 0, TEXT_RENDER_MODE_CHARACTER);
                 result = 1;
             
             }
@@ -3269,7 +3247,7 @@ bool handlePotionShopBedroomLevelInteractions(u16 mapIndex, u8 levelInteractionI
                     case SUMMER:
                     case AUTUMN:
                     case WINTER:
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 208, 0, 2);
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 208, 0, TEXT_RENDER_MODE_INSTANT);
                         break;
 
                 }
@@ -3346,17 +3324,21 @@ u8 handleSquareLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 if (checkDailyEventBit(HORSE_RACE)) {
 
                     if (checkAlreadyHaveHorseRacePrize(0) && checkAlreadyHaveHorseRacePrize(1) && checkAlreadyHaveHorseRacePrize(2)) {
-                        showTextBox(0, FESTIVALS_TEXT_INDEX, 71, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 71, 0, TEXT_RENDER_MODE_CHARACTER);
                     } else {
                         pauseAllCutsceneExecutors();
                         setMainLoopCallbackFunctionIndex(RACE_GIFTS_LOAD);
                     }
 
-                } else if (checkAlreadyHaveDogRacePrize(0) && checkAlreadyHaveDogRacePrize(1) && checkAlreadyHaveDogRacePrize(2)) {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 71, 0, 0);
                 } else {
-                    pauseAllCutsceneExecutors();
-                    setMainLoopCallbackFunctionIndex(RACE_GIFTS_LOAD);
+
+                    if (checkAlreadyHaveDogRacePrize(0) && checkAlreadyHaveDogRacePrize(1) && checkAlreadyHaveDogRacePrize(2)) {
+                        showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 71, 0, TEXT_RENDER_MODE_CHARACTER);
+                    } else {
+                        pauseAllCutsceneExecutors();
+                        setMainLoopCallbackFunctionIndex(RACE_GIFTS_LOAD);
+                    }
+
                 }
 
                 result = 1;
@@ -3371,14 +3353,14 @@ u8 handleSquareLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {  
 
                 if (gRacingContext.playerRaceNumber == gRacingContext.currentRaceIndex) {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 10, 0, 0);
+                    showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 10, 0, TEXT_RENDER_MODE_CHARACTER);
                 } else if (gRacingContext.currentRaceIndex == 3) {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 8, 0, 0);
+                    showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 8, 0, TEXT_RENDER_MODE_CHARACTER);
                 } else if (!gRacingContext.betPlacedFlags[gRacingContext.currentRaceIndex]) {
                     pauseAllCutsceneExecutors();
                     setMainLoopCallbackFunctionIndex(RACE_BETTING_LOAD);
                 } else {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 7, 0, 0);
+                    showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 7, 0, TEXT_RENDER_MODE_CHARACTER);
                 }
                 
                 result = 1;
@@ -3418,7 +3400,7 @@ u8 handleSquareLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                     if (gVoteForFlowerFestivalGoddess == 0xFF) {
                         showDialogueTextBox(DIALOGUE_MENU_FLOWER_FESTIVAL_VOTE);
                     } else {
-                        showTextBox(0, FESTIVALS_TEXT_INDEX, 35, 0, 2);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 35, 0, TEXT_RENDER_MODE_INSTANT);
                     }
 
                     result = 1;
@@ -3440,7 +3422,7 @@ u8 handleSquareLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                     }
 
                 } else {
-                    showTextBox(0, FESTIVALS_TEXT_INDEX, 38, 0, 0);
+                    showTextBox(TEXT_BOX_WITH_AVATAR, FESTIVALS_TEXT_INDEX, 38, 0, TEXT_RENDER_MODE_CHARACTER);
                 }
 
             }
@@ -3491,7 +3473,7 @@ bool handleMountain1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 19:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 173, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 173, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -3547,8 +3529,8 @@ u8 handleMountain2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 if (gPlayer.direction == DIRECTION_N) {
                     
                     if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                        
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+
+                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                         result = 1;
                         
                     } else {
@@ -3559,7 +3541,7 @@ u8 handleMountain2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                                 
                                 if (gSeason == WINTER) {
                                     if (8 < gDayOfMonth && gDayOfMonth < 17) {
-                                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                                        showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                                         result = 1;
                                     } else {
                                         levelInteractionsInfo.mapAdditionsIndex = 3;
@@ -3573,7 +3555,7 @@ u8 handleMountain2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                                 }
 
                             } else {
-                                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                                 result = 1;
                             }
                             
@@ -3619,7 +3601,7 @@ u8 handleMountain2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
                 
                 if (gPlayer.heldItem == 0) {
 
-                    if (getLevelInteractionIndexFromEntityPosition(PLAYER, 0.0f, 16.0f) == 17) {
+                    if (getLevelInteractionIndexFromEntityPosition(ENTITY_PLAYER, 0.0f, 16.0f) == 17) {
                         setDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
                         setPlayerAction(CLIMBING_TREE, ANIM_CLIMBING_TREE);
                         result = 2;
@@ -3649,7 +3631,7 @@ u8 handleMountain2LevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 19:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 175, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 175, 0, TEXT_RENDER_MODE_INSTANT);
                 result = 1;
             }
 
@@ -3692,7 +3674,7 @@ u8 handleTopOfMountain1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex)
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 171, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 171, 0, TEXT_RENDER_MODE_INSTANT);
                 result = 1;
 
             }
@@ -3725,7 +3707,7 @@ u8 handleTopOfMountain1LevelInteractions(u16 mapIndex, u8 levelInteractionIndex)
         case 20:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 174, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 174, 0, TEXT_RENDER_MODE_INSTANT);
                 result = 1;
             }
 
@@ -3756,7 +3738,7 @@ bool handleMoonMountainLevelInteractions(u16 mapIndex, u8 levelInteractionIndex)
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     result = TRUE;
@@ -3773,7 +3755,7 @@ bool handleMoonMountainLevelInteractions(u16 mapIndex, u8 levelInteractionIndex)
         case 16:
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 177, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 177, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -3856,7 +3838,7 @@ bool handleRoadLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 180, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 180, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -3868,7 +3850,7 @@ bool handleRoadLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 182, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 182, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -3880,7 +3862,7 @@ bool handleRoadLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 183, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 183, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
 
             }
@@ -3919,7 +3901,7 @@ bool handleCarpenterHutLevelInteractions(u16 mapIndex, u8 levelInteractionIndex)
                     loadOverlayScreen(1, HOME_EXTENSIONS_SELECT_LOAD);
                     result = TRUE;
                 } else {
-                    showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 110, 0, 0);
+                    showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 110, 0, TEXT_RENDER_MODE_CHARACTER);
                     result = TRUE;
                 }
             
@@ -3931,7 +3913,7 @@ bool handleCarpenterHutLevelInteractions(u16 mapIndex, u8 levelInteractionIndex)
         case 17:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 145, 0, 0);
+                showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 145, 0, TEXT_RENDER_MODE_CHARACTER);
                 result = TRUE;
             }
 
@@ -3985,7 +3967,7 @@ bool handleCaveLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     result = TRUE;
@@ -3999,7 +3981,7 @@ bool handleCaveLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 3:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 178, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 178, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
                 levelInteractionsInfo.interactionSfxIndex = DOOR_OPEN_SFX;
             }
@@ -4032,10 +4014,10 @@ bool handleHarvestSpriteCaveLevelInteractions(u16 mapIndex, u8 levelInteractionI
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
                 if (getRandomNumberInRange(0, 1)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 148, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 148, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 149, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 149, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;         
                 }
             }
@@ -4046,7 +4028,7 @@ bool handleHarvestSpriteCaveLevelInteractions(u16 mapIndex, u8 levelInteractionI
         case 17:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 157, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 157, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -4058,13 +4040,13 @@ bool handleHarvestSpriteCaveLevelInteractions(u16 mapIndex, u8 levelInteractionI
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else if (getRandomNumberInRange(0, 1)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 152, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 152, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 153, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 153, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 }
                 
@@ -4144,7 +4126,7 @@ bool handleVineyardLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -4164,7 +4146,7 @@ bool handleVineyardLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 1;
@@ -4214,7 +4196,7 @@ bool handleVineyardHouseLevelInteractions(u16 mapIndex, u8 levelInteractionIndex
         case 17:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 207, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 207, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -4283,7 +4265,7 @@ bool handleVineyardCellarLevelInteractions(u16 mapIndex, u8 levelInteractionInde
         case 16:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 210, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 210, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -4293,7 +4275,7 @@ bool handleVineyardCellarLevelInteractions(u16 mapIndex, u8 levelInteractionInde
         case 17:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 211, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 211, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
             break;
@@ -4324,7 +4306,7 @@ bool handleVineyardCellarBasementLevelInteractions(u16 mapIndex, u8 levelInterac
         case 16:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 212, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 212, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -4397,22 +4379,14 @@ bool handleRanchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 3:
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                
-                if (!checkDailyEventBit(DAY_CONSUMING_CUTSCENE) && !checkDailyEventBit(FESTIVAL)) {
 
-                     if (!(gSeason == AUTUMN && gDayOfMonth == 3)) { 
-                        levelInteractionsInfo.mapAdditionsIndex = 2;
-                        result = TRUE;
-                        setSpawnPoint(RANCH_STORE_SPAWN_POINT_1);
-                     } else {
-                        result = TRUE;
-                        showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
-                        result = TRUE;
-                     }
-                     
-                } else {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL) || (gSeason == AUTUMN && gDayOfMonth == 3)) {
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
+                } else {
+                    levelInteractionsInfo.mapAdditionsIndex = 2;
+                    result = TRUE;
+                    setSpawnPoint(RANCH_STORE_SPAWN_POINT_1);
                 }
                 
                 levelInteractionsInfo.interactionSfxIndex = DOOR_OPEN_SFX;
@@ -4427,7 +4401,7 @@ bool handleRanchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
                 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) { 
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 1;
@@ -4447,7 +4421,7 @@ bool handleRanchLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = TRUE;
 
                 } else {
@@ -4488,7 +4462,7 @@ bool handleRanchHouseLevelInteractions(u16 mapIndex, u8 collisionIndex) {
         case 16:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 149, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 149, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -4498,7 +4472,7 @@ bool handleRanchHouseLevelInteractions(u16 mapIndex, u8 collisionIndex) {
         case 17:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 147, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 147, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -4508,7 +4482,7 @@ bool handleRanchHouseLevelInteractions(u16 mapIndex, u8 collisionIndex) {
         case 18:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 208, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 208, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 
@@ -4539,7 +4513,7 @@ u8 handleRanchStoreLevelInteractions(u16 mapIndex, u8 collisionIndex) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
                 if (checkDailyEventBit(DAY_CONSUMING_CUTSCENE) || checkDailyEventBit(FESTIVAL)) {
-                    showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, 2);
+                    showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 360, 0, TEXT_RENDER_MODE_INSTANT);
                     result = 1;
                 } else {
                     levelInteractionsInfo.mapAdditionsIndex = 0;
@@ -4560,13 +4534,13 @@ u8 handleRanchStoreLevelInteractions(u16 mapIndex, u8 collisionIndex) {
                     if (!checkDailyEventBit(PURCHASED_ANIMAL) && !checkDailyEventBit(ANIMAL_SALE_IN_PROGRESS)) {
 
                          if (checkDailyEventBit(DAILY_ANIMAL_TRANSACTION)) {
-                            showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 357, 0, 0);
+                            showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 357, 0, TEXT_RENDER_MODE_CHARACTER);
                         } else {
                             showDialogueTextBox(DIALOGUE_MENU_RANCH_STORE_ANIMALS_ROOT);
                         }
 
                     } else {
-                        showTextBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 356, 0, 0);
+                        showTextBox(TEXT_BOX_WITH_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 356, 0, TEXT_RENDER_MODE_CHARACTER);
                     }
 
                 result = 1;   
@@ -4635,7 +4609,7 @@ u8 handleRanchStoreLevelInteractions(u16 mapIndex, u8 collisionIndex) {
         case 21:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
-                showMessageBox(1, DIALOGUE_SHOP, DIALOGUE_SHOP_ANIMAL_NOTEBOOK, 0x80, 2);
+                showMessageBox(TEXT_BOX_WITHOUT_AVATAR, DIALOGUE_SHOP, DIALOGUE_SHOP_ANIMAL_NOTEBOOK, DIALOGUE_MESSAGE_BOX_AUTO_RESET, TEXT_RENDER_MODE_INSTANT);
                 result = 1;
             }
 
@@ -4667,7 +4641,7 @@ bool handleAnnRoomLevelInteractions(u16 mapIndex, u8 levelInteractionIndex) {
         case 19:
 
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) { 
-                showTextBox(1, LEVEL_INTERACTIONS_TEXT_INDEX, 207, 0, 2);
+                showTextBox(TEXT_BOX_WITHOUT_AVATAR, LEVEL_INTERACTIONS_TEXT_INDEX, 207, 0, TEXT_RENDER_MODE_INSTANT);
                 result = TRUE;
             }
 

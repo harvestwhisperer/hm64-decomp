@@ -9,6 +9,6 @@ u16 playerPaletteBuffer[0x2000];
 // 0x8024AB00
 u32 playerAnimationMetadataBuffer[0x1E00];
 // 0x80252300
-u32 playerSpritesheetIndexBuffer[0x200];
+u32 playerTextureToPaletteLookupBuffer[0x200];
 // 0x80252B00
-u32 playerTextureToPaletteLookupBuffer[0x400];
+u32 playerSpritesheetIndexBuffer[0x400];

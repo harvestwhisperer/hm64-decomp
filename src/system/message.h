@@ -27,7 +27,7 @@
 #define MESSAGE_BOX_BUTTON_PRESSED 0x800
 #define MESSAGE_BOX_WAITING_WITH_ICON 0x1000
 #define MESSAGE_BOX_NEEDS_INTERPOLATOR_INIT 0x2000
-// #define  0x4000
+#define MESSAGE_BOX_WAITING_AT_TEXT_END 0x4000
 #define MESSAGE_BOX_MODE_NO_AUTO_RESET 0x8000
 #define MESSAGE_BOX_HAS_CHARACTER_AVATAR 0x10000
 // 0x20000
@@ -35,6 +35,15 @@
 #define MESSAGE_BOX_MODE_NO_INPUT 0x80000
 #define MESSAGE_BOX_SILENT 0x100000
 #define MESSAGE_BOX_RGBA_COMPLETE 0x200000
+
+/* text printed per step: setMessageBoxInterpolationWithFlags modes, kept in the MESSAGE_BOX_INTERPOLATION_MODE bits */
+#define TEXT_RENDER_MODE_CHARACTER 0
+#define TEXT_RENDER_MODE_LINE 1
+#define TEXT_RENDER_MODE_INSTANT 2 // up to the next scroll or wait
+#define TEXT_RENDER_MODE_MANUAL_SCROLL 3 // one box, then scrollMessageBoxDown and scrollMessageBoxUp
+
+#define MESSAGE_BOX_NO_SFX 0xFF
+#define MESSAGE_BOX_NO_SPRITE 0xFF
 
 #define INLINE_TEXT 0
 #define STANDALONE 1
@@ -49,6 +58,11 @@
 #define CHARACTER_CONTROL_INSERT_GAME_VARIABLE 7
 #define CHARACTER_CONTROL_WAIT_ALTERNATE 8
 #define CHARACTER_CONTROL_CHARACTER_AVATAR 9
+
+// text codes from here on are characters: code - offset = font index
+#define CHARACTER_FONT_INDEX_OFFSET 0xB
+// nothing to print
+#define CHARACTER_NONE 0xFFFF
 
 // TODO: add japanese characters
 // 1 - 0xA0 = Japanese characters
@@ -173,7 +187,7 @@ typedef struct {
     u16* vaddrPalette;
     AnimationFrameMetadata* vaddrAnimationFrameMetadata;;
     u8* vaddrTextureToPaletteLookup;
-    u32 unk_20;
+    u32 vaddrSpritesheetIndex;
     Vec3f coordinates;
     u16 spriteIndex;
     u16 spriteOffset;
@@ -207,7 +221,7 @@ typedef struct {
     u16* vaddrPalette;
     AnimationFrameMetadata* vaddrAnimationFrameMetadata;
     u32* vaddrTextureToPaletteLookup;
-    u32 unk_20;
+    u32 vaddrSpritesheetIndex;
     u32 unused[0x11];
     Vec3f coordinates;
     u16 spriteIndex;
@@ -234,21 +248,19 @@ typedef struct {
 typedef struct {
     u8 *textBufferBase;
     Vec4f baseRGBA; // Base color multiplier
-    Vec4f targetRGBA; // Target color for interpolation
     Vec4f currentRGBA; // Current color value
+    Vec4f targetRGBA; // Target color for interpolation
     Vec4f deltaRGBA; // Per-frame color delta
     u8 *savedCharPtr; // backup/store char
     u8 *gameVariableStringPtr;
     Vec3f viewSpacePosition;
     MessageBoxFont fontContext; // 0x58
-    u16 unk_64; // interpolator (FIXME: should be Interpolator rgbaInterpolator spanning 0x64-0x73)
-    u16 frameCounter; // 0x66
-    u16 unk_68; // counter
+    MessageBoxInterpolator textInterpolator; // 0x64
     MessageBoxInterpolator scrollInterpolator; // 0x6A
     u32 characterPrintSfx;
     u32 messageOpenSfx;
     u32 messageCloseSfx;
-    s16 unk_7C; // interpolation rate value
+    s16 textInterpolationRate; // 0x7C
     u16 textIndex;
     u16 totalCharactersProcessed;
     u16 charactersProcessedPerLine; // might be characters processed per message
@@ -280,29 +292,29 @@ typedef struct {
 
 extern void initializeMessageBoxes();  
 extern bool initializeEmptyMessageBox(u16 messageBoxIndex, u8* textBufferAddr);
-extern bool deactivateMessageBox(u16);                      
-extern bool initializeMessageBox(u16 messageBoxIndex, u16, u16, u32 flag);     
-extern bool setMessageBoxRGBA(u16, u8, u8, u8, u8);        
+extern bool deactivateMessageBox(u16 index);                      
+extern bool initializeMessageBox(u16 messageBoxIndex, u16 textAddressesIndex, u16 textIndex, u32 mode);     
+extern bool setMessageBoxRGBA(u16 index, u8 r, u8 g, u8 b, u8 a);        
 extern bool setMessageBoxRGBAWithTransition(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate);     
-extern bool checkMessageBoxRGBAComplete(u16);           
-extern bool resetMessageBoxAnimation(u16);  
-extern bool setTextAddresses(u16 dialogueIndex, u32 romIndexStart, u32 romIndexEnd, u32 romTextStart, u32 textBufferVaddr) ; 
+extern bool checkMessageBoxRGBAComplete(u16 index);           
+extern bool resetMessageBoxAnimation(u16 index);  
+extern bool setTextAddresses(u16 textAddressesIndex, u32 romIndexStart, u32 romIndexEnd, u32 romTextStart, u32 indexVaddr) ; 
 extern bool checkAnyMessageBoxTextFinished();  
-extern bool setMessageBoxInterpolationWithFlags(u16, s16, u8);                           
-extern bool setMessageBoxFont(u16 index, u8 arg1, u8 arg2, u8* compressedCI2FontData, u16* fontPalettePtr);             
-extern bool setMessageBoxSfx(u16, u32, u32, u32);        
-extern bool setMessageBoxViewSpacePosition(u16, f32, f32, f32);                        
-extern bool setMessageBoxLineAndRowSizes(u16, u8, u8);                           
-extern bool setMessageBoxSpacing(u16, u8, u8);                        
-extern bool setMessageBoxSpriteIndices(u16, u8, u8, u8);    
-extern bool setDialogueWindowSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);                    
-extern bool setOverlayIconSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, u16 offset, u8 flag, f32 x, f32 y, f32 z);
+extern bool setMessageBoxInterpolationWithFlags(u16 index, s16 rate, u8 interpolationMode);                           
+extern bool setMessageBoxFont(u16 index, u8 characterCellWidth, u8 characterCellHeight, u8* compressedCI2FontData, u16* fontPalettePtr);             
+extern bool setMessageBoxSfx(u16 index, u32 characterPrintSfx, u32 messageOpenSfx, u32 messageCloseSfx);        
+extern bool setMessageBoxViewSpacePosition(u16 index, f32 x, f32 y, f32 z);                        
+extern bool setMessageBoxLineAndRowSizes(u16 index, u8 lineCharWidth, u8 visibleRows);                           
+extern bool setMessageBoxSpacing(u16 index, u8 charSpacing, u8 lineSpacing);                        
+extern bool setMessageBoxSpriteIndices(u16 index, u8 dialogueWindowIndex, u8 overlayIconIndex, u8 characterAvatarIndex);    
+extern bool setDialogueWindowSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);                    
+extern bool setOverlayIconSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 offset, u8 flag, f32 x, f32 y, f32 z);
 extern bool setCharacterAvatarSprite(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32 romSpritesheetIndexStart, u32 romSpritesheetIndexEnd, u8* vaddrTexture, u8* vaddrTexture2, u16* vaddrPalette, void* vaddrAnimation, void* vaddrSpriteToPalette, void* vaddrSpritesheetIndex, f32 x, f32 y, f32 z);          
-extern void setCharacterAvatarAnimationsPtr(u8* arg0);
-extern bool setMessageBoxButtonMask(u16, u16);                    
-extern bool setMessageBoxScrollSpeed(u16, s16);                      
-extern bool setGameVariableString(u16, u8*, s8);  
-extern u8 convertNumberToGameVariableString(u16 index, u32 arg1, u8 arg2);
+extern void setCharacterAvatarAnimationsPtr(u8* animationsPtr);
+extern bool setMessageBoxButtonMask(u16 index, u16 buttonMask);                    
+extern bool setMessageBoxScrollSpeed(u16 index, s16 speed);                      
+extern bool setGameVariableString(u16 index, u8* ptr, s8 length);  
+extern u8 convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType);
 extern bool scrollMessageBoxDown(u16 index);
 extern bool scrollMessageBoxUp(u16 index);
 extern bool checkMoreLinesToPrint(u16 index);

@@ -16,16 +16,16 @@ s32 getAbsoluteValue(s32 number) {
 
 u16 getRandomNumberInRange(u16 min, u16 max) {
     
-    int temp;
+    int scaledRandom;
 
     rand();
 
-    temp = (u16)rand() * (max - min + 1);
+    scaledRandom = (u16)rand() * (max - min + 1);
     
-    if (temp < 0) {
-        temp += RAND_MAX;
+    if (scaledRandom < 0) {
+        scaledRandom += RAND_MAX;
     }
     
-    return (min + (temp >> 0xF));
+    return (min + (scaledRandom >> 15));
 
 }

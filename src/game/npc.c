@@ -142,7 +142,7 @@ u16 npcToDialogueBytecodeIndex[MAX_NPCS] = {
 void handleJohnAnimation(void);
 void handleGourmetJudgeAnimation(void);
 void updateNPCMovement(u8);
-void updateBabyWanderAnimation(u8 index, u8 arg1, u8 arg2);
+void updateBabyWanderAnimation(u8 index, u8 idleAnimation, u8 movingAnimation);
 void updateBabyAnimations(u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8); 
 void updateBacheloretteBeachAnimation(u8 npcIndex);
 u8 getNPCBabyCarryingState(u8);
@@ -182,8 +182,8 @@ void setMasterCarpenterLocation(void);
 void setHarvestSprite1Location(void);
 void setHarvestSprite2Location(void);
 void setHarvestSprite3Location(void);
-void setSydneyLocation(void);
 void setBarleyLocation(void);
+void setSydneyLocation(void);
 void setMrsManaLocation(void);
 void setJohnLocation(void);
 void setGourmetJudgeLocation(void);
@@ -346,8 +346,8 @@ u8 setupNPCEntity(u8 npcIndex, u8 currentEntityOffset) {
             case HARVEST_SPRITE_1:                                
             case HARVEST_SPRITE_2:                                
             case HARVEST_SPRITE_3:                                
+            case BARLEY:
             case SYDNEY:                                
-            case BARLEY:                                
             case MRS_MANA:
             default:
                 npc->entityIndex = ENTITY_NPC_BASE + currentEntityOffset;
@@ -363,35 +363,34 @@ u8 setupNPCEntity(u8 npcIndex, u8 currentEntityOffset) {
         setEntityCollidable(npc->entityIndex, TRUE);
         setEntityYMovement(npc->entityIndex, TRUE);
         setCameraTrackingEntity(npc->entityIndex, FALSE);
-    
-        // FIXME: macro not matching; should be convertWorldDirectionToScreenDirection(npc->direction, getCurrentMapRotation(MAIN_MAP_INDEX))
-        setEntityDirection(npc->entityIndex, (npc->direction + 8 - getCurrentMapRotation(MAIN_MAP_INDEX)) % 8);
+
+        setEntityDirection(npc->entityIndex, convertWorldDirectionToScreenDirection(npc->direction, MAIN_MAP_INDEX));
         setEntityCoordinates(npc->entityIndex, npc->currentCoordinates.x, npc->currentCoordinates.y, npc->currentCoordinates.z);
     
         if (npc->flags & NPC_ATTACHED) {
 
             switch (npcIndex) {                   
                 case BABY:                             
-                    setEntityTrackingTarget(npc->entityIndex, ENTITY_WIFE, 0xFE);
+                    setEntityTrackingTarget(npc->entityIndex, ENTITY_WIFE, TRACKING_MODE_MATCH_DIRECTION);
                     break;
                 case MARIA_HARRIS_BABY:                            
-                    setEntityTrackingTarget(npc->entityIndex, npcs[MARIA].entityIndex, 0xFE);
+                    setEntityTrackingTarget(npc->entityIndex, npcs[MARIA].entityIndex, TRACKING_MODE_MATCH_DIRECTION);
                     break;
                 case POPURI_GRAY_BABY:                            
-                    setEntityTrackingTarget(npc->entityIndex, npcs[POPURI].entityIndex, 0xFE);
+                    setEntityTrackingTarget(npc->entityIndex, npcs[POPURI].entityIndex, TRACKING_MODE_MATCH_DIRECTION);
                     break;
                 case ELLI_JEFF_BABY:                            
-                    setEntityTrackingTarget(npc->entityIndex, npcs[ELLI].entityIndex, 0xFE);
+                    setEntityTrackingTarget(npc->entityIndex, npcs[ELLI].entityIndex, TRACKING_MODE_MATCH_DIRECTION);
                     break;
                 case ANN_CLIFF_BABY:                            
-                    setEntityTrackingTarget(npc->entityIndex, npcs[ANN].entityIndex, 0xFE);
+                    setEntityTrackingTarget(npc->entityIndex, npcs[ANN].entityIndex, TRACKING_MODE_MATCH_DIRECTION);
                     break;
                 case KAREN_KAI_BABY:                            
-                    setEntityTrackingTarget(npc->entityIndex, npcs[KAREN].entityIndex, 0xFE);
+                    setEntityTrackingTarget(npc->entityIndex, npcs[KAREN].entityIndex, TRACKING_MODE_MATCH_DIRECTION);
                     break;
                 }
-            
-                setEntityAttachmentOffset(npc->entityIndex, 0, 0xE, 0x14);
+
+                setEntityAttachmentOffset(npc->entityIndex, 0, 14, 20);
                 setEntityCollidable(npc->entityIndex, FALSE);
                 setEntityYMovement(npc->entityIndex, FALSE);
                 setEntityTracksCollisions(npc->entityIndex, FALSE);
@@ -459,12 +458,12 @@ void updateNPCMovement(u8 npcIndex) {
 
     npcInfo *npc = &npcs[npcIndex];
 
-    Vec3f vec;
+    Vec3f movement;
     u8 direction = npc->direction;
 
-    f32 f1, f2, f3;
-    f32 f4, f5, f6;
-    
+    f32 startingX, radiusX, nextX;
+    f32 startingZ, radiusZ, nextZ;
+
     if (npc->animationMode == NPC_ANIMATION_TALKING) {
 
         direction = (gPlayer.direction + 4) % 8;        
@@ -485,20 +484,20 @@ void updateNPCMovement(u8 npcIndex) {
 
     setEntityDirection(npc->entityIndex, convertWorldDirectionToScreenDirection(direction, MAIN_MAP_INDEX));
 
-    vec = getMovementVectorFromDirection(npc->speed, direction, 0.0f);
+    movement = getMovementVectorFromDirection(npc->speed, direction, 0.0f);
 
-    f1 = npc->startingCoordinates.x;
-    f2 = npc->wanderRadiusX;
-    f3 = npc->currentCoordinates.x + vec.x;
-    
-    if ((s16)(f1 + f2) >= (s16)f3 && (s16)f3 >= (s16)(f1 - f2)) {
+    startingX = npc->startingCoordinates.x;
+    radiusX = npc->wanderRadiusX;
+    nextX = npc->currentCoordinates.x + movement.x;
 
-        f4 = npc->startingCoordinates.z;
-        f5 = npc->wanderRadiusZ;
-        f6 = npc->currentCoordinates.z + vec.z;
+    if ((s16)(startingX + radiusX) >= (s16)nextX && (s16)nextX >= (s16)(startingX - radiusX)) {
 
-        if ((s16)(f4 + f5) >= (s16)f6 && (s16)f6 >= (s16)(f4 - f5)) {
-            setEntityMovementVector(npc->entityIndex, vec.x, vec.y, vec.z, npc->speed);
+        startingZ = npc->startingCoordinates.z;
+        radiusZ = npc->wanderRadiusZ;
+        nextZ = npc->currentCoordinates.z + movement.z;
+
+        if ((s16)(startingZ + radiusZ) >= (s16)nextZ && (s16)nextZ >= (s16)(startingZ - radiusZ)) {
+            setEntityMovementVector(npc->entityIndex, movement.x, movement.y, movement.z, npc->speed);
         }
         
     }
@@ -523,9 +522,9 @@ inline void stopNPCMovement(u8 npcIndex) {
 void updateNPCWanderAnimation(u8 index) {
 
     npcInfo *npc = &npcs[index];
-    
-    u16 temp;
-    
+
+    u16 randomValue;
+
     if (npc->animationState == 0) {
 
         npc->speed = 0;
@@ -533,10 +532,10 @@ void updateNPCWanderAnimation(u8 index) {
 
         setEntityDirectionalAnimation(npc->entityIndex, npc->idleAnimation);
 
-        temp = getRandomNumberInRange(0, 60);
+        randomValue = getRandomNumberInRange(0, 60);
 
-        if (temp < 4) {
-            npc->direction = temp*2;
+        if (randomValue < 4) {
+            npc->direction = randomValue*2;
             npc->animationState = 1;
         }
 
@@ -586,12 +585,12 @@ inline void handleBabyIdleAnimation(u8 index, u8 animationIndex) {
     
 }
 
-void updateBabyWanderAnimation(u8 index, u8 idleAnimation, u8 animationIndex2) {
+void updateBabyWanderAnimation(u8 index, u8 idleAnimation, u8 movingAnimation) {
 
     npcInfo *npc = &npcs[index];
 
-    u16 temp;
-    
+    u16 randomValue;
+
     if (npc->animationState == 0) {
 
         npc->speed = 0;
@@ -599,10 +598,10 @@ void updateBabyWanderAnimation(u8 index, u8 idleAnimation, u8 animationIndex2) {
 
         setEntityDirectionalAnimation(npc->entityIndex, idleAnimation);
 
-        temp = getRandomNumberInRange(0, 60);
+        randomValue = getRandomNumberInRange(0, 60);
 
-        if (temp < 4) {
-            npc->direction = temp*2;
+        if (randomValue < 4) {
+            npc->direction = randomValue*2;
             npc->animationState = 1;
         }
 
@@ -620,9 +619,9 @@ void updateBabyWanderAnimation(u8 index, u8 idleAnimation, u8 animationIndex2) {
 
         npc->speed = 1;
         npc->animationTimer = 0;
-        
-        setEntityDirectionalAnimation(npc->entityIndex, animationIndex2);
-        
+
+        setEntityDirectionalAnimation(npc->entityIndex, movingAnimation);
+
         if (getRandomNumberInRange(0, 19) < 8) {
             npc->animationState = 1;
         } else {
@@ -635,12 +634,12 @@ void updateBabyWanderAnimation(u8 index, u8 idleAnimation, u8 animationIndex2) {
     
 }
 
-void updateBabyAnimations(u8 npcIndex, u8 idleAnimation, u8 animationIndex2, u8 animationIndex3, u8 animationIndex4, u8 animationIndex5, u8 animationIndex6, u8 animationIndex7, u8 animationIndex8, u8 animationIndex9, u8 idleAnimation0, u8 idleAnimation1) {
+void updateBabyAnimations(u8 npcIndex, u8 standingAnimation, u8 walkingAnimation, u8 happyAnimation, u8 cryingAnimation, u8 animationIndex5, u8 sittingAnimation, u8 sittingAnimation2, u8 sittingDownAnimation, u8 sittingCryingAnimation, u8 animationIndex10, u8 sittingIdleAnimation) {
 
     npcInfo *npc = &npcs[npcIndex];
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (npc->animationState) {
 
         // standing
@@ -648,29 +647,29 @@ void updateBabyAnimations(u8 npcIndex, u8 idleAnimation, u8 animationIndex2, u8 
 
             npc->speed = 0;
             npc->animationTimer = 10;
-            
-            setEntityDirectionalAnimation(npc->entityIndex, idleAnimation);
 
-            temp = getRandomNumberInRange(0, 60);
-            
-            if (temp < 4) {
-                npc->direction = temp * 2;
+            setEntityDirectionalAnimation(npc->entityIndex, standingAnimation);
+
+            randomValue = getRandomNumberInRange(0, 60);
+
+            if (randomValue < 4) {
+                npc->direction = randomValue * 2;
                 npc->animationState = 1;
             } 
-            
-            if (temp == 4) {
+
+            if (randomValue == 4) {
                 npc->animationState = 7;
             } 
-            
-            if (temp == 5) {
+
+            if (randomValue == 5) {
                 npc->animationState = 2;
             } 
 
-            if (temp == 6) {
+            if (randomValue == 6) {
                 npc->animationState = 3;
             } 
-            
-            if (temp == 7) {
+
+            if (randomValue == 7) {
                 npc->animationState = 4;
             }
         
@@ -690,8 +689,8 @@ void updateBabyAnimations(u8 npcIndex, u8 idleAnimation, u8 animationIndex2, u8 
                 
                 npc->speed = 1;
                 npc->animationTimer = 0;
-                setEntityDirectionalAnimation(npc->entityIndex, animationIndex2);
-    
+                setEntityDirectionalAnimation(npc->entityIndex, walkingAnimation);
+
                 if (getRandomNumberInRange(0, 19) < 8) {
                     npc->animationState = 1;
                 } else {
@@ -709,7 +708,7 @@ void updateBabyAnimations(u8 npcIndex, u8 idleAnimation, u8 animationIndex2, u8 
             npc->speed = 0;
             npc->animationTimer = 0;
 
-            setEntityDirectionalAnimation(npc->entityIndex, animationIndex3);
+            setEntityDirectionalAnimation(npc->entityIndex, happyAnimation);
 
             if (getRandomNumberInRange(0, 19) < 8) {
                 npc->animationState = 2;
@@ -725,7 +724,7 @@ void updateBabyAnimations(u8 npcIndex, u8 idleAnimation, u8 animationIndex2, u8 
             npc->speed = 0;
             npc->animationTimer = 0;
 
-            setEntityDirectionalAnimation(npc->entityIndex, animationIndex4);
+            setEntityDirectionalAnimation(npc->entityIndex, cryingAnimation);
 
             if (getRandomNumberInRange(0, 19) < 8) {
                 npc->animationState = 3;
@@ -752,8 +751,8 @@ void updateBabyAnimations(u8 npcIndex, u8 idleAnimation, u8 animationIndex2, u8 
 
             npc->speed = 0;
             npc->animationTimer = 0;
-            
-            setEntityDirectionalAnimation(npc->entityIndex, animationIndex6);
+
+            setEntityDirectionalAnimation(npc->entityIndex, sittingAnimation);
 
             if (getRandomNumberInRange(0, 19) < 8) {
                 npc->animationState = 5;
@@ -768,8 +767,8 @@ void updateBabyAnimations(u8 npcIndex, u8 idleAnimation, u8 animationIndex2, u8 
             
             npc->speed = 0;
             npc->animationTimer = 0;
-            
-            setEntityDirectionalAnimation(npc->entityIndex, animationIndex7);
+
+            setEntityDirectionalAnimation(npc->entityIndex, sittingAnimation2);
 
             if (getRandomNumberInRange(0, 19) < 8) {
                 npc->animationState = 6;
@@ -783,8 +782,8 @@ case 7:
 
             npc->speed = 0;
             npc->animationTimer = 0;
-            
-            setEntityDirectionalAnimation(npc->entityIndex, animationIndex8);
+
+            setEntityDirectionalAnimation(npc->entityIndex, sittingDownAnimation);
 
             npc->animationState = 10;
             
@@ -795,8 +794,8 @@ case 7:
 
             npc->speed = 0;
             npc->animationTimer = 0;
-            
-            setEntityDirectionalAnimation(npc->entityIndex, animationIndex9);
+
+            setEntityDirectionalAnimation(npc->entityIndex, sittingCryingAnimation);
 
             if (getRandomNumberInRange(0, 19) < 8) {
                 npc->animationState = 8;
@@ -811,8 +810,8 @@ case 7:
 
             npc->speed = 0;
             npc->animationTimer = 0;
-            
-            setEntityDirectionalAnimation(npc->entityIndex, idleAnimation0);
+
+            setEntityDirectionalAnimation(npc->entityIndex, animationIndex10);
 
             if (getRandomNumberInRange(0, 19) < 8) {
                 npc->animationState = 9;
@@ -827,29 +826,29 @@ case 7:
             npc->speed = 0;
             npc->animationTimer = 10;
 
-            setEntityDirectionalAnimation(npc->entityIndex, idleAnimation1);
+            setEntityDirectionalAnimation(npc->entityIndex, sittingIdleAnimation);
 
             npc->animationState = 10;
 
-            temp = getRandomNumberInRange(0, 60);
-            
-            if (temp < 10) {
+            randomValue = getRandomNumberInRange(0, 60);
+
+            if (randomValue < 10) {
                 npc->animationState = 0;
             } 
-            
-            if (temp == 11) {
+
+            if (randomValue == 11) {
                 npc->animationState = 5;
             }
-            
-            if (temp == 12) {
+
+            if (randomValue == 12) {
                 npc->animationState = 6;
             } 
-            
-            if (temp == 13) {
+
+            if (randomValue == 13) {
                 npc->animationState = 8;
             } 
-            
-            if (temp == 14) {
+
+            if (randomValue == 14) {
                 npc->animationState = 9;
             }
         
@@ -863,8 +862,8 @@ void updateBacheloretteBeachAnimation(u8 npcIndex) {
 
     npcInfo *npc = &npcs[npcIndex];
 
-    u16 temp;
-    
+    u16 randomValue;
+
     switch (npc->animationState) {
 
         case 0:
@@ -873,15 +872,15 @@ void updateBacheloretteBeachAnimation(u8 npcIndex) {
             npc->animationTimer = 0;
             
             setEntityDirectionalAnimation(npc->entityIndex, 0);
-            
-            temp = getRandomNumberInRange(0, 60);
 
-            if (temp < 8) {
-                npc->direction = temp;
+            randomValue = getRandomNumberInRange(0, 60);
+
+            if (randomValue < 8) {
+                npc->direction = randomValue;
                 npc->animationState = 1;
             }
 
-            if (7 < temp && temp < 21) {
+            if (7 < randomValue && randomValue < 21) {
                 npc->animationState = 2;
             }
 
@@ -965,8 +964,8 @@ void setNPCSpawningLocations(void) {
         setHarvestSprite1Location();
         setHarvestSprite2Location();
         setHarvestSprite3Location();
-        setSydneyLocation();
         setBarleyLocation();
+        setSydneyLocation();
         setMrsManaLocation();
         setJohnLocation();
         setGourmetJudgeLocation();
@@ -982,31 +981,31 @@ void setNPCSpawningLocations(void) {
 
 inline u8 getBabyCarryingState(void) {
 
-    u8 result = 0;
+    u8 result = BABY_STATE_NONE;
 
     if (checkLifeEventBit(MARRIED) && checkLifeEventBit(HAVE_BABY)) {
 
-        if (gBabyAge < 30) {
-            
+        if (gBabyAge < BABY_CRAWLING_AGE) {
+
             if (5 < gHour && gHour < 20) {
             
                 if (npcs[gWife].levelIndex != HOUSE) {
-                    result = 1;
+                    result = BABY_STATE_CARRIED;
                 } else {
-                    result = 2;
+                    result = BABY_STATE_INFANT_IN_CRIB_DAY;
                 }
             
             } else {
-                result = 3;
+                result = BABY_STATE_INFANT_IN_CRIB_NIGHT;
             }  
 
         } else {
 
             if (5 < gHour && gHour < 20) {
                 // reference: -(120 < gBabyAge) & 6U | 4;
-                result = (gBabyAge < 120) ? 4 : 6;
+                result = (gBabyAge < BABY_WALKING_AGE) ? BABY_STATE_CRAWLING : BABY_STATE_WALKING;
             } else {
-                result = 5;
+                result = BABY_STATE_IN_CRIB_NIGHT;
             }
 
         }
@@ -1018,18 +1017,18 @@ inline u8 getBabyCarryingState(void) {
 
 u8 getNPCBabyCarryingState(u8 npcIndex) {
 
-    u8 result = 0; 
-    
+    u8 result = NPC_BABY_STATE_NONE;
+
     switch (npcIndex) {
 
         case MARIA:
 
             if (checkLifeEventBit(MARIA_HARRIS_MARRIED) && checkLifeEventBit(MARIA_HARRIS_HAVE_BABY)) {
-    
-                if (mariaHarrisBabyAge < 30) {
-                    result = 1;
+
+                if (mariaHarrisBabyAge < BABY_CRAWLING_AGE) {
+                    result = NPC_BABY_STATE_CARRIED;
                 } else {
-                    result = 2;
+                    result = NPC_BABY_STATE_NEXT_TO_MOTHER;
                 }
                 
             }
@@ -1039,11 +1038,11 @@ u8 getNPCBabyCarryingState(u8 npcIndex) {
         case POPURI:
 
             if (checkLifeEventBit(POPURI_GRAY_MARRIED) && checkLifeEventBit(POPURI_GRAY_HAVE_BABY)) {
-    
-                if (popuriGrayBabyAge < 30) {
-                    result = 1;
+
+                if (popuriGrayBabyAge < BABY_CRAWLING_AGE) {
+                    result = NPC_BABY_STATE_CARRIED;
                 } else {
-                    result = 2;
+                    result = NPC_BABY_STATE_NEXT_TO_MOTHER;
                 }
                 
             }
@@ -1053,11 +1052,11 @@ u8 getNPCBabyCarryingState(u8 npcIndex) {
         case ELLI:
 
             if (checkLifeEventBit(ELLI_JEFF_MARRIED) && checkLifeEventBit(ELLI_JEFF_HAVE_BABY)) {
-    
-                if (elliJeffBabyAge < 30) {
-                    result = 1;
+
+                if (elliJeffBabyAge < BABY_CRAWLING_AGE) {
+                    result = NPC_BABY_STATE_CARRIED;
                 } else {
-                    result = 2;
+                    result = NPC_BABY_STATE_NEXT_TO_MOTHER;
                 }
                 
             }
@@ -1067,11 +1066,11 @@ u8 getNPCBabyCarryingState(u8 npcIndex) {
         case ANN:
 
             if (checkLifeEventBit(ANN_CLIFF_MARRIED) && checkLifeEventBit(ANN_CLIFF_HAVE_BABY)) {
-    
-                if (annCliffBabyAge < 30) {
-                    result = 1;
+
+                if (annCliffBabyAge < BABY_CRAWLING_AGE) {
+                    result = NPC_BABY_STATE_CARRIED;
                 } else {
-                    result = 2;
+                    result = NPC_BABY_STATE_NEXT_TO_MOTHER;
                 }
                 
             }
@@ -1081,11 +1080,11 @@ u8 getNPCBabyCarryingState(u8 npcIndex) {
         case KAREN:
 
             if (checkLifeEventBit(KAREN_KAI_MARRIED) && checkLifeEventBit(KAREN_KAI_HAVE_BABY)) {
-    
-                if (karenKaiBabyAge < 30) {
-                    result = 1;
+
+                if (karenKaiBabyAge < BABY_CRAWLING_AGE) {
+                    result = NPC_BABY_STATE_CARRIED;
                 } else {
-                    result = 2;
+                    result = NPC_BABY_STATE_NEXT_TO_MOTHER;
                 }
                 
             }
@@ -1237,7 +1236,7 @@ void setMariaLocation(void) {
                 
             }
 
-            if (getBabyCarryingState() == 1 && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
+            if (getBabyCarryingState() == BABY_STATE_CARRIED && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
                 maria->idleAnimation = MARIA_ANIMATION_HOLDING_DIRECTIONAL;
                 maria->movingAnimation = MARIA_ANIMATION_118;
             }
@@ -1361,7 +1360,7 @@ void setMariaLocation(void) {
                     
                 } 
 
-                if (getNPCBabyCarryingState(MARIA) == 1 && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
+                if (getNPCBabyCarryingState(MARIA) == NPC_BABY_STATE_CARRIED && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
                     maria->idleAnimation = MARIA_ANIMATION_HOLDING_DIRECTIONAL;
                     maria->movingAnimation = MARIA_ANIMATION_118;
                 }
@@ -1715,7 +1714,7 @@ void setPopuriLocation(void) {
                 
             }
 
-            if (getBabyCarryingState() == 1 && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
+            if (getBabyCarryingState() == BABY_STATE_CARRIED && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
                 popuri->idleAnimation = 122;
                 popuri->movingAnimation = 132;
             }
@@ -1743,7 +1742,7 @@ void setPopuriLocation(void) {
                                 popuri->startingCoordinates.z = -96.0f;
                                 popuri->flags |= NPC_ACTIVE;
 
-                                if (getNPCBabyCarryingState(POPURI) == 1) {
+                                if (getNPCBabyCarryingState(POPURI) == NPC_BABY_STATE_CARRIED) {
                                     popuri->defaultAnimationMode = NPC_ANIMATION_WANDER;
                                 } else {
                                     popuri->defaultAnimationMode = NPC_ANIMATION_CUSTOM;
@@ -1780,7 +1779,7 @@ void setPopuriLocation(void) {
                     
                 }
 
-                if (getNPCBabyCarryingState(POPURI) == 1) {
+                if (getNPCBabyCarryingState(POPURI) == NPC_BABY_STATE_CARRIED) {
                     popuri->idleAnimation = 122;
                     popuri->movingAnimation = 132;
                 }
@@ -1990,7 +1989,7 @@ void setPopuriLocation(void) {
                     
                 }
 
-                if (gWeather == 4 && popuri->location == 0) {
+                if (gWeather == UNUSED_RAIN && popuri->location == 0) {
 
                     if (8 < gHour && gHour < 17) {
                         
@@ -2187,7 +2186,7 @@ void setElliLocation(void) {
                 
             }
 
-            if (getBabyCarryingState() == 1 && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
+            if (getBabyCarryingState() == BABY_STATE_CARRIED && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
                 elli->idleAnimation = 0x69;
                 elli->movingAnimation = 0x73;
             }
@@ -2329,9 +2328,9 @@ void setElliLocation(void) {
                     
                 }
 
-                if (getNPCBabyCarryingState(ELLI) == 1) {
-                    elli->idleAnimation = 0x69;
-                    elli->movingAnimation = 0x73;
+                if (getNPCBabyCarryingState(ELLI) == NPC_BABY_STATE_CARRIED) {
+                    elli->idleAnimation = 105;
+                    elli->movingAnimation = 115;
                 }
                 
             } else {
@@ -2736,9 +2735,9 @@ void setAnnLocation(void) {
                 
             }
 
-            if (getBabyCarryingState() == 1 && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
-                ann->idleAnimation = 0x6F;
-                ann->movingAnimation = 0x79;
+            if (getBabyCarryingState() == BABY_STATE_CARRIED && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
+                ann->idleAnimation = 111;
+                ann->movingAnimation = 121;
             }
     
         } else if (!checkDailyEventBit(FESTIVAL)) {
@@ -2853,10 +2852,10 @@ void setAnnLocation(void) {
                         break;
                     
                 }
-                
-                if (getNPCBabyCarryingState(ANN) == 1) {
-                    ann->idleAnimation = 0x6F;
-                    ann->movingAnimation = 0x79;
+
+                if (getNPCBabyCarryingState(ANN) == NPC_BABY_STATE_CARRIED) {
+                    ann->idleAnimation = 111;
+                    ann->movingAnimation = 121;
                 }
                 
             } else {
@@ -3236,9 +3235,9 @@ void setKarenLocation(void) {
                 
             }
 
-            if (getBabyCarryingState() == 1 && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
-                karen->idleAnimation = 0x66;
-                karen->movingAnimation = 0x70;
+            if (getBabyCarryingState() == BABY_STATE_CARRIED && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
+                karen->idleAnimation = 102;
+                karen->movingAnimation = 112;
             }
 
         } else if (!checkDailyEventBit(FESTIVAL)) {
@@ -3343,9 +3342,9 @@ void setKarenLocation(void) {
 
 }
 
-                if (getNPCBabyCarryingState(KAREN) == 1) {
-                    karen->idleAnimation = 0x66;
-                    karen->movingAnimation = 0x70;
+                if (getNPCBabyCarryingState(KAREN) == NPC_BABY_STATE_CARRIED) {
+                    karen->idleAnimation = 102;
+                    karen->movingAnimation = 112;
                 }
                 
             } else {
@@ -3517,8 +3516,8 @@ void setBabyLocation(void) {
 
     npcInfo *baby = &npcs[BABY];
 
-    u8 set = FALSE;
-    
+    u8 babyState = BABY_STATE_NONE;
+
     clearDailyEventBit(PICKED_UP_BABY);
 
     if (!checkDailyEventBit(BIRTH_EVENT_DAILY) && !checkLifeEventBit(WIFE_LEFT) && (gPlayer.heldItem < BABY_HELD_ITEM || gPlayer.heldItem > (LIBRARY_BOOK_HELD_ITEM - 1))) {
@@ -3528,9 +3527,9 @@ void setBabyLocation(void) {
         baby->idleAnimation = 0;
         baby->movingAnimation = 8;
 
-        set = getBabyCarryingState();
+        babyState = getBabyCarryingState();
 
-        if (set == 1) {
+        if (babyState == BABY_STATE_CARRIED) {
 
             if (npcs[gWife].flags & NPC_ACTIVE) {
                 
@@ -3546,7 +3545,7 @@ void setBabyLocation(void) {
             
         }
 
-        if (set == 2) {
+        if (babyState == BABY_STATE_INFANT_IN_CRIB_DAY) {
 
             baby->levelIndex = HOUSE;
             baby->startingCoordinates.y = 0.0f;
@@ -3560,7 +3559,7 @@ void setBabyLocation(void) {
             
         }
 
-        if (set == 3) {
+        if (babyState == BABY_STATE_INFANT_IN_CRIB_NIGHT) {
 
             baby->levelIndex = HOUSE;
             baby->startingCoordinates.y = 0.0f;
@@ -3574,7 +3573,7 @@ void setBabyLocation(void) {
             
         } 
 
-        if (set == 4) {
+        if (babyState == BABY_STATE_CRAWLING) {
 
             if (npcs[gWife].flags & NPC_ACTIVE) {
                 
@@ -3592,7 +3591,7 @@ void setBabyLocation(void) {
             
         }
 
-        if (set == 5) {
+        if (babyState == BABY_STATE_IN_CRIB_NIGHT) {
 
             if (npcs[gWife].flags & NPC_ACTIVE) {
                 
@@ -3608,8 +3607,8 @@ void setBabyLocation(void) {
             
         }
 
-        if (set == 6) {
-            
+        if (babyState == BABY_STATE_WALKING) {
+
             if (npcs[gWife].flags & NPC_ACTIVE) {
                 
                 baby->levelIndex = npcs[gWife].levelIndex;
@@ -3636,8 +3635,8 @@ void setHarrisLocation(void) {
     npcInfo *harris = &npcs[HARRIS];
 
 
-    harris->wanderRadiusX = 0x80;
-    harris->wanderRadiusZ = 0x80;
+    harris->wanderRadiusX = 128;
+    harris->wanderRadiusZ = 128;
     harris->idleAnimation = 0;
     harris->movingAnimation = 8;
 
@@ -3859,8 +3858,8 @@ void setJeffLocation(void) {
 
     jeff->wanderRadiusX = 64;
     jeff->wanderRadiusZ = 64;
-    jeff->idleAnimation = 0;
-    jeff->movingAnimation = 8;
+    jeff->idleAnimation = JEFF_ANIMATION_STANDING_DIRECTIONAL;
+    jeff->movingAnimation = JEFF_ANIMATION_WALKING_DIRECTIONAL;
 
     if (checkLifeEventBit(ELLI_JEFF_MARRIED)) {
 
@@ -4369,7 +4368,7 @@ void setKaiLocation(void) {
                         kai->startingCoordinates.x = 0.0f;
                         kai->startingCoordinates.y = 0;
                         kai->startingCoordinates.z = -64.0f;
-                        kai->direction = 0;
+                        kai->direction = DIRECTION_S;
                         kai->defaultAnimationMode = NPC_ANIMATION_WANDER;
                         kai->flags |= NPC_ACTIVE;
                         
@@ -4556,7 +4555,7 @@ void setMayorWifeLocation(void) {
                 if (8 < gHour && gHour < 17) {
                     mayorWife->levelIndex = LIBRARY;
                     mayorWife->startingCoordinates.y = 0;
-                    mayorWife->direction = 0;
+                    mayorWife->direction = DIRECTION_S;
                     mayorWife->defaultAnimationMode = NPC_ANIMATION_IDLE;
                     mayorWife->startingCoordinates.x = 48.0f;
                     mayorWife->startingCoordinates.z = -96.0f;
@@ -4656,40 +4655,46 @@ void setLilliaLocation(void) {
     lillia->movingAnimation = LILLIA_ANIMATION_WALKING_DIRECTIONAL;
     lillia->idleAnimation = LILLIA_ANIMATION_STANDING_DIRECTIONAL;
 
-    if (gWeather != SUNNY) goto DEFAULT;
+    if (gWeather == SUNNY) {
 
-    switch (gDayOfWeek) {
+        switch (gDayOfWeek) {
 
-        case SUNDAY:
+            case SUNDAY:
 
-            if (8 < gHour && gHour < 17) { 
-                lillia->levelIndex = SQUARE;
-                lillia->startingCoordinates.y = 0;
-                lillia->direction = DIRECTION_N;
-                lillia->defaultAnimationMode = NPC_ANIMATION_IDLE;
-                lillia->startingCoordinates.x = -144.0f;
-                lillia->startingCoordinates.z = 256.0f;
-                lillia->flags |= NPC_ACTIVE;
-            }
-            break;
+                if (8 < gHour && gHour < 17) {
+                    lillia->levelIndex = SQUARE;
+                    lillia->startingCoordinates.y = 0;
+                    lillia->direction = DIRECTION_N;
+                    lillia->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                    lillia->startingCoordinates.x = -144.0f;
+                    lillia->startingCoordinates.z = 256.0f;
+                    lillia->flags |= NPC_ACTIVE;
+                }
+                break;
 
-        default:
-            break;
+            case MONDAY ... SATURDAY:
+                if (8 < gHour && gHour < 17) {
+                    lillia->levelIndex = FLOWER_SHOP;
+                    lillia->startingCoordinates.y = 0;
+                    lillia->direction = DIRECTION_S;
+                    lillia->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                    lillia->startingCoordinates.x = 64.0f;
+                    lillia->startingCoordinates.z = -128.0f;
+                    lillia->flags |= NPC_ACTIVE;
+                }
 
-        case MONDAY ... SATURDAY:
-DEFAULT:
-            if (8 < gHour && gHour < 17) {
-                lillia->levelIndex = FLOWER_SHOP;
-                lillia->startingCoordinates.y = 0;
-                lillia->direction = DIRECTION_S;
-                lillia->defaultAnimationMode = NPC_ANIMATION_IDLE;
-                lillia->startingCoordinates.x = 64.0f;
-                lillia->startingCoordinates.z = -128.0f;
-                lillia->flags |= NPC_ACTIVE;
-            }
-    
-            break;
+                break;
 
+        }
+
+    } else if (8 < gHour && gHour < 17) {
+        lillia->levelIndex = FLOWER_SHOP;
+        lillia->startingCoordinates.y = 0;
+        lillia->direction = DIRECTION_S;
+        lillia->defaultAnimationMode = NPC_ANIMATION_IDLE;
+        lillia->startingCoordinates.x = 64.0f;
+        lillia->startingCoordinates.z = -128.0f;
+        lillia->flags |= NPC_ACTIVE;
     }
     
     lillia->animationMode = lillia->defaultAnimationMode;
@@ -4705,74 +4710,84 @@ void setBasilLocation(void) {
     basil->idleAnimation = BASIL_ANIMATION_STANDING_DIRECTIONAL;
     basil->movingAnimation = BASIL_ANIMATION_WALKING_DIRECTIONAL;
 
-    if (!checkLifeEventBit(BASIL_IN_TOWN)) goto FUNC_END;
+    if (checkLifeEventBit(BASIL_IN_TOWN)) {
 
-    if (gWeather != SUNNY) goto NOT_SUNNY;
-            
-    switch (gDayOfWeek) {
-        case SUNDAY:
-            if (8 < gHour && gHour < 17) {
-                basil->levelIndex = SQUARE;
-                basil->startingCoordinates.y = 0;
-                basil->direction = DIRECTION_N;
-                basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
-                basil->startingCoordinates.x = -176.0f;
-                basil->startingCoordinates.z = 256.0f;
-                basil->flags |= NPC_ACTIVE;
+        if (gWeather == SUNNY) {
+
+            switch (gDayOfWeek) {
+                case SUNDAY:
+                    if (8 < gHour && gHour < 17) {
+                        basil->levelIndex = SQUARE;
+                        basil->startingCoordinates.y = 0;
+                        basil->direction = DIRECTION_N;
+                        basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                        basil->startingCoordinates.x = -176.0f;
+                        basil->startingCoordinates.z = 256.0f;
+                        basil->flags |= NPC_ACTIVE;
+                    }
+                    break;
+                case THURSDAY:
+                    if (7  < gHour && gHour < 18) {
+                        basil->levelIndex = VILLAGE_1;
+                        basil->startingCoordinates.y = 0;
+                        basil->direction = DIRECTION_E;
+                        basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                        basil->startingCoordinates.x = 128.0f;
+                        basil->startingCoordinates.z = -416.0f;
+                        basil->flags |= NPC_ACTIVE;
+                    }
+                    break;
+                case FRIDAY:
+                case SATURDAY:
+                    if (7  < gHour && gHour < 18) {
+                        basil->levelIndex = MOUNTAIN_1;
+                        basil->startingCoordinates.y = 0;
+                        basil->direction = DIRECTION_N;
+                        basil->defaultAnimationMode = NPC_ANIMATION_WANDER;
+                        basil->startingCoordinates.x = 192.0f;
+                        basil->startingCoordinates.z = -64.0f;
+                        basil->flags |= NPC_ACTIVE;
+                    }
+                    break;
+                case MONDAY:
+                case TUESDAY:
+                case WEDNESDAY:
+                    if (8 < gHour && gHour < 17) {
+                        basil->levelIndex = FLOWER_SHOP;
+                        basil->startingCoordinates.y = 0;
+                        basil->direction = DIRECTION_S;
+                        basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                        basil->startingCoordinates.x = -48.0f;
+                        basil->startingCoordinates.z = -64.0f;
+                        basil->flags |= NPC_ACTIVE;
+                    }
+                    break;
+                default:
+                    break;
             }
-            break;
-        case THURSDAY:
-            if (7  < gHour && gHour < 18) {
-                basil->levelIndex = VILLAGE_1;
-                basil->startingCoordinates.y = 0;
-                basil->direction = DIRECTION_E;
-                basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
-                basil->startingCoordinates.x = 128.0f;
-                basil->startingCoordinates.z = -416.0f;
-                basil->flags |= NPC_ACTIVE;
-            }
-            break;
-        case FRIDAY:
-        case SATURDAY:
-            if (7  < gHour && gHour < 18) {
-                basil->levelIndex = MOUNTAIN_1;
-                basil->startingCoordinates.y = 0;
-                basil->direction = DIRECTION_N;
-                basil->defaultAnimationMode = NPC_ANIMATION_WANDER;
-                basil->startingCoordinates.x = 192.0f;
-                basil->startingCoordinates.z = -64.0f;
-                basil->flags |= NPC_ACTIVE;
-            }
-            break;
-        case MONDAY:
-        case TUESDAY:
-        case WEDNESDAY:
-NOT_SUNNY:
-            if (8 < gHour && gHour < 17) {
-                basil->levelIndex = FLOWER_SHOP;
-                basil->startingCoordinates.y = 0;
-                basil->direction = DIRECTION_S;
-                basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
-                basil->startingCoordinates.x = -48.0f;
-                basil->startingCoordinates.z = -64.0f;
-                basil->flags |= NPC_ACTIVE;
-            }
-            break;
-        default:
-            break;
-    }
-        
-    if (NIGHTTIME && basil->location < 2) {
-        basil->levelIndex = 0x3B;
-        basil->startingCoordinates.y = 0;
-        basil->direction = DIRECTION_E;
-        basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
-        basil->startingCoordinates.x = 32.0f;
-        basil->startingCoordinates.z = 48.0f;
-        basil->flags |= NPC_ACTIVE;
+
+        } else if (8 < gHour && gHour < 17) {
+            basil->levelIndex = FLOWER_SHOP;
+            basil->startingCoordinates.y = 0;
+            basil->direction = DIRECTION_S;
+            basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
+            basil->startingCoordinates.x = -48.0f;
+            basil->startingCoordinates.z = -64.0f;
+            basil->flags |= NPC_ACTIVE;
+        }
+
+        if (NIGHTTIME && basil->location < 2) {
+            basil->levelIndex = TAVERN;
+            basil->startingCoordinates.y = 0;
+            basil->direction = DIRECTION_E;
+            basil->defaultAnimationMode = NPC_ANIMATION_IDLE;
+            basil->startingCoordinates.x = 32.0f;
+            basil->startingCoordinates.z = 48.0f;
+            basil->flags |= NPC_ACTIVE;
+        }
+
     }
 
-FUNC_END:
     basil->animationMode = basil->defaultAnimationMode;
     
 }
@@ -4824,23 +4839,30 @@ void setDougLocation(void) {
     npcInfo *doug = &npcs[DOUG];
 
 
-    int temp = gDayOfWeek;
-    int temp2;
-
     doug->wanderRadiusX = 64;
     doug->wanderRadiusZ = 64;
     doug->idleAnimation = 0;
     doug->movingAnimation = 8;
 
-    // FIXME: something off here
-    if (temp >= SUNDAY && (temp < THURSDAY || temp < 7 && (temp2 = temp) >= FRIDAY) && (7 < gHour && gHour < 17)) {
-        doug->levelIndex = RANCH_STORE;
-        doug->startingCoordinates.y = 0;
-        doug->direction = DIRECTION_E;
-        doug->defaultAnimationMode = NPC_ANIMATION_IDLE;
-        doug->startingCoordinates.x = -96.0f;
-        doug->startingCoordinates.z = 64.0f;
-        doug->flags |= NPC_ACTIVE;
+    switch (gDayOfWeek) {
+
+        case SUNDAY ... WEDNESDAY:
+        case FRIDAY ... SATURDAY:
+
+            if (7 < gHour && gHour < 17) {
+
+                doug->levelIndex = RANCH_STORE;
+                doug->startingCoordinates.y = 0;
+                doug->direction = DIRECTION_E;
+                doug->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                doug->startingCoordinates.x = -96.0f;
+                doug->startingCoordinates.z = 64.0f;
+                doug->flags |= NPC_ACTIVE;
+
+            }
+
+            break;
+
     }
 
     if (NIGHTTIME && doug->location < 2) {
@@ -4863,8 +4885,8 @@ void setGotzLocation(void) {
 
     gotz->wanderRadiusX = 64;
     gotz->wanderRadiusZ = 64;
-    gotz->idleAnimation = 0;
-    gotz->movingAnimation = 8;
+    gotz->idleAnimation = GOTZ_ANIMATION_STANDING_DIRECTIONAL;
+    gotz->movingAnimation = GOTZ_ANIMATION_WALKING_DIRECTIONAL;
 
     if (gWeather == SUNNY) {
 
@@ -4964,8 +4986,8 @@ void setSashaLocation(void) {
 
     sasha->wanderRadiusX = 64;
     sasha->wanderRadiusZ = 64;
-    sasha->idleAnimation = 0;
-    sasha->movingAnimation = 8;
+    sasha->idleAnimation = SASHA_ANIMATION_STANDING_DIRECTIONAL;
+    sasha->movingAnimation = SASHA_ANIMATION_WALKING_DIRECTIONAL;
 
     if (7 < gHour && gHour < 17) {
         
@@ -5004,9 +5026,9 @@ void setPotionShopDealerLocation(void) {
 
 
     potionShopDealer->wanderRadiusX = 64;
-    potionShopDealer->movingAnimation = 8;
+    potionShopDealer->movingAnimation = POTION_SHOP_DEALER_ANIMATION_WALKING_DIRECTIONAL;
     potionShopDealer->wanderRadiusZ = 64;
-    potionShopDealer->idleAnimation = 0;
+    potionShopDealer->idleAnimation = POTION_SHOP_DEALER_ANIMATION_STANDING_DIRECTIONAL;
 
     if (gWeather == SUNNY) {
 
@@ -5244,7 +5266,7 @@ void setKentLocation(void) {
 
                     kent->levelIndex = CHURCH;
                     kent->startingCoordinates.y = 0.0f;
-                    kent->direction = 4;
+                    kent->direction = DIRECTION_N;
                     kent->defaultAnimationMode = NPC_ANIMATION_IDLE;
                     kent->startingCoordinates.x = 48.0f;
                     kent->startingCoordinates.z = -32.0f;
@@ -5303,19 +5325,37 @@ void setKentLocation(void) {
                 break;
             
         }
-        
-    } else if (gWeather == SNOW && kent->location >= 2) {
-        
-        if (7 < gHour && gHour < 17) {
 
-            kent->levelIndex = VILLAGE_2;
-            kent->startingCoordinates.y = 0.0f;
-            kent->direction = DIRECTION_S;
-            kent->defaultAnimationMode = NPC_ANIMATION_IDLE;
-            kent->startingCoordinates.x = 412.0f;
-            kent->startingCoordinates.z = -64.0f;
-            kent->flags |= NPC_ACTIVE;
-            
+    } else if (gWeather == SNOW) {
+
+        if (kent->location < 2) {
+
+            if (7 < gHour && gHour < 17) {
+
+                kent->levelIndex = POTION_SHOP;
+                kent->startingCoordinates.x = 0.0f;
+                kent->startingCoordinates.y = 0.0f;
+                kent->direction = DIRECTION_W;
+                kent->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                kent->startingCoordinates.z = -16.0f;
+                kent->flags |= NPC_ACTIVE;
+
+            }
+
+        } else {
+
+            if (7 < gHour && gHour < 17) {
+
+                kent->levelIndex = VILLAGE_2;
+                kent->startingCoordinates.y = 0.0f;
+                kent->direction = DIRECTION_S;
+                kent->defaultAnimationMode = NPC_ANIMATION_IDLE;
+                kent->startingCoordinates.x = 412.0f;
+                kent->startingCoordinates.z = -64.0f;
+                kent->flags |= NPC_ACTIVE;
+
+            }
+
         }
         
     } else if (7 < gHour && gHour < 17) {
@@ -5473,7 +5513,7 @@ void setStuLocation(void) {
 
                     stu->levelIndex = CHURCH;
                     stu->startingCoordinates.y = 0.0f;
-                    stu->direction = 4;
+                    stu->direction = DIRECTION_N;
                     stu->defaultAnimationMode = NPC_ANIMATION_IDLE;
                     stu->startingCoordinates.x = 80.0f;
                     stu->startingCoordinates.z = -32.0f;
@@ -5783,8 +5823,8 @@ void setRickLocation(void) {
 
     rick->wanderRadiusX = 64;
     rick->wanderRadiusZ = 64;
-    rick->movingAnimation = 8;
-    rick->idleAnimation = 0;
+    rick->movingAnimation = RICK_ANIMATION_WALKING_DIRECTIONAL;
+    rick->idleAnimation = RICK_ANIMATION_STANDING_DIRECTIONAL;
 
     if (gWeather == SUNNY) {
 
@@ -5878,8 +5918,8 @@ void setPastorLocation(void) {
 
     pastor->wanderRadiusX = 64;
     pastor->wanderRadiusZ = 64;
-    pastor->movingAnimation = 8;
-    pastor->idleAnimation = 0;
+    pastor->movingAnimation = PASTOR_ANIMATION_WALKING_DIRECTIONAL;
+    pastor->idleAnimation = PASTOR_ANIMATION_STANDING_DIRECTIONAL;
 
     if (gWeather == SUNNY) {
 
@@ -5973,8 +6013,8 @@ void setSaibaraLocation(void) {
 
     saibara->wanderRadiusX = 64;
     saibara->wanderRadiusZ = 64;
-    saibara->movingAnimation = 8;
-    saibara->idleAnimation = 0;
+    saibara->movingAnimation = SAIBARA_ANIMATION_WALKING_DIRECTIONAL;
+    saibara->idleAnimation = SAIBARA_ANIMATION_STANDING_DIRECTIONAL;
 
     if (gWeather == SUNNY) {
 
@@ -6053,7 +6093,7 @@ void setDukeLocation(void) {
             if NIGHTTIME {
                 duke->levelIndex = TAVERN;
                 duke->startingCoordinates.y = 0.0f;
-                duke->direction = 0;
+                duke->direction = DIRECTION_S;
                 duke->defaultAnimationMode = NPC_ANIMATION_IDLE;
             
                 duke->startingCoordinates.x = -128.0f;
@@ -6071,6 +6111,36 @@ void setDukeLocation(void) {
     duke->animationMode =  duke->defaultAnimationMode;
 
 }
+
+// alternate without switch
+/*
+void setDukeLocation(void) {
+
+        int dayOfWeek = gDayOfWeek;
+
+        npcs[DUKE].wanderRadiusX = 64;
+        npcs[DUKE].wanderRadiusZ = 64;
+        npcs[DUKE].idleAnimation = DUKE_ANIMATION_STANDING_DIRECTIONAL;
+        npcs[DUKE].movingAnimation = DUKE_ANIMATION_WALKING_DIRECTIONAL;
+
+        if (dayOfWeek < 7 && gDayOfWeek && NIGHTTIME) {
+
+        npcs[DUKE].levelIndex = TAVERN;
+        npcs[DUKE].startingCoordinates.y = 0.0f;
+        npcs[DUKE].direction = DIRECTION_S;
+        npcs[DUKE].defaultAnimationMode = NPC_ANIMATION_IDLE;
+
+        npcs[DUKE].startingCoordinates.x = -128.0f;
+        npcs[DUKE].startingCoordinates.z = -128.0f;
+
+        npcs[DUKE].flags |= NPC_ACTIVE;
+
+    }
+
+    npcs[DUKE].animationMode =  npcs[DUKE].defaultAnimationMode;
+
+}
+*/
 
 void setGregLocation(void) {
 
@@ -6161,8 +6231,8 @@ void setCarpenter1Location(void) {
 
     npcs[CARPENTER_1].wanderRadiusX = 64;
     npcs[CARPENTER_1].wanderRadiusZ = 64;
-    npcs[CARPENTER_1].idleAnimation = 0;
-    npcs[CARPENTER_1].movingAnimation = 8;
+    npcs[CARPENTER_1].idleAnimation = ASSISTANT_CARPENTER_ANIMATION_STANDING_DIRECTIONAL;
+    npcs[CARPENTER_1].movingAnimation = ASSISTANT_CARPENTER_ANIMATION_WALKING_DIRECTIONAL;
 
     if (!checkLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION) && !checkDailyEventBit(CARPENTER_ESTIMATE) 
         && (gYear != 1 
@@ -6239,8 +6309,8 @@ void setCarpenter2Location(void) {
 
     npcs[CARPENTER_2].wanderRadiusX = 64;
     npcs[CARPENTER_2].wanderRadiusZ = 64;
-    npcs[CARPENTER_2].idleAnimation = 0;
-    npcs[CARPENTER_2].movingAnimation = 8;
+    npcs[CARPENTER_2].idleAnimation = ASSISTANT_CARPENTER_ANIMATION_STANDING_DIRECTIONAL;
+    npcs[CARPENTER_2].movingAnimation = ASSISTANT_CARPENTER_ANIMATION_WALKING_DIRECTIONAL;
 
     if (!checkLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION) && !checkDailyEventBit(CARPENTER_ESTIMATE) 
         && (gYear != 1 
@@ -6268,8 +6338,8 @@ void setCarpenter2Location(void) {
                     }
         
                 } else if (7 < gHour && gHour < 18) {
-    
-                    npcs[CARPENTER_2].levelIndex = 0x21;
+
+                    npcs[CARPENTER_2].levelIndex = CARPENTER_HUT;
                     npcs[CARPENTER_2].startingCoordinates.y = 0.0f;
                     npcs[CARPENTER_2].direction = DIRECTION_N;
                     npcs[CARPENTER_2].defaultAnimationMode = NPC_ANIMATION_IDLE;
@@ -6319,8 +6389,8 @@ void setMasterCarpenterLocation(void) {
 
     masterCarpenter->wanderRadiusX = 64;
     masterCarpenter->wanderRadiusZ = 64;
-    masterCarpenter->idleAnimation = 0;
-    masterCarpenter->movingAnimation = 8;
+    masterCarpenter->idleAnimation = MASTER_CARPENTER_ANIMATION_STANDING_DIRECTIONAL;
+    masterCarpenter->movingAnimation = MASTER_CARPENTER_ANIMATION_WALKING_DIRECTIONAL;
 
     if (!checkLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION) && !checkDailyEventBit(CARPENTER_ESTIMATE) 
         && (gYear != 1 
@@ -6371,14 +6441,14 @@ void setHarvestSprite1Location(void) {
 
     npcs[HARVEST_SPRITE_1].wanderRadiusX = 64;
     npcs[HARVEST_SPRITE_1].wanderRadiusZ = 64;
-    npcs[HARVEST_SPRITE_1].idleAnimation = 0;
-    npcs[HARVEST_SPRITE_1].movingAnimation = 8;
+    npcs[HARVEST_SPRITE_1].idleAnimation = HARVEST_SPRITE_ANIMATION_STANDING_DIRECTIONAL;
+    npcs[HARVEST_SPRITE_1].movingAnimation = HARVEST_SPRITE_ANIMATION_WALKING_DIRECTIONAL;
 
     if (7 < gHour && gHour < 19) {
         
         npcs[HARVEST_SPRITE_1].levelIndex = CAVE;
         npcs[HARVEST_SPRITE_1].startingCoordinates.y = 0.0f;
-        npcs[HARVEST_SPRITE_1].direction = 0;
+        npcs[HARVEST_SPRITE_1].direction = DIRECTION_S;
         npcs[HARVEST_SPRITE_1].defaultAnimationMode = NPC_ANIMATION_WANDER;
     
         npcs[HARVEST_SPRITE_1].startingCoordinates.x = -32.0f;
@@ -6396,8 +6466,8 @@ void setHarvestSprite2Location(void) {
 
     npcs[HARVEST_SPRITE_2].wanderRadiusX = 64;
     npcs[HARVEST_SPRITE_2].wanderRadiusZ = 64;
-    npcs[HARVEST_SPRITE_2].idleAnimation = 0;
-    npcs[HARVEST_SPRITE_2].movingAnimation = 8;
+    npcs[HARVEST_SPRITE_2].idleAnimation = HARVEST_SPRITE_ANIMATION_STANDING_DIRECTIONAL;
+    npcs[HARVEST_SPRITE_2].movingAnimation = HARVEST_SPRITE_ANIMATION_WALKING_DIRECTIONAL;
 
     if (7 < gHour && gHour < 19) {
         
@@ -6421,8 +6491,8 @@ void setHarvestSprite3Location(void) {
 
     npcs[HARVEST_SPRITE_3].wanderRadiusX = 64;
     npcs[HARVEST_SPRITE_3].wanderRadiusZ = 64;
-    npcs[HARVEST_SPRITE_3].idleAnimation = 0;
-    npcs[HARVEST_SPRITE_3].movingAnimation = 8;
+    npcs[HARVEST_SPRITE_3].idleAnimation = HARVEST_SPRITE_ANIMATION_STANDING_DIRECTIONAL;
+    npcs[HARVEST_SPRITE_3].movingAnimation = HARVEST_SPRITE_ANIMATION_WALKING_DIRECTIONAL;
 
     if (7 < gHour && gHour < 19) {
         
@@ -6442,45 +6512,6 @@ void setHarvestSprite3Location(void) {
     
 }
 
-void setSydneyLocation(void) {
-    npcInfo *sydney = &npcs[SYDNEY];
-
-
-    sydney->wanderRadiusX = 64;
-    sydney->wanderRadiusZ = 64;
-    sydney->idleAnimation = 0;
-    sydney->movingAnimation = 8;
-
-    if (gSeason != WINTER && gWeather == SUNNY && sydney->location >= 2 && (7 < gHour && gHour < 17)) {
-
-        sydney->levelIndex = MOON_MOUNTAIN;
-        sydney->startingCoordinates.y = 0.0f;
-        sydney->direction = DIRECTION_W;
-        sydney->defaultAnimationMode = NPC_ANIMATION_WANDER;
-
-        sydney->startingCoordinates.x = 64.0F;
-        sydney->startingCoordinates.z = -32.0f;
-
-        sydney->flags |= NPC_ACTIVE;
-        
-    } else if (7 < gHour && gHour < 17) {
-        
-        sydney->levelIndex = DUMPLING_HOUSE;
-        sydney->startingCoordinates.y = 0.0f;
-        sydney->direction = DIRECTION_E;
-        sydney->defaultAnimationMode = NPC_ANIMATION_IDLE;
-
-        sydney->startingCoordinates.x = -128.0f;
-        sydney->startingCoordinates.z = -128.0f;
-
-        sydney->flags |= NPC_ACTIVE;
-
-    }
-
-    sydney->animationMode =  sydney->defaultAnimationMode;
-    
-}
-
 void setBarleyLocation(void) {
     npcInfo *barley = &npcs[BARLEY];
 
@@ -6490,34 +6521,73 @@ void setBarleyLocation(void) {
     barley->idleAnimation = 0;
     barley->movingAnimation = 8;
 
-    if (barley->location < 2 && (7 < gHour && gHour < 17)) {
+    if (gSeason != WINTER && gWeather == SUNNY && barley->location >= 2 && (7 < gHour && gHour < 17)) {
 
-        barley->levelIndex = DUMPLING_HOUSE;
+        barley->levelIndex = MOON_MOUNTAIN;
         barley->startingCoordinates.y = 0.0f;
-        barley->direction = 0;
+        barley->direction = DIRECTION_W;
         barley->defaultAnimationMode = NPC_ANIMATION_WANDER;
 
-        barley->startingCoordinates.x = -32.0f;
-        barley->startingCoordinates.z = -128.0f;
+        barley->startingCoordinates.x = 64.0F;
+        barley->startingCoordinates.z = -32.0f;
 
         barley->flags |= NPC_ACTIVE;
-        
+
     } else if (7 < gHour && gHour < 17) {
-        
+
         barley->levelIndex = DUMPLING_HOUSE;
-        barley->startingCoordinates.x = 0.0f;
         barley->startingCoordinates.y = 0.0f;
-        barley->direction = DIRECTION_S;
+        barley->direction = DIRECTION_E;
         barley->defaultAnimationMode = NPC_ANIMATION_IDLE;
 
-        barley->startingCoordinates.z = -192.0f;
+        barley->startingCoordinates.x = -128.0f;
+        barley->startingCoordinates.z = -128.0f;
 
         barley->flags |= NPC_ACTIVE;
 
     }
 
     barley->animationMode =  barley->defaultAnimationMode;
-    
+
+}
+
+void setSydneyLocation(void) {
+    npcInfo *sydney = &npcs[SYDNEY];
+
+
+    sydney->wanderRadiusX = 64;
+    sydney->wanderRadiusZ = 64;
+    sydney->idleAnimation = 0;
+    sydney->movingAnimation = 8;
+
+    if (sydney->location < 2 && (7 < gHour && gHour < 17)) {
+
+        sydney->levelIndex = DUMPLING_HOUSE;
+        sydney->startingCoordinates.y = 0.0f;
+        sydney->direction = DIRECTION_S;
+        sydney->defaultAnimationMode = NPC_ANIMATION_WANDER;
+
+        sydney->startingCoordinates.x = -32.0f;
+        sydney->startingCoordinates.z = -128.0f;
+
+        sydney->flags |= NPC_ACTIVE;
+        
+    } else if (7 < gHour && gHour < 17) {
+        
+        sydney->levelIndex = DUMPLING_HOUSE;
+        sydney->startingCoordinates.x = 0.0f;
+        sydney->startingCoordinates.y = 0.0f;
+        sydney->direction = DIRECTION_S;
+        sydney->defaultAnimationMode = NPC_ANIMATION_IDLE;
+
+        sydney->startingCoordinates.z = -192.0f;
+
+        sydney->flags |= NPC_ACTIVE;
+
+    }
+
+    sydney->animationMode =  sydney->defaultAnimationMode;
+
 }
 
 void setMrsManaLocation(void) {
@@ -6619,19 +6689,19 @@ void setMariaHarrisBabyLocation(void) {
     npcInfo *maria = &npcs[MARIA];
 
 
-    Vec3f vec1;
+    Vec3f offset;
     Vec3f rotationAngles;
-    
-    u8 temp;
-    
+
+    u8 babyState;
+
     mariaHarrisBaby->wanderRadiusX = 64;
     mariaHarrisBaby->wanderRadiusZ = 64;
     mariaHarrisBaby->idleAnimation = 0;
     mariaHarrisBaby->movingAnimation = 0;
 
-    temp = getNPCBabyCarryingState(MARIA);
+    babyState = getNPCBabyCarryingState(MARIA);
 
-    if (temp == 1) {
+    if (babyState == NPC_BABY_STATE_CARRIED) {
 
         if (maria->flags & NPC_ACTIVE) {
             
@@ -6652,22 +6722,22 @@ void setMariaHarrisBabyLocation(void) {
         }
         
     } 
-    
-    if (temp == 2) {
+
+    if (babyState == NPC_BABY_STATE_NEXT_TO_MOTHER) {
 
         if (maria->flags & NPC_ACTIVE) {
 
             mariaHarrisBaby->levelIndex = maria->levelIndex;
-            
-            vec1.x = 0.0f;
-            vec1.y = 0.0f;
-            vec1.z = 32.0f;
-            
+
+            offset.x = 0.0f;
+            offset.y = 0.0f;
+            offset.z = 32.0f;
+
             rotationAngles.x = 0.0f;
             rotationAngles.y = getSpriteYValueFromDirection(maria->direction);
             rotationAngles.z = 0.0f;
-            
-            rotateVector3D(vec1, &mariaHarrisBaby->startingCoordinates, rotationAngles);
+
+            rotateVector3D(offset, &npcs[MARIA_HARRIS_BABY].startingCoordinates, rotationAngles);
 
             mariaHarrisBaby->defaultAnimationMode = NPC_ANIMATION_WANDER;
 
@@ -6676,10 +6746,10 @@ void setMariaHarrisBabyLocation(void) {
 
             mariaHarrisBaby->flags |= NPC_ACTIVE;
 
-            mariaHarrisBaby->startingCoordinates.x = maria->startingCoordinates.x + vec1.x;
+            mariaHarrisBaby->startingCoordinates.x = maria->startingCoordinates.x + offset.x;
             mariaHarrisBaby->startingCoordinates.y = maria->startingCoordinates.y;
-            mariaHarrisBaby->startingCoordinates.z = maria->startingCoordinates.z + vec1.z;
-            
+            mariaHarrisBaby->startingCoordinates.z = maria->startingCoordinates.z + offset.z;
+
             mariaHarrisBaby->direction = maria->direction;
                             
         }
@@ -6694,20 +6764,20 @@ void setPopuriGrayBabyLocation(void) {
     npcInfo *popuriGrayBaby = &npcs[POPURI_GRAY_BABY];
     npcInfo *popuri = &npcs[POPURI];
 
-    
-    Vec3f vec1;
+
+    Vec3f offset;
     Vec3f rotationAngles;
-    
-    u8 temp;
-    
+
+    u8 babyState;
+
     popuriGrayBaby->wanderRadiusX = 64;
     popuriGrayBaby->wanderRadiusZ = 64;
     popuriGrayBaby->idleAnimation = 0;
     popuriGrayBaby->movingAnimation = 0;
 
-    temp = getNPCBabyCarryingState(POPURI);
+    babyState = getNPCBabyCarryingState(POPURI);
 
-    if (temp == 1) {
+    if (babyState == NPC_BABY_STATE_CARRIED) {
 
         if (popuri->flags & NPC_ACTIVE) {
             
@@ -6728,22 +6798,22 @@ void setPopuriGrayBabyLocation(void) {
         }
         
     } 
-    
-    if (temp == 2) {
+
+    if (babyState == NPC_BABY_STATE_NEXT_TO_MOTHER) {
 
         if (popuri->flags & NPC_ACTIVE) {
 
             popuriGrayBaby->levelIndex = popuri->levelIndex;
-            
-            vec1.x = 0.0f;
-            vec1.y = 0.0f;
-            vec1.z = 32.0f;
-            
+
+            offset.x = 0.0f;
+            offset.y = 0.0f;
+            offset.z = 32.0f;
+
             rotationAngles.x = 0.0f;
             rotationAngles.y = getSpriteYValueFromDirection(popuri->direction);
             rotationAngles.z = 0.0f;
-            
-            rotateVector3D(vec1, &popuriGrayBaby->startingCoordinates, rotationAngles);
+
+            rotateVector3D(offset, &npcs[POPURI_GRAY_BABY].startingCoordinates, rotationAngles);
 
             popuriGrayBaby->defaultAnimationMode = NPC_ANIMATION_WANDER;
 
@@ -6752,10 +6822,10 @@ void setPopuriGrayBabyLocation(void) {
 
             popuriGrayBaby->flags |= NPC_ACTIVE;
 
-            popuriGrayBaby->startingCoordinates.x = popuri->startingCoordinates.x + vec1.x;
+            popuriGrayBaby->startingCoordinates.x = popuri->startingCoordinates.x + offset.x;
             popuriGrayBaby->startingCoordinates.y = popuri->startingCoordinates.y;
-            popuriGrayBaby->startingCoordinates.z = popuri->startingCoordinates.z + vec1.z;
-            
+            popuriGrayBaby->startingCoordinates.z = popuri->startingCoordinates.z + offset.z;
+
             popuriGrayBaby->direction = popuri->direction;
                             
         }
@@ -6770,20 +6840,20 @@ void setElliJeffBabyLocation(void) {
     npcInfo *elliJeffBaby = &npcs[ELLI_JEFF_BABY];
     npcInfo *elli = &npcs[ELLI];
 
-    
-    Vec3f vec1;
+
+    Vec3f offset;
     Vec3f rotationAngles;
-    
-    u8 temp;
-    
+
+    u8 babyState;
+
     elliJeffBaby->wanderRadiusX = 64;
     elliJeffBaby->wanderRadiusZ = 64;
     elliJeffBaby->idleAnimation = 0;
     elliJeffBaby->movingAnimation = 0;
 
-    temp = getNPCBabyCarryingState(ELLI);
+    babyState = getNPCBabyCarryingState(ELLI);
 
-    if (temp == 1) {
+    if (babyState == NPC_BABY_STATE_CARRIED) {
 
         if (elli->flags & NPC_ACTIVE) {
             
@@ -6804,22 +6874,22 @@ void setElliJeffBabyLocation(void) {
         }
         
     } 
-    
-    if (temp == 2) {
+
+    if (babyState == NPC_BABY_STATE_NEXT_TO_MOTHER) {
 
         if (elli->flags & NPC_ACTIVE) {
 
             elliJeffBaby->levelIndex = elli->levelIndex;
-            
-            vec1.x = 0.0f;
-            vec1.y = 0.0f;
-            vec1.z = 32.0f;
-            
+
+            offset.x = 0.0f;
+            offset.y = 0.0f;
+            offset.z = 32.0f;
+
             rotationAngles.x = 0.0f;
             rotationAngles.y = getSpriteYValueFromDirection(elli->direction);
             rotationAngles.z = 0.0f;
-            
-            rotateVector3D(vec1, &elliJeffBaby->startingCoordinates, rotationAngles);
+
+            rotateVector3D(offset, &npcs[ELLI_JEFF_BABY].startingCoordinates, rotationAngles);
 
             elliJeffBaby->defaultAnimationMode = NPC_ANIMATION_WANDER;
 
@@ -6828,10 +6898,10 @@ void setElliJeffBabyLocation(void) {
 
             elliJeffBaby->flags |= NPC_ACTIVE;
 
-            elliJeffBaby->startingCoordinates.x = elli->startingCoordinates.x + vec1.x;
+            elliJeffBaby->startingCoordinates.x = elli->startingCoordinates.x + offset.x;
             elliJeffBaby->startingCoordinates.y = elli->startingCoordinates.y;
-            elliJeffBaby->startingCoordinates.z = elli->startingCoordinates.z + vec1.z;
-            
+            elliJeffBaby->startingCoordinates.z = elli->startingCoordinates.z + offset.z;
+
             elliJeffBaby->direction = elli->direction;
                             
         }
@@ -6846,20 +6916,20 @@ void setAnnCliffBabyLocation(void) {
     npcInfo *annCliffBaby = &npcs[ANN_CLIFF_BABY];
     npcInfo *ann = &npcs[ANN];
 
-    
-    Vec3f vec1;
+
+    Vec3f offset;
     Vec3f rotationAngles;
-    
-    u8 temp;
-    
+
+    u8 babyState;
+
     annCliffBaby->wanderRadiusX = 64;
     annCliffBaby->wanderRadiusZ = 64;
     annCliffBaby->idleAnimation = 0;
     annCliffBaby->movingAnimation = 0;
 
-    temp = getNPCBabyCarryingState(ANN);
+    babyState = getNPCBabyCarryingState(ANN);
 
-    if (temp == 1) {
+    if (babyState == NPC_BABY_STATE_CARRIED) {
 
         if (ann->flags & NPC_ACTIVE) {
             
@@ -6880,22 +6950,22 @@ void setAnnCliffBabyLocation(void) {
         }
         
     } 
-    
-    if (temp == 2) {
+
+    if (babyState == NPC_BABY_STATE_NEXT_TO_MOTHER) {
 
         if (ann->flags & NPC_ACTIVE) {
 
             annCliffBaby->levelIndex = ann->levelIndex;
-            
-            vec1.x = 0.0f;
-            vec1.y = 0.0f;
-            vec1.z = 32.0f;
-            
+
+            offset.x = 0.0f;
+            offset.y = 0.0f;
+            offset.z = 32.0f;
+
             rotationAngles.x = 0.0f;
             rotationAngles.y = getSpriteYValueFromDirection(ann->direction);
             rotationAngles.z = 0.0f;
-            
-            rotateVector3D(vec1, &annCliffBaby->startingCoordinates, rotationAngles);
+
+            rotateVector3D(offset, &npcs[ANN_CLIFF_BABY].startingCoordinates, rotationAngles);
 
             annCliffBaby->defaultAnimationMode = NPC_ANIMATION_WANDER;
 
@@ -6904,10 +6974,10 @@ void setAnnCliffBabyLocation(void) {
 
             annCliffBaby->flags |= NPC_ACTIVE;
 
-            annCliffBaby->startingCoordinates.x = ann->startingCoordinates.x + vec1.x;
+            annCliffBaby->startingCoordinates.x = ann->startingCoordinates.x + offset.x;
             annCliffBaby->startingCoordinates.y = ann->startingCoordinates.y;
-            annCliffBaby->startingCoordinates.z = ann->startingCoordinates.z + vec1.z;
-            
+            annCliffBaby->startingCoordinates.z = ann->startingCoordinates.z + offset.z;
+
             annCliffBaby->direction = ann->direction;
                             
         }
@@ -6923,19 +6993,19 @@ void setKarenKaiBabyLocation(void) {
     npcInfo *karen = &npcs[KAREN];
 
 
-    Vec3f vec1;
+    Vec3f offset;
     Vec3f rotationAngles;
-    
-    u8 temp;
-    
+
+    u8 babyState;
+
     karenKaiBaby->wanderRadiusX = 64;
     karenKaiBaby->wanderRadiusZ = 64;
     karenKaiBaby->idleAnimation = 0;
     karenKaiBaby->movingAnimation = 0;
 
-    temp = getNPCBabyCarryingState(KAREN);
+    babyState = getNPCBabyCarryingState(KAREN);
 
-    if (temp == 1) {
+    if (babyState == NPC_BABY_STATE_CARRIED) {
 
         if (karen->flags & NPC_ACTIVE) {
             
@@ -6956,22 +7026,22 @@ void setKarenKaiBabyLocation(void) {
         }
         
     } 
-    
-    if (temp == 2) {
+
+    if (babyState == NPC_BABY_STATE_NEXT_TO_MOTHER) {
 
         if (karen->flags & NPC_ACTIVE) {
 
             karenKaiBaby->levelIndex = karen->levelIndex;
-            
-            vec1.x = 0.0f;
-            vec1.y = 0.0f;
-            vec1.z = 32.0f;
-            
+
+            offset.x = 0.0f;
+            offset.y = 0.0f;
+            offset.z = 32.0f;
+
             rotationAngles.x = 0.0f;
             rotationAngles.y = getSpriteYValueFromDirection(karen->direction);
             rotationAngles.z = 0.0f;
-            
-            rotateVector3D(vec1, &karenKaiBaby->startingCoordinates, rotationAngles);
+
+            rotateVector3D(offset, &npcs[KAREN_KAI_BABY].startingCoordinates, rotationAngles);
 
             karenKaiBaby->defaultAnimationMode = NPC_ANIMATION_WANDER;
 
@@ -6980,10 +7050,10 @@ void setKarenKaiBabyLocation(void) {
 
             karenKaiBaby->flags |= NPC_ACTIVE;
 
-            karenKaiBaby->startingCoordinates.x = karen->startingCoordinates.x + vec1.x;
+            karenKaiBaby->startingCoordinates.x = karen->startingCoordinates.x + offset.x;
             karenKaiBaby->startingCoordinates.y = karen->startingCoordinates.y;
-            karenKaiBaby->startingCoordinates.z = karen->startingCoordinates.z + vec1.z;
-            
+            karenKaiBaby->startingCoordinates.z = karen->startingCoordinates.z + offset.z;
+
             karenKaiBaby->direction = karen->direction;
                             
         }
@@ -7138,7 +7208,7 @@ void handlePopuriAnimation(void) {
     npcInfo *popuri = &npcs[POPURI];
 
 
-    u16 temp;
+    u16 randomValue;
 
     if (popuri->flags & NPC_ENTITY_LOADED) {
 
@@ -7168,14 +7238,14 @@ void handlePopuriAnimation(void) {
 
                             setEntityDirectionalAnimation(popuri->entityIndex, 0);
 
-                            temp = getRandomNumberInRange(0, 60);
+                            randomValue = getRandomNumberInRange(0, 60);
 
-                            if (temp < 8) {
-                                popuri->direction = temp;
+                            if (randomValue < 8) {
+                                popuri->direction = randomValue;
                                 popuri->animationState = 1;
                             }
 
-                            if (7 < temp && temp < 21) {
+                            if (7 < randomValue && randomValue < 21) {
                                 popuri->animationState = 2;
                             }
 
@@ -7330,7 +7400,7 @@ void handleKarenAnimation(void) {
     npcInfo *karen = &npcs[KAREN];
 
 
-    u16 temp;
+    u16 randomValue;
 
     if (karen->flags & NPC_ENTITY_LOADED) {
 
@@ -7359,10 +7429,10 @@ void handleKarenAnimation(void) {
 
                         setEntityDirectionalAnimation(karen->entityIndex, 0);
 
-                        temp = getRandomNumberInRange(0, 60);
+                        randomValue = getRandomNumberInRange(0, 60);
 
-                        if (temp < 4) {
-                            karen->direction = temp * 2;
+                        if (randomValue < 4) {
+                            karen->direction = randomValue * 2;
                             karen->animationState = 1;
                         }
 
@@ -7460,10 +7530,10 @@ void handleBabyAnimation(void) {
                         switch (getRandomNumberInRange(0, 1)) {
                             // different crawling animations
                             case 0:
-                                updateBabyWanderAnimation(5, 57, 65);
+                                updateBabyWanderAnimation(BABY, 57, 65);
                                 break;
                             case 1:
-                                updateBabyWanderAnimation(5, 57, 73);
+                                updateBabyWanderAnimation(BABY, 57, 73);
                                 break;
                             }
                         break;
@@ -7605,7 +7675,7 @@ void handleJeffAnimation(void) {
                         jeff->animationTimer = 0;
 
                         // fishing
-                        setEntityAnimation(jeff->entityIndex, 51);
+                        setEntityAnimation(jeff->entityIndex, JEFF_ANIMATION_CASTING_FISHING_ROD_NW);
 
                         jeff->flags |= NPC_NEEDS_UPDATE;
                         break;
@@ -7848,7 +7918,7 @@ void handleEllenAnimation(void) {
                 ellen->speed = 0;
                 ellen->animationState = 10;
                 ellen->animationTimer = 0;
-                setEntityAnimation(ellen->entityIndex, 8);
+                setEntityAnimation(ellen->entityIndex, ELLEN_ANIMATION_ROCKING_SW);
                 ellen->flags |= NPC_NEEDS_UPDATE;
             } 
             
@@ -7886,7 +7956,7 @@ void handleGotzAnimation(void) {
     npcInfo *gotz = &npcs[GOTZ];
 
 
-   u16 tempDirection;
+   u16 randomValue;
 
     if (gotz->flags & NPC_ENTITY_LOADED) {
         
@@ -7910,12 +7980,12 @@ void handleGotzAnimation(void) {
                         gotz->speed = 0;
                         gotz->animationTimer = 0;
 
-                        setEntityDirectionalAnimation(gotz->entityIndex, 0);
+                        setEntityDirectionalAnimation(gotz->entityIndex, GOTZ_ANIMATION_STANDING_DIRECTIONAL);
 
-                        tempDirection = getRandomNumberInRange(0, 60);
+                        randomValue = getRandomNumberInRange(0, 60);
 
-                        if (tempDirection < DIRECTION_N) {
-                            gotz->direction = tempDirection * 2;
+                        if (randomValue < 4) {
+                            gotz->direction = randomValue * 2;
                             gotz->animationState = 1;
                         }
 
@@ -7926,7 +7996,7 @@ void handleGotzAnimation(void) {
                         gotz->speed = 1;
                         gotz->animationTimer = 0;
 
-                        setEntityDirectionalAnimation(gotz->entityIndex, 8);
+                        setEntityDirectionalAnimation(gotz->entityIndex, GOTZ_ANIMATION_WALKING_DIRECTIONAL);
 
                         if (getRandomNumberInRange(0, 19) < 8) {
                             gotz->animationState = 1;
@@ -7957,7 +8027,7 @@ void handleSashaAnimation(void) {
     npcInfo *sasha = &npcs[SASHA];
 
 
-   u16 tempDirection;
+   u16 randomValue;
 
     if (sasha->flags & NPC_ENTITY_LOADED) {
         
@@ -7982,10 +8052,10 @@ void handleSashaAnimation(void) {
                         sasha->animationTimer = 0;
 
                         setEntityDirectionalAnimation(sasha->entityIndex, 0);
-                        tempDirection = getRandomNumberInRange(0, 60);
+                        randomValue = getRandomNumberInRange(0, 60);
 
-                        if (tempDirection < DIRECTION_N) {
-                            sasha->direction = tempDirection * 2;
+                        if (randomValue < 4) {
+                            sasha->direction = randomValue * 2;
                             sasha->animationState = 1;
                         }
 
@@ -8049,7 +8119,7 @@ void handleKentAnimation(void) {
     npcInfo *kent = &npcs[KENT];
 
 
-    u16 tempDirection;
+    u16 randomValue;
 
     if (kent->flags & NPC_ENTITY_LOADED) {
         
@@ -8074,10 +8144,10 @@ void handleKentAnimation(void) {
                         kent->animationTimer = 0;
                         setEntityDirectionalAnimation(kent->entityIndex, KENT_ANIMATION_STANDING_DIRECTIONAL);
 
-                        tempDirection = getRandomNumberInRange(0, 60);
+                        randomValue = getRandomNumberInRange(0, 60);
 
-                        if (tempDirection < DIRECTION_N) {
-                            kent->direction = tempDirection * 2 ;
+                        if (randomValue < 4) {
+                            kent->direction = randomValue * 2 ;
                             kent->animationState = 1;
                         }
 
@@ -8297,7 +8367,7 @@ void handleGregAnimation(void) {
 
 void handleCarpenter1Animation(void) {
 
-    u16 temp;
+    u16 randomValue;
 
     if (npcs[CARPENTER_1].flags & NPC_ENTITY_LOADED) {
         
@@ -8325,14 +8395,14 @@ void handleCarpenter1Animation(void) {
 
                             setEntityDirectionalAnimation(npcs[CARPENTER_1].entityIndex, ASSISTANT_CARPENTER_ANIMATION_STANDING_DIRECTIONAL);
 
-                            temp = getRandomNumberInRange(0, 60);
+                            randomValue = getRandomNumberInRange(0, 60);
 
-                            if (temp < 8) {
-                                npcs[CARPENTER_1].direction = temp;
+                            if (randomValue < 8) {
+                                npcs[CARPENTER_1].direction = randomValue;
                                 npcs[CARPENTER_1].animationState = 1;
                             }
 
-                            if (7 < temp && temp < 21) {
+                            if (7 < randomValue && randomValue < 21) {
                                 npcs[CARPENTER_1].animationState = 2;
                             }
 
@@ -8347,9 +8417,9 @@ void handleCarpenter1Animation(void) {
                             npcs[CARPENTER_1].animationTimer = 0;
                             setEntityDirectionalAnimation(npcs[CARPENTER_1].entityIndex, ASSISTANT_CARPENTER_ANIMATION_WALKING_DIRECTIONAL);
 
-                            temp = getRandomNumberInRange(0, 19);
+                            randomValue = getRandomNumberInRange(0, 19);
 
-                            if (temp < 8) {
+                            if (randomValue < 8) {
                                 npcs[CARPENTER_1].animationState = 1;
                             } else {
                                 npcs[CARPENTER_1].animationState = 0;
@@ -8389,7 +8459,7 @@ void handleCarpenter1Animation(void) {
 
 void handleCarpenter2Animation(void) {
 
-    u16 temp;
+    u16 randomValue;
 
     if (npcs[CARPENTER_2].flags & NPC_ENTITY_LOADED) {
         
@@ -8416,14 +8486,14 @@ void handleCarpenter2Animation(void) {
 
                             setEntityDirectionalAnimation(npcs[CARPENTER_2].entityIndex, ASSISTANT_CARPENTER_ANIMATION_STANDING_DIRECTIONAL);
 
-                            temp = getRandomNumberInRange(0, 60);
+                            randomValue = getRandomNumberInRange(0, 60);
 
-                            if (temp < 8) {
-                                npcs[CARPENTER_2].direction = temp;
+                            if (randomValue < 8) {
+                                npcs[CARPENTER_2].direction = randomValue;
                                 npcs[CARPENTER_2].animationState = 1;
                             }
 
-                            if (7 < temp && temp < 21) {
+                            if (7 < randomValue && randomValue < 21) {
                                 npcs[CARPENTER_2].animationState = 2;
                             }
 
@@ -8437,9 +8507,9 @@ void handleCarpenter2Animation(void) {
                             npcs[CARPENTER_2].animationTimer = 0;
                             setEntityDirectionalAnimation(npcs[CARPENTER_2].entityIndex, ASSISTANT_CARPENTER_ANIMATION_WALKING_DIRECTIONAL);
 
-                            temp = getRandomNumberInRange(0, 19);
+                            randomValue = getRandomNumberInRange(0, 19);
 
-                            if (temp < 8) {
+                            if (randomValue < 8) {
                                 npcs[CARPENTER_2].animationState = 1;
                             } else {
                                 npcs[CARPENTER_2].animationState = 0;
@@ -8626,6 +8696,27 @@ void handleHarvestSprite3Animation(void) {
 }
 
 void handleSydneyAnimation(void) {
+
+    npcInfo *barley = &npcs[BARLEY];
+
+    if (barley->flags & NPC_ENTITY_LOADED) {
+
+        if (checkEntityAnimationStateChanged(barley->entityIndex) && !barley->animationTimer) {
+            updateAnimation(BARLEY);
+        }
+
+        if (barley->animationTimer) {
+            barley->animationTimer--;
+        }
+
+        updateNPCMovement(BARLEY);
+
+    }
+
+}
+
+void handleBarleyAnimation(void) {
+
     npcInfo *sydney = &npcs[SYDNEY];
 
 
@@ -8641,26 +8732,6 @@ void handleSydneyAnimation(void) {
         
         updateNPCMovement(SYDNEY);
 
-    }   
-
-}
-
-void handleBarleyAnimation(void) {
-    npcInfo *barley = &npcs[BARLEY];
-
-
-    if (barley->flags & NPC_ENTITY_LOADED) {
-        
-        if (checkEntityAnimationStateChanged(barley->entityIndex) && !barley->animationTimer) {
-            updateAnimation(BARLEY);
-        }
-
-        if (barley->animationTimer) {
-            barley->animationTimer--; 
-        } 
-        
-        updateNPCMovement(BARLEY);
-    
     }   
 
 }
@@ -8718,9 +8789,9 @@ void handleGourmetJudgeAnimation(void) {
         if (gourmetJudge->animationTimer) {
             gourmetJudge->animationTimer--; 
         } 
-        
-        updateNPCMovement(0x28);
-    
+
+        updateNPCMovement(GOURMET_JUDGE);
+
     }   
 
 }
@@ -8971,60 +9042,49 @@ void handleEntomologistAnimation(void) {
     
 }
 
-static inline bool checkHoldingItem() {
-    return gPlayer.heldItem != 0;
-}
-
-// show the affection heart icon for a marriage-candidate NPC
-static inline void showAffectionHeart(u8 index) {
-
-    switch (index) {
-        case MARIA:
-        case POPURI:
-        case ELLI:
-        case ANN:
-        case KAREN:
-            setOverlayIconSprite(0, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, 0xFE, 106.0f, -15.0f, 0.0f);
-            setOverlayIconSprite(1, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, 0xFE, 106.0f, -15.0f, 0.0f);
-            break;
-    }
-
-}
-
 // initiates dialogue with NPC on button press or pick up baby
 u8 checkNPCInteraction(void) {
-    
-    u8 result = 0;
-    u8 i = 0;
-    
-    u16 dialogueEntryIndex = 0xFFFF;
 
-    do {
+    u8 result = NPC_INTERACTION_NONE;
+    u8 i = 0;
+
+    u16 dialogueEntryIndex;
+
+    while (i < MAX_NPCS && result == NPC_INTERACTION_NONE) {
 
         if (npcs[i].flags & NPC_ENTITY_LOADED) {
             
             if (entities[npcs[i].entityIndex].entityCollidedWithIndex == ENTITY_PLAYER && entities[npcs[i].entityIndex].buttonPressed == BUTTON_A) {
 
-                if (i == BABY && gBabyAge < 120) {
-                                 
+                if (i == BABY && gBabyAge < BABY_WALKING_AGE) {
+
                     if (gPlayer.heldItem == 0) {
          
                         if (!(gPlayer.flags & PLAYER_RIDING_HORSE)) {
 
-                            if (gBabyAge >= 30) {
-                                gPlayer.heldItem = 0xC2;
-                            } else {
-                                gPlayer.heldItem = 0xBA;  
-                            }
+                            if (gBabyAge >= BABY_CRAWLING_AGE) {
 
-                            if (!checkDailyEventBit(HELD_BABY)) {
-                                npcAffection[BABY] += adjustValue(npcAffection[BABY], 2, MAX_AFFECTION);
-                                setDailyEventBit(HELD_BABY);
+                                gPlayer.heldItem = BABY_GROWN_HELD_ITEM;
+
+                                if (!checkDailyEventBit(HELD_BABY)) {
+                                    npcAffection[BABY] += adjustValue(npcAffection[BABY], 2, MAX_AFFECTION);
+                                    setDailyEventBit(HELD_BABY);
+                                }
+
+                            } else {
+
+                                gPlayer.heldItem = BABY_HELD_ITEM;
+
+                                if (!checkDailyEventBit(HELD_BABY)) {
+                                    npcAffection[BABY] += adjustValue(npcAffection[BABY], 2, MAX_AFFECTION);
+                                    setDailyEventBit(HELD_BABY);
+                                }
+
                             }
                             
                             deactivateEntity(npcs[i].entityIndex);
-                         
-                            result = 2;
+
+                            result = NPC_INTERACTION_PICKED_UP_BABY;
                             npcs[i].flags &= ~NPC_ENTITY_LOADED;
                            
                         } 
@@ -9037,16 +9097,23 @@ u8 checkNPCInteraction(void) {
                                  
                 } else {
                     // use entry point 1 if player holding item, otherwie use entry point 0
-                    dialogueEntryIndex = checkHoldingItem();
+                    dialogueEntryIndex = gPlayer.heldItem != 0;
                 }
    
                 if (dialogueEntryIndex != 0xFFFF) {
 
-                    // show heart icon
-                    showAffectionHeart(i);
-                    
-                    showMessageBox(0, npcToDialogueBytecodeIndex[i], dialogueEntryIndex, 0, 0);
-                    result = 1;
+                    // check if girl and load heart icon
+                    switch (i) {
+
+                        case MARIA ... KAREN:
+                            setOverlayIconSprite(0, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[i] / 52) + 5, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0.0f);
+                            setOverlayIconSprite(1, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[i] / 52) + 5, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0.0f);
+                            break;
+
+                    }
+
+                    showMessageBox(TEXT_BOX_WITH_AVATAR, npcToDialogueBytecodeIndex[i], dialogueEntryIndex, 0, TEXT_RENDER_MODE_CHARACTER);
+                    result = NPC_INTERACTION_TALKED;
                     npcs[i].animationMode = NPC_ANIMATION_TALKING;
                     
                 } 
@@ -9056,8 +9123,8 @@ u8 checkNPCInteraction(void) {
         }
         
         i++;
-            
-    } while (i < MAX_NPCS && result == 0);
+
+    }
 
     return result;
     
@@ -9067,8 +9134,8 @@ bool findNPCToTalkTo(void) {
 
     bool found = FALSE;
     u8 i = 0;
-    
-    npcTalkingTo = 0xFF;
+
+    npcTalkingTo = NO_NPC;
 
     while (i < MAX_NPCS && !found) {
 
@@ -9090,18 +9157,23 @@ bool findNPCToTalkTo(void) {
 
 }
 
-bool getBlueFeatherResponse(u8 index, u16 dialogueEntryIndex) {
+bool getBlueFeatherResponse(u8 index, u16 dialogueIndex) {
 
-    bool result;
-    
-    result = FALSE;
-    
+    bool result = FALSE;
+
     if (npcs[index].flags & NPC_ENTITY_LOADED) {
 
-        // show heart
-        showAffectionHeart(index);
+        // check if girl and load heart icon
+        switch (index) {
 
-        showMessageBox(0, npcToDialogueBytecodeIndex[index], dialogueEntryIndex, 0, 0);
+            case MARIA ... KAREN:
+                setOverlayIconSprite(0, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0);
+                setOverlayIconSprite(1, 120, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, (npcAffection[index] / 52) + 5, SPRITE_ANIMATION_MODE_LOOP, 106.0f, -15.0f, 0);
+                break;
+
+        }
+
+        showMessageBox(TEXT_BOX_WITH_AVATAR, npcToDialogueBytecodeIndex[index], dialogueIndex, 0, TEXT_RENDER_MODE_CHARACTER);
         result = TRUE;
         
     }

@@ -14,7 +14,7 @@
 // forward declarations
 bool setupSpriteAnimation(u16 spriteIndex, u8 animationModeOrFrameIndex, u16* animationDataPtr);
 void setTotalAnimationFrames(AnimationFrameMetadata*, Swap16*);             
-u8* getAnimationFrameMetadataPtr(u16 arg0, void* arg1);
+u8* getAnimationFrameMetadataPtr(u16 index, u32* table);
 inline AnimationFrameMetadata* getAnimationFrameMetadataPtrFromFrame(u16, u16*);   
 
 // bss
@@ -78,7 +78,7 @@ bool dmaSprite(u16 index,
     u8* texture1Vaddr, u8* texture2Vaddr, 
     u16* paletteVaddr, AnimationFrameMetadata* animationVaddr, 
     u8* spriteToPaletteVaddr, u32* spritesheetIndexVaddr, 
-    u8 assetType, bool transformExempt) {
+    u8 assetType, bool applyWorldTransform) {
 
     SpriteObject *s = &globalSprites[index];
 
@@ -130,7 +130,7 @@ bool dmaSprite(u16 index,
 
             }
 
-            if (!transformExempt) {
+            if (!applyWorldTransform) {
                 s->stateFlags |= SPRITE_NO_TRANSFORM;
             }
 
@@ -205,7 +205,7 @@ bool setSpriteType1(u16 spriteIndex, u32* animationIndexPtr, u32* spritesheetInd
             s->texturePtr[1] = texture2Ptr;
             s->romTexturePtr = romTexturePtr;
 
-            s->stateFlags = (SPRITE_ACTIVE | 4);
+            s->stateFlags = (SPRITE_ACTIVE | SPRITE_DMA_TEXTURES);
             s->renderingFlags = 0;
 
             s->paletteIndex = 0;
@@ -253,7 +253,7 @@ void deactivateGlobalSprites(void) {
         SpriteObject *s = &globalSprites[i];
 
         if ((s->stateFlags & SPRITE_ACTIVE) && (s->stateFlags & SPRITE_ANIMATION_HEADER_PROCESSED)) {
-            s->stateFlags &= ~(SPRITE_ACTIVE | 2);
+            deactivateSprite(i);
         }
 
         s->stateFlags = 0;
@@ -263,14 +263,14 @@ void deactivateGlobalSprites(void) {
 }
 
 // unused or inline
-// bool func_8002B7A0(u16 spriteIndex, u8 animationModeOrFrameIndex) {
+// bool startSpriteAnimationFromAsset(u16 spriteIndex, u8 animationModeOrFrameIndex) {
 
 //     bool result;
 
 //     result = setupSpriteAnimation(spriteIndex, animationModeOrFrameIndex, globalSprites[spriteIndex].animationIndexPtr);
 
-//     globalSprites[spriteIndex].animationCounter[0] = 0xFF;
-//     globalSprites[spriteIndex].animationCounter[1] = 0xFF;
+//     globalSprites[spriteIndex].loadedAnimationFrame[0] = 0xFF;
+//     globalSprites[spriteIndex].loadedAnimationFrame[1] = 0xFF;
 
 //     return result;
     
@@ -289,10 +289,10 @@ bool startSpriteAnimation(u16 spriteIndex, u16 animationIndex, u8 animationModeO
             if (s->animationIndexPtr[animationIndex] != s->animationIndexPtr[animationIndex+1]) {
 
                 result = setupSpriteAnimation(spriteIndex, animationModeOrFrameIndex, getAnimationFrameMetadataPtr(animationIndex, s->animationIndexPtr));
-                
-                s->animationCounter[0] = 0xFF;
-                s->animationCounter[1] = 0xFF;
-           
+
+                s->loadedAnimationFrame[0] = 0xFF;
+                s->loadedAnimationFrame[1] = 0xFF;
+
             }
         }
     }
@@ -319,16 +319,16 @@ bool setupSpriteAnimation(u16 spriteIndex, u8 animationModeOrFrameIndex, u16* an
         s->stateFlags |= SPRITE_ANIMATION_HEADER_PROCESSED;
 
         switch (animationModeOrFrameIndex) {
-            case 0xFF:
+            case SPRITE_ANIMATION_MODE_ONCE:
                 s->currentAnimationFrame = 0;
                 s->stateFlags &= ~SPRITE_ANIMATION_LOOPS;
                 s->stateFlags |= SPRITE_ANIMATION_PLAYING;
                 break;
-            case 0xFE:
+            case SPRITE_ANIMATION_MODE_LOOP:
                 s->currentAnimationFrame = 0;
                 s->stateFlags |= SPRITE_ANIMATION_PLAYING | SPRITE_ANIMATION_LOOPS;
                 break;
-            case 0xFD:
+            case SPRITE_ANIMATION_MODE_DESTROY_ON_END:
                 s->currentAnimationFrame = 0;
                 s->stateFlags |= SPRITE_ANIMATION_PLAYING | SPRITE_DESTROY_ON_ANIMATION_END;
                 break;
@@ -627,10 +627,10 @@ bool updateSpriteRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate) {
     bool result;
     
     s16 absValueRate = getAbsoluteValue(rate);
-    f32 tempFloat;
-    
-    result = 0;
-    
+    f32 difference;
+
+    result = FALSE;
+
     if (index < MAX_SPRITES) {
         
         if (s->stateFlags & SPRITE_ACTIVE) {
@@ -639,41 +639,41 @@ bool updateSpriteRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate) {
             s->targetRGBA.g = (s->baseRGBA.g * g) / 255.0f;
             s->targetRGBA.b = (s->baseRGBA.b * b) / 255.0f;
             s->targetRGBA.a = (s->baseRGBA.a * a) / 255.0f;
-            
-            s->stateFlags &= ~SPRITE_RGBA_IN_PROGRESS;
+
+            s->stateFlags &= ~SPRITE_RGBA_FINISHED;
 
             if (s->targetRGBA.r < s->currentRGBA.r) {
-                tempFloat = s->currentRGBA.r - s->targetRGBA.r;
+                difference = s->currentRGBA.r - s->targetRGBA.r;
             } else {
-                tempFloat = s->targetRGBA.r - s->currentRGBA.r;
+                difference = s->targetRGBA.r - s->currentRGBA.r;
             }
 
-            s->deltaRGBA.r = (tempFloat * absValueRate) / s->baseRGBA.r;
+            s->deltaRGBA.r = (difference * absValueRate) / s->baseRGBA.r;
 
             if (s->targetRGBA.g < s->currentRGBA.g) {
-                tempFloat = s->currentRGBA.g - s->targetRGBA.g;
+                difference = s->currentRGBA.g - s->targetRGBA.g;
             } else {
-                tempFloat = s->targetRGBA.g - s->currentRGBA.g;
+                difference = s->targetRGBA.g - s->currentRGBA.g;
             }
 
-            s->deltaRGBA.g = (tempFloat * absValueRate) / s->baseRGBA.g;
+            s->deltaRGBA.g = (difference * absValueRate) / s->baseRGBA.g;
 
             if (s->targetRGBA.b < s->currentRGBA.b) {
-                tempFloat = s->currentRGBA.b - s->targetRGBA.b;
+                difference = s->currentRGBA.b - s->targetRGBA.b;
             } else {
-                tempFloat = s->targetRGBA.b - s->currentRGBA.b;
+                difference = s->targetRGBA.b - s->currentRGBA.b;
             }
 
-            s->deltaRGBA.b = (tempFloat * absValueRate) / s->baseRGBA.b;
+            s->deltaRGBA.b = (difference * absValueRate) / s->baseRGBA.b;
 
             if (s->targetRGBA.a < s->currentRGBA.a) {
-                tempFloat = s->currentRGBA.a - s->targetRGBA.a;
+                difference = s->currentRGBA.a - s->targetRGBA.a;
             } else {
-                tempFloat = s->targetRGBA.a - s->currentRGBA.a;
+                difference = s->targetRGBA.a - s->currentRGBA.a;
             }
 
-            s->deltaRGBA.a = (tempFloat * absValueRate) / s->baseRGBA.a;
-            
+            s->deltaRGBA.a = (difference * absValueRate) / s->baseRGBA.a;
+
             result = TRUE;
             
         }
@@ -683,13 +683,13 @@ bool updateSpriteRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate) {
 
 }
 
-bool updateSpriteAlpha(u16 index, u8 arg1, s16 rate) {
+bool updateSpriteAlpha(u16 index, u8 a, s16 rate) {
 
     SpriteObject *s = &globalSprites[index];
 
     bool result;
 
-    f32 tempF;
+    f32 difference;
     s16 absValueRate = getAbsoluteValue(rate);
 
     result = FALSE;
@@ -698,18 +698,18 @@ bool updateSpriteAlpha(u16 index, u8 arg1, s16 rate) {
 
         if (s->stateFlags & SPRITE_ACTIVE) {
 
-            s->targetRGBA.a = (s->baseRGBA.a * arg1) / 255.0f;
+            s->targetRGBA.a = (s->baseRGBA.a * a) / 255.0f;
 
-            s->stateFlags &= ~SPRITE_RGBA_IN_PROGRESS;
+            s->stateFlags &= ~SPRITE_RGBA_FINISHED;
 
             if (s->targetRGBA.a < s->currentRGBA.a) {
-                tempF = s->currentRGBA.a - s->targetRGBA.a;
+                difference = s->currentRGBA.a - s->targetRGBA.a;
             } else {
-                tempF = s->targetRGBA.a - s->currentRGBA.a;
+                difference = s->targetRGBA.a - s->currentRGBA.a;
             }
 
-            s->deltaRGBA.a = (tempF * absValueRate) / s->baseRGBA.a;
-            
+            s->deltaRGBA.a = (difference * absValueRate) / s->baseRGBA.a;
+
             result = TRUE;
 
         }
@@ -719,7 +719,7 @@ bool updateSpriteAlpha(u16 index, u8 arg1, s16 rate) {
     
 }
 
-bool setSpriteAnchorAlignment(u16 index, u16 arg1, u16 flags) {
+bool setSpriteAnchorAlignment(u16 index, u16 horizontalAlignment, u16 verticalAlignment) {
 
     SpriteObject *s = &globalSprites[index];
 
@@ -729,13 +729,13 @@ bool setSpriteAnchorAlignment(u16 index, u16 arg1, u16 flags) {
     if (index < MAX_SPRITES) {
 
         if (s->stateFlags & SPRITE_ACTIVE) { 
-            
-            s->renderingFlags &= ~( 8 | 0x10 | 0x20 | 0x40);
-            
+
+            s->renderingFlags &= ~BITMAP_ANCHOR_MASK;
+
             // probably a shift
-            s->renderingFlags |= arg1 * 8;
-            
-            temp = flags << 5;
+            s->renderingFlags |= horizontalAlignment * 8;
+
+            temp = BITMAP_ANCHOR_V(verticalAlignment);
             s->renderingFlags |= temp;
             
             result = TRUE;
@@ -758,9 +758,9 @@ bool setSpriteAxisMapping(u16 index, u16 mode) {
     if (index < MAX_SPRITES) {
         
         if (s->stateFlags & SPRITE_ACTIVE) {
-            
-            s->renderingFlags &= ~(0x80 | 0x100);
-            temp = mode << 7;
+
+            s->renderingFlags &= ~BITMAP_AXIS_MAPPING_MASK;
+            temp = BITMAP_AXIS(mode);
             s->renderingFlags |= temp;
             
             result = TRUE;
@@ -772,7 +772,7 @@ bool setSpriteAxisMapping(u16 index, u16 mode) {
 
 }
 
-bool setSpriteTriangleWinding(u16 index, u16 arg1) {
+bool setSpriteTriangleWinding(u16 index, u16 reverseWinding) {
 
     SpriteObject *s = &globalSprites[index];
 
@@ -782,7 +782,7 @@ bool setSpriteTriangleWinding(u16 index, u16 arg1) {
         
         if (s->stateFlags & SPRITE_ACTIVE) {
 
-            if (arg1) {
+            if (reverseWinding) {
                 s->renderingFlags |= SPRITE_RENDERING_REVERSE_WINDING;
             } else {
                 s->renderingFlags &= ~SPRITE_RENDERING_REVERSE_WINDING;
@@ -797,7 +797,7 @@ result = TRUE;
     
 }
 
-bool setSpriteBlendMode(u16 index, u16 flags) {
+bool setSpriteBlendMode(u16 index, u16 blendMode) {
 
     SpriteObject *s = &globalSprites[index];
     
@@ -810,7 +810,7 @@ bool setSpriteBlendMode(u16 index, u16 flags) {
         if (s->stateFlags & SPRITE_ACTIVE) {
             
             s->renderingFlags &= ~BITMAP_BLEND_MODE_MASK;
-            temp = flags << 10;
+            temp = BITMAP_BLEND(blendMode);
             s->renderingFlags |= temp;
             
             result = TRUE;
@@ -1053,13 +1053,8 @@ inline void setBitmapMetadata(BitmapMetadata* ptr, u16* data) {
 }
 */
 
-// TODO: see if void* type is necessary
-u8* getAnimationFrameMetadataPtr(u16 index, void* table) {
- 
-    u32 *arr = (u32*)table;
-    
-    return (u8*)(table + arr[index]);
-    
+u8* getAnimationFrameMetadataPtr(u16 index, u32* table) {
+    return (u8*)table + table[index];
 }
 
 // alternate
@@ -1097,7 +1092,9 @@ inline AnimationFrameMetadata* getAnimationFrameMetadataPtrFromFrame(u16 current
 inline u16* advanceBitmapMetadataPtr(u16 numFrames, u16* bitmapMetadataPtr) {
     
     u16 i;
-    
+    // FIXME: unused; data type is best guess
+    BitmapMetadata bitmapMetadata;
+
     for (i = 0; i < numFrames; i++) {
         bitmapMetadataPtr += 4;
     }
@@ -1122,82 +1119,74 @@ void setBitmapFromSpriteObject(u16 spriteIndex, AnimationFrameMetadata* animatio
     f32 viewSpacePositionY;
     f32 viewSpacePositionZ;
 
-    u16 objectCount;
-
     u16 i = 0;
-
-    objectCount = animationFrameMetadataPtr->objectCount;
 
     length = 0;
 
     // virtual address; destination of DMA
     texturePtr = s->texturePtr[gGraphicsBufferIndex];
 
-    if (objectCount) {
-        
-        do {
-            
-            if (animationType) {
+    while (i < animationFrameMetadataPtr->objectCount) {
 
-                setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr((objectCount - i) - 1, s->bitmapMetadataPtr));
-                
-                texturePtr += length;
+        if (animationType) {
+
+            setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr((animationFrameMetadataPtr->objectCount - i) - 1, s->bitmapMetadataPtr));
+
+            texturePtr += length;
 
                 // 2: this buffer holds another animation frame. 1: it holds this one, so nothing is read,
                 // as in the uncompressed game. The pieces of a frame lie one after the other in RAM, so the
                 // next one is found by the decompressed length; getTextureLength() gives the compressed one.
-                if (animationType == 2) {
-                    length = setSpriteDMAInfo(bitmapMetadata.spritesheetIndex, s->spritesheetIndexPtr, texturePtr, s->romTexturePtr);
-                } else {
-                    length = getLoadedTextureLength((u8*)texturePtr);
-                }
-
+            if (animationType == 2) {
+                length = setSpriteDMAInfo(bitmapMetadata.spritesheetIndex, s->spritesheetIndexPtr, texturePtr, s->romTexturePtr);
             } else {
-                
-                setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr(((animationFrameMetadataPtr->objectCount - i) - 1), s->bitmapMetadataPtr));
-                texturePtr = getTexturePtr(bitmapMetadata.spritesheetIndex, s->spritesheetIndexPtr);
-                
+                length = getLoadedTextureLength((u8*)texturePtr);
             }
 
-            if (s->stateFlags & SPRITE_DIRECT_PALETTE_MODE) {
-                palettePtr = getPalettePtrType1(s->paletteIndex, s->paletteIndexPtr);
-            } else {
-                palettePtr = getPalettePtrType2(bitmapMetadata.spritesheetIndex, s->paletteIndexPtr, s->spriteToPaletteMappingPtr);
-            }
+        } else {
 
-            viewSpacePositionX = s->viewSpacePosition.x;
-            viewSpacePositionY = s->viewSpacePosition.y;
-            viewSpacePositionZ = s->viewSpacePosition.z;
+            setBitmapMetadata(&bitmapMetadata, advanceBitmapMetadataPtr((animationFrameMetadataPtr->objectCount - i) - 1, s->bitmapMetadataPtr));
 
-            if (s->stateFlags & SPRITE_NO_TRANSFORM) {
-                bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION | SCENE_NODE_TRANSFORM_EXEMPT));
-            } else {
-                bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION));
-            }
+            texturePtr = getTexturePtr(bitmapMetadata.spritesheetIndex, s->spritesheetIndexPtr);
 
-            setBitmapViewSpacePosition(bitmapIndex, viewSpacePositionX, viewSpacePositionY, viewSpacePositionZ);
-            setBitmapScale(bitmapIndex, s->scale.x, s->scale.y, s->scale.z);
-            setBitmapRotation(bitmapIndex, s->rotation.x, s->rotation.y, s->rotation.z);
-            setBitmapRGBA(bitmapIndex, s->currentRGBA.r, s->currentRGBA.g, s->currentRGBA.b, s->currentRGBA.a);
-            setBitmapAnchor(bitmapIndex, bitmapMetadata.anchorX, bitmapMetadata.anchorY);
-            
-            setBitmapFlip(bitmapIndex, s->renderingFlags & SPRITE_RENDERING_FLIP_HORIZONTAL, s->renderingFlags & SPRITE_RENDERING_FLIP_VERTICAL);
-            setBitmapAnchorAlignment(bitmapIndex, (s->renderingFlags >> 3) & 3, (s->renderingFlags >> 5) & 3);
-            setBitmapAxisMapping(bitmapIndex, (s->renderingFlags >> 7) & 3);
-            setBitmapTriangleWinding(bitmapIndex, s->renderingFlags & SPRITE_RENDERING_REVERSE_WINDING);
-            setBitmapBlendMode(bitmapIndex, (s->renderingFlags >> 10) & 7);
+        }
 
-            if (s->stateFlags & SPRITE_ENABLE_BILINEAR_FILTERING) {
-                bitmaps[bitmapIndex].flags |= BITMAP_USE_BILINEAR_FILTERING;
-            } else {
-                bitmaps[bitmapIndex].flags &= ~BITMAP_USE_BILINEAR_FILTERING;
-            }
+        if (s->stateFlags & SPRITE_DIRECT_PALETTE_MODE) {
+            palettePtr = getPalettePtrType1(s->paletteIndex, s->paletteIndexPtr);
+        } else {
+            palettePtr = getPalettePtrType2(bitmapMetadata.spritesheetIndex, s->paletteIndexPtr, s->spriteToPaletteMappingPtr);
+        }
 
-            objectCount = animationFrameMetadataPtr->objectCount;
-            i++;
-            
-        } while (i < objectCount);
-        
+        viewSpacePositionX = s->viewSpacePosition.x;
+        viewSpacePositionY = s->viewSpacePosition.y;
+        viewSpacePositionZ = s->viewSpacePosition.z;
+
+        if (s->stateFlags & SPRITE_NO_TRANSFORM) {
+            bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION | SCENE_NODE_TRANSFORM_EXEMPT));
+        } else {
+            bitmapIndex = setBitmap(texturePtr, palettePtr, (0x8 | SCENE_NODE_UPDATE_SCALE | SCENE_NODE_UPDATE_ROTATION));
+        }
+
+        setBitmapViewSpacePosition(bitmapIndex, viewSpacePositionX, viewSpacePositionY, viewSpacePositionZ);
+        setBitmapScale(bitmapIndex, s->scale.x, s->scale.y, s->scale.z);
+        setBitmapRotation(bitmapIndex, s->rotation.x, s->rotation.y, s->rotation.z);
+        setBitmapRGBA(bitmapIndex, s->currentRGBA.r, s->currentRGBA.g, s->currentRGBA.b, s->currentRGBA.a);
+        setBitmapAnchor(bitmapIndex, bitmapMetadata.anchorX, bitmapMetadata.anchorY);
+
+        setBitmapFlip(bitmapIndex, s->renderingFlags & SPRITE_RENDERING_FLIP_HORIZONTAL, s->renderingFlags & SPRITE_RENDERING_FLIP_VERTICAL);
+        setBitmapAnchorAlignment(bitmapIndex, (s->renderingFlags >> BITMAP_ANCHOR_H_SHIFT) & 3, (s->renderingFlags >> BITMAP_ANCHOR_V_SHIFT) & 3);
+        setBitmapAxisMapping(bitmapIndex, (s->renderingFlags >> BITMAP_AXIS_SHIFT) & 3);
+        setBitmapTriangleWinding(bitmapIndex, s->renderingFlags & SPRITE_RENDERING_REVERSE_WINDING);
+        setBitmapBlendMode(bitmapIndex, (s->renderingFlags >> BITMAP_BLEND_SHIFT) & 7);
+
+        if (s->stateFlags & SPRITE_ENABLE_BILINEAR_FILTERING) {
+            bitmaps[bitmapIndex].flags |= BITMAP_USE_BILINEAR_FILTERING;
+        } else {
+            bitmaps[bitmapIndex].flags &= ~BITMAP_USE_BILINEAR_FILTERING;
+        }
+
+        i++;
+
     }
     
 }
@@ -1307,7 +1296,7 @@ void updateSprites(void) {
     u32 pad[4]; 
     
     u16 i = 0;
-    u16* ptr;
+    u16* metadataPtr;
     u32 temp;
 
     u16 j;
@@ -1318,7 +1307,7 @@ void updateSprites(void) {
         if (s->stateFlags & SPRITE_ACTIVE) {
 
             if (updateSpriteCurrentRGBA(i) == 0) {
-                s->stateFlags |= SPRITE_RGBA_IN_PROGRESS;
+                s->stateFlags |= SPRITE_RGBA_FINISHED;
             }
 
             s->audioTrigger = FALSE;
@@ -1327,15 +1316,15 @@ void updateSprites(void) {
 
                 setAnimationFrameMetadata(&animationFrameMetadata, s->animationFrameMetadataPtr);
 
-                if (s->stateFlags & 4) {
+                if (s->stateFlags & SPRITE_DMA_TEXTURES) {
 
-                    if (s->animationCounter[gGraphicsBufferIndex] != s->currentAnimationFrame) {
+                    if (s->loadedAnimationFrame[gGraphicsBufferIndex] != s->currentAnimationFrame) {
                         setBitmapFromSpriteObject(i, &animationFrameMetadata, 2);
                     } else {
                         setBitmapFromSpriteObject(i, &animationFrameMetadata, 1);
                     }
 
-                    s->animationCounter[gGraphicsBufferIndex] = s->currentAnimationFrame;
+                    s->loadedAnimationFrame[gGraphicsBufferIndex] = s->currentAnimationFrame;
 
                 } else {
                     setBitmapFromSpriteObject(i, &animationFrameMetadata, 0);
@@ -1373,10 +1362,10 @@ void updateSprites(void) {
                         }
 
                         // s->animationDataPtr + 4 = skip header + 4 byte total metadata object count; start at first metadata object
-                        ptr = getAnimationFrameMetadataPtrFromFrame(s->currentAnimationFrame, s->animationDataPtr + 4);
+                        metadataPtr = getAnimationFrameMetadataPtrFromFrame(s->currentAnimationFrame, s->animationDataPtr + 4);
 
-                        s->animationFrameMetadataPtr = ptr;
-                        s->bitmapMetadataPtr = ptr + 2;
+                        s->animationFrameMetadataPtr = metadataPtr;
+                        s->bitmapMetadataPtr = metadataPtr + 2;
 
                     } else {
                         s->stateFlags |= SPRITE_ANIMATION_CYCLE_ENDED;

@@ -3,26 +3,26 @@
 #include "system/interpolation.h"
 
 // forward declaration
-void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameCount);     
+void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameCounter);
 
-void setupInterpolator(Interpolator* interpolator, u32 currentValue, u32 max, s16 rate, s16 frameRate) {
+void setupInterpolator(Interpolator* interpolator, u32 currentValue, u32 targetValue, s16 rate, s16 frameCounter) {
     interpolator->currentValue = currentValue;
-    interpolator->targetValue = max;
-    initializeInterpolator(interpolator, rate, frameRate);
+    interpolator->targetValue = targetValue;
+    initializeInterpolator(interpolator, rate, frameCounter);
 }
 
 bool interpolateToTarget(Interpolator* interpolator) {
 
     bool result;
-    s32 temp;
+    s32 step;
 
     result = FALSE;
-    
-    temp = calculateInterpolatorStep(interpolator);
+
+    step = calculateInterpolatorStep(interpolator);
 
     if (interpolator->currentValue < interpolator->targetValue) {
-        
-        interpolator->currentValue += temp;
+
+        interpolator->currentValue += step;
 
         if (interpolator->currentValue >= interpolator->targetValue) {
 
@@ -37,7 +37,7 @@ bool interpolateToTarget(Interpolator* interpolator) {
 
     if (interpolator->currentValue > interpolator->targetValue) {
 
-        interpolator->currentValue -= temp;
+        interpolator->currentValue -= step;
 
         if (!(interpolator->targetValue < interpolator->currentValue)) {
 
@@ -59,38 +59,38 @@ bool interpolateToTarget(Interpolator* interpolator) {
 // here lets modern GCC merge two s16 accesses into one misaligned 32-bit access.
 typedef struct {
     s16 rate;
-    s16 frameRate;
+    s16 frameCounter;
     s16 accumulatedValue;
 } StepInterpolator;
 
-void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameRate) {
+void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameCounter) {
 
-    StepInterpolator* step = (StepInterpolator*)interpolator;
+    StepInterpolator* stepInterpolator = (StepInterpolator*)interpolator;
 
-    step->rate = rate;
-    step->frameRate = frameRate;
-    step->accumulatedValue = 0;
+    stepInterpolator->rate = rate;
+    stepInterpolator->frameCounter = frameCounter;
+    stepInterpolator->accumulatedValue = 0;
 
 }
 
 s16 calculateInterpolatorStep(Interpolator* interpolator) {
 
-    StepInterpolator* step = (StepInterpolator*)interpolator;
+    StepInterpolator* stepInterpolator = (StepInterpolator*)interpolator;
 
     // ??
-    s16 temp = (s16)interpolator;
-    
-    if (step->rate < 0) {
-        temp = (step->frameRate % (~(step->rate) + 1)) == 0;
-        step->frameRate += 1;
+    s16 step = (s16)interpolator;
+
+    if (stepInterpolator->rate < 0) {
+        step = (stepInterpolator->frameCounter % (~(stepInterpolator->rate) + 1)) == 0;
+        stepInterpolator->frameCounter += 1;
     } else {
-        temp = step->rate;
+        step = stepInterpolator->rate;
     }
-    
-    step->accumulatedValue += temp;
-    
-    return temp;
-    
+
+    stepInterpolator->accumulatedValue += step;
+
+    return step;
+
 }
 
 // unused

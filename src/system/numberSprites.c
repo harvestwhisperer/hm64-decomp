@@ -11,8 +11,8 @@ NumberSprites numberSprites[MAX_NUMBER_SPRITES];
 static u32 powersOfTen[] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
 
 // forward declaration
-bool renderNumberSpriteDisplayDigits(u16 spriteIndex);
-bool renderNumberSpriteDisplayDigit(u16 spriteIndex, u8 arg1, u8 arg2);
+bool renderNumberSpriteDisplayDigits(u16 numberSpriteIndex);
+bool renderNumberSpriteDisplayDigit(u16 numberSpriteIndex, u8 digitValue, u8 digitIndex);
 
 void initializeNumberSprites(void) {
 
@@ -71,7 +71,7 @@ bool setNumberSprites(u16 index, u16 spriteIndex, u32 romSpritesheetStart, u32 r
 
 }
 
-bool dmaNumberSprites(u16 index, u32 value, u8 arg2, u16 flag) {
+bool dmaNumberSprites(u16 index, u32 value, u8 maxDigitIndex, u16 blendMode) {
 
     NumberSprites *ns = &numberSprites[index];
     
@@ -83,8 +83,8 @@ bool dmaNumberSprites(u16 index, u32 value, u8 arg2, u16 flag) {
     if (index < MAX_NUMBER_SPRITES) {
         
         if (ns->flags & NUMBER_SPRITES_FLAG_ACTIVE) {
-            
-            ns->maxDigitIndex = arg2;
+
+            ns->maxDigitIndex = maxDigitIndex;
             ns->value = value;
 
             digitIndex = ns->maxDigitIndex;
@@ -116,8 +116,8 @@ bool dmaNumberSprites(u16 index, u32 value, u8 arg2, u16 flag) {
             setNumberSpritesRGBA(index, 255, 255, 255, 255);
             
             result = TRUE;
-            
-            if (flag == 3) {
+
+            if (blendMode == SPRITE_BLEND_ALPHA_DECAL) {
                 ns->flags |= NUMBER_SPRITES_FLAG_BLEND_DECAL;
             }
 
@@ -158,14 +158,14 @@ bool deactivateNumberSprites(u16 index) {
     return result;
 }
 
-bool setNumberSpritesRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a) {
+bool setNumberSpritesRGBA(u16 numberSpriteIndex, u8 r, u8 g, u8 b, u8 a) {
 
-    NumberSprites *ns = &numberSprites[spriteIndex];
+    NumberSprites *ns = &numberSprites[numberSpriteIndex];
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
         if (ns->flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
@@ -185,15 +185,15 @@ bool setNumberSpritesRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a) {
     
 }
 
-bool setNumberSpritesAlpha(u16 spriteIndex, u8 a) {
+bool setNumberSpritesAlpha(u16 numberSpriteIndex, u8 a) {
 
-    NumberSprites *ns = &numberSprites[spriteIndex];
+    NumberSprites *ns = &numberSprites[numberSpriteIndex];
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
-        
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
+
         if (ns->flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
             digitIndex = ns->maxDigitIndex;
@@ -212,14 +212,14 @@ bool setNumberSpritesAlpha(u16 spriteIndex, u8 a) {
 
 }
 
-bool updateNumberSpriteRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a, u16 rate) {
+bool updateNumberSpriteRGBA(u16 numberSpriteIndex, u8 r, u8 g, u8 b, u8 a, u16 rate) {
 
-    NumberSprites *ns = &numberSprites[spriteIndex];
+    NumberSprites *ns = &numberSprites[numberSpriteIndex];
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
         if (ns->flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
@@ -239,14 +239,14 @@ bool updateNumberSpriteRGBA(u16 spriteIndex, u8 r, u8 g, u8 b, u8 a, u16 rate) {
 
 }
 
-bool updateNumberSpriteAlphaWithTransition(u16 spriteIndex, u8 a, s16 rate) {
+bool updateNumberSpriteAlphaWithTransition(u16 numberSpriteIndex, u8 a, s16 rate) {
 
-    NumberSprites *ns = &numberSprites[spriteIndex];
+    NumberSprites *ns = &numberSprites[numberSpriteIndex];
 
     u8 digitIndex = 0;
     bool result = FALSE;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
         if (ns->flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
@@ -265,9 +265,9 @@ bool updateNumberSpriteAlphaWithTransition(u16 spriteIndex, u8 a, s16 rate) {
     return result;
 }
 
-bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
+bool renderNumberSpriteDisplayDigits(u16 numberSpriteIndex) {
 
-    NumberSprites *ns = &numberSprites[spriteIndex];
+    NumberSprites *ns = &numberSprites[numberSpriteIndex];
 
     u8 digitIndex = 0;
     u8 foundNonZero = FALSE;
@@ -277,13 +277,13 @@ bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
     u32 remainingValue;
     u32 digitValue;
 
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
         if (ns->flags & NUMBER_SPRITES_FLAG_ACTIVE) {
-            
+
             remainingValue = ns->value;
             digitIndex = ns->maxDigitIndex;
-            
+
             do {
 
                 resetAnimationState(ns->spriteIndex + digitIndex);
@@ -293,14 +293,14 @@ bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
                 remainingValue %= powersOfTen[digitIndex];
 
                 if (digitValue) {
-                    renderNumberSpriteDisplayDigit(spriteIndex, digitValue, digitIndex);
+                    renderNumberSpriteDisplayDigit(numberSpriteIndex, digitValue, digitIndex);
                     foundNonZero = TRUE;
                 } else if (!foundNonZero) {
                     if (digitIndex == 0) {
-                        renderNumberSpriteDisplayDigit(spriteIndex, 0, digitIndex);
+                        renderNumberSpriteDisplayDigit(numberSpriteIndex, 0, digitIndex);
                     }
                 } else {
-                    renderNumberSpriteDisplayDigit(spriteIndex, 0, digitIndex);
+                    renderNumberSpriteDisplayDigit(numberSpriteIndex, 0, digitIndex);
                 }
                 
             } while (digitIndex--);
@@ -315,33 +315,33 @@ bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
     
 }
 
-bool renderNumberSpriteDisplayDigit(u16 spriteIndex, u8 digitValue, u8 digitIndex) {
+bool renderNumberSpriteDisplayDigit(u16 numberSpriteIndex, u8 digitValue, u8 digitIndex) {
 
-    NumberSprites *ns = &numberSprites[spriteIndex];
+    NumberSprites *ns = &numberSprites[numberSpriteIndex];
 
     bool result = FALSE;
-    u16 tempIndex;
-    
-    if (spriteIndex < MAX_NUMBER_SPRITES) {
+    u16 digitSpriteIndex;
+
+    if (numberSpriteIndex < MAX_NUMBER_SPRITES) {
 
         if (ns->flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
-            tempIndex = ns->spriteIndex + digitIndex; 
-            
-            setSpriteViewSpacePosition(tempIndex, ns->coordinates.x - ns->digitSpacing * digitIndex, ns->coordinates.y, ns->coordinates.z);
-            setSpriteScale(tempIndex, 1.0f, 1.0f, 1.0f);
-            setSpriteRotation(tempIndex, 0, 0, 0);
-            
-            setSpriteAnchorAlignment(tempIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
+            digitSpriteIndex = ns->spriteIndex + digitIndex;
+
+            setSpriteViewSpacePosition(digitSpriteIndex, ns->coordinates.x - ns->digitSpacing * digitIndex, ns->coordinates.y, ns->coordinates.z);
+            setSpriteScale(digitSpriteIndex, 1.0f, 1.0f, 1.0f);
+            setSpriteRotation(digitSpriteIndex, 0, 0, 0);
+
+            setSpriteAnchorAlignment(digitSpriteIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
 
             if (ns->flags & NUMBER_SPRITES_FLAG_BLEND_DECAL) {
-                setSpriteBlendMode(tempIndex, SPRITE_BLEND_ALPHA_DECAL);
+                setSpriteBlendMode(digitSpriteIndex, SPRITE_BLEND_ALPHA_DECAL);
             } else {
-                setSpriteBlendMode(tempIndex, SPRITE_BLEND_ALPHA_MODULATED);
+                setSpriteBlendMode(digitSpriteIndex, SPRITE_BLEND_ALPHA_MODULATED);
             }
 
-            startSpriteAnimation(tempIndex, ns->animationIndex, ns->animationBaseFrame + digitValue);
-            
+            startSpriteAnimation(digitSpriteIndex, ns->animationIndex, ns->animationBaseFrame + digitValue);
+
             result = TRUE;
         }
 

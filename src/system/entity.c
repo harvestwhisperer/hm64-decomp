@@ -38,9 +38,9 @@ void initializeEntities(void) {
         ent->animationIndices.animationIndex = 0;
         ent->animationIndices.nextAnimationIndex = 0xFFFF;
         ent->direction = 0;
-        ent->entityCollidedWithIndex = 0xFFFF;
+        ent->entityCollidedWithIndex = NO_ENTITY;
         ent->buttonPressed = 0;
-        ent->collision = 0xFFFF;
+        ent->collision = NO_ENTITY;
         ent->coordinates.x = 0;
         ent->coordinates.y = 0;
         ent->coordinates.z = 0;
@@ -133,7 +133,7 @@ bool initializeEntity(u16 entityIndex, u16 globalSpriteIndex, u16 shadowSpriteIn
 
             ent->speed = 0;
 
-            ent->entityCollidedWithIndex = 0xFFFF;
+            ent->entityCollidedWithIndex = NO_ENTITY;
 
             ent->yOffset = 0;
         
@@ -158,7 +158,7 @@ bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata
 
         ent->vaddrSpritesheetIndex = vaddrSpritesheetIndex;
 
-        ent->flags = 1;
+        ent->flags = ENTITY_ACTIVE;
 
         ent->vaddrPalette = vaddrPalette;
         ent->vaddrAnimationMetadata = vaddrAnimationMetadata;
@@ -173,7 +173,7 @@ bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata
         ent->movementVector.z = 0;
 
         ent->speed = 0.0f;
-        ent->entityCollidedWithIndex = 0xFFFF;
+        ent->entityCollidedWithIndex = NO_ENTITY;
         ent->yOffset = 0;
         
     }
@@ -192,8 +192,8 @@ bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata
 //         entities[index].flags = 0;
 
 //         deactivateSprite(entities[index].globalSpriteIndex);
-        
-//         if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+//         if (entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
 //             deactivateSprite(entities[index].shadowSpriteIndex);
 //         }
         
@@ -221,8 +221,8 @@ void deactivateSprites(void) {
             ent->flags = 0;
         
             deactivateSprite(ent->globalSpriteIndex);
-            
-            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                 deactivateSprite(ent->shadowSpriteIndex);
             } 
         }
@@ -232,7 +232,7 @@ void deactivateSprites(void) {
     }
 }
 
-bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
+bool loadEntity(u16 index, u16 entityAssetIndex, bool applyWorldTransform) {
     Entity *ent = &entities[index];
 
 
@@ -243,7 +243,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
         if (ent->flags & ENTITY_ACTIVE) {
 
             ent->entityAssetIndex = entityAssetIndex;
-            ent->transformExempt = transformExempt;
+            ent->applyWorldTransform = applyWorldTransform;
 
             if (entityAssetDescriptors[ent->entityAssetIndex].flags & ENTITY_ASSET_IS_TYPE_1_SPRITE) {
 
@@ -261,7 +261,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     ent->vaddrTextureToPaletteLookup,
                     ent->vaddrSpritesheetIndex,
                     1,
-                    ent->transformExempt                    
+                    ent->applyWorldTransform
                     );
                 
             } else {
@@ -280,13 +280,13 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     ent->vaddrTextureToPaletteLookup,
                     NULL,
                     entityAssetDescriptors[ent->entityAssetIndex].flags & ENTITY_ASSET_IS_TYPE_1_SPRITE == TRUE,
-                    ent->transformExempt                    
+                    ent->applyWorldTransform
                     );
                 
             }
 
-            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
-                
+            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
+
                 dmaSprite(ent->shadowSpriteIndex, 
                     shadowSpriteDescriptors[entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex].romTextureStart, 
                     shadowSpriteDescriptors[entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex].romTextureEnd, 
@@ -297,11 +297,11 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
                     shadowSpriteDescriptors[entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex].vaddrSpritesheet, 
                     NULL, 
                     shadowSpriteDescriptors[entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex].vaddrPalette, 
-                    shadowSpriteDescriptors[entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex].vaddrUnknownAssetSheet, 
                     shadowSpriteDescriptors[entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex].vaddrAnimationMetadata, 
+                    shadowSpriteDescriptors[entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex].vaddrTextureToPaletteLookup,
                     NULL, 
                     NULL, 
-                    ent->transformExempt
+                    ent->applyWorldTransform
                     );
 
                 setSpriteBlendMode(ent->shadowSpriteIndex, SPRITE_BLEND_ALPHA_MODULATED);
@@ -335,7 +335,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool transformExempt) {
     
 }
 
-bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, u16* vaddrUnknownAssetSheet, u16* vaddrAnimationMetadata, u16 animationIndex, u8 frameIndex) {
+bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u16 animationIndex, u8 frameIndex) {
 
     bool result = FALSE;
     
@@ -347,8 +347,8 @@ bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u
         shadowSpriteDescriptors[index].romAssetsIndexEnd = romAssetsIndexEnd;
         shadowSpriteDescriptors[index].vaddrSpritesheet = vaddrSpritesheet;
         shadowSpriteDescriptors[index].vaddrPalette = vaddrPalette;
-        shadowSpriteDescriptors[index].vaddrUnknownAssetSheet = vaddrUnknownAssetSheet;
         shadowSpriteDescriptors[index].vaddrAnimationMetadata = vaddrAnimationMetadata;
+        shadowSpriteDescriptors[index].vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
         shadowSpriteDescriptors[index].animationIndex = animationIndex;
         shadowSpriteDescriptors[index].frameIndex = frameIndex;
     }
@@ -370,7 +370,7 @@ bool setEntityTrackingTarget(u16 index, u16 targetEntityIndex, u16 trackingMode)
             ent->targetEntityIndex = targetEntityIndex;
             ent->trackingMode = trackingMode;
 
-            if (targetEntityIndex == 0xFFFF) {
+            if (targetEntityIndex == NO_ENTITY) {
                 ent->flags &= ~ENTITY_TRACKING_ACTIVE;
             } else {
                 ent->flags |= ENTITY_TRACKING_ACTIVE;
@@ -484,8 +484,8 @@ bool setEntityColor(u16 index, u8 r, u8 g, u8 b, u8 a) {
         if ((ent->flags & ENTITY_ACTIVE) && (ent->flags & ENTITY_INITIALIZED)) {
             
             setSpriteColor(ent->globalSpriteIndex, r, g, b, a);
-            
-            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
 
                 setSpriteColor(ent->shadowSpriteIndex, r, g, b, SHADOW_ALPHA);
                 
@@ -511,7 +511,7 @@ bool setEntityShadow(u16 index, u8 shadowSpriteIndex) {
             
             entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex = shadowSpriteIndex;
 
-            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex == 0xFF) {
+            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex == NO_SHADOW_SPRITE) {
 
                 resetAnimationState(ent->shadowSpriteIndex);
 
@@ -537,7 +537,7 @@ bool updateEntityRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate) {
 
             updateSpriteRGBA(ent->globalSpriteIndex, r, g, b, a, rate);
 
-            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                 updateSpriteRGBA(ent->shadowSpriteIndex, r, g, b, SHADOW_ALPHA, rate);
             }
             
@@ -612,8 +612,8 @@ bool loadPendingEntity(u16 index) {
     if (index < MAX_ENTITIES) {
 
         if ((ent->flags & ENTITY_ACTIVE) && (ent->flags & ENTITY_INITIALIZED) && (ent->flags & ENTITY_LOAD_PENDING)) {
-            
-            loadEntity(index, ent->entityAssetIndex, ent->transformExempt);
+
+            loadEntity(index, ent->entityAssetIndex, ent->applyWorldTransform);
 
             ent->flags |= ENTITY_IS_CURRENTLY_ANIMATED;
             ent->flags &= ~ENTITY_LOAD_PENDING;
@@ -633,7 +633,7 @@ bool pauseEntityLoad(u16 index) {
 
 
     bool result = FALSE;
-    u16 temp;
+    u16 paletteSetFlag;
 
     if (index < MAX_ENTITIES) {
 
@@ -642,14 +642,14 @@ bool pauseEntityLoad(u16 index) {
             if (ent->flags & ENTITY_IS_CURRENTLY_ANIMATED) {
 
                 setEntityMovementVector(index, 0.0f, 0.0f, 0.0f, 0.0f);
-                
-                temp = ent->flags & ENTITY_PALETTE_SET;
+
+                paletteSetFlag = ent->flags & ENTITY_PALETTE_SET;
                 ent->flags |= ENTITY_LOAD_PENDING;
 
                 deactivateEntity(index);
-                
-                ent->flags |= temp;
-                
+
+                ent->flags |= paletteSetFlag;
+
                 result = TRUE;
         
             } else {
@@ -705,14 +705,14 @@ void unpauseEntities(void) {
 }
 
 // increment/decrement rotation; used by map controller
-void rotateAllEntities(s16 arg0) {
+void rotateAllEntities(s16 rotationDelta) {
 
     u16 i;
 
     for (i = 0; i < MAX_ENTITIES; i++) {
         Entity *ent = &entities[i];
 
-        ent->direction += arg0;
+        ent->direction += rotationDelta;
         ent->direction &= MAX_DIRECTIONS;
     }
 
@@ -732,7 +732,7 @@ void setEntitiesRGBA(u8 r, u8 g, u8 b, u8 a) {
 
                 setSpriteColor(ent->globalSpriteIndex, r, g, b, a);
 
-                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                     setSpriteColor(ent->shadowSpriteIndex, r, g, b, SHADOW_ALPHA);
                 }
 
@@ -744,7 +744,7 @@ void setEntitiesRGBA(u8 r, u8 g, u8 b, u8 a) {
 
 }
 
-void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16 arg4) {
+void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16 rate) {
 
     u16 i;
 
@@ -755,11 +755,11 @@ void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16 arg4) {
         if ((ent->flags & ENTITY_ACTIVE) && (ent->flags & ENTITY_IS_CURRENTLY_ANIMATED)) {
         
             if (i < MAX_ENTITIES && ent->flags & ENTITY_INITIALIZED) {
-        
-                updateSpriteRGBA(ent->globalSpriteIndex, r, g, b, a, arg4);
-        
-                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
-                    updateSpriteRGBA(ent->shadowSpriteIndex, r, g, b, SHADOW_ALPHA, arg4);
+
+                updateSpriteRGBA(ent->globalSpriteIndex, r, g, b, a, rate);
+
+                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
+                    updateSpriteRGBA(ent->shadowSpriteIndex, r, g, b, SHADOW_ALPHA, rate);
                 }
         
             }
@@ -779,11 +779,11 @@ bool deactivateEntity(u16 index) {
     if (index < MAX_ENTITIES) {
 
         if ((ent->flags & ENTITY_ACTIVE) && (ent->flags & ENTITY_IS_CURRENTLY_ANIMATED)) {
-            
-            ent->flags &= ~( 0x8 | ENTITY_PALETTE_SET);
+
+            ent->flags &= ~(ENTITY_IS_CURRENTLY_ANIMATED | ENTITY_PALETTE_SET);
             deactivateSprite(ent->globalSpriteIndex);
-            
-            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+
+            if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                 deactivateSprite(ent->shadowSpriteIndex);
             }
 
@@ -907,13 +907,13 @@ bool checkEntityMapSpaceDependent(u16 index) {
 
     
     bool result = FALSE;
-    u16 temp;
+    u16 mapSpaceIndependent;
 
     if (index < MAX_ENTITIES) {
 
         if ((ent->flags & ENTITY_ACTIVE) && (ent->flags & ENTITY_IS_CURRENTLY_ANIMATED)) {
-            temp = ent->flags & ENTITY_MAP_SPACE_INDEPENDENT;
-            result = !temp;
+            mapSpaceIndependent = ent->flags & ENTITY_MAP_SPACE_INDEPENDENT;
+            result = !mapSpaceIndependent;
         }
 
     }
@@ -947,7 +947,7 @@ bool setEntityCoordinates(u16 entityIndex, f32 x, f32 y, f32 z) {
 
 // manually set movement vector 
 // animals, player, item handlers, cutscene
-bool setEntityMovementVector(u16 entityIndex, f32 x, f32 y, f32 z, f32 arg4) {
+bool setEntityMovementVector(u16 entityIndex, f32 x, f32 y, f32 z, f32 speed) {
     Entity *ent = &entities[entityIndex];
 
 
@@ -960,8 +960,8 @@ bool setEntityMovementVector(u16 entityIndex, f32 x, f32 y, f32 z, f32 arg4) {
             ent->movementVector.x = x;
             ent->movementVector.y = y;
             ent->movementVector.z = z;
-            ent->speed = arg4 / 2.0f;
-            
+            ent->speed = speed / 2.0f;
+
             result = TRUE;
 
         }
@@ -1204,10 +1204,10 @@ u16 checkEntityToEntityCollision(u16 entityIndex, f32 x, f32 z, u16 buttonPresse
                             
                         } else {
 
-                            entities[i].entityCollidedWithIndex = 0xFFFF;
+                            entities[i].entityCollidedWithIndex = NO_ENTITY;
                             entities[i].buttonPressed = 0;
-                            ent->collision = 0xFFFF;
-                            
+                            ent->collision = NO_ENTITY;
+
                         }
 
                     }
@@ -1234,7 +1234,7 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
     
     u16 result = 0;
     bool set = FALSE;
-    u32 temp;
+    u32 overlap;
     u16 i;
 
     if (index < MAX_ENTITIES) {
@@ -1248,8 +1248,7 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                 worldCoordinates.z = z;
 
                 rotationAngles.x = 0;
-                // FIXME: macro not working; should be convertScreenDirectionToWorldDirection(ent->direction, gMainMapIndex)
-                rotationAngles.y = getSpriteYValueFromDirection((ent->direction + getCurrentMapRotation(gMainMapIndex)) % 8);
+                rotationAngles.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(ent->direction, gMainMapIndex));
                 rotationAngles.z = 0;
 
                 rotateVector3D(worldCoordinates, &rotatedPosition, rotationAngles);
@@ -1257,11 +1256,11 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                 for (i = 0; i < MAX_ENTITIES; i++) {
 
                     if (i != index && !(entities[i].flags & ENTITY_TRACKING_ACTIVE)) {
-                        
-                        if (temp = detectEntityOverlap(ent, i, rotatedPosition.x, rotatedPosition.z, entityAssetDescriptors[ent->entityAssetIndex].spriteWidth, entityAssetDescriptors[ent->entityAssetIndex].spriteHeight)) {
-                           
-                            result |= temp;
-                            
+
+                        if (overlap = detectEntityOverlap(ent, i, rotatedPosition.x, rotatedPosition.z, entityAssetDescriptors[ent->entityAssetIndex].spriteWidth, entityAssetDescriptors[ent->entityAssetIndex].spriteHeight)) {
+
+                            result |= overlap;
+
                             if (checkButtonPressed(CONTROLLER_1, buttonPressed) || !buttonPressed) {
 
                                 if (!set) {
@@ -1272,10 +1271,10 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                                     if (!(entities[i].flags & ENTITY_COLLISION_EXEMPT)) {
                                         ent->collision = i;    
                                     } else {
-                                        ent->collision = 0xFFFF;
+                                        ent->collision = NO_ENTITY;
                                     }
 
-                                    entities[i].unk_5E = 0xFFFF;
+                                    entities[i].proximityEntityIndex = NO_ENTITY;
                                     set = TRUE;
                                     
                                     continue;
@@ -1283,16 +1282,16 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
                                 }
                             }
 
-                            entities[i].unk_5E = index;
-                            
+                            entities[i].proximityEntityIndex = index;
+
                         } else {
 
-                            entities[i].unk_5E = 0xFFFF;
-                            entities[i].entityCollidedWithIndex = 0xFFFF;
+                            entities[i].proximityEntityIndex = NO_ENTITY;
+                            entities[i].entityCollidedWithIndex = NO_ENTITY;
                             entities[i].buttonPressed = 0;
                             
                             if (!set) {
-                                ent->collision = 0xFFFF;
+                                ent->collision = NO_ENTITY;
                             }
                             
                         }       
@@ -1312,7 +1311,7 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
 }
 
 // unused; check if position has level interaction
-// bool checkEntityInteractionAtPosition(u16 entityIndex, f32 arg1, f32 arg2) {
+// bool checkEntityInteractionAtPosition(u16 entityIndex, f32 deltaX, f32 deltaZ) {
 //     Entity *ent = &entities[entityIndex];
 
     
@@ -1321,7 +1320,7 @@ u16 checkEntityProximity(u16 index, f32 x, f32 z, u16 buttonPressed) {
 //     if (entityIndex < MAX_ENTITIES) {
 
 //         if ((ent->flags & ENTITY_ACTIVE) && !(ent->flags & ENTITY_PAUSED)) {
-//             result = getLevelInteractionIndexFromPosition(mapControllers[gMainMapIndex].mainMapIndex, ent->coordinates.x + arg1, ent->coordinates.z + arg2);
+//             result = getLevelInteractionIndexFromPosition(mapControllers[gMainMapIndex].mainMapIndex, ent->coordinates.x + deltaX, ent->coordinates.z + deltaZ);
 //         }
 
 //     }
@@ -1376,7 +1375,7 @@ inline u16 getEntityAnimationOffset(u16 entityIndex, u16 offset) {
 
     if (entityIndex < MAX_ENTITIES) {
         if (ent->flags & ENTITY_ACTIVE) {
-            animationIndex = entityAssetDescriptors[ent->entityAssetIndex].animationScripts[offset] & 0x1FFF;
+            animationIndex = entityAssetDescriptors[ent->entityAssetIndex].animationScripts[offset] & ENTITY_ANIMATION_OFFSET_MASK;
         }
     }
     
@@ -1387,7 +1386,7 @@ inline u16 getEntityAnimationOffset(u16 entityIndex, u16 offset) {
 // alternate get animation offset from animation scripts
 // used by shop and overlay screens
 u16 getAnimationOffsetFromScript(u16* vaddr, u16 offset) {
-    return vaddr[offset] & 0x1FFF;
+    return vaddr[offset] & ENTITY_ANIMATION_OFFSET_MASK;
 }
 
 inline u16 getEntityAnimationType(u16 entityIndex, u16 offset) {
@@ -1398,7 +1397,7 @@ inline u16 getEntityAnimationType(u16 entityIndex, u16 offset) {
 
     if (entityIndex < MAX_ENTITIES) {
         if (ent->flags & ENTITY_ACTIVE) {
-            flags = entityAssetDescriptors[ent->entityAssetIndex].animationScripts[offset] & 0x6000;
+            flags = entityAssetDescriptors[ent->entityAssetIndex].animationScripts[offset] & ENTITY_ANIMATION_TYPE_MASK;
         }
     }
     
@@ -1414,7 +1413,7 @@ inline u16 getEntityAnimationHorizontalFlip(u16 entityIndex, u16 offset) {
 
     if (entityIndex < MAX_ENTITIES) {
         if (ent->flags & ENTITY_ACTIVE) {
-            flipHorizontal = entityAssetDescriptors[ent->entityAssetIndex].animationScripts[offset] & 0x8000;
+            flipHorizontal = entityAssetDescriptors[ent->entityAssetIndex].animationScripts[offset] & FLIP_HORIZONTAL;
         }
     }
     
@@ -1427,80 +1426,83 @@ inline u16 getEntityAnimationHorizontalFlip(u16 entityIndex, u16 offset) {
 
 //     Vec3f vec;
 
-//     u16 index = 0xFFFF;
+//     Vec3f groundObjectCoordinates;
 
-//     if (entityIndex < MAX_ENTITIES) {
-        
+//     u16 spriteIndex = 0xFFFF;
+
 //         if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
             
 //             vec = getEntityRelativeGroundObjectCoords(entityIndex, x, z);
 
-//             if (vec.y != 65535.0f) {
-//                 index = getMapGroundObjectSpriteIndex(mapControllers[gMainMapIndex].mainMapIndex, vec.x, vec.z);
-//             }
-            
-//         }
+//             groundObjectCoordinates = getEntityRelativeGroundObjectCoords(entityIndex, x, z);
+
+//             if (groundObjectCoordinates.y != MAP_POSITION_INVALID_Y) {
+//                 spriteIndex = getMapGroundObjectSpriteIndex(mapControllers[gMainMapIndex].mainMapIndex, groundObjectCoordinates.x, groundObjectCoordinates.z);
 //     }
     
 //     return index;
+
+//     return spriteIndex;
 
 // }
 
 // unused or inline
 // map ground objects
-// bool setGroundObjectAtEntityPosition(u16 entityIndex, f32 arg1, f32 arg2, u16 spriteIndex) {
+// bool setGroundObjectAtEntityPosition(u16 entityIndex, f32 x, f32 z, u16 spriteIndex) {
 
-//     Vec3f vec;
-    
+//     // FIXME: shouldn't be necessary
+//     Vec3f padding[4];
+//     Vec3f groundObjectCoordinates;
+
 //     if ((entityIndex < MAX_ENTITIES) && (entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
-            
-//         vec = getEntityRelativeGroundObjectCoords(entityIndex, arg1, arg2);
-        
-//         if (vec.y != 65535.0f) {
-//             setMapGroundObjectSpriteIndexFromFloat(mapControllers[gMainMapIndex].mainMapIndex, spriteIndex, vec.x, vec.z);
+
+//         groundObjectCoordinates = getEntityRelativeGroundObjectCoords(entityIndex, x, z);
+
+//         if (groundObjectCoordinates.y != MAP_POSITION_INVALID_Y) {
+//             setMapGroundObjectSpriteIndexFromFloat(mapControllers[gMainMapIndex].mainMapIndex, spriteIndex, groundObjectCoordinates.x, groundObjectCoordinates.z);
 //         }
         
 //     }
-    
-//     return 0;
+
+//     return FALSE;
 
 // }
 
-Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
+Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 x, f32 z) {
     Entity *ent = &entities[entityIndex];
 
 
-    Vec3f vec;
+    Vec3f offset;
     Vec3f rotatedPosition;
     Vec3f rotation;
-    Vec3f vec4;
+    Vec3f groundObjectCoordinates;
 
-    vec4.x = 0.0f;
-    vec4.y = 65535.0f;
-    vec4.z = 0.0f;
+    groundObjectCoordinates.x = 0.0f;
+    groundObjectCoordinates.y = MAP_POSITION_INVALID_Y;
+    groundObjectCoordinates.z = 0.0f;
 
     if (entityIndex < MAX_ENTITIES) {
 
         if ((ent->flags & ENTITY_ACTIVE) && !(ent->flags & ENTITY_PAUSED) && !(ent->flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
 
-            vec.x = arg2;
-            vec.y = 0;
-            vec.z = arg3;
+            offset.x = x;
+            offset.y = 0;
+            offset.z = z;
 
             rotation.x = 0;
             rotation.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(ent->direction, gMainMapIndex));
             rotation.z = 0;
 
-            rotateVector3D(vec, &rotatedPosition, rotation);
+            rotateVector3D(offset, &rotatedPosition, rotation);
 
-            vec4 = getMapGroundObjectCoordinates(mapControllers[gMainMapIndex].mainMapIndex, ent->coordinates.x + rotatedPosition.x, ent->coordinates.z + rotatedPosition.z);
-            
+            groundObjectCoordinates = getMapGroundObjectCoordinates(mapControllers[gMainMapIndex].mainMapIndex, ent->coordinates.x + rotatedPosition.x, ent->coordinates.z + rotatedPosition.z);
+
         }
         
     }
 
-    return vec4;
-    
+    return groundObjectCoordinates;
+
 }
 
 // unused
@@ -1520,7 +1522,10 @@ Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
 //                 terrainIndex = getTileIndexFromGrid(mapControllers[gMainMapIndex].mainMapIndex, tileCoordinates.x, tileCoordinates.z);
 //             }
 //         }
-    
+
+//             if (tileCoordinates.y != MAP_POSITION_INVALID_Y) {
+//                 terrainIndex = getTileIndexFromGrid(mapControllers[gMainMapIndex].mainMapIndex, tileCoordinates.x, tileCoordinates.z);
+//             }
 //     }
 
 //     return terrainIndex;
@@ -1528,7 +1533,7 @@ Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
 // }
 
 // unused or inline
-// bool setMapAdditionAtEntityPosition(u16 entityIndex, f32 arg1, f32 arg2, u16 arg3) {
+// bool setMapAdditionAtEntityPosition(u16 entityIndex, f32 x, f32 z, u16 mapAdditionIndex) {
 
 //     Vec3f tileCoordinates;
     
@@ -1540,14 +1545,14 @@ Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 arg2, f32 arg3) {
 
 //             tileCoordinates = getEntityRelativeTilePosition(entityIndex, arg1, arg2);
 
-//             if (tileCoordinates.y != 65535.0f) {
+//             tileCoordinates = getEntityRelativeTilePosition(entityIndex, x, z);
+
+//             if (tileCoordinates.y != MAP_POSITION_INVALID_Y) {
 
 //                 // set map additions
-//                 initializeMapAdditionAtPosition(mapControllers[gMainMapIndex].mainMapIndex, arg3, tileCoordinates.x, tileCoordinates.z);
+//                 initializeMapAdditionAtPosition(mapControllers[gMainMapIndex].mainMapIndex, mapAdditionIndex, tileCoordinates.x, tileCoordinates.z);
 //                 set = TRUE;
 
-//             }
-            
 //         }
 //      }
     
@@ -1583,7 +1588,7 @@ Vec3f getEntityRelativeTilePosition(u16 entityIndex, f32 x, f32 z) {
     Vec3f tileCoordinates;
 
     tileCoordinates.x = 0.0f;
-    tileCoordinates.y = 65535.0f;
+    tileCoordinates.y = MAP_POSITION_INVALID_Y;
     tileCoordinates.z = 0.0f;
 
     if (entityIndex < MAX_ENTITIES) {
@@ -1618,8 +1623,8 @@ Vec3f getEntityTileCoordinates(u16 entityIndex) {
 
     tileCoordinates.x = 0;
     tileCoordinates.z = 0;
-    tileCoordinates.y = 65535.0f;
-    
+    tileCoordinates.y = MAP_POSITION_INVALID_Y;
+
     if (entityIndex < MAX_ENTITIES) {
         if ((ent->flags & ENTITY_ACTIVE) && !(ent->flags & ENTITY_PAUSED) && !(ent->flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
             tileCoordinates = convertWorldToTileCoordinates(mapControllers[gMainMapIndex].mainMapIndex, ent->coordinates.x, ent->coordinates.z);
@@ -1642,23 +1647,9 @@ Vec3f getEntityTileCoordinates(u16 entityIndex) {
 //     tileCoordinates.y = 65535.0f;
 //     tileCoordinates.z = 0.0f;
 
-//     if (entityIndex < MAX_ENTITIES) {
-
-//         if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
-
-//             position.x = x;
-//             position.y = 0;
-//             position.z = z;
-
-//             rotation.x = 0;
-//             rotation.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(entities[entityIndex].direction, gMainMapIndex));
-//             rotation.z = 0;
-
-//             rotateVector3D(position, &rotatedCoordinates, rotation);
-//             tileCoordinates = convertWorldToTileCoordinates(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x, entities[entityIndex].coordinates.z);
-            
-//             tileCoordinates.x += rotatedCoordinates.x;
-//             tileCoordinates.z += rotatedCoordinates.z;
+//     vec.x = 0;
+//     vec.z = 0;
+//     vec.y = MAP_POSITION_INVALID_Y;
 
 //         }
         
@@ -1667,6 +1658,44 @@ Vec3f getEntityTileCoordinates(u16 entityIndex) {
 //     return tileCoordinates;
     
 // }
+
+// unused
+Vec3f getEntityRelativeTileCoords(u16 entityIndex, f32 x, f32 z) {
+
+    Vec3f position;
+    Vec3f rotatedCoordinates;
+    Vec3f rotation;
+    Vec3f tileCoordinates;
+
+    tileCoordinates.x = 0.0f;
+    tileCoordinates.y = MAP_POSITION_INVALID_Y;
+    tileCoordinates.z = 0.0f;
+
+    if (entityIndex < MAX_ENTITIES) {
+
+        if ((entities[entityIndex].flags & ENTITY_ACTIVE) && !(entities[entityIndex].flags & ENTITY_PAUSED) && !(entities[entityIndex].flags & ENTITY_MAP_SPACE_INDEPENDENT)) {
+
+            position.x = x;
+            position.y = 0;
+            position.z = z;
+
+            rotation.x = 0;
+            rotation.y = getSpriteYValueFromDirection(convertScreenDirectionToWorldDirection(entities[entityIndex].direction, gMainMapIndex));
+            rotation.z = 0;
+
+            rotateVector3D(position, &rotatedCoordinates, rotation);
+            tileCoordinates = convertWorldToTileCoordinates(mapControllers[gMainMapIndex].mainMapIndex, entities[entityIndex].coordinates.x, entities[entityIndex].coordinates.z);
+
+            tileCoordinates.x += rotatedCoordinates.x;
+            tileCoordinates.z += rotatedCoordinates.z;
+
+        }
+
+    }
+
+    return tileCoordinates;
+
+}
 
 bool checkTerrainCollisionInDirection(u16 index, s16 moveDistance, u8 direction) {
     Entity *ent = &entities[index];
@@ -1692,13 +1721,13 @@ bool checkTerrainCollisionInDirection(u16 index, s16 moveDistance, u8 direction)
     isGroundTooHigh = TRUE;
     
     if (!(entityTopBound <= terrainHeight)) {
-        isGroundTooHigh = 0;
+        isGroundTooHigh = FALSE;
     }
 
     isGroundTooLow = TRUE;
     
     if (!(terrainHeight <= entityLowerBound)) {
-        isGroundTooLow = 0;
+        isGroundTooLow = FALSE;
     }
 
     if (isGroundTooLow || isGroundTooHigh) {
@@ -1786,7 +1815,7 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags = 0xF00;
+        collisionFlags = TERRAIN_COLLISION_FRONT_LEFT;
     }
 
     rotationVector.y = directionAngle - 8.0f;
@@ -1808,7 +1837,7 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags |= 0xF000;
+        collisionFlags |= TERRAIN_COLLISION_FRONT_RIGHT;
     }
     
     rotationVector.y = directionAngle + 45.0f;
@@ -1830,7 +1859,7 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags |= 2;
+        collisionFlags |= TERRAIN_COLLISION_LEFT;
     }
     
     rotationVector.y = (directionAngle + 360.f) - 45.0f;
@@ -1842,17 +1871,17 @@ u16 checkTerrainMovementCollision(Entity* entity, f32 deltaX, f32 deltaZ, u8 dir
     isGroundTooHigh = TRUE;
     
     if (!(entityTopBound <= terrainHeight)) {
-        isGroundTooHigh = 0;
+        isGroundTooHigh = FALSE;
     }
 
     isGroundTooLow = TRUE;
     
     if (!(terrainHeight <= entityLowerBound)) {
-        isGroundTooLow = 0;
+        isGroundTooLow = FALSE;
     }
 
     if ((isGroundTooHigh | isGroundTooLow) || (checkTileHasGroundObject(MAIN_MAP_INDEX, rotatedCollisionPoint.x + entity->coordinates.x + deltaX, rotatedCollisionPoint.z + entity->coordinates.z + deltaZ))) {
-        collisionFlags |= 0x20;
+        collisionFlags |= TERRAIN_COLLISION_RIGHT;
     }
     
     return collisionFlags;
@@ -1998,10 +2027,10 @@ void doEntityPathfinding(u16 index) {
 
     u16 collisionFlags = checkTerrainMovementCollision(ent, ent->movementVector.x, ent->movementVector.z, convertScreenDirectionToWorldDirection(ent->direction, gMainMapIndex));
 
-    if ((collisionFlags & 0xFF00) != 0xFF00) {
+    if ((collisionFlags & TERRAIN_COLLISION_FRONT_MASK) != TERRAIN_COLLISION_FRONT_MASK) {
 
-        if (collisionFlags & 0xF0F) {            
-            
+        if (collisionFlags & TERRAIN_COLLISION_LEFT_MASK) {
+
             // try right turn
             direction = (convertScreenDirectionToWorldDirection(ent->direction, gMainMapIndex) + 1) % 8;
     
@@ -2016,8 +2045,8 @@ void doEntityPathfinding(u16 index) {
             }
             
         }
-        
-        if (collisionFlags & 0xF0F0) {
+
+        if (collisionFlags & TERRAIN_COLLISION_RIGHT_MASK) {
 
             // try left turn
             direction = (convertScreenDirectionToWorldDirection(ent->direction, gMainMapIndex) + 7) % 8;
@@ -2059,9 +2088,9 @@ void updateEntityPhysics(u16 index) {
     Vec3f rotation;
     
     f32 shadowHeight;
-    
-    f32 tempX;
-    f32 tempZ;
+
+    f32 viewPositionX;
+    f32 viewPositionZ;
 
     u16 collisionCheck;
 
@@ -2075,8 +2104,8 @@ void updateEntityPhysics(u16 index) {
 
         if (!(mapControllers[gMainMapIndex].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE))) {
 
-            if (ent->trackingMode == 0xFE || ent->trackingMode == 0xFF) {
-                
+            if (ent->trackingMode == TRACKING_MODE_MATCH_DIRECTION || ent->trackingMode == TRACKING_MODE_ROTATE_OFFSET) {
+
                 rotation.x = 0.0f;
                 rotation.y = getSpriteYValueFromDirection((entities[ent->targetEntityIndex].direction + mapControllers[gMainMapIndex].rotation) % 8);
                 rotation.z = 0.0f;
@@ -2100,8 +2129,8 @@ void updateEntityPhysics(u16 index) {
             ent->coordinates.z = entities[ent->targetEntityIndex].coordinates.z + rotatedPosition.z;
 
         }
-        
-        shadowHeight = getTerrainHeightAtPosition(0, ent->coordinates.x, ent->coordinates.z);
+
+        shadowHeight = getTerrainHeightAtPosition(MAIN_MAP_INDEX, ent->coordinates.x, ent->coordinates.z);
         shadowHeight -= mapControllers[gMainMapIndex].viewPosition.y;
                 
     } else {
@@ -2120,8 +2149,9 @@ void updateEntityPhysics(u16 index) {
             collisionCheck = checkEntityToEntityCollision(index, ent->movementVector.x, ent->movementVector.z, 0, MAX_ENTITIES);
         }
 
-        // FIXME: seems odd
-        collisionCheck &= ent->flags & ENTITY_NON_COLLIDABLE ? 0 : 0xFFFF;
+        if (ent->flags & ENTITY_NON_COLLIDABLE) {
+            collisionCheck = 0;
+        }
 
         if (!collisionCheck) {
 
@@ -2142,41 +2172,41 @@ void updateEntityPhysics(u16 index) {
 
         if (ent->flags & ENTITY_CAMERA_TRACKING) {
 
-            tempX = ent->coordinates.x;
-            tempZ = ent->coordinates.z;
+            viewPositionX = ent->coordinates.x;
+            viewPositionZ = ent->coordinates.z;
 
             if (!(ent->flags & ENTITY_Y_MOVEMENT)) {
-                
-                ent->coordinates.y = getTerrainHeightAtPosition(0, ent->coordinates.x, ent->coordinates.z);
+
+                ent->coordinates.y = getTerrainHeightAtPosition(MAIN_MAP_INDEX, ent->coordinates.x, ent->coordinates.z);
                 shadowHeight = ent->coordinates.y - mapControllers[gMainMapIndex].viewPosition.y;
                     
             } else {
 
                 ent->coordinates.y += appliedMovement.y;
-                tempZ += appliedMovement.y;
-                
-                shadowHeight = getTerrainHeightAtPosition(0, ent->coordinates.x, ent->coordinates.z) - ent->coordinates.y;
-                
+                viewPositionZ += appliedMovement.y;
+
+                shadowHeight = getTerrainHeightAtPosition(MAIN_MAP_INDEX, ent->coordinates.x, ent->coordinates.z) - ent->coordinates.y;
+
             }
 
-            setMapControllerViewPosition(gMainMapIndex, tempX, ent->coordinates.y, tempZ);
+            setMapControllerViewPosition(gMainMapIndex, viewPositionX, ent->coordinates.y, viewPositionZ);
 
-            ent->viewSpacePosition.x = ent->coordinates.x - tempX;
+            ent->viewSpacePosition.x = ent->coordinates.x - viewPositionX;
             ent->viewSpacePosition.y = 0;
-            ent->viewSpacePosition.z = ent->coordinates.z - tempZ;
-            
+            ent->viewSpacePosition.z = ent->coordinates.z - viewPositionZ;
+
         } else {
 
             if (!(ent->flags & ENTITY_Y_MOVEMENT)) {
-                
-                ent->coordinates.y = getTerrainHeightAtPosition(0, ent->coordinates.x, ent->coordinates.z);
+
+                ent->coordinates.y = getTerrainHeightAtPosition(MAIN_MAP_INDEX, ent->coordinates.x, ent->coordinates.z);
                 shadowHeight = ent->coordinates.y - mapControllers[gMainMapIndex].viewPosition.y;
                 
             } else {
                 
                 ent->coordinates.y += appliedMovement.y;
-                
-                shadowHeight = getTerrainHeightAtPosition(0, ent->coordinates.x, ent->coordinates.z);
+
+                shadowHeight = getTerrainHeightAtPosition(MAIN_MAP_INDEX, ent->coordinates.x, ent->coordinates.z);
 
                 if (ent->coordinates.y <= shadowHeight) {
                     ent->flags |= ENTITY_TOUCHING_GROUND;
@@ -2196,7 +2226,7 @@ void updateEntityPhysics(u16 index) {
 
     setSpriteViewSpacePosition(ent->globalSpriteIndex, ent->viewSpacePosition.x, ent->viewSpacePosition.y + ent->yOffset, ent->viewSpacePosition.z);
 
-    if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+    if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
         setSpriteViewSpacePosition(ent->shadowSpriteIndex, ent->viewSpacePosition.x, shadowHeight, ent->viewSpacePosition.z);
     }
     
@@ -2230,7 +2260,7 @@ void updateEntities(void) {
                 updateEntityPhysics(i);
 
                  if (ent->flags & ENTITY_TRACKING_ACTIVE) {
-                    if (ent->trackingMode == 0xFE) {
+                    if (ent->trackingMode == TRACKING_MODE_MATCH_DIRECTION) {
                         ent->direction = entities[ent->targetEntityIndex].direction;
                     }
                 }
@@ -2260,15 +2290,15 @@ void updateEntities(void) {
                     switch (animationType) {
 
                         case ANIM_TYPE_ONE_SHOT:
-                            startSpriteAnimation(ent->globalSpriteIndex, animationMetadataIndex, 0xFF);
+                            startSpriteAnimation(ent->globalSpriteIndex, animationMetadataIndex, SPRITE_ANIMATION_MODE_ONCE);
                             break;
 
                         case ANIM_TYPE_LOOP: 
-                            startSpriteAnimation(ent->globalSpriteIndex, animationMetadataIndex, 0xFE);
+                            startSpriteAnimation(ent->globalSpriteIndex, animationMetadataIndex, SPRITE_ANIMATION_MODE_LOOP);
                             break;
                         
                         case ANIM_TYPE_DESTROY_ON_END:
-                            startSpriteAnimation(ent->globalSpriteIndex, animationMetadataIndex, 0xFD);
+                            startSpriteAnimation(ent->globalSpriteIndex, animationMetadataIndex, SPRITE_ANIMATION_MODE_DESTROY_ON_END);
                             break;
 
                         default:
@@ -2290,7 +2320,7 @@ void updateEntities(void) {
                           
                 }
 
-                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
 
                     if (globalSprites[ent->shadowSpriteIndex].viewSpacePosition.y <= ent->viewSpacePosition.y) {
 
@@ -2315,7 +2345,7 @@ void updateEntities(void) {
                 ent->animationIndices.nextAnimationIndex = 0xFFFF;
                 resetAnimationState(ent->globalSpriteIndex);
 
-                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != 0xFF) {
+                if (entityAssetDescriptors[ent->entityAssetIndex].shadowSpriteIndex != NO_SHADOW_SPRITE) {
                     resetAnimationState(ent->shadowSpriteIndex);
                 }
                     

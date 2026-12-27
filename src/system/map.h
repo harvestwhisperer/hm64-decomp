@@ -11,6 +11,20 @@
 #define MAX_MAP_TILES 1024
 #define MAX_TILE_TEXTURES 80
 #define MAX_WEATHER_SPRITES 16
+#define MAX_CORE_MAP_OBJECT_TYPES 16
+#define MAX_MAP_ADDITION_STEPS 16
+
+/* in tiles */
+#define MAX_MAP_WIDTH 42
+#define MAX_MAP_HEIGHT 38
+#define GROUND_OBJECT_GRID_WIDTH 20
+#define GROUND_OBJECT_GRID_HEIGHT 24
+
+/* sentinels */
+#define GRID_POSITION_NONE 0xFFFF
+#define TILE_INDEX_NONE 0xFFFF
+#define MAP_ADDITION_SEQUENCE_END 0xFFFF
+#define MAP_POSITION_INVALID_Y 65535.0f // y of tile/ground object coordinates that are off the grid
 
 /* map state flags */
 #define MAP_ACTIVE 1
@@ -25,20 +39,48 @@
 #define MAP_OBJECT_ACTIVE 1
 #define MAP_OBJECT_ANIMATION_INITIALIZED 2
 #define MAP_OBJECT_SCREEN_WRAP 4
-// 0x8
+#define MAP_OBJECT_BOBBING 8
+
+// yRotationOffset value
+#define MAP_OBJECT_NO_ROTATION 0xFF
 
 /* core map object flags */
 #define CORE_MAP_OBJECT_ALPHA_BLEND 0x2
-#define CORE_MAP_OBJECT_SPRITE_MODE_MASK 0xC   // bits 2-3
+#define CORE_MAP_OBJECT_SCALE_MASK 0xC   // bits 2-3
 #define CORE_MAP_OBJECT_ROTATION_MODE_MASK 0x70 // bits 4-6
 #define CORE_MAP_OBJECT_APPLY_ROTATION 0x80
+
+// values for bits 2-3
+#define CORE_MAP_OBJECT_SCALE_1X 0
+#define CORE_MAP_OBJECT_SCALE_2X 0x4
+#define CORE_MAP_OBJECT_SCALE_4X 0x8
+#define CORE_MAP_OBJECT_SCALE_8X 0xC
+
+// values for bits 4-6 (degrees added to the map's y rotation)
+#define CORE_MAP_OBJECT_ROTATION_0 0
+#define CORE_MAP_OBJECT_ROTATION_315 0x10
+#define CORE_MAP_OBJECT_ROTATION_270 0x20
+#define CORE_MAP_OBJECT_ROTATION_225 0x30
+#define CORE_MAP_OBJECT_ROTATION_180 0x40
+#define CORE_MAP_OBJECT_ROTATION_135 0x50
+#define CORE_MAP_OBJECT_ROTATION_90 0x60
+#define CORE_MAP_OBJECT_ROTATION_45 0x70
+
+/* Tile textureIndex */
+#define TILE_HAS_TEXTURE 0x80
+#define TILE_TEXTURE_INDEX_MASK 0x7F
+
+/* tile rendering info flags */
+// bits 0-3 = flag arguments for the triangle commands
+#define TILE_RENDERING_LAST 0x10
+#define TILE_RENDERING_UNUSED_DATA 0x20
+#define TILE_RENDERING_TWO_TRIANGLES 0x40
+#define TILE_RENDERING_TEXTURED 0x80
 
 /* weather sprite flags */
 #define MAP_WEATHER_SPRITE_ACTIVE 1
 #define MAP_WEATHER_SPRITE_ANIMATION_STARTED 2
 
-#define GROUND_OBJECT_GRID_WIDTH  20
-#define GROUND_OBJECT_GRID_HEIGHT 24
 #define GROUND_OBJECT_GRID_SIZE   (GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT)
 
 // 0x8013DC64
@@ -56,7 +98,7 @@ typedef struct {
 typedef struct {
     s8 *coordinates;
     u16 renderingCommandsOffset;
-    u16 triCount;
+    u16 renderingCommandCount;
     u8 yOffset;
     u8 fallbackHeight;
     u8 textureIndex; // bits 0-7 encode tile texture index, bit 8 = set max/invalid value
@@ -66,9 +108,9 @@ typedef struct {
 typedef struct {
     u16 triangle1Bitfield;
     u16 triangle2Bitfield;
-    u8 data1[4]; // usually vtx number for modifying texture coordinates, sometimes r value for tiles that use a solid color
-    u8 data2[4]; // usually tc[0] value, sometimes g
-    u8 data3[4]; // usually tc[1] value, sometimes b
+    u8 vtxIndexOrR[4]; // usually vtx number for modifying texture coordinates, sometimes r value for tiles that use a solid color
+    u8 textureSOrG[4]; // usually tc[0] value, sometimes g
+    u8 textureTOrB[4]; // usually tc[1] value, sometimes b
     u8 flags;
     u8 unused1;
     u8 unused2;
@@ -89,7 +131,7 @@ typedef struct {
 
 // 0x801418D8
 typedef struct {
-    u16 unk_0; // counter
+    u16 firstObjectIndex; // into coreMapObjects
     u8 spriteIndex;
     u8 repeatObjectCount;
 } CoreMapObjectsMetadata;
@@ -99,7 +141,7 @@ typedef struct {
     Vec3f coordinates; // 0xA18
     u16 spriteIndex; // 0xA24
     u16 animationIndex; // 0xA26
-    u8 unk_10; // 0xA28
+    u8 yRotationOffset; // 0xA28
     u8 animationMode; // 0xA29
     volatile u8 flags; // 0xA2A
 } MapObject;
@@ -112,10 +154,10 @@ typedef struct {
     u8 x; // 0xCA4
     u8 z; // 0xCA5
     u8 y; // 0xCA6 - fixed world-space Y baseline; 0 = sample terrain height instead
-    u16 spriteIndexToGrid[MAX_GROUND_OBJECTS]; // 0xCA8
-    u16 gridToSpriteIndex[GROUND_OBJECT_GRID_SIZE];
-    u16 previousGridToSpriteIndex[GROUND_OBJECT_GRID_SIZE];
-    u16 nextGridToSpriteIndex[GROUND_OBJECT_GRID_SIZE]; // 0xD28
+    u16 spriteIndexToFirstGrid[MAX_GROUND_OBJECTS]; // 0xCA8
+    u16 gridToSpriteIndex[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT];
+    u16 previousGridPosition[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT];
+    u16 nextGridPosition[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT]; // 0xD28
 } GroundObjects;
 
 // 0x5528
@@ -141,8 +183,8 @@ typedef struct {
 
 // 0x80142868
 typedef struct {
-    u16 modificationSequence[16];
-    u16 processingDelays[16];
+    u16 modificationSequence[MAX_MAP_ADDITION_STEPS];
+    u16 processingDelays[MAX_MAP_ADDITION_STEPS];
     u16 processingTimer; 
     u16 currentStep;
     u8 x;
@@ -213,16 +255,16 @@ typedef struct  {
     u16 nextGridPositionWithSharedTile[MAX_TILE_TEXTURES]; // 0x30D2
     u32 unused1[758];
     MapCameraView mapCameraView; // 0x3D4C
-    CoreMapObjectsMetadata coreMapObjectsMetadata[16]; // 0x3D98
+    CoreMapObjectsMetadata coreMapObjectsMetadata[MAX_CORE_MAP_OBJECT_TYPES]; // 0x3D98
     MapObject mapObjects[12]; // 0x3DD8
     u32 unused2[20];
-    WeatherSprite weatherSprites[16];
+    WeatherSprite weatherSprites[MAX_WEATHER_SPRITES];
     GroundObjects groundObjects; // 0x4058, foragable items
-    MapAdditions mapAdditions[32]; // 0x4C28
+    MapAdditions mapAdditions[MAX_MAP_ADDITIONS]; // 0x4C28
     GroundObjectBitmap groundObjectBitmaps[56]; // 0x5528
     u32 unused3[72]; // 0x5D08
-    Gfx tileRenderingCommands[0x2800]; // 0x5E28, 0x80143A68
-    u8 visibilityGrid[38][42]; // 0x19E28
+    Gfx tileRenderingCommands[10240]; // 0x5E28, 0x80143A68
+    u8 visibilityGrid[MAX_MAP_HEIGHT][MAX_MAP_WIDTH]; // 0x19E28
     MapGlobals mapGlobals; // 0x1A464
     u32 unused4[80]; // 0x1A4C8
     MapState mapState; // 0x1A608
@@ -234,22 +276,22 @@ extern bool setupMap(u16 mapIndex, u8* grid, void* mesh, u8* terrainQuads, u8** 
 extern bool deactivateMapSprites(u16 mapIndex);  
 extern bool setMapTranslation(u16, f32, f32, f32);
 extern bool func_80034298(u16, f32, f32, f32);   
-extern bool setMapScale(u16 mapIndex, f32 arg1, f32 arg2, f32 arg3);
+extern bool setMapScale(u16 mapIndex, f32 x, f32 y, f32 z);
 extern bool setMapRotation(u16, f32, f32, f32);     
-extern bool setMapRGBA(u16 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
-extern bool setMapCameraView(u16 mapIndex, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8);
-extern bool adjustMapRotation(u16 mapIndex, f32 arg1, f32 arg2, f32 arg3);
-extern bool setMapRGBAWithTransition(u16 mapIndex, u8 r, u8 g, u8 b, u8 a, s16 arg5);
-extern bool setMapObject(u16 mapIndex, u8 index, u16 spriteIndex, u16 arg3, f32 arg4, f32 arg5, f32 arg6, u8 arg7, u8 arg8, u8 arg9, u8 argA);
-extern bool setMapWeatherSprite(u16 arg0, u8 arg1, u16 arg2, u16 arg3);
+extern bool setMapRGBA(u16 mapIndex, u8 r, u8 g, u8 b, u8 a);
+extern bool setMapCameraView(u16 mapIndex, u8 cameraTileX, u8 cameraTileZ, u8 viewExtentX, u8 viewExtentZ, f32 x, f32 y, f32 z, u8 updateCameraBounds);
+extern bool adjustMapRotation(u16 mapIndex, f32 x, f32 y, f32 z);
+extern bool setMapRGBAWithTransition(u16 mapIndex, u8 r, u8 g, u8 b, u8 a, s16 rate);
+extern bool setMapObject(u16 mapIndex, u8 index, u16 spriteIndex, u16 animationIndex, f32 x, f32 y, f32 z, u8 yRotationOffset, u8 animationMode, u8 screenWrap, u8 bobbing);
+extern bool setMapWeatherSprite(u16 mapIndex, u8 index, u16 spriteIndex, u16 animationIndex);
 extern bool setMapObjectAnimation(u16, u8, u16);
 extern bool deactivateMapObject(u16, u8);     
 extern bool loadGroundObjects(u16 mapIndex, u8 x, u8 z, u32* textureIndex, u32* paletteIndex, u8* spriteToPaletteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u8 y);
-extern bool setMapGroundObjectSpriteIndex(u16 arg0, u16 arg1, u8 arg2, u8 arg3); 
-extern bool setGroundObjectBitmap(u16 mapIndex, u16 bitmapIndex, u16 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern bool setMapGroundObjectSpriteIndex(u16 mapIndex, u16 spriteIndex, u8 x, u8 z);
+extern bool setGroundObjectBitmap(u16 mapIndex, u16 bitmapIndex, u16 spriteIndex, f32 x, f32 y, f32 z);
 extern f32 getTerrainHeightAtPosition(u16 mapIndex, f32, f32);      
-extern bool checkTileHasGroundObject(u16 mapIndex, f32 arg1, f32 arg2);
-extern Vec3f getTileCoordinates(MainMap* arg1, f32 arg2, f32 arg3);
+extern bool checkTileHasGroundObject(u16 mapIndex, f32 x, f32 z);
+extern Vec3f getTileCoordinates(MainMap* map, f32 x, f32 z);
 extern u8 getLevelInteractionIndexFromPosition(u16, f32, f32);
 extern Vec3f convertWorldToTileCoordinates(u16, f32, f32);   
 extern Vec3f getMapGroundObjectCoordinates(u16 mapIndex, f32 x, f32 z);
@@ -260,10 +302,10 @@ extern void setGridToTileTextureMappings(u16 mapIndex);
 extern void setGroundObjects(u16 mapIndex); 
 extern u16 getTileIndexFromGrid(u16, u8, u8);
 extern bool updateGroundObjects(u16 mapIndex);
-extern bool setMapAdditionSequenceStep(u16 mapIndex, u16 arg1, u16 arg2, u16 arg3, u16 arg4); 
+extern bool setMapAdditionSequenceStep(u16 mapIndex, u16 mapAdditionIndex, u16 step, u16 metadataIndex, u16 delay);
 extern bool activateMapAddition(u16, u16, u8);       
-extern bool initializeMapAdditionAtPosition(u16 mapIndex, u16 arg1, u8 arg2, u8 arg3);
-extern bool setStaticMapAddition(u16 mapIndex, u16 arg1);
+extern bool initializeMapAdditionAtPosition(u16 mapIndex, u16 mapAdditionIndex, u8 x, u8 z);
+extern bool setStaticMapAddition(u16 mapIndex, u16 mapAdditionIndex);
 extern bool setMapAdditionIndexFromCoordinates(u16, u16, u8, u8);   
 extern void updateMapGraphics(void);
 extern Vec3f getGroundObjectWorldPosition(u16, u8, u8); 
