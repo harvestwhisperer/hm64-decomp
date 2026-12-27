@@ -51,7 +51,7 @@ COMMAND_SPECS: Dict[int, Tuple[str, int, List[Tuple[str, str]]]] = {
     16: ("CMD_DO_DMA", 16, [('pad', 'pad16'), ('start', 'rom_start32'), ('end', 'rom_end32'), ('dest', 'addr32')]),
     17: ("CMD_SET_U8_VALUE", 8, [('pad', 'pad8'), ('value', 'u8'), ('address', 'addr32')]),
     18: ("CMD_SET_U16_VALUE", 8, [('value', 'u16'), ('address', 'addr32')]),
-    19: ("CMD_SET_U32_VALUE", 12, [('pad', 'pad16'), ('address', 'addr32'), ('value', 'u32')]),
+    19: ("CMD_SET_U32_VALUE", 12, [('pad', 'pad16'), ('value', 'u32'), ('address', 'addr32')]),
     20: ("CMD_BRANCH_U8_VAR_WITHIN_RANGE", 12, [('min', 'u8'), ('max', 'u8'), ('address', 'addr32'), ('target', 'rel16'), ('pad', 'pad16')]),
     21: ("CMD_BRANCH_U16_VAR_WITHIN_RANGE", 16, [('min', 'u16'), ('max', 'u16'), ('pad', 'pad16'), ('address', 'addr32'), ('target', 'rel16'), ('pad2', 'pad16')]),
     22: ("CMD_BRANCH_U32_VAR_WITHIN_RANGE", 20, [('pad', 'pad16'), ('min', 'u32'), ('max', 'u32'), ('address', 'addr32'), ('target', 'rel16'), ('pad2', 'pad16')]),
