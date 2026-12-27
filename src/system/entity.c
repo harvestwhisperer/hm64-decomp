@@ -299,8 +299,8 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool applyWorldTransform) {
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrSpritesheet, 
                     NULL, 
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrPalette, 
-                    shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrUnknownAssetSheet, 
                     shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrAnimationMetadata, 
+                    shadowSpriteDescriptors[entityAssetDescriptors[entities[index].entityAssetIndex].shadowSpriteIndex].vaddrTextureToPaletteLookup, 
                     NULL, 
                     NULL, 
                     entities[index].applyWorldTransform
@@ -339,7 +339,7 @@ bool loadEntity(u16 index, u16 entityAssetIndex, bool applyWorldTransform) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/entity", initializeShadowSprite);
 
-bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, u16* vaddrUnknownAssetSheet, u16* vaddrAnimationMetadata, u16 animationIndex, u8 frameIndex) {
+bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u16 animationIndex, u8 frameIndex) {
 
     bool result = FALSE;
     
@@ -351,8 +351,8 @@ bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u
         shadowSpriteDescriptors[index].romAssetsIndexEnd = romAssetsIndexEnd;
         shadowSpriteDescriptors[index].vaddrSpritesheet = vaddrSpritesheet;
         shadowSpriteDescriptors[index].vaddrPalette = vaddrPalette;
-        shadowSpriteDescriptors[index].vaddrUnknownAssetSheet = vaddrUnknownAssetSheet;
         shadowSpriteDescriptors[index].vaddrAnimationMetadata = vaddrAnimationMetadata;
+        shadowSpriteDescriptors[index].vaddrTextureToPaletteLookup = vaddrTextureToPaletteLookup;
         shadowSpriteDescriptors[index].animationIndex = animationIndex;
         shadowSpriteDescriptors[index].frameIndex = frameIndex;
     }

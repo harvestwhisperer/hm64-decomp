@@ -112,8 +112,8 @@ typedef struct {
 	void *romAssetsIndexEnd;
 	void *vaddrSpritesheet;
 	void *vaddrPalette;
-	void *vaddrUnknownAssetSheet;
 	void *vaddrAnimationMetadata;
+	void *vaddrTextureToPaletteLookup;
 	u16 animationIndex;
 	u16 frameIndex;
 } ShadowSpriteDescriptor;
@@ -124,7 +124,7 @@ extern bool initializeEntity(u16 entityIndex, u16 globalSpriteIndex, u16 shadowS
 extern bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u32* vaddrSpritesheetIndex);
 extern bool loadEntity(u16 index, u16 entityAssetIndex, u8 applyWorldTransform);      
 extern void loadAllPendingEntities(void);
-extern bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, u16* vaddrUnknownAssetSheet, u16* vaddrAnimationMetadata, u16 animationIndex, u8 frameIndex);           
+extern bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u16 animationIndex, u8 frameIndex);           
 extern bool setEntityAttachmentOffset(u16 entityIndex, s16 x, s16 y, s16 z);
 extern bool setMainMapIndex(u16 mapIndex);     
 extern bool setEntityColor(u16 index, u8 r, u8 g, u8 b, u8 a);        
