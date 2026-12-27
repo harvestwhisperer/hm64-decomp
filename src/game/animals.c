@@ -8056,7 +8056,7 @@ void updateVillageDog(u8 index) {
             if (!getRandomNumberInRange(0, 2)) {
                 miscAnimal->actionState = 14;
             } else {
-                miscAnimal->actionState = 14;
+                miscAnimal->actionState = 15;
             }
             
             miscAnimal->flags |= MISC_ANIMAL_STATE_CHANGED;

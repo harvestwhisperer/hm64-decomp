@@ -3458,7 +3458,7 @@ loop:
 
             count++;
             
-            if (gFarmRankingData.flags[count] & RANKING_FLAG_ACTIVE) {
+            if (count < FARM_RANKING_SLOTS && gFarmRankingData.flags[count] & RANKING_FLAG_ACTIVE) {
                 goto loop;
             }
             

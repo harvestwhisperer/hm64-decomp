@@ -53,7 +53,7 @@ void initializeEntities(void) {
  
     }
     
-    for (i = 0; i < MAX_ENTITIES; i++) {
+    for (i = 0; i < MAX_ENTITY_ASSETS; i++) {
         entityAssetDescriptors[i].collisionBufferX = 0;
         entityAssetDescriptors[i].collisionBufferY = 0;
         entityAssetDescriptors[i].spriteWidth = 0;
