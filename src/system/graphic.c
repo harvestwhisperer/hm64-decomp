@@ -663,30 +663,26 @@ f32 evaluatePlaneEquation(f32 arg0, f32 arg1, f32 arg2, Plane coordinates) {
 }
 */
 
-//INCLUDE_RODATA("asm/nonmatchings/systemgraphic", directionsToYValues);
-
-// Indexed by world-compass direction (DIRECTION_*, CW from S). The Y angle is
-// applied to (0, y, +Z) to produce a movement vector in world coordinates;
-// world Y rotation is then added at render time so the on-screen direction
-// tracks the player's intent regardless of map rotation. Note +Z = world-S.
-static const f32 directionsToYValues[8] = {
-    0.0f,   // DIRECTION_S  (+Z)
-    315.0f, // DIRECTION_SW
-    270.0f, // DIRECTION_W  (-X)
-    225.0f, // DIRECTION_NW
-    180.0f, // DIRECTION_N  (-Z)
-    135.0f, // DIRECTION_NE
-    90.0f,  // DIRECTION_E  (+X)
-    45.0f   // DIRECTION_SE
-};
-
 //INCLUDE_ASM("asm/nonmatchings/system/graphic", getMovementVectorFromDirection);
 
 // Alternate: Vec3f* getMovementVectorFromDirection(Vec3f *outputVec, f32 zDisplacement, u8 direction, f32 yOffset)
 
 Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffset) {
 
-    f32 buffer[8];
+    // Indexed by world-compass direction (DIRECTION_*, CW from S). The Y angle is
+    // applied to (0, y, +Z) to produce a movement vector in world coordinates;
+    // world Y rotation is then added at render time so the on-screen direction
+    // tracks the player's intent regardless of map rotation. Note +Z = world-S.
+    f32 directionYAngles[8] = {
+        0.0f,   // DIRECTION_S  (+Z)
+        315.0f, // DIRECTION_SW
+        270.0f, // DIRECTION_W  (-X)
+        225.0f, // DIRECTION_NW
+        180.0f, // DIRECTION_N  (-Z)
+        135.0f, // DIRECTION_NE
+        90.0f,  // DIRECTION_E  (+X)
+        45.0f   // DIRECTION_SE
+    };
 
     f32 sinX;
     f32 cosX;
@@ -709,8 +705,6 @@ Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffse
     f32 y;
     f32 z;
 
-    memcpy(buffer, directionsToYValues, 32);
-    
     if (direction != 0xFF) {
 
         vec1.x = 0.0f;
@@ -718,7 +712,7 @@ Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffse
         vec1.z = zDisplacement;
 
         vec3.x = 0.0f;
-        vec3.y = buffer[direction];
+        vec3.y = directionYAngles[direction];
         vec3.z = 0.0f;
 
         vec4 = vec1;
@@ -793,11 +787,9 @@ Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffse
 // get y value for sprite based on direction
 f32 getSpriteYValueFromDirection(u8 direction) {
 
-    f32 buffer[8];
-
-    memcpy(buffer, directionsToYValues, 32);
+    f32 directionYAngles[8] = { 0.0f, 315.0f, 270.0f, 225.0f, 180.0f, 135.0f, 90.0f, 45.0f };
     
-    return buffer[direction];
+    return directionYAngles[direction];
 
 }
  

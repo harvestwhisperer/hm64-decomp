@@ -201,13 +201,7 @@ u8 D_80113C40[] = {
 };
 
 // rodata
-static const u8 houseConstructionDays[6];
-static const u16 lifeEventHouseConstructionBits[6];
-static const u8 animalLocationsHouseConstruction[6];
-static const u16 mailTextIndices[80];
 
-static const s16 houseExtensionPrices[6];     
-static const s16 houseExtensionLumberCosts[6];
 
 // forward declarations
 extern inline void showTextBox(u16 arg0, u16 arg1, u16 arg2, u32 flag, u16 arg4);
@@ -3269,11 +3263,8 @@ void func_80061690(u8 arg0) {
 // returns cutscene index
 u8 handlePurchaseHouseExtension(u8 houseExtensionIndex) {
 
-    s16 prices[6];
-    s16 lumberCosts[6];
-
-    memcpy(prices, houseExtensionPrices, 12);
-    memcpy(lumberCosts, houseExtensionLumberCosts, 12);
+    s16 prices[6] = { -5000, -3000, -2000, -30000, -7000, -1000 };
+    s16 lumberCosts[6] = { -450, -300, -250, -580, -350, -150 };
 
     if (adjustValue(gLumber, lumberCosts[houseExtensionIndex], MAX_LUMBER) == lumberCosts[houseExtensionIndex]) {
         
@@ -3549,33 +3540,29 @@ void setRecipes(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/game", handleHouseConstruction);
 
-u8 handleHouseConstruction(u8 day) {
+u8 handleHouseConstruction(u8 houseExtensionIndex) {
 
     u8 result;
     
-    u8 buffer1[6];
-    u16 buffer2[8];
-    u8 buffer3[6];
-
-    memcpy(buffer1, houseConstructionDays, 6);
-    memcpy(buffer2, lifeEventHouseConstructionBits, 12);
-    memcpy(buffer3, animalLocationsHouseConstruction, 6);
+    u8 constructionDays[6] = { 3, 3, 3, 3, 3, 1 };
+    u16 extensionLifeEventBits[6] = { HAVE_KITCHEN, HAVE_BATHROOM, HAVE_STAIRS, HAVE_GREENHOUSE, HAVE_LOG_TERRACE, HAVE_BABY_BED };
+    u8 animalLocations[6] = { FARM, FARM, HOUSE, FARM, FARM, HOUSE };
 
     result = FALSE;
 
     if (checkLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION)) {
 
-        if (houseExtensionConstructionCounter >= buffer1[day]) {
+        if (houseExtensionConstructionCounter >= constructionDays[houseExtensionIndex]) {
 
             clearLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION);
             setDailyEventBit(CARPENTER_FINISHED);
-            setLifeEventBit(buffer2[day]);
+            setLifeEventBit(extensionLifeEventBits[houseExtensionIndex]);
 
-            if (day == 3) {
+            if (houseExtensionIndex == 3) {
                 clearLifeEventBit(GREENHOUSE_DESTROYED);
             }
 
-            setAnimalLocations(buffer3[day]);
+            setAnimalLocations(animalLocations[houseExtensionIndex]);
 
             result = TRUE;
             
@@ -3586,50 +3573,6 @@ u8 handleHouseConstruction(u8 day) {
     return result;
 
 }
-
-// alternate without memcpy
-/*
-u8 handleHouseConstruction(u8 day) {
-
-    u8 *dayArrayPtr;
-    u8 *animalLocationsArrayPtr;
-    
-    u8 result;
-    
-    Days dayArray;
-    Bits lifeEventBitArray;
-    AnimalLocations animalLocationsArray;
-    
-    dayArray = *(Days*)houseConstructionDays;
-    lifeEventBitArray = *(Bits*)lifeEventHouseConstructionBits;
-    animalLocationsArray = *(AnimalLocations*)animalLocationsHouseConstruction;
-    
-    dayArrayPtr = (u8*)&dayArray;
-    animalLocationsArrayPtr = (u8*)&animalLocationsArray;
-    
-    result = 0;
-    
-    if (checkLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION)) {
-
-        if (houseExtensionConstructionCounter >= dayArrayPtr[day]) {
-            
-            clearLifeEventBit(HOUSE_EXTENSION_CONSTRUCTION);
-            setDailyEventBit(CARPENTER_FINISHED);
-            setLifeEventBit(((u16*)(&lifeEventBitArray))[day]);
-            
-            if (day == 3) {
-                clearLifeEventBit(GREENHOUSE_DESTROYED);
-            }
-            
-            setAnimalLocations(animalLocationsArrayPtr[day]);
-            result = TRUE;
-            
-        }
-    }
-    
-    return result;
-}
-*/
 
 //INCLUDE_ASM("asm/nonmatchings/game/game", setLetters);
 
@@ -3940,58 +3883,32 @@ void setLetters(void) {
 
 u16 getTextIndexFromLetterIndex(u8 index) {
 
-    u16 arr[80];
-    
-    memcpy(arr, mailTextIndices, 160);
+    u16 mailTextIndices[80] = {
+        0, 1, 2, 3, 4, 5,
+        6, 7, 8, 9, 10, 11,
+        12, 13, 14, 15, 16,
+        17, 18, 19, 20, 21,
+        22, 23, 24, 25, 26,
+        27, 28, 29, 30, 31,
+        32, 33, 34, 35, 36,
+        36, 36, 36, 36, 36,
+        36, 36, 36, 36, 36,
+        36, 36, 36, 36, 36,
+        38, 39, 39, 39, 39,
+        39, 40, 41, 42, 43,
+        44, 45, 46, 47, 47,
+        48, 49, 50, 51, 52,
+        53, 54, 55, 56, 57,
+        0, 0, 0, 0
+    };
 
-    return arr[index];
+    return mailTextIndices[index];
 
 }
 
 /* rodata */
 
 // D_8011F228-D_8011FA700
-
-//INCLUDE_RODATA("asm/nonmatchings/game/game", houseExtensionPrices);
-
-static const s16 houseExtensionPrices[6] = { -5000, -3000, -2000, -30000, -7000, -1000 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/game", houseExtensionLumberCosts);
-
-static const s16 houseExtensionLumberCosts[6] = { -450, -300, -250, -580, -350, -150 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/game", houseConstructionDays);
-
-static const u8 houseConstructionDays[6] = { 3, 3, 3, 3, 3, 1 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/game", lifeEventHouseConstructionBits);
-
-static const u16 lifeEventHouseConstructionBits[6] = { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/game", animalLocationsHouseConstruction);
-
-static const u8 animalLocationsHouseConstruction[6] = { FARM, FARM, HOUSE, FARM, FARM, HOUSE };
-
-// INCLUDE_RODATA("asm/nonmatchings/game/game", mailTextIndices);
-
-static const u16 mailTextIndices[80] = { 
-     0, 1, 2, 3, 4, 5, 
-     6, 7, 8, 9, 10, 11, 
-     12, 13, 14, 15, 16, 
-     17, 18, 19, 20, 21, 
-     22, 23, 24, 25, 26, 
-     27, 28, 29, 30, 31, 
-     32, 33, 34, 35, 36, 
-     36, 36, 36, 36, 36, 
-     36, 36, 36, 36, 36, 
-     36, 36, 36, 36, 36, 
-     38, 39, 39, 39, 39, 
-     39, 40, 41, 42, 43, 
-     44, 45, 46, 47, 47, 
-     48, 49, 50, 51, 52, 
-     53, 54, 55, 56, 57,
-     0, 0, 0, 0
-};
 
 #ifdef _JP
 #include "game/gameStatus.c"

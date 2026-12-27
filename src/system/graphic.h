@@ -17,7 +17,7 @@
 // same enumeration:
 //   - World-compass facing: gPlayer.direction, dogInfo/horseInfo .direction,
 //     NPC/animal .direction, analog stick output (fed to getMovementVectorFromDirection
-//     via directionsToYValues[]). DIRECTION_S = world-south
+//     and its table of Y angles). DIRECTION_S = world-south
 //   - Animation slot index: entities[].direction. The slot K shows the K-th
 //     screen-relative compass pose (slot 0 always draws the south-on-screen pose
 //     since sprites are billboards). Slot index = (world direction - map rotation) mod 8.

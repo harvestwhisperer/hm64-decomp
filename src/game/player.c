@@ -323,9 +323,6 @@ volatile u8 toolToFatigueScore[MAX_TOOLS][3] = {
 
 // rodata
 // forward declaration
-static const s8 directionToTileDeltaX[12];
-static const s8 directionToTileDeltaZ[12]; 
-static const u8 toolHeldItemIndices[5][3];
 
 // forward declarations
 void handleItemLevelInteraction(u8 arg0); 
@@ -734,23 +731,21 @@ Vec3f getOffsetTileCoordinates (f32 range, u8 directionalOffset) {
     
     Vec3f tileCoordinates;
 
-    s8 buffer[10];
-    s8 buffer2[10];
-
-    memcpy(buffer, directionToTileDeltaX, 9);
-    memcpy(buffer2, directionToTileDeltaZ, 9);
+    // indexed by DIRECTION_*
+    s8 directionToTileDeltaX[9] = { 0, -1, -1, -1, 0, 1, 1, 1, 0 };
+    s8 directionToTileDeltaZ[9] = { 1, 1, 0, -1, -1, -1, 0, 1, 0 };
     
     tileCoordinates = getEntityTileCoordinates(ENTITY_PLAYER);
 
     if (tileCoordinates.y != 65535.0f) {
 
-        tileCoordinates.x += buffer[convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex)] * range;
-        tileCoordinates.z += buffer2[convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex)] * range;
+        tileCoordinates.x += directionToTileDeltaX[convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex)] * range;
+        tileCoordinates.z += directionToTileDeltaZ[convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, gMainMapIndex)] * range;
 
-        if (directionalOffset != 8) {
+        if (directionalOffset != FACING_OFFSET_NONE) {
             
-            tileCoordinates.x += buffer[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + directionalOffset) % 8)];
-            tileCoordinates.z += buffer2[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + directionalOffset) % 8)];
+            tileCoordinates.x += directionToTileDeltaX[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + directionalOffset) % 8)];
+            tileCoordinates.z += directionToTileDeltaZ[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + directionalOffset) % 8)];
             
         }
     }
@@ -759,55 +754,8 @@ Vec3f getOffsetTileCoordinates (f32 range, u8 directionalOffset) {
     
 }
 
-// alternate without memcpy
-/*
-Vec3f* getOffsetTileCoordinates (Vec3f *arg0, f32 arg1, u8 arg2) {
-     
-    Vec3f vec;
-    CoordinateOffsetData struct1;
-    CoordinateOffsetData struct2;
-
-    s8 *ptr;
-    s8 *ptr2;
-
-    struct1 = *(CoordinateOffsetData*)directionToTileDeltaX;
-    struct2 = *(CoordinateOffsetData*)directionToTileDeltaZ;
-    
-    ptr = (s8*)&struct1;
-    ptr2 = (s8*)&struct2;
-
-    getEntityTileCoordinates(&vec, 0);
-
-    if (vec.y != 65535.0f) {directionToTileDeltaX
-
-        vec.x += ptr[(entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex)) % 8] * arg1;
-        vec.z += ptr2[(entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex)) % 8] * arg1;
-
-        if (arg2 != 8) {
-            
-            vec.x += ptr[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + arg2) % 8)];
-            vec.z += ptr2[((entities[ENTITY_PLAYER].direction + getCurrentMapRotation(gMainMapIndex) + arg2) % 8)];
-            
-        }
-    }
-
-    *arg0 = vec;
-    
-    return arg0;
-}
-
-*/
-
-//INCLUDE_RODATA("asm/nonmatchings/game/player", directionToTileDeltaX);
  
-static const s8 directionToTileDeltaX[12] = { 0, -1, -1, -1, 0, 1, 1, 1, 0, 0, 0, 0 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/player", directionToTileDeltaZ);
  
-static const s8 directionToTileDeltaZ[12] = { 1, 1, 0, -1, -1, -1, 0, 1, 0, 0, 0, 0 };
-
-
-
 /* Action handling */
 
 
@@ -969,7 +917,7 @@ void handlePlayerInput(void) {
     set = FALSE;
     temp = 0;
 
-    gPlayer.groundObjectIndex = getGroundObjectIndexFromPlayerPosition(0.6f, 8);
+    gPlayer.groundObjectIndex = getGroundObjectIndexFromPlayerPosition(0.6f, FACING_OFFSET_NONE);
 
     if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
         controllers[CONTROLLER_1].button &= BUTTON_A;
@@ -1497,7 +1445,7 @@ void handleItemLevelInteraction(u8 arg0) {
 
         if ((getItemFlags(gPlayer.heldItem) & ITEM_PLACEABLE_ON_GROUND) && !set) {
 
-            groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, 8);
+            groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, FACING_OFFSET_NONE);
 
             if (groundObjectIndex && groundObjectIndex < 4 && groundObjectIndex != 0xFF) {
                 startAction(PLACING_ITEM, ANIM_PLACING_ITEM);
@@ -3768,7 +3716,7 @@ void handleFishingRodAnimation(void) {
                 
                 if (checkFishingSpotInteraction(gBaseMapIndex)) {
                 
-                    vec = getOffsetTileCoordinates (2.0f, 8);
+                    vec = getOffsetTileCoordinates (2.0f, FACING_OFFSET_NONE);
                     vec = getGroundObjectWorldPosition(0, vec.x, vec.z);
 
                     switch (gPlayer.fishingSpotType) {
@@ -3916,10 +3864,15 @@ void handleClimbTreeAnimation(void) {
 
 void handleToolAcquisitionAnimation(void) {
 
-    u8 buffer[5][3];
+    // for displaying upgraded tool
+    u8 toolHeldItemIndices[5][3] = {
+        { SICKLE_HELD_ITEM, SILVER_SICKLE_HELD_ITEM, GOLDEN_SICKLE_HELD_ITEM },
+        { HOE_HELD_ITEM, SILVER_HOE_HELD_ITEM, GOLDEN_HOE_HELD_ITEM },
+        { AX_HELD_ITEM, SILVER_AX_HELD_ITEM, GOLDEN_AX_HELD_ITEM },
+        { HAMMER_HELD_ITEM, SILVER_HAMMER_HELD_ITEM, GOLDEN_HAMMER_HELD_ITEM },
+        { WATERING_CAN_HELD_ITEM, SILVER_WATERING_CAN_HELD_ITEM, GOLDEN_WATERING_CAN_HELD_ITEM }
+    };
     u8 temp;
-
-    memcpy(buffer, toolHeldItemIndices, 15);
 
     if (checkEntityAnimationStateChanged(ENTITY_PLAYER) || gPlayer.actionPhase == 0) {
 
@@ -3928,7 +3881,7 @@ void handleToolAcquisitionAnimation(void) {
             case 0:
                 setEntityAnimation(ENTITY_PLAYER, PLAYER_ANIMATION_TOOL_ACQUISTION_POSE);
                 gPlayer.actionPhase = 1;
-                temp = buffer[upgradedToolIndex][upgradedToolLevelIndex - 3];
+                temp = toolHeldItemIndices[upgradedToolIndex][upgradedToolLevelIndex - 3];
                 gPlayer.heldItem = temp;
                 gPlayer.itemInfoIndex = initializeHeldItem(0, ITEM_STATE_TOOL_ACQUIRED, temp, 0, ITEM_CONTEXT_USE_ATTACHMENT);
                 break;
@@ -3955,17 +3908,6 @@ void handleToolAcquisitionAnimation(void) {
     }
     
 }
-
-//INCLUDE_RODATA("asm/nonmatchings/game/player", D_8011F5D4);
-
-// for displaying upgraded tool
-static const u8 toolHeldItemIndices[5][3] = {
-    { SICKLE_HELD_ITEM, SILVER_SICKLE_HELD_ITEM, GOLDEN_SICKLE_HELD_ITEM },
-    { HOE_HELD_ITEM, SILVER_HOE_HELD_ITEM, GOLDEN_HOE_HELD_ITEM },
-    { AX_HELD_ITEM, SILVER_AX_HELD_ITEM, GOLDEN_AX_HELD_ITEM },
-    { HAMMER_HELD_ITEM, SILVER_HAMMER_HELD_ITEM, GOLDEN_HAMMER_HELD_ITEM },
-    { WATERING_CAN_HELD_ITEM, SILVER_WATERING_CAN_HELD_ITEM, GOLDEN_WATERING_CAN_HELD_ITEM }
-};
 
 //INCLUDE_ASM("asm/nonmatchings/game/player", handleToolAnimation);
 

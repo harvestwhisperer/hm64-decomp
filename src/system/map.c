@@ -65,7 +65,8 @@ Vtx tileVertices[2][2560];
 Vtx groundObjectVertices[2][320][4];
 Gfx groundObjectBitmapsDisplayList[2][0x1000] __attribute__((aligned(16)));
 
-u16 previousGridPositionForTileTexture[MAX_TILE_TEXTURES];
+// FIXME: fake volatile?
+volatile u16 previousGridPositionForTileTexture[MAX_TILE_TEXTURES];
 
 // data 
 
@@ -166,23 +167,6 @@ u8 gridIndexToTileIndexZ[20 * 24] = {
     0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17, 0x17,
     0x00, 0x00, 0x00, 0x00,
 };
-
-// rodata
-static const Gfx D_8011ED68;
-static const Gfx D_8011ED70;
-static const Gfx D_8011ED78;
-static const Gfx D_8011ED88;
-static const Gfx D_8011EDC8;
-static const Gfx D_8011ED80;
-static const Gfx D_8011ED90;
-static const Gfx D_8011ED98;
-static const Gfx D_8011EDA0;
-static const Gfx D_8011EDA8;
-static const Gfx D_8011EDD0;
-static const Gfx D_8011EDD8;
-
-static const char D_8011EDB0[];
-static const char D_8011EDB4[];
 
 static inline u16 swap16TileIndex(Swap16 halfword) {
 
@@ -1613,12 +1597,9 @@ void setGridToTileTextureMappings(u16 mapIndex) {
                     temp = index & 0xFF;
                 }
 
-                // FIXME: dead code
                 if (previousGridPositionForTileTexture[temp] == 0xFFFF) {
-                    __asm__ __volatile__("" : : : "memory");
                     mainMap[mapIndex].textureToFirstGrid[temp] = gridPosition;
                 } else {
-                    __asm__ __volatile__("" : : : "memory");
                     mainMap[mapIndex].nextGridPositionWithSharedTile[previousGridPositionForTileTexture[temp]] = gridPosition;
                 }
                 
@@ -1643,8 +1624,6 @@ void setGridToTileTextureMappings(u16 mapIndex) {
         
         if (previousGridPositionForTileTexture[i] != 0xFFFF) {
             
-            // FIXME: dead code
-            __asm__ __volatile__("" : : : "memory");
             mainMap[mapIndex].nextGridPositionWithSharedTile[previousGridPositionForTileTexture[i]] = 0xFFFF;
 
         } 
@@ -2058,12 +2037,9 @@ inline Gfx* buildMapDisplayList(Gfx* dl, MainMap* mainMap, u16 startingVertex) {
     mainMap->mapState.renderedVertexCount = 0;
     mainMap->mapState.startingVertex = startingVertex;
 
-    // gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA)
-    *dl++ = D_8011ED68; 
-    // gsDPSetRenderMode(G_RM_RA_ZB_OPA_SURF, G_RM_RA_ZB_OPA_SURF2)
-    *dl++ = D_8011ED70;
-    // gsDPSetTextureFilter(G_TF_BILERP)
-    *dl++ = D_8011ED78; 
+    *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA); 
+    *dl++ = (Gfx)gsDPSetRenderMode(G_RM_RA_ZB_OPA_SURF, G_RM_RA_ZB_OPA_SURF2);
+    *dl++ = (Gfx)gsDPSetTextureFilter(G_TF_BILERP); 
 
     // loop through all possible tile texture slots and for each iteration, process every tile that shares the texture of the given tile 
     for (i = 0; i < MAX_TILE_TEXTURES + 1; i++) {
@@ -2077,8 +2053,7 @@ inline Gfx* buildMapDisplayList(Gfx* dl, MainMap* mainMap, u16 startingVertex) {
 
     } 
 
-    // gsSPEndDisplayList()
-    *dl++ = D_8011ED80;
+    *dl++ = (Gfx)gsSPEndDisplayList();
 
     mainMap->mapState.totalVertexCount = mainMap->mapState.renderedVertexCount;
     
@@ -2094,9 +2069,6 @@ u16 buildTileRenderingCommands(Gfx* dl, MainMap* mainMap, TileRenderingInfo tile
     u16 i = 0;
     u16 count = 0;
     
-    Gfx dl2[2];
-    Gfx *tempDl;
-    
     u8 flags;
     
     do {
@@ -2104,79 +2076,35 @@ u16 buildTileRenderingCommands(Gfx* dl, MainMap* mainMap, TileRenderingInfo tile
         // update texture coordinates for vertice
         if (tileRenderingInfo[i].flags & 0x80) {
 
-            count++;
+            *dl++ = (Gfx)gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_ON); count++;
+            *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA); count++;
+            
+            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[0], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[0] << 0x16) | (tileRenderingInfo[i].data3[0] << 6)); count++;
+            
+            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[1], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[1] << 0x16) | (tileRenderingInfo[i].data3[1] << 6)); count++;
+            
+            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[2], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[2] << 0x16) | (tileRenderingInfo[i].data3[2] << 6)); count++;
 
-            // gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_ON)
-            *dl++ = D_8011ED88;
-            // gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA)
-            *dl++ = D_8011ED90;
-            
-            gSPModifyVertex(&dl2[1], tileRenderingInfo[i].data1[0], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[0] << 0x16) | (tileRenderingInfo[i].data3[0] << 6));
-
-            dl2[0] = dl2[1];
-            *dl++ = dl2[0];
-            
-            gSPModifyVertex(&dl2[1], tileRenderingInfo[i].data1[1], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[1] << 0x16) | (tileRenderingInfo[i].data3[1] << 6));
-
-            dl2[0] = dl2[1];
-            *dl++ = dl2[0];
-            
-            gSPModifyVertex(&dl2[1], tileRenderingInfo[i].data1[2], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[2] << 0x16) | (tileRenderingInfo[i].data3[2] << 6));
-
-            dl2[0] = dl2[1];
-            *dl++ = dl2[0];
-            
-            count += 4;
-            
             // render quad with 2 triangles (add 4th vertex)
             if (tileRenderingInfo[i].flags & 0x40) {
-                
-                count++;
 
-                gSPModifyVertex(&dl2[1], tileRenderingInfo[i].data1[3], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[3] << 0x16) | (tileRenderingInfo[i].data3[3] << 6));
-
-                dl2[0] = dl2[1];
-                *dl++ = dl2[0];
+                *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[3], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[3] << 0x16) | (tileRenderingInfo[i].data3[3] << 6)); count++;
                 
             } 
         
         // render solid color for tile instead of using a texture
         } else {
-            
-            count += 3;
-            
-            // gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF)
-            *dl++ = D_8011ED98;
-            // gsDPSetCombineLERP(PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0)
-            *dl++ = D_8011EDA0;
+
+            *dl++ = (Gfx)gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF); count++;
+            *dl++ = (Gfx)gsDPSetCombineLERP(PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0); count++;
     
-            // FIXME
-            asm("");
-    
-            gDPSetPrimColor(&dl2[1], 0, 0, tileRenderingInfo[i].data1[0], tileRenderingInfo[i].data2[0], tileRenderingInfo[i].data3[0], 255);
-            
-            dl2[0] = dl2[1];
-            *dl++ = dl2[0];
+            *dl++ = (Gfx)gsDPSetPrimColor(0, 0, tileRenderingInfo[i].data1[0], tileRenderingInfo[i].data2[0], tileRenderingInfo[i].data3[0], 255); count++;
             
         } 
         
         if (tileRenderingInfo[i].flags & 0x40) {
             
-            // FIXME: no idea what's going on here
-            // have to manually use the stack DL with the triangle macros
-            __asm__ __volatile__("" : : : "memory");
-            
-            {
-                
-                tempDl = dl++;
-                dl2[1].words.w0 = (((unsigned int) (((unsigned int)(0x06) & ((0x01 << (8)) - 1)) << (24)))| ((((tileRenderingInfo[i].flags & 0xC) >> 2) == 0) ? (((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle1Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (0)))): (((tileRenderingInfo[i].flags & 0xC) >> 2) == 1) ? (((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle1Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (0)))): (((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle1Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (0))))));
-                dl2[1].words.w1 = (((tileRenderingInfo[i].flags & 3) == 0) ? (((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle2Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle2Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle2Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (0)))): ((tileRenderingInfo[i].flags & 3) == 1) ? (((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle2Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle2Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle2Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (0)))): (((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle2Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle2Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle2Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (0))))); 
-            
-            };
-            
-            // should be:
-            /*
-            gSP2Triangles(dl++, 
+            *dl++ = (Gfx)gsSP2Triangles(
                 (tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10, 
                 (tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5, 
                 tileRenderingInfo[i].triangle1Bitfield & 0x1F, 
@@ -2184,44 +2112,19 @@ u16 buildTileRenderingCommands(Gfx* dl, MainMap* mainMap, TileRenderingInfo tile
                 (tileRenderingInfo[i].triangle2Bitfield & 0x7C00) >> 10,
                 (tileRenderingInfo[i].triangle2Bitfield & 0x3E0) >> 5,
                 tileRenderingInfo[i].triangle2Bitfield & 0x1F,
-                tileRenderingInfo[i].flags & 3);
-            */
+                tileRenderingInfo[i].flags & 3); count++;
 
         } else {
-            
-             {  
-                 
-                tempDl = dl++;
-                dl2[1].words.w0 = ((unsigned int) (((unsigned int)(0x05) & ((0x01 << (8)) - 1)) << (24)))| ((((tileRenderingInfo[i].flags & 0xC) >> 2) == 0) ? (((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle1Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (0)))): (((tileRenderingInfo[i].flags & 0xC) >> 2) == 1) ? (((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle1Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (0)))): (((unsigned int) (((unsigned int)((tileRenderingInfo[i].triangle1Bitfield & 0x1F)*2) & ((0x01 << (8)) - 1)) << (16)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10)*2) & ((0x01 << (8)) - 1)) << (8)))|((unsigned int) (((unsigned int)(((tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5)*2) & ((0x01 << (8)) - 1)) << (0)))));
-                dl2[1].words.w1 = 0; 
-                
-             };
 
-             // should be:
-             /*
-            gSP1Triangle(dl++, 
+            *dl++ = (Gfx)gsSP1Triangle(
                 (tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10, 
                 (tileRenderingInfo[i].triangle1Bitfield & 0x3E0) >> 5, 
                 tileRenderingInfo[i].triangle1Bitfield & 0x1F, 
-                (tileRenderingInfo[i].flags & 0xC) >> 2);
-                
-             */
-            
+                (tileRenderingInfo[i].flags & 0xC) >> 2); count++;
+
         }
 
-        dl2[0] = dl2[1];
-        *tempDl = dl2[0];
-
-        // FIXME: dead code, I guess
-        if (count) {
-            count++;
-        } else {
-            count++;
-        }
-        
-        *dl++ = D_8011EDA8;
-
-        count++;
+        *dl++ = (Gfx)gsDPPipeSync(); count++;
 
     } while (!(tileRenderingInfo[i++].flags & 0x10));
 
@@ -2238,23 +2141,10 @@ Gfx* appendTileToDL(Gfx* dl, MainMap* mainMap, u16 tileIndex, f32 x, f32 y, f32 
     u32 count;
     
     Gfx* tempDl;
-    Gfx tempDl2;
 
-    // FIXME: shouldn't be necessary
-    f32 temp;
-    u32 padding[2];
+    count = setTileVertices(mainMap, tileIndex, x, y++, z);
 
-    temp = y;
-
-    // FIXME:
-    // ??
-    count = setTileVertices(mainMap, tileIndex, x, *(f32*)&y, z);
-
-    // FIXME: might be a wrapper around gSPVertex
-    gSPVertex(&tempDl2 + 1, &tileVertices[gGraphicsBufferIndex][mainMap->mapState.startingVertex + mainMap->mapState.renderedVertexCount], mainMap->tiles[tileIndex].verticesPerTile, 0);
-
-    tempDl2 = *(&tempDl2 + 1);
-    *dl++ = tempDl2;
+    *dl++ = (Gfx)gsSPVertex(&tileVertices[gGraphicsBufferIndex][mainMap->mapState.startingVertex + mainMap->mapState.renderedVertexCount], mainMap->tiles[tileIndex].verticesPerTile, 0);
     
     mainMap->mapState.renderedVertexCount += count;
 
@@ -2320,14 +2210,22 @@ void setCoreMapObjects(MainMap* mainMap) {
 
 void setCoreMapObject(CoreMapObject* coreMapObject, u8* data) {
 
-    // FIXME: shouldn't be necessary/likely a union for byte-swapping
-    u32 padding[8];
+    Swap16 swap;
     
     coreMapObject->flags = data[0];
     
-    coreMapObject->coordinates.x = (s16)(data[1] | (data[2] << 8));
-    coreMapObject->coordinates.y = (s16)(data[3] | (data[4] << 8));
-    coreMapObject->coordinates.z = (s16)(data[5] | (data[6] << 8));
+    swap.byte[1] = data[1];
+    swap.byte[0] = data[2];
+    coreMapObject->coordinates.x = (s16)swap.halfword;
+
+    swap.byte[1] = data[3];
+    swap.byte[0] = data[4];
+    coreMapObject->coordinates.y = (s16)swap.halfword;
+
+    swap.byte[1] = data[5];
+    swap.byte[0] = data[6];
+    coreMapObject->coordinates.z = (s16)swap.halfword;
+
 
 }
 
@@ -3254,8 +3152,8 @@ void updateMapGraphics(void) {
     Gfx *dl = mapDisplayList[gGraphicsBufferIndex];
     Gfx *dlStartingPosition;
     
-    // FIXME: shoudn't be necessary
-    u32 padding[4];
+    // FIXME: unused, but the stack space is needed
+    Vec3f vec;
     
     for (i = 0; i < MAX_MAPS; i++) {
 
@@ -3317,8 +3215,7 @@ void updateMapGraphics(void) {
     }
 
     if (dl - mapDisplayList[gGraphicsBufferIndex] >= 0x1B00) {
-        // TODO: replace with string literals
-        __assert(D_8011EDB0, D_8011EDB4, 3912);
+        __assert("EX", "s:/system/map.c", 3912);
     }
 
 }
@@ -3327,14 +3224,10 @@ void updateMapGraphics(void) {
 
 inline Gfx* prepareGroundObjectBitmap(Gfx* dl, GroundObjectBitmap* sprite) {
     
-    // gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA)
-    *dl++ = D_8011ED90;
-    // gsDPSetRenderMode(G_RM_TEX_EDGE, G_RM_TEX_EDGE2)
-    *dl++ = D_8011EDC8;
-    // gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON)
-    *dl++ = D_8011EDD0;
-    // gsDPSetTextureFilter(G_TF_BILERP)
-    *dl++ = D_8011ED78;
+    *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
+    *dl++ = (Gfx)gsDPSetRenderMode(G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
+    *dl++ = (Gfx)gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    *dl++ = (Gfx)gsDPSetTextureFilter(G_TF_BILERP);
 
     return loadBitmapTexture(dl++, (BitmapObject*)sprite, 0, sprite->height);
     
@@ -3344,7 +3237,6 @@ inline Gfx* prepareGroundObjectBitmap(Gfx* dl, GroundObjectBitmap* sprite) {
 
 Gfx* renderGroundObject(Gfx* dl, MainMap* map, GroundObjectBitmap* bitmap, u16 vtxIndex) {
 
-    Gfx tempDl[2];
       
     setupBitmapVertices(&groundObjectVertices[gGraphicsBufferIndex][vtxIndex], 
         bitmap->width, 
@@ -3361,18 +3253,11 @@ Gfx* renderGroundObject(Gfx* dl, MainMap* map, GroundObjectBitmap* bitmap, u16 v
         map->mapGlobals.currentRGBA.b,
         map->mapGlobals.currentRGBA.a);
  
-    // FIXME: might be a wrapper around gSPVertex
-    gSPVertex(&tempDl[1], &groundObjectVertices[gGraphicsBufferIndex][vtxIndex][0], 4, 0);
-
-    *tempDl = *(tempDl+1);
-    *dl++ = *tempDl;
+    *dl++ = (Gfx)gsSPVertex(&groundObjectVertices[gGraphicsBufferIndex][vtxIndex][0], 4, 0);
     
-    // gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0)
-    *dl++ = D_8011EDD8;
-    // gsDPPipeSync()
-    *dl++ = D_8011EDA8;
-    // gsSPEndDisplayList()
-    *dl++ = D_8011ED80;
+    *dl++ = (Gfx)gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
+    *dl++ = (Gfx)gsDPPipeSync();
+    *dl++ = (Gfx)gsSPEndDisplayList();
     
     return dl++;
     
@@ -3420,8 +3305,13 @@ inline void addGroundObjectToSceneGraph(MainMap* map, f32 arg1, f32 arg2, f32 ar
 
 void renderGroundObjects(MainMap* mainMap) {
 
-    u32 padding1[4];
-    
+    // FIXME
+    Vec3f unused1;
+    Vec2f unused2;
+
+    Vec3f position;
+    Vec2f camera; // x, z
+
     Gfx* dl;
     Gfx* startingPositionDl;
 
@@ -3433,18 +3323,15 @@ void renderGroundObjects(MainMap* mainMap) {
     s16 temp1;
     s16 temp2;
     
-    // FIXME: fake array usage
-    f32 arr[8];
-    
-    arr[6] = mainMap->mapCameraView.cameraTileX * mainMap->mapGrid.tileSizeX;
+    camera.x = mainMap->mapCameraView.cameraTileX * mainMap->mapGrid.tileSizeX;
 
     // FIXME: dead code
     index = gGraphicsBufferIndex;
     
     if (index) {
-        arr[7] = mainMap->mapCameraView.cameraTileZ * mainMap->mapGrid.tileSizeZ;
+        camera.y = mainMap->mapCameraView.cameraTileZ * mainMap->mapGrid.tileSizeZ;
     } else {
-        arr[7] = mainMap->mapCameraView.cameraTileZ * mainMap->mapGrid.tileSizeZ;
+        camera.y = mainMap->mapCameraView.cameraTileZ * mainMap->mapGrid.tileSizeZ;
     }
 
     temp1 = mainMap->mapGrid.tileSizeX;
@@ -3481,7 +3368,7 @@ void renderGroundObjects(MainMap* mainMap) {
                             temp1 + (gridIndexToTileIndexX[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.x, 
                             mainMap->groundObjects.y + mainMap->groundObjectBitmaps[i].coordinates.y, 
                             temp2 + (gridIndexToTileIndexZ[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.z, 
-                            arr[6], arr[7], startingPositionDl);
+                            camera.x, camera.y, startingPositionDl);
                          
                          count++;
 
@@ -3515,18 +3402,18 @@ void renderGroundObjects(MainMap* mainMap) {
                     
                         dl = renderGroundObject(dl, mainMap, &mainMap->groundObjectBitmaps[i], count);
 
-                        arr[2] = temp1 + (gridIndexToTileIndexX[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.x - 0.0f;
-                        arr[4] = temp2 + (gridIndexToTileIndexZ[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.z - 4.0f;
+                        position.x = temp1 + (gridIndexToTileIndexX[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.x - 0.0f;
+                        position.z = temp2 + (gridIndexToTileIndexZ[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.z - 4.0f;
                          
-                        arr[3] = getTerrainHeightAtPosition(0, 
-                            arr[2],
-                            arr[4]); 
+                        position.y = getTerrainHeightAtPosition(0, 
+                            position.x,
+                            position.z); 
 
                         addGroundObjectToSceneGraph(mainMap, 
-                            arr[2], 
-                            arr[3], 
-                            arr[4], 
-                            arr[6], arr[7], startingPositionDl);
+                            position.x, 
+                            position.y, 
+                            position.z, 
+                            camera.x, camera.y, startingPositionDl);
                         
                          count++;
 
@@ -3545,60 +3432,10 @@ void renderGroundObjects(MainMap* mainMap) {
     }
     
     if (dl - groundObjectBitmapsDisplayList[gGraphicsBufferIndex] >= 0x1000) {
-        __assert(D_8011EDB0, D_8011EDB4, 4221);
+        __assert("EX", "s:/system/map.c", 4221);
     }
     
 }
 
-static const Gfx D_8011ED68 = gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011ED68);
-
-static const Gfx D_8011ED70 = gsDPSetRenderMode(G_RM_RA_ZB_OPA_SURF, G_RM_RA_ZB_OPA_SURF2);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011ED70);
-
-static const Gfx D_8011ED78 = gsDPSetTextureFilter(G_TF_BILERP);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011ED78);
-
-static const Gfx D_8011ED80 = gsSPEndDisplayList();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011ED80);
-
-static const Gfx D_8011ED88 = gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_ON);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011ED88);
-
-static const Gfx D_8011ED90 = gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011ED90);
-
-static const Gfx D_8011ED98 = gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011ED98);
-
-static const Gfx D_8011EDA0 = gsDPSetCombineLERP(PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011EDA0);
-
-static const Gfx D_8011EDA8 = gsDPPipeSync();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011EDB0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011EDB4);
-
-static const char D_8011EDB0[] = "EX";
-static const char D_8011EDB4[] = "s:/system/map.c";
-
-static const Gfx D_8011EDC8 = gsDPSetRenderMode(G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011EDC8);
-
-static const Gfx D_8011EDD0 = gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011EDD0);
-
-static const Gfx D_8011EDD8 = gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
 
 //INCLUDE_RODATA("asm/nonmatchings/systemmap", D_8011EDD8);

@@ -24,8 +24,6 @@ Vec3f currentWorldRotationAngles;
 void updateMapViewport(MapController*); 
 void handleMapRotation(u16 mapIndex);
 
-// y rotations for maps
-static const f32 yRotationAngles[];
                     
 //INCLUDE_ASM("asm/nonmatchings/system/mapController", initializeMapControllers);
 
@@ -344,12 +342,11 @@ bool setInitialMapRotation(u16 mapIndex, u8 rotationIndex) {
     
     bool result;
 
-    f32 buffer[8];
+    // indexed by MAP_ROTATION_*
+    f32 mapRotationYAngles[8] = { 0, 45.0f, 90.0f, 135.0f, 180.0f, 225.0f, 270.0f, 315.0f };
     f32 *ptr;
     f32 tempf;
     
-    memcpy(buffer, yRotationAngles, 32);
-
     result = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && mapControllers[mapIndex].flags & MAP_CONTROLLER_INITIALIZED && mapControllers[mapIndex].flags & MAP_CONTROLLER_ASSETS_LOADED) {
@@ -357,7 +354,7 @@ bool setInitialMapRotation(u16 mapIndex, u8 rotationIndex) {
         if (!(mapControllers[mapIndex].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE))) {
         
             mapControllers[mapIndex].rotation = rotationIndex;
-            tempf = buffer[rotationIndex];
+            tempf = mapRotationYAngles[rotationIndex];
         
             setMapRotation(mapControllers[mapIndex].mainMapIndex, 45.0f, tempf, 0);
             setInitialWorldRotationAngles(45.0f, tempf, 0);
@@ -704,8 +701,3 @@ void handleMapRotation(u16 mapIndex) {
     }
     
 }
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmapController", yRotationAngles);
-
-// y rotation values
-static const f32 yRotationAngles[] = { 0, 45.0f, 90.0f, 135.0f, 180.0f, 225.0f, 270.0f, 315.0f };

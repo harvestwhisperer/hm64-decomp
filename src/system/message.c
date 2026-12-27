@@ -38,16 +38,7 @@ DialogueWindow dialogueWindows[3];
 OverlayIcon overlayIcons[2];
 
 // rodata
-static const u32 powersOfTen[8];
-static const u8 digitCharacterCodes[16];
-static const u8 controlByteBitMasks[8];
 
-static const Gfx D_8011EE98;
-static const Gfx D_8011EEA0;
-static const Gfx D_8011EEA8;
-static const Gfx D_8011EEB0;
-static const Gfx D_8011EEB8;
-static const Gfx D_8011EEC0;
 
 // forward delcarations
 bool setMessageBoxBaseRGBA(u16 index, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
@@ -1001,8 +992,8 @@ bool setGameVariableString(u16 index, u8* ptr, s8 length) {
 // FIXME: fake matches, but need do {} while (0) to get registers right
 bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType) {
     
-    u32 digitDivisorsBuffer[8];
-    u8 digitCharacterCodesBuffer[16];
+    u32 powersOfTen[8] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
+    u8 digitCharacterCodes[10] = { char_0, char_1, char_2, char_3, char_4, char_5, char_6, char_7, char_8, char_9 };
     
     u8 digitPosition;
     u8 position;
@@ -1012,8 +1003,6 @@ bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType)
     u32 extractedDigit;
     u32 unprocessedDigits;
     
-    memcpy(digitDivisorsBuffer, powersOfTen, 32);
-    memcpy(digitCharacterCodesBuffer, digitCharacterCodes, 10);
     
     unprocessedDigits = number;
     position = 0;
@@ -1023,7 +1012,7 @@ bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType)
     
     do {
 
-        divisor = digitDivisorsBuffer[digitPosition];
+        divisor = powersOfTen[digitPosition];
         extractedDigit = unprocessedDigits / divisor;
         unprocessedDigits %= divisor;
         
@@ -1045,7 +1034,7 @@ bool convertNumberToGameVariableString(u16 index, u32 number, u8 terminatorType)
             
             do {
 writeDigitChar:
-                gameVariableStrings[index].ptr[position] = digitCharacterCodesBuffer[extractedDigit];
+                gameVariableStrings[index].ptr[position] = digitCharacterCodes[extractedDigit];
                 
             } while (0);
             
@@ -1259,18 +1248,6 @@ void updateScrollUpAnimation(u16 index) {
 
 }
 
-static const u32 powersOfTen[8] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", powersOfTen);
-
-static const u8 digitCharacterCodes[16] = {
-    222, 213, 214, 215, 
-    216, 217, 218, 219,
-    220, 221, 0, 0,
-    0, 0, 0, 0 
-};
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", digitCharacterCodes);
 
 //INCLUDE_ASM("asm/nonmatchings/system/message", countTextLines);
 
@@ -1919,15 +1896,12 @@ void updateMessageBoxText(u16 index) {
 
 u16 readCompressedCharacter(u16 index) {
     
-    u8 buffer[2];
-    u32 padding[4];
+    u8 controlByteBitMasks[8] = { 0x80, 0x40, 0x20, 0x10, 8, 4, 2, 1 };
 
     u16 character;
     
-    u8 lower;
-    u32 higher;
+    Swap16 swap;
     
-    memcpy(buffer, controlByteBitMasks, 8);
 
     // every 8 characters, store control byte (which determines how to read 8 character stream)
     if ((messageBoxes[index].compressionBitIndex % 8) == 0) {
@@ -1936,15 +1910,15 @@ u16 readCompressedCharacter(u16 index) {
     }
     
     // get two-byte value if needed
-    if (messageBoxes[index].currentCompressionControlByte & buffer[messageBoxes[index].compressionBitIndex % 8]) {
+    if (messageBoxes[index].currentCompressionControlByte & controlByteBitMasks[messageBoxes[index].compressionBitIndex % 8]) {
         
-        lower = *messageBoxes[index].currentCharPtr;
+        swap.byte[1] = *messageBoxes[index].currentCharPtr;
         messageBoxes[index].currentCharPtr++;
         
-        higher = *messageBoxes[index].currentCharPtr;
+        swap.byte[0] = *messageBoxes[index].currentCharPtr;
         messageBoxes[index].currentCharPtr++;
         
-        character = (lower | (higher << 8));
+        character = swap.halfword;
         
     } else {
         character = *messageBoxes[index].currentCharPtr; 
@@ -2085,10 +2059,9 @@ Gfx* setupMessageBoxScissor(Gfx* dl, MessageBox* messageBox) {
     u16 ulx, uly, lrx, lry;
     u16 temp;
     
-    Gfx tempDl;
 
-    *dl++ = D_8011EE98;
-    *dl++ = D_8011EEA0;
+    *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
+    *dl++ = (Gfx)gsDPSetRenderMode(G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
 
     temp = (messageBox->fontContext.characterCellWidth / 2);
 
@@ -2104,11 +2077,9 @@ Gfx* setupMessageBoxScissor(Gfx* dl, MessageBox* messageBox) {
     lry = uly + (messageBox->textBoxVisibleRows * messageBox->fontContext.characterCellHeight) 
         + (messageBox->textBoxVisibleRows * messageBox->lineSpacing);
 
-    gDPSetScissor(&tempDl, G_SC_NON_INTERLACE, ulx, uly, lrx, lry);
-    
-    *dl++ = tempDl;
+    *dl++ = (Gfx)gsDPSetScissor(G_SC_NON_INTERLACE, ulx, uly, lrx, lry);
 
-    *dl++ = D_8011EEA8;
+    *dl++ = (Gfx)gsDPSetTextureFilter(G_TF_BILERP);
 
     return dl++;
     
@@ -2120,7 +2091,6 @@ Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 ar
 
     FontBitmap sprite;
     
-    Gfx tempDl[2];
     
     u16 charOffset;
 
@@ -2175,16 +2145,10 @@ Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 ar
 
             dl = loadBitmapTexture(dl, (BitmapObject*)&sprite, 0, sprite.height);
             
-            // FIXME: likely wrapper around gSPVertex
-            gSPVertex(&tempDl[1], &fontVertices[gGraphicsBufferIndex][messageBox->totalCharactersProcessed + charOffset][0], 4, 0);
-
-            *tempDl = *(tempDl+1);
-            *dl++ = *tempDl;
+            *dl++ = (Gfx)gsSPVertex(&fontVertices[gGraphicsBufferIndex][messageBox->totalCharactersProcessed + charOffset][0], 4, 0);
             
-            // set triangle
-            *dl++ = D_8011EEB0;
-            // pipe sync
-            *dl++ = D_8011EEB8;
+            *dl++ = (Gfx)gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
+            *dl++ = (Gfx)gsDPPipeSync();
             
         }
 
@@ -2193,10 +2157,8 @@ Gfx* renderMessageBoxLine(Gfx* dl, MessageBox* messageBox, u8 lineNumber, s32 ar
 
     }
 
-    // pipe sync
-    *dl++ = D_8011EEB8;
-    // end display list
-    *dl++ = D_8011EEC0;
+    *dl++ = (Gfx)gsDPPipeSync();
+    *dl++ = (Gfx)gsSPEndDisplayList();
 
     messageBox->charactersProcessedPerLine += characterCount;
     
@@ -2245,33 +2207,6 @@ void addMessageCharSceneNode(MessageBox* messageBox, u8 line, Gfx* dl) {
     
 }
 
-static const u8 controlByteBitMasks[8] = { 0x80, 0x40, 0x20, 0x10, 8, 4, 2, 1 };
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", controlByteBitMasks);
-
-static const Gfx D_8011EE98 = gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EE98);
-
-static const Gfx D_8011EEA0 = gsDPSetRenderMode(G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEA0);
-
-static const Gfx D_8011EEA8 = gsDPSetTextureFilter(G_TF_BILERP);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEA8);
-
-static const Gfx D_8011EEB0 = gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEB0);
-
-static const Gfx D_8011EEB8 = gsDPPipeSync();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEB8);
-
-static const Gfx D_8011EEC0 = gsSPEndDisplayList();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemmessage", D_8011EEC0);
 
 static inline u8 updateMessageBoxRGBA(u16 i) {
     

@@ -609,8 +609,6 @@ static u8 unused[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 
 };
 
-static const Vec3f chickenFeedCoordinates[];
-static const Vec3f barnFodderCoordinates[];
 
 // forward declaration
 void loadLevelGroundObjects(u16 mapIndex);
@@ -1513,9 +1511,14 @@ void loadLevelMapObjects(u16 levelIndex) {
 
 void setChickenFeedSprite(u8 itemIndex) {
 
-    Vec3f arr[6];
-
-    memcpy(arr, chickenFeedCoordinates, 72);
+    Vec3f chickenFeedCoordinates[6] = {
+        { -120, 0, 56 },
+        { -120, 0, 24 },
+        { -120, 0, -8 },
+        { -120, 0, -40 },
+        { -120, 0, -72 },
+        { -120, 0, -104 },
+    };
 
     dmaSprite(itemIndex + MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
     setSpriteScale(itemIndex + MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
@@ -1523,7 +1526,7 @@ void setChickenFeedSprite(u8 itemIndex) {
     setSpriteBaseRGBA(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
     setSpriteColor(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
 
-    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 12, arr[itemIndex].x, arr[itemIndex].y, arr[itemIndex].z, 0xFF, 0xFF, 0, 0);
+    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 12, chickenFeedCoordinates[itemIndex].x, chickenFeedCoordinates[itemIndex].y, chickenFeedCoordinates[itemIndex].z, 0xFF, 0xFF, 0, 0);
     
 }
 
@@ -1531,9 +1534,17 @@ void setChickenFeedSprite(u8 itemIndex) {
 
 void setBarnFodderSprite(u8 itemIndex) {
 
-    Vec3f arr[9];
-    
-    memcpy(arr, barnFodderCoordinates, 108);
+    Vec3f barnFodderCoordinates[9] = {
+        { -136.0f, 0.0f, 88.0f },
+        { -136.0f, 0.0f, 24.0f },
+        { -136.0f, 0.0f, -40.0f },
+        { -136.0f, 0.0f, -104.0f },
+        { 120.0f, 0.0f, 88.0f },
+        { 120.0f, 0.0f, 24.0f },
+        { 120.0f, 0.0f, -40.0f },
+        { 120.0f, 0.0f, -104.0f },
+        { 220.0f, 0.0f, -264.0f },
+    };
 
     dmaSprite(itemIndex + MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
     setSpriteScale(itemIndex + MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
@@ -1541,63 +1552,9 @@ void setBarnFodderSprite(u8 itemIndex) {
     setSpriteBaseRGBA(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
     setSpriteColor(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
 
-    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 0xB, arr[itemIndex].x, arr[itemIndex].y, arr[itemIndex].z, 0xFF, 0xFF, 0, 0);
+    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 0xB, barnFodderCoordinates[itemIndex].x, barnFodderCoordinates[itemIndex].y, barnFodderCoordinates[itemIndex].z, 0xFF, 0xFF, 0, 0);
 
 }
-
-// alternate
-// Vec4f barnFodderCoordinates[];
-/*
-void setBarnFodderSprite(u8 arg0) {
-
-    Vec3f arr[9];
-    
-    Vec4f* ptr = arr;
-    Vec4f* ptr2 = barnFodderCoordinates;
-
-    do {    
-        *ptr = *ptr2;
-        ptr2++;
-        ptr++;
-    } while (ptr2 != (barnFodderCoordinates + 0x6));
-
-    *(Vec3f*)ptr = *(Vec3f*)ptr2;
-
-    dmaSprite(arg0 + MAP_OBJECT_1, &_homeItemsTextureSegmentRomStart, &_homeItemsTextureSegmentRomEnd, &_homeItemsAssetsIndexSegmentRomStart, &_homeItemsAssetsIndexSegmentRomEnd, &_homeItemsSpritesheetIndexSegmentRomStart, &_homeItemsSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_1_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, (void* )1, (u8) (void* )1);
-    setSpriteScale(arg0 + MAP_OBJECT_1, 1.0f, 1.0f, 1.0f);
-    setSpriteBlendMode(arg0 + MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
-    setSpriteBaseRGBA(arg0 + MAP_OBJECT_1, 255, 255, 255, 255);
-    setSpriteColor(arg0 + MAP_OBJECT_1, 255, 255, 255, 255);
-
-    setMapObject(MAIN_MAP_INDEX, arg0, arg0 + MAP_OBJECT_1, 0xB, arr[arg0].x, arr[arg0].y, arr[arg0].z, 0xFF, 0xFF, 0, 0);
-    
-}
-*/
-
-static const Vec3f chickenFeedCoordinates[] = {
-    { -120, 0, 56 },
-    { -120, 0, 24 },
-    { -120, 0, -8 },
-    { -120, 0, -40 },
-    { -120, 0, -72 },
-    { -120, 0, -104 },
-};
-
-//INCLUDE_RODATA("asm/nonmatchings/game/level", chickenFeedCoordinates);
-
-//INCLUDE_RODATA("asm/nonmatchings/game/level", barnFodderCoordinates);
-
-static const Vec3f barnFodderCoordinates[] = {
-    { -136.0f, 0.0f, 88.0f },
-    { -136.0f, 0.0f, 24.0f },
-    { -136.0f, 0.0f, -40.0f },
-    { -136.0f, 0.0f, -104.0f },
-    { 120.0f, 0.0f, 88.0f },
-    { 120.0f, 0.0f, 24.0f },
-    { 120.0f, 0.0f, -40.0f },
-    { 120.0f, 0.0f, -104.0f },
-    { 220.0f, 0.0f, -264.0f },
-};
 
 //INCLUDE_ASM("asm/nonmatchings/game/level", initializeMapAdditionsForLevel);
 

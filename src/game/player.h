@@ -14,6 +14,17 @@
 #define MAX_TOOLBOX_SLOTS 8 * 4
 #endif
 
+/* tile offsets for getOffsetTileCoordinates; CW from the player's facing */
+#define FACING_OFFSET_FORWARD 0
+#define FACING_OFFSET_FORWARD_RIGHT 1
+#define FACING_OFFSET_RIGHT 2
+#define FACING_OFFSET_BACK_RIGHT 3
+#define FACING_OFFSET_BACK 4
+#define FACING_OFFSET_BACK_LEFT 5
+#define FACING_OFFSET_LEFT 6
+#define FACING_OFFSET_FORWARD_LEFT 7
+#define FACING_OFFSET_NONE 8
+
 /* actions */
 #define CONTROLLER_INPUT 0
 #define TOOL_USE 1

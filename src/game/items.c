@@ -1990,14 +1990,6 @@ u8 itemFatigueReductionValue[] = {
 
 
 // rodata
-static const u8 silverToolSwingPatternCardinalFront[];
-static const u8 silverToolSwingPatternCardinalBack[];
-static const u8 silverToolSwingPatternDiagonalFront[];
-static const u8 silverToolSwingPatternDiagonalBack[];
-static const u8 goldenSickleSwingPatternFront[];
-static const u8 goldenSickleSwingPatternBack[];
-static const u8 goldenWateringCanSprayPatternFront[];
-static const u8 goldenWateringCanSprayPatternBack[];
 
 
 // forward declarations
@@ -2413,21 +2405,22 @@ void useSickle(void) {
     u8 currentGroundObjectIndex;
     u8 groundObjectIndex;
 
-    u8 arr1[3];
-    u8 arr2[3];
-    u8 arr3[3];
-    u8 arr4[3];
-    u8 arr5[12];
-    u8 arr6[8];
-    
-    u32 padding[2];
+    // tiles hit on each step, relative to the player's facing
+    u8 silverCardinalFrontPattern[3] = { FACING_OFFSET_RIGHT, FACING_OFFSET_NONE, FACING_OFFSET_LEFT };
+    u8 silverCardinalBackPattern[3] = { FACING_OFFSET_LEFT, FACING_OFFSET_NONE, FACING_OFFSET_RIGHT };
+    u8 silverDiagonalFrontPattern[3] = { FACING_OFFSET_BACK_RIGHT, FACING_OFFSET_NONE, FACING_OFFSET_BACK_LEFT };
+    u8 silverDiagonalBackPattern[3] = { FACING_OFFSET_BACK_LEFT, FACING_OFFSET_NONE, FACING_OFFSET_BACK_RIGHT };
 
-    memcpy(arr1, silverToolSwingPatternCardinalFront, 3);
-    memcpy(arr2, silverToolSwingPatternCardinalBack, 3);
-    memcpy(arr3, silverToolSwingPatternDiagonalFront, 3);
-    memcpy(arr4, silverToolSwingPatternDiagonalBack, 3);
-    memcpy(arr5, goldenSickleSwingPatternFront, 9);
-    memcpy(arr6, goldenSickleSwingPatternBack, 9);
+    u8 goldenFrontPattern[9] = {
+        FACING_OFFSET_NONE, FACING_OFFSET_FORWARD, FACING_OFFSET_FORWARD_LEFT,
+        FACING_OFFSET_LEFT, FACING_OFFSET_BACK_LEFT, FACING_OFFSET_BACK,
+        FACING_OFFSET_BACK_RIGHT, FACING_OFFSET_RIGHT, FACING_OFFSET_FORWARD_RIGHT
+    };
+    u8 goldenBackPattern[9] = {
+        FACING_OFFSET_NONE, FACING_OFFSET_FORWARD, FACING_OFFSET_FORWARD_RIGHT,
+        FACING_OFFSET_RIGHT, FACING_OFFSET_BACK_RIGHT, FACING_OFFSET_BACK,
+        FACING_OFFSET_BACK_LEFT, FACING_OFFSET_LEFT, FACING_OFFSET_FORWARD_LEFT
+    };
 
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
 
@@ -2435,7 +2428,7 @@ void useSickle(void) {
 
         case 0:
             temp1 = 1;
-            temp2 = 8;
+            temp2 = FACING_OFFSET_NONE;
             break;
         
         case 1:
@@ -2445,15 +2438,15 @@ void useSickle(void) {
             if (direction & 1) {
                 
                 if (entities[ENTITY_PLAYER].direction < 5) {
-                    temp2 = arr3[toolUse.stepIndex];
+                    temp2 = silverDiagonalFrontPattern[toolUse.stepIndex];
                 } else {
-                    temp2 = arr4[toolUse.stepIndex]; 
+                    temp2 = silverDiagonalBackPattern[toolUse.stepIndex]; 
                 }
                 
             } else if (entities[ENTITY_PLAYER].direction < 5) {
-                temp2 = arr1[toolUse.stepIndex];
+                temp2 = silverCardinalFrontPattern[toolUse.stepIndex];
             } else {
-                temp2 = arr2[toolUse.stepIndex];
+                temp2 = silverCardinalBackPattern[toolUse.stepIndex];
             }
             
             break;
@@ -2463,9 +2456,9 @@ void useSickle(void) {
             temp1 = 0;
 
             if ((u8)direction < 5) {
-                temp2 = arr5[toolUse.stepIndex];
+                temp2 = goldenFrontPattern[toolUse.stepIndex];
             } else {
-                temp2 = arr6[toolUse.stepIndex];
+                temp2 = goldenBackPattern[toolUse.stepIndex];
             }
             
             break;
@@ -2596,11 +2589,11 @@ void useHoe(void) {
 
     tempF = temp;
 
-    vec = getOffsetTileCoordinates(tempF, 8);
+    vec = getOffsetTileCoordinates(tempF, FACING_OFFSET_NONE);
 
     if (vec.y != 65535.0f) {
         
-        if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(tempF, 8)) & GROUND_OBJECT_TILLABLE) && (gBaseMapIndex == GREENHOUSE || gBaseMapIndex == MINE || gBaseMapIndex == MINE_2 || gSeason != WINTER)) {
+        if ((getGroundObjectToolInteractionFlags(getGroundObjectIndexFromPlayerPosition(tempF, FACING_OFFSET_NONE)) & GROUND_OBJECT_TILLABLE) && (gBaseMapIndex == GREENHOUSE || gBaseMapIndex == MINE || gBaseMapIndex == MINE_2 || gSeason != WINTER)) {
 
             addGroundObjectToMap(gBaseMapIndex, TILLED, (u8)vec.x - groundObjectsGridX, (u8)vec.z - groundObjectsGridZ);
             
@@ -2699,11 +2692,11 @@ void useAx(void) {
     Vec3f vec2;
     u8 groundObjectIndex;
 
-    vec = getOffsetTileCoordinates(1.0f, 8);
+    vec = getOffsetTileCoordinates(1.0f, FACING_OFFSET_NONE);
 
     if (vec.y != 65535.0f) {
 
-        groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, 8);
+        groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, FACING_OFFSET_NONE);
 
         if (getGroundObjectToolInteractionFlags(groundObjectIndex) & GROUND_OBJECT_CHOPPABLE) {
 
@@ -2836,11 +2829,11 @@ void useHammer(void) {
     s16 tempX, tempZ;
     u8 groundObjectIndex;
 
-    vec = getOffsetTileCoordinates(1.0f, 8);
+    vec = getOffsetTileCoordinates(1.0f, FACING_OFFSET_NONE);
     
     if (vec.y != 65535.0f) {
         
-        groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, 8);
+        groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, FACING_OFFSET_NONE);
     
         if (getGroundObjectToolInteractionFlags(groundObjectIndex) & GROUND_OBJECT_HAMMERABLE) {
 
@@ -3022,21 +3015,22 @@ void useWateringCan(void) {
     s32 direction;
     u8 currentGroundObjectIndex;
 
-    u8 arr1[3];
-    u8 arr2[3];
-    u8 arr3[3];
-    u8 arr4[3];
-    u8 arr5[12];
-    u8 arr6[8];
-    
-    u32 padding[2];
+    // tiles hit on each step, relative to the player's facing
+    u8 silverCardinalFrontPattern[3] = { FACING_OFFSET_RIGHT, FACING_OFFSET_NONE, FACING_OFFSET_LEFT };
+    u8 silverCardinalBackPattern[3] = { FACING_OFFSET_LEFT, FACING_OFFSET_NONE, FACING_OFFSET_RIGHT };
+    u8 silverDiagonalFrontPattern[3] = { FACING_OFFSET_BACK_RIGHT, FACING_OFFSET_NONE, FACING_OFFSET_BACK_LEFT };
+    u8 silverDiagonalBackPattern[3] = { FACING_OFFSET_BACK_LEFT, FACING_OFFSET_NONE, FACING_OFFSET_BACK_RIGHT };
 
-    memcpy(arr1, silverToolSwingPatternCardinalFront, 3);
-    memcpy(arr2, silverToolSwingPatternCardinalBack, 3);
-    memcpy(arr3, silverToolSwingPatternDiagonalFront, 3);
-    memcpy(arr4, silverToolSwingPatternDiagonalBack, 3);
-    memcpy(arr5, goldenWateringCanSprayPatternFront, 9);
-    memcpy(arr6, goldenWateringCanSprayPatternBack, 9);
+    u8 goldenFrontPattern[9] = {
+        FACING_OFFSET_BACK_RIGHT, FACING_OFFSET_BACK, FACING_OFFSET_BACK_LEFT,
+        FACING_OFFSET_RIGHT, FACING_OFFSET_NONE, FACING_OFFSET_LEFT,
+        FACING_OFFSET_FORWARD_RIGHT, FACING_OFFSET_FORWARD, FACING_OFFSET_FORWARD_LEFT
+    };
+    u8 goldenBackPattern[9] = {
+        FACING_OFFSET_BACK_LEFT, FACING_OFFSET_BACK, FACING_OFFSET_BACK_RIGHT,
+        FACING_OFFSET_LEFT, FACING_OFFSET_NONE, FACING_OFFSET_RIGHT,
+        FACING_OFFSET_FORWARD_LEFT, FACING_OFFSET_FORWARD, FACING_OFFSET_FORWARD_RIGHT
+    };
     
     direction = convertScreenDirectionToWorldDirection(entities[ENTITY_PLAYER].direction, MAIN_MAP_INDEX);
 
@@ -3044,7 +3038,7 @@ void useWateringCan(void) {
 
         case 0:
             temp1 = 1;
-            temp2 = 8;
+            temp2 = FACING_OFFSET_NONE;
             break;
         
         case 1:
@@ -3054,15 +3048,15 @@ void useWateringCan(void) {
             if (direction & 1) {
                 
                 if (entities[ENTITY_PLAYER].direction < 5) {
-                    temp2 = arr3[toolUse.stepIndex];
+                    temp2 = silverDiagonalFrontPattern[toolUse.stepIndex];
                 } else {
-                    temp2 = arr4[toolUse.stepIndex]; 
+                    temp2 = silverDiagonalBackPattern[toolUse.stepIndex]; 
                 }
 
             } else if (entities[ENTITY_PLAYER].direction < 5) {
-                temp2 = arr1[toolUse.stepIndex];
+                temp2 = silverCardinalFrontPattern[toolUse.stepIndex];
             } else {
-                temp2 = arr2[toolUse.stepIndex];
+                temp2 = silverCardinalBackPattern[toolUse.stepIndex];
             }
             
             break;
@@ -3072,9 +3066,9 @@ void useWateringCan(void) {
             temp1 = 2;
 
             if ((u8)direction < 5) {
-                temp2 = arr5[toolUse.stepIndex];
+                temp2 = goldenFrontPattern[toolUse.stepIndex];
             } else {
-                temp2 = arr6[toolUse.stepIndex];
+                temp2 = goldenBackPattern[toolUse.stepIndex];
             }
             
             break;
@@ -3723,37 +3717,6 @@ void useGrassSeeds(void) {
 
 }
 
-static const u8 silverToolSwingPatternCardinalFront[4] = { 2, 8, 6, 0 };
-
-static const u8 silverToolSwingPatternCardinalBack[4] = { 6, 8, 2, 0 };
-
-static const u8 silverToolSwingPatternDiagonalFront[4] = { 3, 8, 5, 0 };
-
-static const u8 silverToolSwingPatternDiagonalBack[4] = { 5, 8, 3, 0 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", silverToolSwingPatternCardinalFront);
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", silverToolSwingPatternCardinalBack);
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", silverToolSwingPatternDiagonalFront);
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", silverToolSwingPatternDiagonalBack);
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", goldenSickleSwingPatternFront);
-
-static const u8 goldenSickleSwingPatternFront[12] = { 8, 0, 7, 6, 5, 4, 3, 2, 1, 0, 0, 0 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", goldenSickleSwingPatternBack);
-
-static const u8 goldenSickleSwingPatternBack[12] = { 8, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", goldenWateringCanSprayPatternFront);
-
-static const u8 goldenWateringCanSprayPatternFront[12] = { 3, 4, 5, 2, 8, 6, 1, 0, 7, 0, 0, 0 };
-
-//INCLUDE_RODATA("asm/nonmatchings/game/itemHandlers", goldenWateringCanSprayPatternBack);
-
-static const u8 goldenWateringCanSprayPatternBack[12] = { 5, 4, 3, 6, 8, 2, 7, 0, 1, 0, 0, 0 };
  
 //INCLUDE_ASM("asm/nonmatchings/game/itemHandlers", handleBlueFeatherUse);
 
@@ -4122,7 +4085,7 @@ bool handlePickUpGroundItem(void) {
 
         if (gPlayer.heldItem == 0) {
 
-            groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, 8);
+            groundObjectIndex = getGroundObjectIndexFromPlayerPosition(1.0f, FACING_OFFSET_NONE);
 
             if (groundObjectIndex != 0xFF) {
                 heldItemIndex = getHeldItemIndexFromGroundObject(groundObjectIndex);
@@ -4136,13 +4099,13 @@ bool handlePickUpGroundItem(void) {
 
                     // replace with stalks
                     case TOMATO_RIPE ... TOMATO_RIPE_WATERED:
-                        addGroundObjectToMapFromPlayerPosition(0x5F, 1.0f, 8);
+                        addGroundObjectToMapFromPlayerPosition(0x5F, 1.0f, FACING_OFFSET_NONE);
                         break;
                     case CORN_RIPE ... CORN_RIPE_WATERED:
-                        addGroundObjectToMapFromPlayerPosition(0x7A, 1.0f, 8);
+                        addGroundObjectToMapFromPlayerPosition(0x7A, 1.0f, FACING_OFFSET_NONE);
                         break;
                     case EGGPLANT_RIPE ... EGGPLANT_RIPE_WATERED:
-                        addGroundObjectToMapFromPlayerPosition(0x2A, 1.0f, 8);
+                        addGroundObjectToMapFromPlayerPosition(0x2A, 1.0f, FACING_OFFSET_NONE);
                         break;
                     
                     default:
@@ -4150,13 +4113,13 @@ bool handlePickUpGroundItem(void) {
                         switch (getGroundObjectMapAdditionIndex(groundObjectIndex)) {
 
                             case 4:
-                                addGroundObjectToMapFromPlayerPosition(TILLED, 1.0f, 8);
+                                addGroundObjectToMapFromPlayerPosition(TILLED, 1.0f, FACING_OFFSET_NONE);
                                 break;
                             case 5:
-                                addGroundObjectToMapFromPlayerPosition(TILLED_WATERED, 1.0f, 8);
+                                addGroundObjectToMapFromPlayerPosition(TILLED_WATERED, 1.0f, FACING_OFFSET_NONE);
                                 break;
                             default:
-                                addGroundObjectToMapFromPlayerPosition(BASE_TILE, 1.0f, 8);
+                                addGroundObjectToMapFromPlayerPosition(BASE_TILE, 1.0f, FACING_OFFSET_NONE);
                                 break;
                             
                         }         
@@ -4207,7 +4170,7 @@ bool handlePutDownHeldItem(u8 itemIndex) {
     switch (itemInfo[itemIndex].heldItemIndex) {        
         
         case ROCK_HELD_ITEM:              
-            addGroundObjectToMapFromPlayerPosition(4, 1.0f, 8);
+            addGroundObjectToMapFromPlayerPosition(4, 1.0f, FACING_OFFSET_NONE);
             setGroundObjects(mapControllers[MAIN_MAP_INDEX].mainMapIndex);
             break;
         
@@ -4215,7 +4178,7 @@ bool handlePutDownHeldItem(u8 itemIndex) {
             if ((getLevelInteractionIndexFromEntityPosition(0, 0, 32.0f) == 0x11) && (gBaseMapIndex == FARM)) {
                 gLumber += adjustValue(gLumber, 1, MAX_LUMBER);
             } else {
-                addGroundObjectToMapFromPlayerPosition(6, 1.0f, 8);
+                addGroundObjectToMapFromPlayerPosition(6, 1.0f, FACING_OFFSET_NONE);
                 setGroundObjects(mapControllers[MAIN_MAP_INDEX].mainMapIndex);
             }
             break;

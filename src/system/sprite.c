@@ -393,21 +393,6 @@ u32 getTextureLength(u16 spriteIndex, u32 spritesheetIndex[]) {
 
 }
 
-static const Gfx D_8011ECC0 = gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA);
-static const Gfx D_8011ECC8 = gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-static const Gfx D_8011ECD0 = gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
-static const Gfx D_8011ECD8 = gsDPSetRenderMode(G_RM_AA_ZB_TEX_EDGE, G_RM_AA_ZB_TEX_EDGE2);
-static const Gfx D_8011ECE0 = gsDPSetRenderMode(G_RM_AA_TEX_EDGE, G_RM_AA_TEX_EDGE2);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ECC0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ECC8);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ECD0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ECD8);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ECE0);
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapBlendModeDisplayList);
 
@@ -422,18 +407,18 @@ inline Gfx* setBitmapBlendModeDisplayList(Gfx* dl, u16 flag) {
             break;
         //  Alpha-modulated blending (for fading/transparency control)
         case SPRITE_BLEND_ALPHA_MODULATED:
-            *dl++ = D_8011ECC0;
-            *dl++ = D_8011ECC8;
+            *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA);
+            *dl++ = (Gfx)gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
             break;
         // Alpha-decal with Z-buffer (for sprites with baked alpha)
         case SPRITE_BLEND_ALPHA_DECAL:
-            *dl++ = D_8011ECD0;
-            *dl++ = D_8011ECD8;
+            *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
+            *dl++ = (Gfx)gsDPSetRenderMode(G_RM_AA_ZB_TEX_EDGE, G_RM_AA_ZB_TEX_EDGE2);
             break;
         // Alpha-decal without Z-buffer
         case SPRITE_BLEND_ALPHA_DECAL_NO_Z:
-            *dl++ = D_8011ECD0;
-            *dl++ = D_8011ECE0;
+            *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA);
+            *dl++ = (Gfx)gsDPSetRenderMode(G_RM_AA_TEX_EDGE, G_RM_AA_TEX_EDGE2);
             break;
     }
 
@@ -479,33 +464,6 @@ inline void calculateSceneNodePosition(Vec3f* calculatedPosition, BitmapObject* 
 
 }
 
-static const Gfx D_8011ED00 = gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ED00);
-
-static const Gfx D_8011ED08 = gsDPSetTextureFilter(G_TF_BILERP);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ED08);
-
-static const Gfx D_8011ED10 = gsDPSetTextureFilter(G_TF_POINT);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ED10);
-
-static const Gfx D_8011ED18 = gsSP2Triangles(0, 2, 1, 0, 0, 3, 2, 0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ED18);
-
-static const Gfx D_8011ED20 = gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ED20);
-
-static const Gfx D_8011ED28 = gsDPPipeSync();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ED28);
-
-static const Gfx D_8011ED30 = gsSPEndDisplayList();
-
-//INCLUDE_RODATA("asm/nonmatchings/systemsprite", D_8011ED30);
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", generateBitmapDisplayList);
 
@@ -521,20 +479,17 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
 
     u16 remainingSize;
 
-    Gfx tempDl[2];
 
     bitmap->spriteNumber = spriteNumber;
 
     dl = setBitmapBlendModeDisplayList(dl, (bitmap->renderingFlags >> 10) & 7);
 
-    *dl++ = D_8011ED00;
+    *dl++ = (Gfx)gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
 
     if (bitmap->flags & BITMAP_USE_BILINEAR_FILTERING) {
-        // gsDPSetTextureFilter(G_TF_BILERP)
-        *dl++ = D_8011ED08;
+        *dl++ = (Gfx)gsDPSetTextureFilter(G_TF_BILERP);
     } else {
-        // gsDPSetTextureFilter(G_TF_POINT)
-        *dl++ = D_8011ED10;;
+        *dl++ = (Gfx)gsDPSetTextureFilter(G_TF_POINT);
     }
 
     switch (bitmap->pixelSize) {
@@ -593,18 +548,14 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
 
         dl = loadBitmapTexture(dl, bitmap, textureDimensions, textureSize);
 
-        // FIXME: might be a wrapper around gSPVertex
-        gSPVertex(&tempDl[1], &bitmapVertices[gGraphicsBufferIndex][bitmap->spriteNumber + vtxIndex][0], 4, 0);
-
-        *tempDl = *(tempDl + 1);
-        *dl++ = *tempDl;
+        *dl++ = (Gfx)gsSPVertex(&bitmapVertices[gGraphicsBufferIndex][bitmap->spriteNumber + vtxIndex][0], 4, 0);
 
         // append triangle commands
         if (bitmap->renderingFlags & SPRITE_RENDERING_REVERSE_WINDING) {
-          *(dl++) = D_8011ED18;
+          *(dl++) = (Gfx)gsSP2Triangles(0, 2, 1, 0, 0, 3, 2, 0);
         }
         else {
-          *(dl++) = D_8011ED20;
+          *(dl++) = (Gfx)gsSP2Triangles(0, 1, 2, 0, 0, 2, 3, 0);
         }
 
         remainingSize -= textureSize;
@@ -612,11 +563,11 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
         vtxIndex++;
 
         textureDimensions += textureSize * textureWidth;
-        *(dl++) = D_8011ED28;
+        *(dl++) = (Gfx)gsDPPipeSync();
 
     } while (remainingSize);
 
-    *(dl++) = D_8011ED30;
+    *(dl++) = (Gfx)gsSPEndDisplayList();
     bitmap->vtxIndex = vtxIndex;
 
     return dl;
