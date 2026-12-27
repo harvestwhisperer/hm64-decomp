@@ -1402,8 +1402,8 @@ void loadShopItemSprite(u8 index) {
         shopItemTextureBuffers[index][0], shopItemTextureBuffers[index][1], 
         (u16*)ENTITY_SLOTS_8_13_PALETTE,
         (AnimationFrameMetadata*)ENTITY_SLOTS_8_13_ANIM_METADATA,
+        (u32*)ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP,
         (u32*)ENTITY_SLOTS_8_13_SPRITESHEET_INDEX,
-        (u32*)ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP, 
         1, TRUE);
 
     setSpriteScale(SHOP_ITEMS + shopItemSpriteIndexOffsets[index], 1.0f, 1.0f, 1.0f);

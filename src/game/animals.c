@@ -2371,17 +2371,17 @@ void initializeChickenEntity(u8 chickenIndex) {
         switch (gChickens[chickenIndex].type) {
 
             case ADULT_CHICKEN:
-                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_SLOTS_2_7_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_2_7_ANIM_METADATA, (u32*)ENTITY_SLOTS_2_7_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_2_7_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_SLOTS_2_7_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_2_7_ANIM_METADATA, (u32*)ENTITY_SLOTS_2_7_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_2_7_SPRITESHEET_INDEX);
                 loadEntity(gChickens[chickenIndex].entityIndex, ENTITY_ASSET_CHICKEN, TRUE);
                 break;         
             
             case CHICK:
-                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_CHICK_PALETTE, (AnimationFrameMetadata*)ENTITY_CHICK_ANIM_METADATA, (u32*)ENTITY_CHICK_SPRITESHEET_INDEX, (u32*)ENTITY_CHICK_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_CHICK_PALETTE, (AnimationFrameMetadata*)ENTITY_CHICK_ANIM_METADATA, (u32*)ENTITY_CHICK_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_CHICK_SPRITESHEET_INDEX);
                 loadEntity(gChickens[chickenIndex].entityIndex, ENTITY_ASSET_CHICK, TRUE);
                 break;
             
             case CHICKEN_EGG:
-                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_SLOTS_8_13_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_8_13_ANIM_METADATA, (u32*)ENTITY_SLOTS_8_13_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(chickenIndex + ENTITY_CHICKEN_BASE_INDEX, (u16*)ENTITY_SLOTS_8_13_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_8_13_ANIM_METADATA, (u32*)ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_8_13_SPRITESHEET_INDEX);
                 loadEntity(gChickens[chickenIndex].entityIndex, ENTITY_ASSET_STATIC_ITEM, TRUE);
                 break;
             
@@ -2417,28 +2417,28 @@ void initializeFarmAnimalEntity(u8 index) {
         switch (gFarmAnimals[index].type) {
 
             case BABY_COW:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_COW_ANIM_METADATA, (u32*)ENTITY_BABY_COW_SPRITESHEET_INDEX, (u32*)ENTITY_BABY_COW_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_COW_ANIM_METADATA, (u32*)ENTITY_BABY_COW_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_BABY_COW_SPRITESHEET_INDEX);
                 loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_CALF, TRUE);
                 break;
             case CALF:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_CALF_PALETTE, (AnimationFrameMetadata*)ENTITY_CALF_ANIM_METADATA, (u32*)ENTITY_CALF_SPRITESHEET_INDEX, (u32*)ENTITY_CALF_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_CALF_PALETTE, (AnimationFrameMetadata*)ENTITY_CALF_ANIM_METADATA, (u32*)ENTITY_CALF_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_CALF_SPRITESHEET_INDEX);
                 loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_YOUNG_COW, TRUE);
                 break;
             case ADULT_COW:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX);
                 loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_COW, TRUE);
                 break;
             case PREGNANT_COW:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_PREGNANT_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_PREGNANT_COW_ANIM_METADATA, (u32*)ENTITY_PREGNANT_COW_SPRITESHEET_INDEX, (u32*)ENTITY_PREGNANT_COW_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_PREGNANT_COW_PALETTE, (AnimationFrameMetadata*)ENTITY_PREGNANT_COW_ANIM_METADATA, (u32*)ENTITY_PREGNANT_COW_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_PREGNANT_COW_SPRITESHEET_INDEX);
                 loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_COW_INDOORS, TRUE);
                 break;
             case BABY_SHEEP:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_SHEEP_ANIM_METADATA, (u32*)ENTITY_BABY_SHEEP_SPRITESHEET_INDEX, (u32*)ENTITY_BABY_SHEEP_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_BABY_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_BABY_SHEEP_ANIM_METADATA, (u32*)ENTITY_BABY_SHEEP_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_BABY_SHEEP_SPRITESHEET_INDEX);
                 loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_LAMB, TRUE);
                 break;
             case ADULT_SHEEP:
             case SHEARED_SHEEP:
-                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_ADULT_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_ADULT_SHEEP_ANIM_METADATA, (u32*)ENTITY_ADULT_SHEEP_SPRITESHEET_INDEX, (u32*)ENTITY_ADULT_SHEEP_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gFarmAnimals[index].entityIndex, (u16*)ENTITY_ADULT_SHEEP_PALETTE, (AnimationFrameMetadata*)ENTITY_ADULT_SHEEP_ANIM_METADATA, (u32*)ENTITY_ADULT_SHEEP_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_ADULT_SHEEP_SPRITESHEET_INDEX);
                 loadEntity(gFarmAnimals[index].entityIndex, ENTITY_ASSET_SHEEP, TRUE);
                 break;
 
@@ -2515,12 +2515,12 @@ void initializeMiscAnimalEntity(u8 index, u8 actionState) {
         switch (gMiscAnimals[index].animalType) {
 
             case MISC_ANIMAL_PLAYER_DOG:
-                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_1_20_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_1_20_ANIM_METADATA, (u32*)ENTITY_SLOTS_1_20_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_1_20_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_1_20_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_1_20_ANIM_METADATA, (u32*)ENTITY_SLOTS_1_20_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_1_20_SPRITESHEET_INDEX);
                 setEntityPaletteIndex(gMiscAnimals[index].entityIndex, 2);
                 break;
 
             case MISC_ANIMAL_COW:
-                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP);
+                initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOTS_21_28_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOTS_21_28_ANIM_METADATA, (u32*)ENTITY_SLOTS_21_28_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOTS_21_28_SPRITESHEET_INDEX);
                 break;
 
             default:
@@ -2528,19 +2528,19 @@ void initializeMiscAnimalEntity(u8 index, u8 actionState) {
                 switch (index) {
 
                     case 0:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_14_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_14_ANIM_METADATA, (u32*)ENTITY_SLOT_14_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_14_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_14_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_14_ANIM_METADATA, (u32*)ENTITY_SLOT_14_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_14_SPRITESHEET_INDEX);
                         break;
                     case 1:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_15_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_15_ANIM_METADATA, (u32*)ENTITY_SLOT_15_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_15_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_15_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_15_ANIM_METADATA, (u32*)ENTITY_SLOT_15_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_15_SPRITESHEET_INDEX);
                         break;
                     case 2:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_16_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_16_ANIM_METADATA, (u32*)ENTITY_SLOT_16_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_16_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_16_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_16_ANIM_METADATA, (u32*)ENTITY_SLOT_16_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_16_SPRITESHEET_INDEX);
                         break;
                     case 3:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_17_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_17_ANIM_METADATA, (u32*)ENTITY_SLOT_17_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_17_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_17_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_17_ANIM_METADATA, (u32*)ENTITY_SLOT_17_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_17_SPRITESHEET_INDEX);
                         break;
                     case 4:
-                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_18_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_18_ANIM_METADATA, (u32*)ENTITY_SLOT_18_SPRITESHEET_INDEX, (u32*)ENTITY_SLOT_18_TEXTURE_TO_PALETTE_LOOKUP);
+                        initializeAnimalEntity(gMiscAnimals[index].entityIndex, (u16*)ENTITY_SLOT_18_PALETTE, (AnimationFrameMetadata*)ENTITY_SLOT_18_ANIM_METADATA, (u32*)ENTITY_SLOT_18_TEXTURE_TO_PALETTE_LOOKUP, (u32*)ENTITY_SLOT_18_SPRITESHEET_INDEX);
                         break;
 
                 }
