@@ -48,7 +48,7 @@ controllerInit          = 0x8004CCF0;
 readControllerData      = 0x8004CEB0;
 
 initializeFlags         = 0x8004DDF0;
-infiniteLoop                                  = 0x8004DE48; // type:func
+func_8004DF08                                  = 0x8004DE48; // type:func
 
 setupGameStart          = 0x8004DE50; // type:func
 

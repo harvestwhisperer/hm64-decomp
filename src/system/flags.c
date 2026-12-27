@@ -33,10 +33,10 @@ void func_8004DEE4(void) {
 // empty function
 void func_8004DF00(void) {}
 
-//INCLUDE_ASM("asm/nonmatchings/system/flags", infiniteLoop);
+//INCLUDE_ASM("asm/nonmatchings/system/flags", func_8004DF08);
 
 // unused
-void infiniteLoop(void) {
-infiniteLoop:
-    goto infiniteLoop;
+void func_8004DF08(void) {
+func_8004DF08:
+    goto func_8004DF08;
 }
