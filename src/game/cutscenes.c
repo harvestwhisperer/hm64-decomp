@@ -4170,27 +4170,27 @@ void handleCutsceneCompletion(void) {
                         case CUTSCENE_HOUSE_KAREN_AFTER_BABY_NAMING:                          
                         case CUTSCENE_HOUSE_KAREN_BABY_FEVER:                          
                         case CUTSCENE_HOUSE_PLAYER_SICK_NO_VISITOR:                          
-                            setMainLoopCallbackFunctionIndex(END_OF_DAY_1);
+                            setMainLoopCallbackFunctionIndex(getEndOfDayCallbackIndex());
                             break;
                         case CUTSCENE_HOUSE_MARIA_DREAM:                          
                             setLifeEventBit(MARIA_DREAM_CUTSCENE);
-                            setMainLoopCallbackFunctionIndex(END_OF_DAY_1);
+                            setMainLoopCallbackFunctionIndex(getEndOfDayCallbackIndex());
                             break;
                         case CUTSCENE_HOUSE_POPURI_DREAM:                          
                             setLifeEventBit(POPURI_DREAM_CUTSCENE);
-                            setMainLoopCallbackFunctionIndex(END_OF_DAY_1);                             
+                            setMainLoopCallbackFunctionIndex(getEndOfDayCallbackIndex());                             
                             break;
                         case CUTSCENE_HOUSE_ELLI_DREAM:                          
                             setLifeEventBit(ELLI_DREAM_CUTSCENE);
-                            setMainLoopCallbackFunctionIndex(END_OF_DAY_1);                             
+                            setMainLoopCallbackFunctionIndex(getEndOfDayCallbackIndex());                             
                             break;
                         case CUTSCENE_HOUSE_ANN_DREAM:                          
                             setLifeEventBit(ANN_DREAM_CUTSCENE);
-                            setMainLoopCallbackFunctionIndex(END_OF_DAY_1);                             
+                            setMainLoopCallbackFunctionIndex(getEndOfDayCallbackIndex());                             
                             break;
                         case CUTSCENE_HOUSE_KAREN_DREAM:                          
                             setLifeEventBit(KAREN_DREAM_CUTSCENE);
-                            setMainLoopCallbackFunctionIndex(END_OF_DAY_1);                             
+                            setMainLoopCallbackFunctionIndex(getEndOfDayCallbackIndex());                             
                             break;
                         case CUTSCENE_HOUSE_MARIA_BIRTH:                           
                         case CUTSCENE_HOUSE_POPURI_BIRTH:                           
@@ -4380,7 +4380,7 @@ void handleCutsceneCompletion(void) {
                             blueMistSeedsQuantity += adjustValue(blueMistSeedsQuantity, -1, MAX_BLUE_MIST_SEEDS);
                             removeTool(BLUE_MIST_SEEDS);
                             blueMistFlowerPlot = 0xB3;
-                            pondFieldTiles[5][3] = 0xB3;
+                            pondFieldTiles[BLUE_MIST_PLOT_Z][BLUE_MIST_PLOT_X] = 0xB3;
                             break;
                             
                         case CUTSCENE_VILLAGE1_ELLEN_DIES:                        

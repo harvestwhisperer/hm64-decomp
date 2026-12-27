@@ -99,6 +99,10 @@ void setForecast(void) {
     
     gForecast = i;
 
+    if (checkSunnyWeatherForced(gSeasonTomorrow, gDayOfMonth == 30 ? 1 : gDayOfMonth + 1, (gDayOfWeek + 1) % 7)) {
+        gForecast = SUNNY;
+    }
+
 }
 
 Vec4f setWeatherLighting(u8 weather) {

@@ -292,6 +292,10 @@ extern u16 getFarmPinkCatMintFlowersCount(void);
 extern u16 getGreenhousePinkCatMintFlowersCount(void);  
 extern void removePinkCatMintFlowerFromFarm(void);
 
+// field tile at the pond where the blue mist seeds are planted
+#define BLUE_MIST_PLOT_X 3
+#define BLUE_MIST_PLOT_Z 5
+
 extern u8 blueMistFlowerPlot;
 
 #endif

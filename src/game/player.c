@@ -911,7 +911,7 @@ void handlePlayerInput(void) {
 
                     groundObjectIndex = getGroundObjectIndexFromCoordinates(landingPosition.x, landingPosition.z);
 
-                    if (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE) {
+                    if (!checkTileEmpty(MAIN_MAP_INDEX, landingPosition.x, landingPosition.z) && (groundObjectIndex == OUTSIDE_OF_FIELD || getGroundObjectFlags(groundObjectIndex) & GROUND_OBJECT_PLACEABLE)) {
 
                         setDailyEventBit(SUSPEND_TIME_DURING_ANIMATION);
                         inputHandled = TRUE;
@@ -3377,6 +3377,7 @@ void handleAcquireMusicBoxAnimation(void) {
             default:
                 if (gPlayer.heldItem == BROKEN_MUSIC_BOX_HELD_ITEM) {
                     acquireKeyItem(BROKEN_MUSIC_BOX);
+                    setLifeEventBit(DUG_UP_MUSIC_BOX);
                     setSpecialDialogueBit(HAVE_BROKEN_MUSIC_BOX_DIALOGUE);
                 }
     
@@ -3994,9 +3995,10 @@ void handleToolUseAnimation(u16 chargedAnimationIndex, u16 useToolAnimationIndex
 
                             } 
                             
-                            if (toolUse.musicBoxTileDigCounter == 10) {
+                            if (toolUse.musicBoxTileDigCounter >= 10) {
 
-                                if (checkHaveKeyItem(TREASURE_MAP) && !checkHaveKeyItem(BROKEN_MUSIC_BOX)) {
+                                // the map leads to a single music box
+                                if (checkHaveKeyItem(TREASURE_MAP) && !checkHaveKeyItem(BROKEN_MUSIC_BOX) && !checkLifeEventBit(DUG_UP_MUSIC_BOX)) {
                                     gPlayer.heldItem = BROKEN_MUSIC_BOX_HELD_ITEM;
                                     startAction(ACQUIRING_MUSIC_BOX, ANIM_ACQUIRE_MUSIC_BOX);
                                 }
