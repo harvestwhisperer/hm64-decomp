@@ -36,48 +36,18 @@ void handleWifeFeedsChickens(void);
 // same as adjustValue from game.c
 static inline int adjustValue2(int initial, int value, int max) {
 
-    int temp;
-    int adjusted;
-
-    adjusted = value;
-    temp = initial + adjusted;
+    initial += value;
     
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
+    if (max < initial) {
+        value -= initial - max;
+        initial = max;
     }
     
-    if (temp < 0) {
-        adjusted -= temp;
+    if (initial < 0) {
+        value -= initial;
     } 
       
-    return adjusted;
-    
-}
-
-// FIXME: should be adjustValue() call
-static inline void handleAddShipment(s32 amount) {
-
-    int temp;
-    int checkShippingOverflow;
-    int shippingValue;    
-    int maxShipping;
-
-    checkShippingOverflow = dailyShippingBinValue + amount;
-    shippingValue = amount;
-    maxShipping = MAX_TOTAL_SHIPPING;
-    
-    if (checkShippingOverflow > maxShipping) {
-        temp = checkShippingOverflow - MAX_TOTAL_SHIPPING;
-        shippingValue -= temp;
-        checkShippingOverflow = maxShipping;
-    }
-
-    if (checkShippingOverflow < 0) {
-        shippingValue -= checkShippingOverflow;
-    }
-    
-    dailyShippingBinValue += shippingValue;
+    return value;
     
 }
 
@@ -85,21 +55,21 @@ static inline void handleAddShipment(s32 amount) {
 
 void handleWifeMorningHelp(void) {
 
-    u8 temp;
+    u8 randomChoice;
 
     clearSpecialDialogueBit(WIFE_HELPS_CRATE_EGGS_DIALOGUE);
     clearSpecialDialogueBit(WIFE_HELPS_FEED_CHICKENS_DIALOGUE);
     clearSpecialDialogueBit(WIFE_HELPS_WEEDING_DIALOGUE);
     clearSpecialDialogueBit(WIFE_HELPS_WATERING_DIALOGUE);
 
-    temp = getRandomNumberInRange(0, 1);
+    randomChoice = getRandomNumberInRange(0, 1);
 
     switch (gWife) {
 
         case MARIA:
 
             if (!getRandomNumberInRange(0,  (5 - npcAffection[MARIA] / 50))) {
-                if (temp) {
+                if (randomChoice) {
                     handleWifeHelpsWeeding();
                 } else {
                     handleWifeCratesEggs();
@@ -110,7 +80,7 @@ void handleWifeMorningHelp(void) {
         case POPURI:
 
             if (!getRandomNumberInRange(0,  (5 - npcAffection[POPURI] / 50))) {
-                if (temp) {
+                if (randomChoice) {
                     handleWifeHelpsWatering();
                 } else {
                     handleWifeCratesEggs();
@@ -121,7 +91,7 @@ void handleWifeMorningHelp(void) {
         case ELLI:
 
             if (!getRandomNumberInRange(0,  (5 - npcAffection[ELLI] / 50))) {
-                if (temp) {
+                if (randomChoice) {
                     handleWifeFeedsChickens();
                 } else {
                     handleWifeCratesEggs();
@@ -132,7 +102,7 @@ void handleWifeMorningHelp(void) {
         case ANN:
 
             if (!getRandomNumberInRange(0,  (5 - npcAffection[ANN] / 50))) {
-                if (temp) {
+                if (randomChoice) {
                     handleWifeFeedsChickens();
                     break;
                 } else {
@@ -144,7 +114,7 @@ void handleWifeMorningHelp(void) {
         case KAREN:
 
             if (!getRandomNumberInRange(0,  (5 - npcAffection[KAREN] / 50))) {
-                if (temp) {
+                if (randomChoice) {
                     handleWifeCratesEggs();
                 }
             } 
@@ -169,7 +139,7 @@ void handleWifeHelpsWeeding(void) {
             for (j = 0; j < FIELD_WIDTH; j++) {
                 if (farmFieldTiles[i][j] == WEED) {
                     setSpecialDialogueBit(WIFE_HELPS_WEEDING_DIALOGUE);
-                    setFieldTile(FARM, 1, j, i);
+                    setFieldTile(FARM, BASE_TILE, j, i);
                 } 
             }
         } 
@@ -185,12 +155,12 @@ void handleWifeCratesEggs(void) {
  
     for (i = 0; i < MAX_CHICKENS; i++) {
         
-        if (gChickens[i].flags & CHICKEN_ACTIVE && gChickens[i].type == 0 && !(gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
+        if (gChickens[i].flags & CHICKEN_ACTIVE && gChickens[i].type == CHICKEN_EGG && !(gChickens[i].flags & CHICKEN_EGG_INCUBATING)) {
             
             setSpecialDialogueBit(WIFE_HELPS_CRATE_EGGS_DIALOGUE);
             gChickens[i].flags = 0;
 
-            handleAddShipment(EGG_VALUE);
+            dailyShippingBinValue += adjustValue2(dailyShippingBinValue, EGG_VALUE, MAX_TOTAL_SHIPPING);
 
             gTotalEggsShipped += adjustValue2(gTotalEggsShipped, 1, MAX_ANIMAL_ITEM_SHIPPED);
             
@@ -204,17 +174,17 @@ void handleWifeCratesEggs(void) {
 void handleWifeHelpsWatering(void) {
 
     u8 i, j;
-    u8 temp;
+    u8 tile;
     
     if (gSeason != WINTER) {
 
         for (i = 0; i < FIELD_HEIGHT; i++) {
             for (j = 0; j < FIELD_WIDTH; j++) {
-                temp = farmFieldTiles[i][j];
-                if (farmFieldTiles[i][j] && (getGroundObjectToolInteractionFlags(temp) & GROUND_OBJECT_WATERABLE) && !(getRandomNumberInRange(0, 3))) {
+                tile = farmFieldTiles[i][j];
+                if (farmFieldTiles[i][j] && (getGroundObjectToolInteractionFlags(tile) & GROUND_OBJECT_WATERABLE) && !(getRandomNumberInRange(0, 3))) {
                     setSpecialDialogueBit(WIFE_HELPS_WATERING_DIALOGUE);
-                    temp++;
-                    setFieldTile(FARM, temp, j, i);
+                    tile++;
+                    setFieldTile(FARM, tile, j, i);
                 }
             }
         }   
@@ -230,58 +200,11 @@ void handleWifeFeedsChickens(void) {
     u8 i;
 
     for (i = 0; i < MAX_CHICKENS; i++) {
-        if ((gChickens[i].flags & CHICKEN_ACTIVE) && gChickens[i].type == 2 && gChickens[i].location == COOP) {
+        if ((gChickens[i].flags & CHICKEN_ACTIVE) && gChickens[i].type == ADULT_CHICKEN && gChickens[i].location == COOP) {
             setSpecialDialogueBit(WIFE_HELPS_FEED_CHICKENS_DIALOGUE);
             gChickens[i].flags |= CHICKEN_FED;
         }
     }
-    
-}
-
-// FIXME: something wrong here
-static inline int adjustValue3(int initial, int value, int max) {
-
-    int temp;
-    int temp2;
-    int adjusted;
-
-    adjusted = value;
-    temp = (initial + adjusted);
-    temp -= 5;
-    
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
-    }
-    
-    if (temp < 0) {
-        adjusted -= temp;
-    } 
-      
-    return adjusted;
-    
-}
-
-static inline int adjustValue4(int initial, int value, int max) {
-
-    int temp;
-    int temp2;
-    int adjusted;
-
-    adjusted = value;
-    temp = (initial + adjusted);
-    temp -= 10;
-    
-    if (max < temp) {
-        adjusted -= temp - max;
-        temp = max;
-    }
-    
-    if (temp < 0) {
-        adjusted -= temp;
-    } 
-      
-    return adjusted;
     
 }
 
@@ -297,7 +220,7 @@ void updateFarmStatusRain(void) {
 
         if ((gFarmAnimals[i].flags & FARM_ANIMAL_ACTIVE) && (getLevelFlags(gFarmAnimals[i].location) & LEVEL_OUTDOORS)) {
 
-            gFarmAnimals[i].flags |= 0x4000;
+            gFarmAnimals[i].flags |= FARM_ANIMAL_RAINED_ON;
             
             switch (gFarmAnimals[i].type) {
 
@@ -319,20 +242,19 @@ void updateFarmStatusRain(void) {
 
                             if (!getRandomNumberInRange(0, 3)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_MAD, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_MAD, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                // FIXME: should just be += adjustValue(gHappiness, -5, MAX_HAPPINESS)
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
                             if (!getRandomNumberInRange(0, 7)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -365,10 +287,10 @@ void updateFarmStatusRain(void) {
                             
                             if (!getRandomNumberInRange(0, 7)) {
                             
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -390,10 +312,10 @@ void updateFarmStatusRain(void) {
                             
                             if (!getRandomNumberInRange(0, 7)) {
                                     
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -418,7 +340,7 @@ void updateFarmStatusRain(void) {
 
         if ((gChickens[i].flags & CHICKEN_ACTIVE) && getLevelFlags(gChickens[i].location) & LEVEL_OUTDOORS) {
 
-            gChickens[i].flags |= 0x80;
+            gChickens[i].flags |= CHICKEN_RAINED_ON;
 
             switch (gChickens[i].type) {
 
@@ -426,7 +348,7 @@ void updateFarmStatusRain(void) {
                     break;
                 case ADULT_CHICKEN:
                     if (gChickens[i].condition == CHICKEN_NORMAL) {
-                        setAnimalState(1, i, 0xFF, CHICKEN_STARVED, 0);
+                        setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, CHICKEN_STARVED, ANIMAL_ACTION_IDLE);
                     }
                 case CHICKEN_EGG:
                     break;
@@ -472,19 +394,19 @@ void updateFarmStatusSnow(void) {
 
                             if (!getRandomNumberInRange(0, 1)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_MAD, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_MAD, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
                             if (!getRandomNumberInRange(0, 3)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -517,10 +439,10 @@ void updateFarmStatusSnow(void) {
                             
                             if (!getRandomNumberInRange(0, 3)) {
                             
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -542,10 +464,10 @@ void updateFarmStatusSnow(void) {
                             
                             if (!getRandomNumberInRange(0, 3)) {
                                     
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -576,7 +498,7 @@ void updateFarmStatusSnow(void) {
                     break;
                 case ADULT_CHICKEN:
                     if (gChickens[i].condition == CHICKEN_NORMAL) {
-                        setAnimalState(1, i, 0xFF, CHICKEN_STARVED, 0);
+                        setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, CHICKEN_STARVED, ANIMAL_ACTION_IDLE);
                     }
                 case CHICKEN_EGG:
                     break;
@@ -637,19 +559,19 @@ void updateFarmStatusTyphoon(void) {
 
                             if (!getRandomNumberInRange(0, 1)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_MAD, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_MAD, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
                             if (!getRandomNumberInRange(0, 1)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -682,10 +604,10 @@ void updateFarmStatusTyphoon(void) {
                             
                             if (!getRandomNumberInRange(0, 1)) {
                             
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -707,10 +629,10 @@ void updateFarmStatusTyphoon(void) {
                             
                             if (!getRandomNumberInRange(0, 1)) {
                                     
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -739,7 +661,7 @@ void updateFarmStatusTyphoon(void) {
 
                 case CHICK:
 
-                    setAnimalState(1, i, 0xFF, CHICKEN_DEAD, 0xFF);
+                    setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, CHICKEN_DEAD, ANIMAL_STATE_UNCHANGED);
 
                     gChickens[i].flags = 0;
 
@@ -761,7 +683,7 @@ void updateFarmStatusTyphoon(void) {
                         case CHICKEN_NORMAL:
                         case CHICKEN_STARVED:
                         
-                            setAnimalState(1, i, 0xFF, CHICKEN_DEAD, 0xFF);
+                            setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, CHICKEN_DEAD, ANIMAL_STATE_UNCHANGED);
         
                             gChickens[i].flags = 0;
         
@@ -789,10 +711,10 @@ void updateFarmStatusTyphoon(void) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/gameStatus", func_80064CF0);
+//INCLUDE_ASM("asm/nonmatchings/game/gameStatus", updateFarmStatusEarthquake);
 
 // earthquake
-void func_80064CF0(void) {
+void updateFarmStatusEarthquake(void) {
     
     u8 i;
 
@@ -823,19 +745,19 @@ void func_80064CF0(void) {
 
                             if (!getRandomNumberInRange(0, 3)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_MAD, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_MAD, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -20);
 
-                                gHappiness += adjustValue3(gHappiness + 5, -5, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -5, MAX_HAPPINESS);
                                 
                             }
                             
                             if (!getRandomNumberInRange(0, 7)) {
                                 
-                                setAnimalState(2, i, 0xFF, COW_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, COW_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                         
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -868,10 +790,10 @@ void func_80064CF0(void) {
                             
                             if (!getRandomNumberInRange(0, 7)) {
                             
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             }
                             
@@ -893,10 +815,10 @@ void func_80064CF0(void) {
                             
                             if (!getRandomNumberInRange(0, 7)) {
                                     
-                                setAnimalState(2, i, 0xFF, SHEEP_SICK, 0);
+                                setAnimalState(ANIMAL_CLASS_FARM_ANIMAL, i, ANIMAL_STATE_UNCHANGED, SHEEP_SICK, ANIMAL_ACTION_IDLE);
                                 adjustFarmAnimalAffection(i, -30);
                                 
-                                gHappiness += adjustValue4(gHappiness + 10, -10, MAX_HAPPINESS);
+                                gHappiness += adjustValue2(gHappiness, -10, MAX_HAPPINESS);
                                 
                             } 
                             
@@ -927,7 +849,7 @@ void func_80064CF0(void) {
                     break;
                 case ADULT_CHICKEN:
                     if (gChickens[i].condition == CHICKEN_NORMAL && !getRandomNumberInRange(0, 3)) {
-                        setAnimalState(1, i, 0xFF, CHICKEN_STARVED, 0);
+                        setAnimalState(ANIMAL_CLASS_CHICKEN, i, ANIMAL_STATE_UNCHANGED, CHICKEN_STARVED, ANIMAL_ACTION_IDLE);
                     }
                     break;
                 case CHICKEN_EGG:
@@ -944,121 +866,121 @@ void func_80064CF0(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", setDailyEventBit);
 
 void setDailyEventBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    dailyEventBits[temp / 32] |= 1 << (temp & 0x1F);
+    u32 bit = bitIndex;
+    dailyEventBits[bit / 32] |= 1 << (bit & 0x1F);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", clearDailyEventBit);
 
 void clearDailyEventBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    dailyEventBits[temp / 32] &= ~(1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    dailyEventBits[bit / 32] &= ~(1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", checkDailyEventBit);
 
 u32 checkDailyEventBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    return dailyEventBits[temp / 32] & (1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    return dailyEventBits[bit / 32] & (1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", setLifeEventBit);
 
 void setLifeEventBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    lifeEventBits[temp / 32] |= 1 << (temp & 0x1F);
+    u32 bit = bitIndex;
+    lifeEventBits[bit / 32] |= 1 << (bit & 0x1F);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", clearLifeEventBit);
 
 void clearLifeEventBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    lifeEventBits[temp / 32] &= ~(1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    lifeEventBits[bit / 32] &= ~(1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", checkLifeEventBit);
 
 u32 checkLifeEventBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    return lifeEventBits[temp / 32] & (1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    return lifeEventBits[bit / 32] & (1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", setSpecialDialogueBit);
 
 void setSpecialDialogueBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    specialDialogueBits[temp / 32] |= 1 << (temp & 0x1F);
+    u32 bit = bitIndex;
+    specialDialogueBits[bit / 32] |= 1 << (bit & 0x1F);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", clearSpecialDialogueBit);
 
 void clearSpecialDialogueBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    specialDialogueBits[temp / 32] &= ~(1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    specialDialogueBits[bit / 32] &= ~(1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", checkSpecialDialogueBit);
 
 u32 checkSpecialDialogueBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    return specialDialogueBits[temp / 32] & (1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    return specialDialogueBits[bit / 32] & (1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", addToReadMail);
 
 // unused
 void addToReadMail(u16 bitIndex) {
-    u32 temp = bitIndex;
-    readMailBits[temp / 32] |= (1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    readMailBits[bit / 32] |= (1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", clearReadLetterBit);
 
 void clearReadLetterBit(u16 bitIndex) {
-    u32 temp = bitIndex;
-    readMailBits[temp / 32] &= ~(1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    readMailBits[bit / 32] &= ~(1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", checkMailRead);
 
 u32 checkMailRead(u16 bitIndex) {
-    u32 temp = bitIndex;
-    return readMailBits[temp / 32] & (1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    return readMailBits[bit / 32] & (1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", setMail);
 
 void setMail(u16 bitIndex) {
-    u32 temp = bitIndex;
-    mailboxBits[temp / 32] |= (1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    mailboxBits[bit / 32] |= (1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", readLetter);
 
 // unused
 void readLetter(u16 bitIndex) {
-    u32 temp = bitIndex;
-    mailboxBits[temp / 32] &= ~(1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    mailboxBits[bit / 32] &= ~(1 << (bit & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", checkLetterInMailBox);
 
 // unused
 inline u32 checkLetterInMailBox(u16 bitIndex) {
-    u32 temp = bitIndex;
-    return mailboxBits[temp / 32] & (1 << (temp & 0x1F));
+    u32 bit = bitIndex;
+    return mailboxBits[bit / 32] & (1 << (bit & 0x1F));
 }
 
-static inline void toggleLetterBit(u32 i, u32 mailBox) {
-    mailboxBits[i / 32] &= ~mailBox;
+static inline void toggleLetterBit(u32 i, u32 letterBit) {
+    mailboxBits[i / 32] &= ~letterBit;
 }
 
-static inline void setReadMail(u32 i, u32 mailBox) {
-    readMailBits[i / 32] |= mailBox;
+static inline void setReadMail(u32 i, u32 letterBit) {
+    readMailBits[i / 32] |= letterBit;
 }
 
-static inline u32 getLetterBit(u32 mailBox) {
-    return (1 << (mailBox & 0x1F));
+static inline u32 getLetterBit(u32 letterIndex) {
+    return (1 << (letterIndex & 0x1F));
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/gameStatus", readMail);
@@ -1097,54 +1019,54 @@ u8 readMail(void) {
 void setAlbumPictureFromLetter(u8 letterIndex) {
     
     switch (letterIndex) {
-        case 36:
-        case 37:
-        case 38:
-        case 39:
-        case 40:
+        case MAIL_WEDDING_MARIA:
+        case MAIL_WEDDING_POPURI:
+        case MAIL_WEDDING_ELLI:
+        case MAIL_WEDDING_ANN:
+        case MAIL_WEDDING_KAREN:
             albumBits |= PHOTO_WEDDING;
             break;
-        case 41:
-        case 42:
-        case 43:
-        case 44:
-        case 45:
+        case MAIL_BIRTH_MARIA:
+        case MAIL_BIRTH_POPURI:
+        case MAIL_BIRTH_ELLI:
+        case MAIL_BIRTH_ANN:
+        case MAIL_BIRTH_KAREN:
             albumBits |= PHOTO_BIRTH;
             break;
-        case 46:
+        case MAIL_PHOTO_SOWING_FESTIVAL:
             albumBits |= PHOTO_SOWING_FESTIVAL;
             break;
-        case 47:
+        case MAIL_PHOTO_HORSE_RACE:
             albumBits |= PHOTO_HORSE_RACE;
             break;
-        case 48:
+        case MAIL_PHOTO_SEA_FESTIVAL:
             albumBits |= PHOTO_SEA_FESTIVAL;
             break;
-        case 49:
+        case MAIL_PHOTO_DOG_RACE:
             albumBits |= PHOTO_DOG_RACE;
             break;
-        case 50:
+        case MAIL_PHOTO_HOT_SPRINGS:
             albumBits |= PHOTO_HOT_SPRINGS;
             break;
-        case 51:
+        case MAIL_PHOTO_HOME_EXTENSIONS:
             albumBits |= PHOTO_HOME_EXTENSIONS;
             break;
-        case 52:
+        case MAIL_PHOTO_COW_FESTIVAL:
             albumBits |= PHOTO_COW_FESTIVAL;
             break;
-        case 53:
+        case MAIL_PHOTO_MARIA_FIREFLIES:
             albumBits |= PHOTO_MARIA_FIREFLIES;
             break;
-        case 54:
+        case MAIL_PHOTO_POPURI_BLUE_MIST:
             albumBits |= PHOTO_POPURI_BLUE_MIST;
             break;
-        case 55:
+        case MAIL_PHOTO_ELLI_ESSENCE_OF_MOONDROP:
             albumBits |= PHOTO_ELLI_ESSENCE_OF_MOONDROP;
             break;
-        case 56:
+        case MAIL_PHOTO_ANN_PIKA_BUNNY:
             albumBits |= PHOTO_ANN_RABBIT;
             break;
-        case 57:
+        case MAIL_PHOTO_KAREN_KEIFU_FAIRIES:
             albumBits |= PHOTO_KAREN_KEIFU_FAIRIES;
             break;
         }

@@ -25,6 +25,8 @@
 #define DIALOGUE_COMPLETED 4
 #define DIALOGUE_WAIT_FOR_MESSAGE_BOX 0x10
 #define DIALOGUE_PAUSE_FOR_USER_INPUT 0x20
+#define DIALOGUE_KEEP_MESSAGE_BOX_OPEN 0x40 // when the session closes; also an argument of initializeDialogueSession
+#define DIALOGUE_MESSAGE_BOX_AUTO_RESET 0x80 // after every text; also an argument of initializeDialogueSession
 
 /* dialogue bytecode opcodes */
 #define DIALOGUE_OPCODE_SHOW_TEXT 0
@@ -40,6 +42,11 @@
 #define DIALOGUE_OPCODE_SHOW_SELECTION_MENU 10
 #define DIALOGUE_OPCODE_HANDLE_MENU_SELECTION_BRANCH 11
 #define DIALOGUE_OPCODE_END_DIALOGUE 12
+#define DIALOGUE_OPCODE_NONE 0xFF // the next opcode has to be read
+
+/* operands of the branch opcodes */
+#define DIALOGUE_NO_TEXT 0xFFFF
+#define DIALOGUE_NO_BRANCH 0xFFFF
 
 /* dialogue variables */
 #define VAR_ALCOHOL_TOLERANCE 0
@@ -155,8 +162,8 @@ typedef struct {
 // 0x801C3F18
 typedef struct {
 	u32 scrollSfxIndex;
-	u32 closeSfxIndex;
-	u32 buttonPressSfxIndex;
+	u32 selectSfxIndex;
+	u32 menuOpenSfxIndex;
 	u16 dialogueIndex;
 	u16 dialogueBytecodeAddressesIndex;
 	u16 mainMessageBoxIndex;
@@ -186,19 +193,19 @@ typedef struct {
 	u8 type;
 } DialogueVariable;
 
-extern bool setDialogueVariable(u16 index, void *address, u8 numSet, s32 max);
+extern bool setDialogueVariable(u16 index, void *value, u8 type, s32 max);
 extern void initializeDialogueSessionManagers();   
-extern bool initializeDialogueSessionManager(u16, u16, u16);
-extern bool setDialogueBytecodeAddressInfo(u16 index, u16 arg1, u16 arg2, u32 romStart, u32 romEnd, u32* vaddrIndex, u32 romIndex, void* vaddrBytecode);
+extern bool initializeDialogueSessionManager(u16 index, u16 mainMessageBoxIndex, u16 overlayMessageBoxIndex);
+extern bool setDialogueBytecodeAddressInfo(u16 index, u16 textAddressesIndex, u16 selectionMenuTextAddressesIndex, u32 romIndexStart, u32 romIndexEnd, u32* vaddrIndex, u32 romStart, void* vaddr);
 extern bool setSpecialDialogueBitsPointer(u32[]);
-extern bool setDialogueSfxIndices(u16, u32, u32, u32);
-extern bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
-extern bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
-extern bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrTextureEnd, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 argA, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
-extern bool initializeDialogueSession(u16 dialogueIndex, u16, u16, u16);
+extern bool setDialogueSfxIndices(u16 index, u32 scrollSfxIndex, u32 selectSfxIndex, u32 menuOpenSfxIndex);
+extern bool setDialogueButtonIcon1(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
+extern bool setDialogueButtonIcon2(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
+extern bool setDialogueButtonIcon3(u16 index, u16 spriteIndex, u32 romTextureStart, u32 romTextureEnd, u32 romIndexStart, u32 romIndexEnd, u8* vaddrTexture, u8* vaddrPalette, AnimationFrameMetadata* vaddrAnimationFrameMetadata, u8* vaddrTextureToPaletteLookup, u32 vaddrSpritesheetIndex, u16 spriteOffset, u8 flag, f32 x, f32 y, f32 z);
+extern bool initializeDialogueSession(u16 index, u16 dialogueBytecodeAddressesIndex, u16 dialogueIndex, u16 flag);
 extern u8 checkAllDialoguesCompleted();  
-extern bool closeDialogueSession(u16);
-extern u8 getSelectedMenuRow(u16);
+extern bool closeDialogueSession(u16 index);
+extern u8 getSelectedMenuRow(u16 index);
 
 extern Dialogue dialogues[MAX_DIALOGUES];
 extern DialogueBytecodeAddressInfo dialogueBytecodeAddresses[MAX_DIALOGUE_BYTECODE_BANKS];

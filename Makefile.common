@@ -768,7 +768,7 @@ extract-cutscenes:
 # produces 147 .aifc files (and .wav previews) under sounds/ which the
 # repack rule picks up via the $(WAVETABLE_SOUNDS) wildcard on subsequent runs.
 $(WAVETABLE_INST): $(BASEROM)
-	$(V)$(WAVETABLE_EXTRACTOR) --out $(WAVETABLE_ASSETS)
+	$(V)$(WAVETABLE_EXTRACTOR) --region $(REGION) --out $(WAVETABLE_ASSETS)
 
 extract-wavetable: $(WAVETABLE_INST)
 

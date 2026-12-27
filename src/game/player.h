@@ -14,6 +14,17 @@
 #define MAX_TOOLBOX_SLOTS 8 * 4
 #endif
 
+/* tile offsets for getOffsetTileCoordinates; CW from the player's facing */
+#define FACING_OFFSET_FORWARD 0
+#define FACING_OFFSET_FORWARD_RIGHT 1
+#define FACING_OFFSET_RIGHT 2
+#define FACING_OFFSET_BACK_RIGHT 3
+#define FACING_OFFSET_BACK 4
+#define FACING_OFFSET_BACK_LEFT 5
+#define FACING_OFFSET_LEFT 6
+#define FACING_OFFSET_FORWARD_LEFT 7
+#define FACING_OFFSET_NONE 8
+
 /* actions */
 #define CONTROLLER_INPUT 0
 #define TOOL_USE 1
@@ -50,6 +61,8 @@
 #define DROPPING_ITEM_IN_WATER 32
 // 33 unused
 #define ACQUIRING_MUSIC_BOX 34
+// no handler; blocks controller input
+#define NO_ACTION 254
 
 /* animation handlers */
 #define ANIM_DEFAULT 0
@@ -85,6 +98,12 @@
 #define ANIM_DROP_ITEM_IN_WATER 33
 #define ANIM_DRINK_ALCOHOL 34
 #define ANIM_ACQUIRE_MUSIC_BOX 35
+
+/* fishing spot types */
+#define FISHING_SPOT_MOUNTAIN_1_UPPER 0
+#define FISHING_SPOT_MOUNTAIN_1_LOWER 1
+#define FISHING_SPOT_MOUNTAIN_2 2
+#define FISHING_SPOT_BEACH 3
 
 #define PLAYER_RIDING_HORSE 0x1
 #define PLAYER_BATH_POSE_1 0x2
@@ -126,18 +145,18 @@ typedef struct {
 	u8 groundObjectIndex;
     u8 fatigueCounter;
     u8 staminaExhaustionLevel;
-    u8 fatigueThreshold;
+    u8 fatigueLevel;
 	u8 fishingSpotType;
 	u8 unused;
     u16 flags; // 0x76
 } Player;
 
-extern void setupPlayerEntity(u16 arg0, u8 resetPlayer);
+extern void setupPlayerEntity(u16 spawnPoint, u8 resetPlayer);
 
 extern void initializePlayerHeldItem();
 extern u8 storeTool(u8 tool);
 extern void syncPlayerCoordinatesFromEntity();   
-extern Vec3f getOffsetTileCoordinates(f32 arg1, u8 arg2);
+extern Vec3f getOffsetTileCoordinates(f32 range, u8 directionalOffset);
 extern void updatePlayerAction();  
 extern void handlePlayerAnimation();   
 

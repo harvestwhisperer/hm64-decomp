@@ -181,8 +181,8 @@
 
 .c1600_slot5_1:
     DMA_SPRITE 85, 0, _guidebookTextureSegmentRomStart, _guidebookTextureSegmentRomEnd, _guidebookAssetsIndexSegmentRomStart, _guidebookAssetsIndexSegmentRomEnd, 0, 0, 0x8027EC00, 0, 0x80289400, 0x80289500, 0x80289800, 0x00000000
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_1514B4
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_80189824, .branch_1514BC
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_1514B4
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable1, .branch_1514BC
     SET_SPRITE_PALETTE 7
     SET_SPRITE_BILINEAR 0
     SET_COORDINATES 16, 56, 20
@@ -199,8 +199,8 @@
 
 .c1600_slot6:
     DMA_SPRITE 86, 0, _guidebookTextureSegmentRomStart, _guidebookTextureSegmentRomEnd, _guidebookAssetsIndexSegmentRomStart, _guidebookAssetsIndexSegmentRomEnd, 0, 0, 0x8027EC00, 0, 0x80289400, 0x80289500, 0x80289800, 0x00000000
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_151538
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_80189824, .branch_151540
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_151538
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable1, .branch_151540
     SET_SPRITE_PALETTE 8
     SET_SPRITE_BILINEAR 0
     SET_COORDINATES 16, 32, 20
@@ -217,8 +217,8 @@
 
 .c1600_slot7:
     DMA_SPRITE 87, 0, _guidebookTextureSegmentRomStart, _guidebookTextureSegmentRomEnd, _guidebookAssetsIndexSegmentRomStart, _guidebookAssetsIndexSegmentRomEnd, 0, 0, 0x8027EC00, 0, 0x80289400, 0x80289500, 0x80289800, 0x00000000
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_1515BC
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_80189824, .branch_1515C4
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_1515BC
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable1, .branch_1515C4
     SET_SPRITE_PALETTE 8
     SET_SPRITE_BILINEAR 0
     SET_COORDINATES 16, 8, 20
@@ -235,8 +235,8 @@
 
 .c1600_slot8:
     DMA_SPRITE 88, 0, _guidebookTextureSegmentRomStart, _guidebookTextureSegmentRomEnd, _guidebookAssetsIndexSegmentRomStart, _guidebookAssetsIndexSegmentRomEnd, 0, 0, 0x8027EC00, 0, 0x80289400, 0x80289500, 0x80289800, 0x00000000
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_151640
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_80189824, .branch_151648
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_151640
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable1, .branch_151648
     SET_SPRITE_PALETTE 8
     SET_SPRITE_BILINEAR 0
     SET_COORDINATES 16, -16, 20
@@ -253,8 +253,8 @@
 
 .c1600_slot9_1:
     DMA_SPRITE 89, 0, _guidebookTextureSegmentRomStart, _guidebookTextureSegmentRomEnd, _guidebookAssetsIndexSegmentRomStart, _guidebookAssetsIndexSegmentRomEnd, 0, 0, 0x8027EC00, 0, 0x80289400, 0x80289500, 0x80289800, 0x00000000
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_1516C4
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_80189824, .branch_1516CC
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_1516C4
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable1, .branch_1516CC
     SET_SPRITE_PALETTE 8
     SET_SPRITE_BILINEAR 0
     SET_COORDINATES 16, -40, 20
@@ -297,7 +297,7 @@
     SET_RGBA 0, 0, 0, 0
     UPDATE_RGBA 255, 255, 255, 255, 8
     WAIT_RGBA_FINISHED
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
 
 ; ---------- Guidebook pane / column input loops (cutscene 1600) ----------
 .guidebook_input_loop_pane:
@@ -313,8 +313,8 @@
 
 .branch_1517FC:
     SET_SFX 0, 128
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_80189824, .branch_151898
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, D_80189824, .branch_1518F8
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable1, .branch_151898
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 2, gCutsceneVariable1, .branch_1518F8
     SET_OTHER_EXECUTOR_PTR 16, .c1600_slot16_4
     SET_WAIT_FRAMES 1
     SET_OTHER_EXECUTOR_PTR 0, .fade_out_and_deactivate
@@ -363,10 +363,10 @@
 
 .branch_151928:
     SET_SFX 2, 128
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_80189824, .branch_151A8C
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_151AA0
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_80189824, .branch_1519DC
-    UPDATE_U16_VALUE 1, 99, D_80189824
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable1, .branch_151A8C
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_151AA0
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable1, .branch_1519DC
+    UPDATE_U16_VALUE 1, 99, gCutsceneVariable1
     SET_COORDINATES -88, -56, 120
     SET_OTHER_EXECUTOR_PTR 4, .c1600_slot4_2
     SET_OTHER_EXECUTOR_PTR 16, .c1600_slot16_2
@@ -374,46 +374,46 @@
 
 .branch_151988:
     SET_SFX 2, 128
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_80189824, .branch_151A50
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_151ACC
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_80189824, .branch_151AE0
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_80189824, .branch_151A28
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable1, .branch_151A50
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_151ACC
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable1, .branch_151AE0
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable1, .branch_151A28
     SET_COORDINATES -116, 40, 120
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
 .branch_1519DC:
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SET_COORDINATES -116, 40, 120
     SET_OTHER_EXECUTOR_PTR 2, .c1600_slot2_4
     SET_OTHER_EXECUTOR_PTR 16, .c1600_slot16_3
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
 .branch_151A00:
-    SET_U16_VALUE 1, D_80189824
+    SET_U16_VALUE 1, gCutsceneVariable1
     SET_COORDINATES -116, 8, 120
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
 .branch_151A14:
-    SET_U16_VALUE 2, D_80189824
+    SET_U16_VALUE 2, gCutsceneVariable1
     SET_COORDINATES -116, -24, 120
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
 .branch_151A28:
-    UPDATE_U16_VALUE -1, 99, D_80189824
+    UPDATE_U16_VALUE -1, 99, gCutsceneVariable1
     SET_COORDINATES -116, -24, 120
     SET_OTHER_EXECUTOR_PTR 4, .c1600_slot4_3
     SET_OTHER_EXECUTOR_PTR 16, .c1600_slot16_3
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
 .branch_151A50:
-    SET_U16_VALUE 3, D_80189824
+    SET_U16_VALUE 3, gCutsceneVariable1
     SET_COORDINATES -88, -56, 120
     SET_OTHER_EXECUTOR_PTR 2, .c1600_slot2_3
     SET_OTHER_EXECUTOR_PTR 16, .c1600_slot16_2
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
 .guidebook_step_forward_col:
-    UPDATE_U16_VALUE 1, 99, D_80189824
+    UPDATE_U16_VALUE 1, 99, gCutsceneVariable1
     SET_FRAME_DELTA 0, -32, 0, 1
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
@@ -428,7 +428,7 @@
     EXECUTE_SUBROUTINE .guidebook_step_forward_col
 
 .guidebook_step_back_col:
-    UPDATE_U16_VALUE -1, 99, D_80189824
+    UPDATE_U16_VALUE -1, 99, gCutsceneVariable1
     SET_FRAME_DELTA 0, 32, 0, 1
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
@@ -456,25 +456,25 @@
 
 .branch_151B5C:
     SET_SFX 2, 128
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_801886D2, .branch_151D08
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .branch_151D1C
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .branch_151D30
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .branch_151D44
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .guidebook_reset_col_selection
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable2, .branch_151D08
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .branch_151D1C
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .branch_151D30
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .branch_151D44
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .guidebook_reset_col_selection
     SET_WAIT_FRAMES 1
-    UPDATE_U16_VALUE 1, 99, D_801886D2
+    UPDATE_U16_VALUE 1, 99, gCutsceneVariable2
     SET_FRAME_DELTA 0, -24, 0, 1
     EXECUTE_SUBROUTINE .guidebook_input_loop_col
 
 .branch_151BD0:
     SET_SFX 2, 128
-    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, D_801886D2, .branch_151CE0
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_801886D2, .branch_151D58
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_801886D2, .branch_151D6C
-    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, D_801886D2, .branch_151D80
-    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, D_801886D2, .branch_151D94
+    BRANCH_U16_VAR_WITHIN_RANGE 0, 0, gCutsceneVariable2, .branch_151CE0
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable2, .branch_151D58
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable2, .branch_151D6C
+    BRANCH_U16_VAR_WITHIN_RANGE 3, 3, gCutsceneVariable2, .branch_151D80
+    BRANCH_U16_VAR_WITHIN_RANGE 4, 4, gCutsceneVariable2, .branch_151D94
     SET_WAIT_FRAMES 1
-    UPDATE_U16_VALUE -1, 99, D_801886D2
+    UPDATE_U16_VALUE -1, 99, gCutsceneVariable2
     SET_FRAME_DELTA 0, 24, 0, 1
     EXECUTE_SUBROUTINE .guidebook_input_loop_col
 
@@ -494,15 +494,15 @@
     DEACTIVATE_EXECUTOR 7
     DEACTIVATE_EXECUTOR 8
     DEACTIVATE_EXECUTOR 9
-    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, D_80189824, .branch_151A00
-    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, D_80189824, .branch_151A14
+    BRANCH_U16_VAR_WITHIN_RANGE 1, 1, gCutsceneVariable1, .branch_151A00
+    BRANCH_U16_VAR_WITHIN_RANGE 2, 2, gCutsceneVariable1, .branch_151A14
     EXECUTE_SUBROUTINE .guidebook_input_loop_pane
 
 .guidebook_reset_col_selection:
     SET_OTHER_EXECUTOR_PTR 5, .c1600_slot5_2
     SET_OTHER_EXECUTOR_PTR 9, .c1600_slot9_2
     SET_WAIT_FRAMES 1
-    SET_U16_VALUE 0, D_801886D2
+    SET_U16_VALUE 0, gCutsceneVariable2
     SET_COORDINATES 12, 48, 120
     EXECUTE_SUBROUTINE .guidebook_input_loop_col
 
@@ -510,7 +510,7 @@
     SET_OTHER_EXECUTOR_PTR 5, .c1600_slot9_2
     SET_OTHER_EXECUTOR_PTR 9, .c1600_slot5_2
     SET_WAIT_FRAMES 1
-    SET_U16_VALUE 4, D_801886D2
+    SET_U16_VALUE 4, gCutsceneVariable2
     SET_COORDINATES 12, -48, 120
     EXECUTE_SUBROUTINE .guidebook_input_loop_col
 
@@ -713,7 +713,7 @@
 ; ============================================================
 ; Cutscene 1601 - rucksack and tool levels
 ; ============================================================
-; Summer farm layout D_80115030. Demonstrates pressing Start to
+; Summer farm layout howToPlayRucksackFieldTiles. Demonstrates pressing Start to
 ; open the rucksack, swapping tools via the green frame, and the
 ; tool-level-up system (texts 0..11).
 .cutscene_1601_rucksack_and_tools:
@@ -842,7 +842,7 @@
     SET_AUDIO_SEQUENCE 2, _fanfareSegmentRomStart, _fanfareSegmentRomEnd
     SET_AUDIO_SEQUENCE_VOLUME 2, 128, 128
     SPAWN_EXECUTOR 2, .c1601_slot2_1
-    SET_ENTITY_ANIMATION PLAYER_ANIMATION_TOOL_ACQUISTION_POSE
+    SET_ENTITY_ANIMATION PLAYER_ANIMATION_TOOL_ACQUISITION_POSE
     IDLE_WHILE_SEQUENCE_PLAYING 2
     SET_WAIT_FRAMES 20
     DEACTIVATE_EXECUTOR 2
@@ -2265,7 +2265,7 @@
 ; ============================================================
 ; Cutscene 1602 - clearing land
 ; ============================================================
-; Spring farm layout D_80115210. Demonstrates weeds with the
+; Spring farm layout howToPlayClearingFieldTiles. Demonstrates weeds with the
 ; A-button, Sickle with B, Hammer on boulders, Axe on stumps,
 ; and fetching lumber from the Wood Shed (texts 12..19, menu 68).
 .cutscene_1602_clearing_land:
@@ -2716,7 +2716,7 @@
 ; ============================================================
 ; Cutscene 1603 - tilling the soil
 ; ============================================================
-; Spring farm layout D_801153F0. Demonstrates the Hoe with B,
+; Spring farm layout howToPlayTillingFieldTiles. Demonstrates the Hoe with B,
 ; preparing fields, and re-tilling after harvest (texts 20..23).
 .cutscene_1603_tilling:
     SPAWN_EXECUTOR 41, .poll_for_exit_button
@@ -2978,7 +2978,7 @@
 ; ============================================================
 ; Cutscene 1604 - sowing seeds
 ; ============================================================
-; Spring farm layout D_801155D0. Demonstrates the seed bag with B,
+; Spring farm layout howToPlaySeedsFieldTiles. Demonstrates the seed bag with B,
 ; 3x3 coverage, and the tilled-soil prerequisite (texts 24..27).
 .cutscene_1604_seeds:
     SPAWN_EXECUTOR 41, .poll_for_exit_button
@@ -3158,7 +3158,7 @@
 ; ============================================================
 ; Cutscene 1605 - watering
 ; ============================================================
-; Spring farm layout D_801157B0. Demonstrates filling the Watering
+; Spring farm layout howToPlayWateringFieldTiles. Demonstrates filling the Watering
 ; Can at the Pond, watering sown soil, grass and rainy-day hints
 ; (texts 28..31).
 .cutscene_1605_watering:
@@ -3319,7 +3319,7 @@
 ; ============================================================
 ; Cutscene 1606 - harvesting and shipping
 ; ============================================================
-; Spring farm layout D_80115990. Demonstrates the A-button harvest,
+; Spring farm layout howToPlayHarvestFieldTiles. Demonstrates the A-button harvest,
 ; loading the shipping crate, and shipping via an adult horse
 ; (texts 32..35).
 .cutscene_1606_harvest_and_ship:
@@ -3647,7 +3647,7 @@
 ; ============================================================
 ; Cutscene 1607 - chickens
 ; ============================================================
-; Summer farm layout D_80115B70. Covers purchasing, feed, the
+; Summer farm layout howToPlayChickensFieldTiles. Covers purchasing, feed, the
 ; feeding-box naming screen (text 69 "Koke1"), eggs, incubator,
 ; illness, and outdoor grazing (texts 36..42 + 69).
 .cutscene_1607_chickens:
@@ -4049,7 +4049,7 @@
 ; ============================================================
 ; Cutscene 1608 - cows
 ; ============================================================
-; Summer farm layout D_80115F30. Covers fodder, silo, the cow bell,
+; Summer farm layout howToPlaySheepFieldTiles. Covers fodder, silo, the cow bell,
 ; pasturing, milking (text 70 "Mota" status card), Miracle Potion,
 ; illness and medicine (texts 43..56 + 70).
 .cutscene_1608_cows:
@@ -4804,7 +4804,7 @@
 ; ============================================================
 ; Cutscene 1609 - sheep
 ; ============================================================
-; Summer farm layout D_80116110 with BARN_SPAWN_POINT_1. Covers
+; Summer farm layout howToPlayHorseAndDogFieldTiles with BARN_SPAWN_POINT_1. Covers
 ; fodder, Clippers/wool shipping, pasturing and grass-height gating
 ; (texts 57..61).
 .cutscene_1609_sheep:
@@ -5188,7 +5188,7 @@
 ; ============================================================
 ; Cutscene 1610 - horse
 ; ============================================================
-; Summer farm layout D_80116110. Covers the Left-C whistle, A to
+; Summer farm layout howToPlayHorseAndDogFieldTiles. Covers the Left-C whistle, A to
 ; mount the grown horse, and shipping from horseback (texts 62..64).
 .cutscene_1610_horse:
     SPAWN_EXECUTOR 16, .c1610_slot16_2
@@ -5357,7 +5357,7 @@
 ; ============================================================
 ; Cutscene 1611 - dog
 ; ============================================================
-; Summer farm layout D_80116110. Covers the Right-C whistle,
+; Summer farm layout howToPlayHorseAndDogFieldTiles. Covers the Right-C whistle,
 ; picking the dog up with A, and the food-plate affection hint
 ; (texts 65..67).
 .cutscene_1611_dog:

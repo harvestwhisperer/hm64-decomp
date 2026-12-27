@@ -118,9 +118,9 @@ Gfx* renderSceneGraph(Gfx* dl, SceneMatrices* matrices) {
     f32 cosXPrevious;
     f32 cosYPrevious;
     
-    f32 x, y, z;
     f32 rotatedX;
     f32 rotatedY;
+    f32 rotatedZ;
     f32 tempZ;
     
     // FIXME: shouldn't be necessary
@@ -193,22 +193,18 @@ Gfx* renderSceneGraph(Gfx* dl, SceneMatrices* matrices) {
                 
             } else {
         
-                x = sceneNodes[i].positions.x;
-                y = sceneNodes[i].positions.y;
-                z = sceneNodes[i].positions.z;
-        
-                // FIXME: possibly don't need to use tempZ
-                rotatedX = (sceneNodes[i].positions.z * sinYCurrent) + (x * cosYCurrent);
-                tempZ = (sceneNodes[i].positions.z * cosYCurrent) - (x * sinYCurrent);
-                rotatedY = ((-tempZ) * sinXCurrent) + (y * cosXCurrent);
+                rotatedX = (sceneNodes[i].positions.z * sinYCurrent) + (sceneNodes[i].positions.x * cosYCurrent);
+                tempZ = (sceneNodes[i].positions.z * cosYCurrent) - (sceneNodes[i].positions.x * sinYCurrent);
+                rotatedY = (-tempZ * sinXCurrent) + (sceneNodes[i].positions.y * cosXCurrent);
+                rotatedZ = (tempZ * cosXCurrent) + (sceneNodes[i].positions.y * sinXCurrent);
         
                 vec.x = rotatedX;
                 vec.y = rotatedY;
-                vec.z = (tempZ * cosXCurrent) + (y * sinXCurrent);
+                vec.z = rotatedZ;
                        
             }
 
-            if (sceneNodes[i].flags & 0x80) {
+            if (sceneNodes[i].flags & SCENE_NODE_Z_OFFSET) {
                 guTranslate(&sceneNodes[i].translation, vec.x, vec.y, vec.z + 24.0f);
             } else {
                 guTranslate(&sceneNodes[i].translation, vec.x, vec.y, vec.z);

@@ -330,15 +330,15 @@
 .poll_until_chosen:
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT 0, flags, .poll_until_chosen
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, D_80189824, .after_chosen_dance_setup
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, gCutsceneVariable1, .after_chosen_dance_setup
     EXECUTE_SUBROUTINE .poll_until_chosen
 
 .poll_during_interact:
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT 0, flags, .poll_during_interact
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, D_80189824, .poll_during_interact_msg
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, gCutsceneVariable1, .poll_during_interact_msg
     EXECUTE_SUBROUTINE .poll_during_interact
 
 .poll_during_interact_msg:
@@ -346,7 +346,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, FLOWER_FESTIVAL_TEXT_INDEX,6
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     UNPAUSE_ENTITY 0
     EXECUTE_SUBROUTINE .poll_during_interact
 
@@ -382,7 +382,7 @@
     INIT_MESSAGE_BOX_TYPE1 0, FLOWER_FESTIVAL_TEXT_INDEX,0
     WAIT_MESSAGE_BOX_CLOSED 0
     RESET_MESSAGE_BOX_AVATAR 0
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 37, .poll_until_chosen
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
     DEACTIVATE_SELF
@@ -499,7 +499,7 @@
 
 .mayor_choose_partner:
     SET_SPECIAL_BIT 2, flags
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 37, .poll_during_interact
     BRANCH_U8_VAR_WITHIN_RANGE 0, 0, gHarvestKing, .mayor_player_king_prompt
     INIT_MESSAGE_BOX_TYPE1 0, FLOWER_FESTIVAL_TEXT_INDEX,1

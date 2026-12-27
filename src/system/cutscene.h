@@ -18,6 +18,13 @@
 #define CUTSCENE_ASSET_BEHAVIOR_RUNNING 8
 #define CUTSCENE_ASSET_BEHAVIOR_HOLDING_ANIMATIONS 0x10
 
+/* first halfword of an animation sequence entry, instead of an animation index */
+#define CUTSCENE_ANIM_SEQUENCE_END 0xFFFF
+#define CUTSCENE_ANIM_SEQUENCE_LOOP 0xFFFE
+
+/* r, g, b and a all set to this: use the map lighting color */
+#define CUTSCENE_RGBA_USE_MAP_LIGHTING 0xFE
+
 /* general */
 
 typedef struct {
@@ -72,7 +79,7 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 unk_2;
+    u16 padding;
     u32 romAddrStart;
     u32 romAddrEnd;
     void *vaddr;
@@ -85,9 +92,9 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 unk_2;
-    u32 cutsceneIndex;
-    u32* cutsceneIndexPtr;
+    u16 padding;
+    u32 value;
+    u32* address;
 } CutsceneSetU32ValueCmd;
 
 typedef struct {
@@ -118,16 +125,16 @@ typedef struct {
 } CutsceneClearSpecialBitCmd;
 
 typedef struct {
-    u8 variablePtr;
-    u8 unk_1;
-    u8 unk_2;
+    u16 functionIndex;
+    u8 padding;
     u8 value;
+    u8* variablePtr;
 } CutsceneSetU8ValueCmd;
 
 typedef struct {
     u16 functionIndex;
-    u16 unk_2;
-    u16* unk_4;
+    u16 value;
+    u16* variablePtr;
 } CutsceneSetU16ValueCmd;
 
 typedef struct {
@@ -253,15 +260,15 @@ typedef struct {
     u16 functionIndex;
     u16 messageBoxIndex;
     u8 r;
-    u8 b;
     u8 g;
+    u8 b;
     u8 a;
-    s32 flags;
+    s32 rate;
 } CutsceneUpdateMessageBoxRgbaCmd;
 
 typedef struct {
     u16 functionIndex;
-    u16 spriteIndex;
+    u16 messageBoxIndex;
     u8 dialogueWindowIndex;
 } CutsceneSetMessageBoxAssetsCmd;
 
@@ -291,7 +298,7 @@ typedef struct {
 typedef struct {
     u16 functionIndex;
     u16 dialoguesIndex;
-    u16 unk;
+    u16 targetMenuRow;
 } CutsceneBranchOnDialogueCmd;
 
 typedef struct {
@@ -306,7 +313,7 @@ typedef struct {
 typedef struct {
     u16 functionIndex;
     u16 entityAssetIndex;
-    u16 flags;
+    u16 shadowSpriteIndex;
 } CutsceneSetShadowFlagsCmd;
 
 typedef struct {
@@ -371,7 +378,7 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 unk_2;
+    u16 mode;
 } CutsceneSetEntityPhysicsFlagsCmd;
 
 typedef struct {
@@ -382,15 +389,15 @@ typedef struct {
 typedef struct {
     u16 functionIndex;
     u16 entityIndex;
-    u8 targetDirecton;
+    u8 targetDirection;
 } CutsceneBranchOnEntityDirectionCmd;
 
 typedef struct {
     u16 functionIndex;
     u16 targetEntityIndex;
-    s16 arg1;
-    s16 arg2;
-    s16 arg3;
+    s16 x;
+    s16 y;
+    s16 z;
     u8 trackingMode;
 } CutsceneSetEntityTrackingTargetCmd;
 
@@ -443,7 +450,7 @@ typedef struct {
 typedef struct {
     u16 functionIndex;
     u16 mapIndex;
-    u8 arg1;
+    u8 direction;
     u8 rotation;
 } CutsceneSetMapRotationCmd;
 
@@ -470,12 +477,12 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 renderingLayer;
+    u16 blendMode;
 } CutsceneSetSpriteRenderingLayerCmd;
 
 typedef struct {
     u16 functionIndex;
-    u16 useBilinearFilterng;
+    u16 useBilinearFiltering;
 } CutsceneSetSpriteBilinearCmd;
 
 typedef struct {
@@ -528,23 +535,23 @@ typedef struct  {
 
 typedef struct {
     u16 functionIndex;
-    u16 unk_2;
-    u16 unk_4;
+    u16 min;
+    u16 max;
 } CutsceneBranchOnRandomCmd;
 
 typedef struct {
     u16 functionIndex;
-    u16 unk_2;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
+    u16 padding;
+    u32 variablePtr;
+    u32 minPtr;
+    u32 max;
 } CutsceneBranchIfU8PtrInRangeCmd;
 
 typedef struct {
     u16 functionIndex;
-    u16* unk_4;
-    u16* unk_8;
-    u32 unk_C;
+    u16* variablePtr;
+    u16* minPtr;
+    u32 max;
 } CutsceneBranchIfU16PtrInRangeCmd;
 
 typedef struct {
@@ -560,7 +567,7 @@ typedef struct {
     u16 functionIndex;
     u16 min;
     u16 max;
-    u16 unk_6;
+    u16 padding;
     u16* variablePtr;
     s16 offset;
     u16 unused;
@@ -568,7 +575,7 @@ typedef struct {
 
 typedef struct {
     u16 functionIndex;
-    u16 unk_2;
+    u16 padding;
     u32 min;
     u32 max;
     u32* variablePtr;

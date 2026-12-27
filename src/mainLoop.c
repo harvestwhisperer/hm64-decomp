@@ -22,14 +22,14 @@
 
 // bss
 volatile u16 mainLoopCallbackCurrentIndex;
-void (*mainLoopCallbacksTable[MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE])();
+void (* volatile mainLoopCallbacksTable[MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE])();
 
 void *currentGfxTaskPtr;
 
-volatile u16 D_80182BA0;
-volatile u16 D_8020564C;
+volatile u16 mainLoopCallbackInterval;
+volatile u16 mainLoopCallbackCountdown;
 
-void func_80026284(void);
+void waitForStartup(void);
 void func_8004DF00(void);
 void handleGraphicsUpdate(int pendingGfx);
 void updateMainLoopTimer(int pendingGfx);
@@ -42,41 +42,41 @@ extern s32 __osSpSetPc(u32 pc);
 void mainLoop(void) {
 
     stepMainLoop = FALSE;
-    engineStateFlags = 1;
+    engineStateFlags = ENGINE_MAIN_LOOP_ACTIVE;
     
-    // wait 60 frames until engineStateFlags |= 2
-    func_80026284();
+    // wait 60 frames until ENGINE_60_VBLANKS_ELAPSED is set
+    waitForStartup();
 
     // toggle flags
     func_8004DEC8();
 
-    // could be inline func_80026230
-    D_80182BA0 = 1;
-    D_8020564C = 0;
+    // could be inline setMainLoopCallbackInterval
+    mainLoopCallbackInterval = 1;
+    mainLoopCallbackCountdown = 0;
 
     while (TRUE) {
 
         nuGfxDisplayOn();
 
-        while (engineStateFlags & 1) {
+        while (engineStateFlags & ENGINE_MAIN_LOOP_ACTIVE) {
 
             while (stepMainLoop == FALSE);
 
-            if (!D_8020564C) {
+            if (!mainLoopCallbackCountdown) {
 
-              D_80182BA0 = 1;
+              mainLoopCallbackInterval = 1;
 
               // handle specific logic depending on game mode/screen
               mainLoopCallbacksTable[mainLoopCallbackCurrentIndex]();
 
-              D_8020564C = D_80182BA0;
+              mainLoopCallbackCountdown = mainLoopCallbackInterval;
 
             }
 
-            D_8020564C -= 1;
+            mainLoopCallbackCountdown -= 1;
 
             // dead code
-            if (D_8020564C) {
+            if (mainLoopCallbackCountdown) {
 
             }
             
@@ -132,17 +132,13 @@ bool registerMainLoopCallback(u16 index, void *(func)()) {
 
 //INCLUDE_ASM("asm/nonmatchings/mainLoop", setMainLoopCallbackFunctionIndex);
 
-bool setMainLoopCallbackFunctionIndex(u16 index) {
+inline bool setMainLoopCallbackFunctionIndex(u16 index) {
     
     bool result = FALSE;
 
-    volatile int *temp;
-    
     if (index < MAIN_LOOP_CALLBACK_FUNCTION_TABLE_SIZE) {
 
-        temp = (volatile int*)mainLoopCallbacksTable;
-      
-        if (temp[index]) {
+        if (mainLoopCallbacksTable[index]) {
             mainLoopCallbackCurrentIndex = index;
             result = TRUE;
         }
@@ -166,18 +162,18 @@ void func_80026220(void) {
     D_80204B38 = 0;
 }
 
-//INCLUDE_ASM("asm/nonmatchings/mainLoop", func_80026230);
+//INCLUDE_ASM("asm/nonmatchings/mainLoop", setMainLoopCallbackInterval);
 
 // unused
-void func_80026230(u16 num) {
-    D_80182BA0 = num;
+void setMainLoopCallbackInterval(u16 num) {
+    mainLoopCallbackInterval = num;
 }
 
 void noOpCallback(void) {}
 
-//INCLUDE_ASM("asm/nonmatchings/mainLoop", func_80026248);
+//INCLUDE_ASM("asm/nonmatchings/mainLoop", waitMainLoopSteps);
 
-inline void func_80026248(u16 count)
+inline void waitMainLoopSteps(u16 count)
 {
 
   u16 counter = 1;
@@ -200,21 +196,15 @@ inline void func_80026248(u16 count)
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/mainLoop", func_80026284);
+//INCLUDE_ASM("asm/nonmatchings/mainLoop", waitForStartup);
 
 // start up before main loop
-void func_80026284(void)
+void waitForStartup(void)
 {
 
-    goto loop_end;
-    
     // first 60 frames
-    while (!(engineStateFlags & 2)) {
-
-        func_80026248(1);
-
-loop_end:     
-
+    while (!(engineStateFlags & ENGINE_60_VBLANKS_ELAPSED)) {
+        waitMainLoopSteps(1);
     }
 
 }
@@ -227,11 +217,9 @@ loop_end:
 // NUGfxFunc
 u8 gfxRetraceCallback(int pendingGfx) {
   
-    u8 temp;
-    
     pendingGfxNum = pendingGfx;
 
-    engineStateFlags &= ~2;
+    engineStateFlags &= ~ENGINE_60_VBLANKS_ELAPSED;
     
     readControllerData();
 
@@ -240,7 +228,7 @@ u8 gfxRetraceCallback(int pendingGfx) {
     
     if (vblankCounter > 59) {
         vblankCounter = 0;
-        engineStateFlags |= 2;
+        engineStateFlags |= ENGINE_60_VBLANKS_ELAPSED;
     }
     
     // no op
@@ -250,10 +238,7 @@ u8 gfxRetraceCallback(int pendingGfx) {
     retraceCount++;
 
     // reset to 0 when pendingGfx < 3
-    // FIXME: unnecessary assignment
-    temp = framebufferCount++;
-    
-    return framebufferCount;
+    return ++framebufferCount;
     
 }
 
@@ -261,8 +246,6 @@ u8 gfxRetraceCallback(int pendingGfx) {
 
 void handleGraphicsUpdate(int pendingGfx) {
 
-  u8 temp;
-    
   if ((vblankCounter % vblanksPerDraw) == 0) {
       
     if (vblankCounter > 59) {
@@ -280,15 +263,11 @@ void handleGraphicsUpdate(int pendingGfx) {
       
     if (pendingGfx < 3) { 
 
-      temp = stepMainLoop;
-
-      if (temp == FALSE) {
+      if (stepMainLoop == FALSE) {
         
         drawFrame();
 
-        drawnFrameCount += 1;
-        // FIXME: unnecessary assignment, might be return value
-        temp = drawnFrameCount;
+        drawnFrameCount++;
 
         framebufferCount = 0;
         
@@ -324,9 +303,7 @@ void updateMainLoopTimer(int pendingGfx) {
           stepMainLoop = TRUE;
 
           retraceCount = 0;
-          loopStepsPerCycle += 1;
-          // FIXME: ? might be return value
-          loopStepsPerCycle;  
+          loopStepsPerCycle++;
 
         }
     }
@@ -356,14 +333,8 @@ s32 osAfterPreNMI(void) {
 
 void gfxPreNMICallback(void) {
     
-    volatile int *callbackTablePtr;
-    
-    callbackTablePtr = (volatile int*)&mainLoopCallbacksTable;
-    
-    if (*callbackTablePtr) {
-        mainLoopCallbackCurrentIndex = 0;
-    }
-    
+    setMainLoopCallbackFunctionIndex(NO_OP);
+
     nuGfxFuncSet(NULL);
     
 #ifdef _JP

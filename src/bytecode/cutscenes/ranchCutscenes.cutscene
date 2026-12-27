@@ -1353,7 +1353,7 @@
 ; --- Firework sprite (full-screen overlay with color cycling) ---
 
 .firework_sprite:
-    DMA_SPRITE 128, 0, _funeralIntroTextureSegmentRomStart, _funeralIntroTextureSegmentRomEnd, _funeralIntroAssetsIndexSegmentRomStart, _funeralIntroAssetsIndexSegmentRomEnd, 0, 0, ENTITY_REGION_SLOT_39_BASE, 0, ENTITY_SLOTS_8_13_PALETTE, ENTITY_SLOTS_8_13_ANIM_METADATA, ENTITY_SLOTS_8_13_SPRITESHEET_INDEX, ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP
+    DMA_SPRITE 128, 0, _funeralIntroTextureSegmentRomStart, _funeralIntroTextureSegmentRomEnd, _funeralIntroAssetsIndexSegmentRomStart, _funeralIntroAssetsIndexSegmentRomEnd, 0, 0, ENTITY_REGION_SLOT_39_BASE, 0, ENTITY_SLOTS_8_13_PALETTE, ENTITY_SLOTS_8_13_ANIM_METADATA, ENTITY_SLOTS_8_13_TEXTURE_TO_PALETTE_LOOKUP, ENTITY_SLOTS_8_13_SPRITESHEET_INDEX
     SET_ANIM_DATA_PTR_WITH_FLAG .firework_anim_data
     SET_COORDINATES 0, 0, 254
     SET_SPRITE_SCALE 20, 20, 0

@@ -61,7 +61,6 @@ CODE_OBJECTS := \
 	$(BUILD_DIR)/src/system/globalSprites.o \
 	$(BUILD_DIR)/src/system/entity.o \
 	$(BUILD_DIR)/src/system/staticGfx.o \
-	$(BUILD_DIR)/src/system/paddingData.o \
 	$(BUILD_DIR)/src/system/map.o \
 	$(BUILD_DIR)/src/system/mapController.o \
 	$(BUILD_DIR)/src/system/audio.o \

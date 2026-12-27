@@ -30,8 +30,6 @@ u8 weatherLightingAdjustments[5][4] = {
     { 255, 255, 255, 255 } // typhoon
 };
 
-static const u8 weatherForecastProbabilities[4][5];
-static const u8 weatherForecastProbabilitiesAlternate[4][5];
 
 //INCLUDE_ASM("asm/nonmatchings/game/weather", setWeatherSprites);
 
@@ -39,7 +37,7 @@ void setWeatherSprites(void) {
     
     u8 i;
     
-    u16 animationIndex = ((gWeather == RAIN || gWeather == 4) == FALSE) ? 0xFF : 0;
+    u16 animationIndex = ((gWeather == RAIN || gWeather == UNUSED_RAIN) == FALSE) ? 0xFF : 0;
 
     if (gWeather == SNOW) {
         animationIndex = 1;
@@ -68,12 +66,24 @@ void setForecast(void) {
     u8 currentScore;
     u8 score;
     
-    u8 buffer[4][5];
-    u8 buffer2[4][5];
+    // weights for weather types depending on season for forecasting
+    // percents out of 100
+    // i.e., sunny will be 85% of the forecasts in spring
+    u8 forecastProbabilities[4][5] = {
+        { 85, 15, 0, 0, 0 }, // SPRING
+        { 85, 10, 0, 0, 5 }, // SUMMER
+        { 85, 15, 0, 0, 0 }, // AUTUMN
+        { 70, 0, 30, 0, 0 } // WINTER
+    };
 
-    memcpy(buffer, weatherForecastProbabilities, 20);
-    memcpy(buffer2, weatherForecastProbabilitiesAlternate, 20);
-    
+    // alternate weights; used if the WEATHER_WISH or HAVE_TURTLE_FIGURINE life event bit is set
+    u8 forecastProbabilitiesAlternate[4][5] = {
+        { 85, 15, 0, 0, 0 }, // SPRING
+        { 85, 13, 0, 0, 2 }, // SUMMER
+        { 85, 15, 0, 0, 0 }, // AUTUMN
+        { 70, 0, 30, 0, 0 } // WINTER
+    };
+
     score = getRandomNumberInRange(1, 100);
     
     currentScore = 0;
@@ -82,9 +92,9 @@ void setForecast(void) {
     do {
         
         if (checkLifeEventBit(WEATHER_WISH) || checkLifeEventBit(HAVE_TURTLE_FIGURINE)) {
-           currentScore += buffer2[gSeasonTomorrow-1][i];
+           currentScore += forecastProbabilitiesAlternate[gSeasonTomorrow-1][i];
         } else {
-            currentScore += buffer[gSeasonTomorrow-1][i];
+            currentScore += forecastProbabilities[gSeasonTomorrow-1][i];
         }
         
         i++;
@@ -99,35 +109,13 @@ void setForecast(void) {
 
 Vec4f setWeatherLighting(u8 weather) {
 
-    Vec4f vec;
+    Vec4f lightingRGBA;
     
-    vec.r = weatherLightingAdjustments[weather - 1][0];
-    vec.g = weatherLightingAdjustments[weather - 1][1];
-    vec.b = weatherLightingAdjustments[weather - 1][2];
-    vec.a = weatherLightingAdjustments[weather - 1][3];
+    lightingRGBA.r = weatherLightingAdjustments[weather - 1][0];
+    lightingRGBA.g = weatherLightingAdjustments[weather - 1][1];
+    lightingRGBA.b = weatherLightingAdjustments[weather - 1][2];
+    lightingRGBA.a = weatherLightingAdjustments[weather - 1][3];
         
-    return vec;
+    return lightingRGBA;
 
 }
-
-//INCLUDE_RODATA("asm/nonmatchings/gameweather", weatherForecastProbabilities);
-
-// weights for weather types depending on season for forecasting
-// percents out of 100
-// i.e., sunny will be 85% of the forecasts in spring
-static const u8 weatherForecastProbabilities[4][5] = { 
-            { 85, 15, 0, 0, 0 },
-            { 85, 10, 0, 0, 5 },
-            { 85, 15, 0, 0, 0 },
-            { 70, 0, 30, 0, 0 } 
-            };
-
-//INCLUDE_RODATA("asm/nonmatchings/gameweather", weatherForecastProbabilitiesAlternate);
-
-// alternate weights; weather vane? or every other year?
-static const u8 weatherForecastProbabilitiesAlternate[4][5] = { 
-            { 85, 15, 0, 0, 0 },
-            { 85, 13, 0, 0, 2 },
-            { 85, 15, 0, 0, 0 },
-            { 70, 0, 30, 0, 0 } 
-            };

@@ -3,14 +3,14 @@
 #include "system/interpolation.h"
 
 // forward declaration
-void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameCount);     
+void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameCounter);     
 
 //INCLUDE_ASM("asm/nonmatchings/system/interpolator", setupInterpolator);
 
-void setupInterpolator(Interpolator* interpolator, u32 currentValue, u32 max, s16 rate, s16 frameRate) {
+void setupInterpolator(Interpolator* interpolator, u32 currentValue, u32 targetValue, s16 rate, s16 frameCounter) {
     interpolator->currentValue = currentValue;
-    interpolator->targetValue = max;
-    initializeInterpolator(interpolator, rate, frameRate);
+    interpolator->targetValue = targetValue;
+    initializeInterpolator(interpolator, rate, frameCounter);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/system/interpolator", interpolateToTarget);
@@ -18,15 +18,15 @@ void setupInterpolator(Interpolator* interpolator, u32 currentValue, u32 max, s1
 bool interpolateToTarget(Interpolator* interpolator) {
 
     bool result;
-    s32 temp;
+    s32 step;
 
     result = FALSE;
     
-    temp = calculateInterpolatorStep(interpolator);
+    step = calculateInterpolatorStep(interpolator);
 
     if (interpolator->currentValue < interpolator->targetValue) {
         
-        interpolator->currentValue += temp;
+        interpolator->currentValue += step;
 
         if (interpolator->currentValue >= interpolator->targetValue) {
 
@@ -41,7 +41,7 @@ bool interpolateToTarget(Interpolator* interpolator) {
 
     if (interpolator->currentValue > interpolator->targetValue) {
 
-        interpolator->currentValue -= temp;
+        interpolator->currentValue -= step;
 
         if (!(interpolator->targetValue < interpolator->currentValue)) {
 
@@ -60,9 +60,9 @@ bool interpolateToTarget(Interpolator* interpolator) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/interpolator", initializeInterpolator);
 
-void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameRate) {
+void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameCounter) {
     interpolator->rate = rate;
-    interpolator->frameRate = frameRate;
+    interpolator->frameCounter = frameCounter;
     interpolator->accumulatedValue = 0;
 }
 
@@ -71,18 +71,18 @@ void initializeInterpolator(Interpolator* interpolator, s16 rate, s16 frameRate)
 s16 calculateInterpolatorStep(Interpolator* interpolator) {
 
     // ??
-    s16 temp = (s16)interpolator;
+    s16 step = (s16)interpolator;
     
     if (interpolator->rate < 0) {
-        temp = (interpolator->frameRate % (~(interpolator->rate) + 1)) == 0;
-        interpolator->frameRate += 1;
+        step = (interpolator->frameCounter % (~(interpolator->rate) + 1)) == 0;
+        interpolator->frameCounter += 1;
     } else {
-        temp = interpolator->rate;
+        step = interpolator->rate;
     }
     
-    interpolator->accumulatedValue += temp;
+    interpolator->accumulatedValue += step;
     
-    return temp;
+    return step;
     
 }
 

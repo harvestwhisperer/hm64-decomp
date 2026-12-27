@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+/* engineStateFlags */
+#define ENGINE_MAIN_LOOP_ACTIVE 1
+#define ENGINE_60_VBLANKS_ELAPSED 2
+
 extern volatile u8 previousLoopStepsPerCycle;
 extern volatile u16 engineStateFlags;
 extern volatile u8 drawnFrameCount;

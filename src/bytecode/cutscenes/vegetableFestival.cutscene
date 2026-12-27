@@ -11,12 +11,12 @@
 ;          and results announcement.
 ;
 ; External variables used by the scene:
-;   D_801C3B60 (u8) - submitted vegetable slot (1..7)
+;   gVegetableFestivalEntry (u8) - submitted vegetable slot (1..7)
 ;                     1=turnip, 2=potato, 3=cabbage, 4=tomato,
 ;                     5=corn, 6=eggplant, 7=strawberry.
 ;                     Mapping is verified by the submission
 ;                     branches in the Mayor 1000 dispatcher.
-;   D_80189824 (u16) - festival tick counter. Starts at 0 and
+;   gCutsceneVariable1 (u16) - festival tick counter. Starts at 0 and
 ;                      increments once per frame while no NPC
 ;                      is talking (var0 bit 0 clear). When it
 ;                      reaches exactly 1000, judging starts.
@@ -140,7 +140,7 @@
 ; ============================================================
 
 .cutscene_1000_start:
-    SET_U8_VALUE 0, D_801C3B60
+    SET_U8_VALUE 0, gVegetableFestivalEntry
     SPAWN_EXECUTOR 1, .executor_1_mayor_gate
     SPAWN_EXECUTOR 2, .executor_2_sasha_gate
     SPAWN_EXECUTOR 3, .executor_3_shipper_gate
@@ -223,43 +223,43 @@
 
 .mayor_submit_turnip:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    SET_U8_VALUE 1, D_801C3B60
+    SET_U8_VALUE 1, gVegetableFestivalEntry
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 4
     EXECUTE_SUBROUTINE .mayor_gate_transition_to_festival
 
 .mayor_submit_potato:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    SET_U8_VALUE 2, D_801C3B60
+    SET_U8_VALUE 2, gVegetableFestivalEntry
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 4
     EXECUTE_SUBROUTINE .mayor_gate_transition_to_festival
 
 .mayor_submit_cabbage:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    SET_U8_VALUE 3, D_801C3B60
+    SET_U8_VALUE 3, gVegetableFestivalEntry
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 4
     EXECUTE_SUBROUTINE .mayor_gate_transition_to_festival
 
 .mayor_submit_tomato:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    SET_U8_VALUE 4, D_801C3B60
+    SET_U8_VALUE 4, gVegetableFestivalEntry
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 4
     EXECUTE_SUBROUTINE .mayor_gate_transition_to_festival
 
 .mayor_submit_corn:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    SET_U8_VALUE 5, D_801C3B60
+    SET_U8_VALUE 5, gVegetableFestivalEntry
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 4
     EXECUTE_SUBROUTINE .mayor_gate_transition_to_festival
 
 .mayor_submit_eggplant:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    SET_U8_VALUE 6, D_801C3B60
+    SET_U8_VALUE 6, gVegetableFestivalEntry
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 4
     EXECUTE_SUBROUTINE .mayor_gate_transition_to_festival
 
 .mayor_submit_strawberry:
     SET_SPECIAL_BIT 15, gCutsceneCompletionFlags
-    SET_U8_VALUE 7, D_801C3B60
+    SET_U8_VALUE 7, gVegetableFestivalEntry
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 4
     EXECUTE_SUBROUTINE .mayor_gate_transition_to_festival
 
@@ -427,7 +427,7 @@
     SET_ASSET_ROTATION 2
     UPDATE_GLOBAL_RGBA 255, 255, 255, 255, 8
     SET_WAIT_FRAMES 32
-    SET_U16_VALUE 0, D_80189824
+    SET_U16_VALUE 0, gCutsceneVariable1
     SPAWN_EXECUTOR 40, .executor_40_festival_poll
     SET_ENTITY_MAP_SPACE_INDEPENDENT FALSE
     DEACTIVATE_SELF
@@ -441,8 +441,8 @@
 .executor_40_festival_poll:
     SET_WAIT_FRAMES 1
     BRANCH_ON_SPECIAL_BIT BIT_DIALOGUE_ACTIVE, var0, .executor_40_festival_poll
-    UPDATE_U16_VALUE 1, 9999, D_80189824
-    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, D_80189824, .start_judging
+    UPDATE_U16_VALUE 1, 9999, gCutsceneVariable1
+    BRANCH_U16_VAR_WITHIN_RANGE 1000, 1000, gCutsceneVariable1, .start_judging
     BRANCH_U8_VAR_WITHIN_RANGE 1, 1, cutsceneLevelInteractionIndex, .prompt_player_to_return
     BRANCH_U8_VAR_WITHIN_RANGE 3, 3, cutsceneLevelInteractionIndex, .prompt_player_to_return
     EXECUTE_SUBROUTINE .executor_40_festival_poll
@@ -492,7 +492,7 @@
     SET_WAIT_FRAMES 1
     UPDATE_GLOBAL_RGBA 255, 255, 255, 255, 8
     SET_WAIT_FRAMES 32
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, D_801C3B60, .check_winner_by_year
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 255, gVegetableFestivalEntry, .check_winner_by_year
 
 .announce_dealer_wins:
     INIT_MESSAGE_BOX_TYPE1 0, VEGETABLE_FESTIVAL_TEXT_INDEX, 30
@@ -588,43 +588,43 @@
     BRANCH_U8_VAR_WITHIN_RANGE 1, 1, gYear, .check_y1
     BRANCH_U8_VAR_WITHIN_RANGE 2, 2, gYear, .check_y2
     BRANCH_U8_VAR_WITHIN_RANGE 3, 3, gYear, .check_y3
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, D_801C3B60, .y4_turnip
-    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, D_801C3B60, .y4_potato
-    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, D_801C3B60, .y4_cabbage
-    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, D_801C3B60, .y4_tomato
-    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, D_801C3B60, .y4_corn
-    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, D_801C3B60, .y4_eggplant
-    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, D_801C3B60, .y4_strawberry
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, gVegetableFestivalEntry, .y4_turnip
+    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, gVegetableFestivalEntry, .y4_potato
+    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, gVegetableFestivalEntry, .y4_cabbage
+    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, gVegetableFestivalEntry, .y4_tomato
+    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, gVegetableFestivalEntry, .y4_corn
+    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, gVegetableFestivalEntry, .y4_eggplant
+    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, gVegetableFestivalEntry, .y4_strawberry
     EXECUTE_SUBROUTINE .announce_dealer_wins
 
 .check_y1:
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, D_801C3B60, .y1_turnip
-    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, D_801C3B60, .y1_potato
-    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, D_801C3B60, .y1_cabbage
-    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, D_801C3B60, .y1_tomato
-    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, D_801C3B60, .y1_corn
-    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, D_801C3B60, .y1_eggplant
-    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, D_801C3B60, .y1_strawberry
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, gVegetableFestivalEntry, .y1_turnip
+    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, gVegetableFestivalEntry, .y1_potato
+    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, gVegetableFestivalEntry, .y1_cabbage
+    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, gVegetableFestivalEntry, .y1_tomato
+    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, gVegetableFestivalEntry, .y1_corn
+    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, gVegetableFestivalEntry, .y1_eggplant
+    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, gVegetableFestivalEntry, .y1_strawberry
     EXECUTE_SUBROUTINE .announce_dealer_wins
 
 .check_y2:
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, D_801C3B60, .y2_turnip
-    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, D_801C3B60, .y2_potato
-    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, D_801C3B60, .y2_cabbage
-    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, D_801C3B60, .y2_tomato
-    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, D_801C3B60, .y2_corn
-    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, D_801C3B60, .y2_eggplant
-    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, D_801C3B60, .y2_strawberry
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, gVegetableFestivalEntry, .y2_turnip
+    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, gVegetableFestivalEntry, .y2_potato
+    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, gVegetableFestivalEntry, .y2_cabbage
+    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, gVegetableFestivalEntry, .y2_tomato
+    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, gVegetableFestivalEntry, .y2_corn
+    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, gVegetableFestivalEntry, .y2_eggplant
+    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, gVegetableFestivalEntry, .y2_strawberry
     EXECUTE_SUBROUTINE .announce_dealer_wins
 
 .check_y3:
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, D_801C3B60, .y3_turnip
-    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, D_801C3B60, .y3_potato
-    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, D_801C3B60, .y3_cabbage
-    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, D_801C3B60, .y3_tomato
-    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, D_801C3B60, .y3_corn
-    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, D_801C3B60, .y3_eggplant
-    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, D_801C3B60, .y3_strawberry
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, gVegetableFestivalEntry, .y3_turnip
+    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, gVegetableFestivalEntry, .y3_potato
+    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, gVegetableFestivalEntry, .y3_cabbage
+    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, gVegetableFestivalEntry, .y3_tomato
+    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, gVegetableFestivalEntry, .y3_corn
+    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, gVegetableFestivalEntry, .y3_eggplant
+    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, gVegetableFestivalEntry, .y3_strawberry
     EXECUTE_SUBROUTINE .announce_dealer_wins
 
 .y1_turnip:
@@ -746,7 +746,7 @@
 ; around the podium with vegetable-specific animations
 ; (12=turnip, 13=potato, 14=cabbage, 15=tomato, 16=corn,
 ; 17=eggplant, 18=strawberry). Executor 27 picks its animation
-; from the submitted vegetable slot (D_801C3B60).
+; from the submitted vegetable slot (gVegetableFestivalEntry).
 
 .executor_12_prop:
     SETUP_ENTITY 22, ENTITY_ASSET_STATIC_ITEM, 1
@@ -871,13 +871,13 @@
     SET_ENTITY_ANIMATIONS 37, 0, 0, 0, 0, 0, 0
     SET_BEHAVIOR_FLAGS 0
     SET_COORDINATES 32, 0, -194
-    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, D_801C3B60, .winning_prop_turnip
-    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, D_801C3B60, .winning_prop_potato
-    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, D_801C3B60, .winning_prop_cabbage
-    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, D_801C3B60, .winning_prop_tomato
-    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, D_801C3B60, .winning_prop_corn
-    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, D_801C3B60, .winning_prop_eggplant
-    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, D_801C3B60, .winning_prop_strawberry
+    BRANCH_U8_VAR_WITHIN_RANGE 1, 1, gVegetableFestivalEntry, .winning_prop_turnip
+    BRANCH_U8_VAR_WITHIN_RANGE 2, 2, gVegetableFestivalEntry, .winning_prop_potato
+    BRANCH_U8_VAR_WITHIN_RANGE 3, 3, gVegetableFestivalEntry, .winning_prop_cabbage
+    BRANCH_U8_VAR_WITHIN_RANGE 4, 4, gVegetableFestivalEntry, .winning_prop_tomato
+    BRANCH_U8_VAR_WITHIN_RANGE 5, 5, gVegetableFestivalEntry, .winning_prop_corn
+    BRANCH_U8_VAR_WITHIN_RANGE 6, 6, gVegetableFestivalEntry, .winning_prop_eggplant
+    BRANCH_U8_VAR_WITHIN_RANGE 7, 7, gVegetableFestivalEntry, .winning_prop_strawberry
     DEACTIVATE_SELF
 
 .winning_prop_turnip:

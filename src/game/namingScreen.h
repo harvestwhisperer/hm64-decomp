@@ -36,6 +36,18 @@
 #define NAMING_SCREEN_CONFIRM_AND_EXIT        0x800
 #define NAMING_SCREEN_AUDIO_FADE_TRANSITION   0x1000
 
+// DIALOGUE_NAMING_SCREEN segments; 0-7 are the prompts for each screen type
+#define NAMING_SCREEN_DIALOGUE_EMPTY_NAME                8
+#define NAMING_SCREEN_DIALOGUE_CHOOSE_BIRTH_SEASON       9
+#define NAMING_SCREEN_DIALOGUE_CONFIRM_NAME_AND_BIRTHDAY 10
+#define NAMING_SCREEN_DIALOGUE_CONFIRM_NAME              11
+#define NAMING_SCREEN_DIALOGUE_REENTER_NAME              12
+#define NAMING_SCREEN_DIALOGUE_PROHIBITED_NAME           13
+
+#define OK_BUTTON_PALETTE_IDLE        3
+#define OK_BUTTON_PALETTE_HIGHLIGHTED 4
+#define OK_BUTTON_PALETTE_PRESSED     5
+
 // 0x8016FBD0
 typedef struct {
     u8* name;
@@ -54,7 +66,7 @@ typedef struct {
 extern u8 gNamingScreenIndex;
 extern NamingScreenContext namingScreenContext;
 
-inline void initializeNamingScreen(u8*, u8);
+inline void initializeNamingScreen(u8* name, u8 screenType);
 
 extern void loadNamingScreenCallback(void);
 extern void namingScreenCallback(void);
