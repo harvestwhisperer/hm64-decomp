@@ -12,8 +12,8 @@
 u16 bitmapCounter;
 
 BitmapObject bitmaps[MAX_BITMAPS];
-Gfx spriteDisplayList[2][0x880] __attribute__((aligned(16)));
-Vtx bitmapVertices[2][0x80][4];
+Gfx spriteDisplayList[2][2176] __attribute__((aligned(16)));
+Vtx bitmapVertices[2][128][4];
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", initializeBitmaps);
 
@@ -42,7 +42,7 @@ void initializeBitmaps(void) {
     }
 
     for (j = 0; j < 2; j++) {
-        for (k = 0; k < 0x80; k++) {
+        for (k = 0; k < 128; k++) {
             bitmapVertices[j][k][0].v.flag = 0;
             bitmapVertices[j][k][1].v.flag = 0;
             bitmapVertices[j][k][2].v.flag = 0;
@@ -85,7 +85,7 @@ u16 setBitmapWithSize(u8 *timg, u8 *pal, s32 width, s32 height, s32 fmt, s32 siz
         bitmaps[bitmapCounter].height = height;
         bitmaps[bitmapCounter].fmt = fmt;
         bitmaps[bitmapCounter].pixelSize = size;
-        bitmaps[bitmapCounter].flags = flags | 1;
+        bitmaps[bitmapCounter].flags = flags | BITMAP_ACTIVE;
         bitmaps[bitmapCounter].renderingFlags = 0;
         bitmapCounter++;
     } else {
@@ -103,7 +103,7 @@ u16 setBitmap(u8 *timg, u16 *pal, u16 flags) {
     u16 bitmapIndex = bitmapCounter;
 
     if (bitmapCounter < MAX_BITMAPS) {
-        bitmaps[bitmapCounter].flags = flags | 1;
+        bitmaps[bitmapCounter].flags = flags | BITMAP_ACTIVE;
         bitmaps[bitmapCounter].renderingFlags = 0;
         bitmaps[bitmapCounter].timg = timg;
         bitmaps[bitmapCounter].pal = pal;
@@ -118,12 +118,12 @@ u16 setBitmap(u8 *timg, u16 *pal, u16 flags) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapAnchorAlignment);
 
-bool setBitmapAnchorAlignment(u16 index, u16 arg1, u16 arg2) {
+bool setBitmapAnchorAlignment(u16 index, u16 horizontalAlignment, u16 verticalAlignment) {
 
     bool result = FALSE;
 
-    u32 temp1;
-    u32 temp2;
+    u32 horizontalFlags;
+    u32 verticalFlags;
 
     if (index < MAX_BITMAPS) {
 
@@ -131,11 +131,11 @@ bool setBitmapAnchorAlignment(u16 index, u16 arg1, u16 arg2) {
 
             bitmaps[index].renderingFlags &= ~BITMAP_ANCHOR_MASK;
 
-            temp1 = arg1 << 3;
-            bitmaps[index].renderingFlags |= temp1;
+            horizontalFlags = BITMAP_ANCHOR_H(horizontalAlignment);
+            bitmaps[index].renderingFlags |= horizontalFlags;
 
-            temp2 = arg2 << 5;
-            bitmaps[index].renderingFlags |= temp2;
+            verticalFlags = BITMAP_ANCHOR_V(verticalAlignment);
+            bitmaps[index].renderingFlags |= verticalFlags;
 
             result = TRUE;
 
@@ -158,7 +158,7 @@ bool setBitmapAxisMapping(u16 index, u16 mode) {
         if (bitmaps[index].flags & BITMAP_ACTIVE) {
 
             bitmaps[index].renderingFlags &= ~BITMAP_AXIS_MAPPING_MASK;
-            temp = mode << 7;
+            temp = BITMAP_AXIS(mode);
             bitmaps[index].renderingFlags |= temp;
 
             result = TRUE;
@@ -172,7 +172,7 @@ bool setBitmapAxisMapping(u16 index, u16 mode) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapTriangleWinding);
 
-bool setBitmapTriangleWinding(u16 index, u16 arg1) {
+bool setBitmapTriangleWinding(u16 index, u16 reverseWinding) {
 
     bool result = FALSE;
 
@@ -180,7 +180,7 @@ bool setBitmapTriangleWinding(u16 index, u16 arg1) {
 
         if (bitmaps[index].flags & BITMAP_ACTIVE) {
 
-            if (arg1) {
+            if (reverseWinding) {
                 bitmaps[index].renderingFlags |= SPRITE_RENDERING_REVERSE_WINDING;
             } else {
                 bitmaps[index].renderingFlags &= ~SPRITE_RENDERING_REVERSE_WINDING;
@@ -224,7 +224,7 @@ bool setBitmapFlip(u16 index, bool flipHorizontal, bool flipVertical) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapBlendMode);
 
-bool setBitmapBlendMode(u16 index, u16 flag) {
+bool setBitmapBlendMode(u16 index, u16 blendMode) {
 
     bool result = FALSE;
     int temp;
@@ -234,7 +234,7 @@ bool setBitmapBlendMode(u16 index, u16 flag) {
         if (bitmaps[index].flags & BITMAP_ACTIVE) {
 
             bitmaps[index].renderingFlags &= ~BITMAP_BLEND_MODE_MASK;
-            temp = flag << 10;
+            temp = BITMAP_BLEND(blendMode);
             bitmaps[index].renderingFlags |= temp;
 
             result = TRUE;
@@ -249,7 +249,7 @@ bool setBitmapBlendMode(u16 index, u16 flag) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapViewSpacePosition);
 
-bool setBitmapViewSpacePosition(u16 index, f32 arg1, f32 arg2, f32 arg3) {
+bool setBitmapViewSpacePosition(u16 index, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
 
@@ -257,9 +257,9 @@ bool setBitmapViewSpacePosition(u16 index, f32 arg1, f32 arg2, f32 arg3) {
 
         if (bitmaps[index].flags & BITMAP_ACTIVE) {
 
-            bitmaps[index].viewSpacePosition.x = arg1;
-            bitmaps[index].viewSpacePosition.y = arg2;
-            bitmaps[index].viewSpacePosition.z = arg3;
+            bitmaps[index].viewSpacePosition.x = x;
+            bitmaps[index].viewSpacePosition.y = y;
+            bitmaps[index].viewSpacePosition.z = z;
 
             result = TRUE;
 
@@ -272,7 +272,7 @@ bool setBitmapViewSpacePosition(u16 index, f32 arg1, f32 arg2, f32 arg3) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapScale);
 
-bool setBitmapScale(u16 index, f32 arg1, f32 arg2, f32 arg3) {
+bool setBitmapScale(u16 index, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
 
@@ -280,9 +280,9 @@ bool setBitmapScale(u16 index, f32 arg1, f32 arg2, f32 arg3) {
 
         if (bitmaps[index].flags & BITMAP_ACTIVE) {
 
-            bitmaps[index].scaling.x = arg1;
-            bitmaps[index].scaling.y = arg2;
-            bitmaps[index].scaling.z = arg3;
+            bitmaps[index].scaling.x = x;
+            bitmaps[index].scaling.y = y;
+            bitmaps[index].scaling.z = z;
 
             result = TRUE;
 
@@ -295,7 +295,7 @@ bool setBitmapScale(u16 index, f32 arg1, f32 arg2, f32 arg3) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapRotation);
 
-bool setBitmapRotation(u16 index, f32 arg1, f32 arg2, f32 arg3) {
+bool setBitmapRotation(u16 index, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
 
@@ -303,9 +303,9 @@ bool setBitmapRotation(u16 index, f32 arg1, f32 arg2, f32 arg3) {
 
         if (bitmaps[index].flags & BITMAP_ACTIVE) {
 
-            bitmaps[index].rotation.x = arg1;
-            bitmaps[index].rotation.y = arg2;
-            bitmaps[index].rotation.z = arg3;
+            bitmaps[index].rotation.x = x;
+            bitmaps[index].rotation.y = y;
+            bitmaps[index].rotation.z = z;
 
             result = TRUE;
 
@@ -396,9 +396,9 @@ u32 getTextureLength(u16 spriteIndex, u32 spritesheetIndex[]) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/sprite", setBitmapBlendModeDisplayList);
 
-inline Gfx* setBitmapBlendModeDisplayList(Gfx* dl, u16 flag) {
+inline Gfx* setBitmapBlendModeDisplayList(Gfx* dl, u16 blendMode) {
 
-    switch (flag) {
+    switch (blendMode) {
         case SPRITE_BLEND_DEFAULT:
             break;
         case SPRITE_BLEND_OPAQUE:
@@ -449,16 +449,16 @@ inline void calculateSceneNodePosition(Vec3f* calculatedPosition, BitmapObject* 
     scaledWidth = (width / 2) * scaleX;
     scaledHeight  = (height / 2) * scaleY;
 
-    if (((sprite->renderingFlags >> 3) & 3) == 1) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_H_SHIFT) & 3) == SPRITE_ANCHOR_POSITIVE) {
         calculatedPosition->x = sprite->viewSpacePosition.x + scaledWidth;
     }
-    if (((sprite->renderingFlags >> 3) & 3) == 3) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_H_SHIFT) & 3) == SPRITE_ANCHOR_NEGATIVE) {
         calculatedPosition->x = sprite->viewSpacePosition.x - scaledWidth;
     }
-    if (((sprite->renderingFlags >> 5) & 3) == 1) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_V_SHIFT) & 3) == SPRITE_ANCHOR_POSITIVE) {
         calculatedPosition->y = sprite->viewSpacePosition.y + scaledHeight;
     }
-    if (((sprite->renderingFlags >> 5) & 3) == 3) {
+    if (((sprite->renderingFlags >> BITMAP_ANCHOR_V_SHIFT) & 3) == SPRITE_ANCHOR_NEGATIVE) {
         calculatedPosition->y = sprite->viewSpacePosition.y - scaledHeight;
     }
 
@@ -482,7 +482,7 @@ Gfx* generateBitmapDisplayList(Gfx* dl, BitmapObject* bitmap, u16 spriteNumber) 
 
     bitmap->spriteNumber = spriteNumber;
 
-    dl = setBitmapBlendModeDisplayList(dl, (bitmap->renderingFlags >> 10) & 7);
+    dl = setBitmapBlendModeDisplayList(dl, (bitmap->renderingFlags >> BITMAP_BLEND_SHIFT) & 7);
 
     *dl++ = (Gfx)gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
 
@@ -616,12 +616,12 @@ void updateBitmaps(void) {
             processBitmapSceneNode(&bitmaps[i], dlStartPosition);
 
             spriteNumber += bitmaps[i].vtxIndex;
-            bitmaps[i].flags &= ~1;
+            bitmaps[i].flags &= ~BITMAP_ACTIVE;
 
        }
    }
 
-    if (dl - spriteDisplayList[gGraphicsBufferIndex] >= 0x880) {
+    if (dl - spriteDisplayList[gGraphicsBufferIndex] >= 2176) {
         __assert("EX", "s:/system/sprite.c", 820);
     }
 

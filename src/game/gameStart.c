@@ -32,16 +32,16 @@ void setupGameStart(void) {
     initializeAll();
 
 #ifdef _JP
-    launchIntroCutscene(CUTSCENE_OPENING_LOGOS, SQUARE_SPAWN_POINT_1, 1);
+    launchIntroCutscene(CUTSCENE_OPENING_LOGOS, SQUARE_SPAWN_POINT_1, ENTITY_LAYOUT_DEFAULT);
 #else
     if (contPattern & 1) {
-        launchIntroCutscene(CUTSCENE_OPENING_LOGOS, SQUARE_SPAWN_POINT_1, 1);
+        launchIntroCutscene(CUTSCENE_OPENING_LOGOS, SQUARE_SPAWN_POINT_1, ENTITY_LAYOUT_DEFAULT);
     } else {
 
         setMainLoopCallbackFunctionIndex(NO_OP);
-        setMessageBoxViewSpacePosition(0, 0, -64.0f, 352.0f);
-        setMessageBoxSpriteIndices(0, 1, 0, 0);
-        setMessageBoxInterpolationWithFlags(0, -4, 2);
+        setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0, -64.0f, 352.0f);
+        setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
+        setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_INSTANT);
 
         // load "no controller" dialogue
         initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, TEXT_1_TEXT_INDEX, 25, MESSAGE_BOX_MODE_NO_INPUT);

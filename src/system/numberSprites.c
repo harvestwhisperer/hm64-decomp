@@ -12,7 +12,7 @@ static u32 powersOfTen[] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 
 
 // forward declaration
 bool renderNumberSpriteDisplayDigits(u16 spriteIndex);
-bool renderNumberSpriteDisplayDigit(u16 spriteIndex, u8 arg1, u8 arg2);
+bool renderNumberSpriteDisplayDigit(u16 spriteIndex, u8 digitValue, u8 digitIndex);
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", initializeNumberSprites);
 
@@ -74,7 +74,7 @@ bool setNumberSprites(u16 index, u16 spriteIndex, u32 romSpritesheetStart, u32 r
 
 //INCLUDE_ASM("asm/nonmatchings/system/numberSprites", dmaNumberSprites);
 
-bool dmaNumberSprites(u16 index, u32 value, u8 arg2, u16 flag) {
+bool dmaNumberSprites(u16 index, u32 value, u8 maxDigitIndex, u16 blendMode) {
     
     bool result = FALSE;
 
@@ -85,7 +85,7 @@ bool dmaNumberSprites(u16 index, u32 value, u8 arg2, u16 flag) {
         
         if (numberSprites[index].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
             
-            numberSprites[index].maxDigitIndex = arg2;
+            numberSprites[index].maxDigitIndex = maxDigitIndex;
             numberSprites[index].value = value;
 
             digitIndex = numberSprites[index].maxDigitIndex;
@@ -118,7 +118,7 @@ bool dmaNumberSprites(u16 index, u32 value, u8 arg2, u16 flag) {
             
             result = TRUE;
             
-            if (flag == 3) {
+            if (blendMode == SPRITE_BLEND_ALPHA_DECAL) {
                 numberSprites[index].flags |= NUMBER_SPRITES_FLAG_BLEND_DECAL;
             }
 
@@ -322,27 +322,27 @@ bool renderNumberSpriteDisplayDigits(u16 spriteIndex) {
 bool renderNumberSpriteDisplayDigit(u16 spriteIndex, u8 digitValue, u8 digitIndex) {
 
     bool result = FALSE;
-    u16 tempIndex;
+    u16 digitSpriteIndex;
     
     if (spriteIndex < MAX_NUMBER_SPRITES) {
 
         if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_ACTIVE) {
 
-            tempIndex = numberSprites[spriteIndex].spriteIndex + digitIndex; 
+            digitSpriteIndex = numberSprites[spriteIndex].spriteIndex + digitIndex; 
             
-            setSpriteViewSpacePosition(tempIndex, numberSprites[spriteIndex].coordinates.x - numberSprites[spriteIndex].digitSpacing * digitIndex, numberSprites[spriteIndex].coordinates.y, numberSprites[spriteIndex].coordinates.z);
-            setSpriteScale(tempIndex, 1.0f, 1.0f, 1.0f);
-            setSpriteRotation(tempIndex, 0, 0, 0);
+            setSpriteViewSpacePosition(digitSpriteIndex, numberSprites[spriteIndex].coordinates.x - numberSprites[spriteIndex].digitSpacing * digitIndex, numberSprites[spriteIndex].coordinates.y, numberSprites[spriteIndex].coordinates.z);
+            setSpriteScale(digitSpriteIndex, 1.0f, 1.0f, 1.0f);
+            setSpriteRotation(digitSpriteIndex, 0, 0, 0);
             
-            setSpriteAnchorAlignment(tempIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
+            setSpriteAnchorAlignment(digitSpriteIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
 
             if (numberSprites[spriteIndex].flags & NUMBER_SPRITES_FLAG_BLEND_DECAL) {
-                setSpriteBlendMode(tempIndex, SPRITE_BLEND_ALPHA_DECAL);
+                setSpriteBlendMode(digitSpriteIndex, SPRITE_BLEND_ALPHA_DECAL);
             } else {
-                setSpriteBlendMode(tempIndex, SPRITE_BLEND_ALPHA_MODULATED);
+                setSpriteBlendMode(digitSpriteIndex, SPRITE_BLEND_ALPHA_MODULATED);
             }
 
-            startSpriteAnimation(tempIndex, numberSprites[spriteIndex].animationIndex, numberSprites[spriteIndex].animationBaseFrame + digitValue);
+            startSpriteAnimation(digitSpriteIndex, numberSprites[spriteIndex].animationIndex, numberSprites[spriteIndex].animationBaseFrame + digitValue);
             
             result = TRUE;
         }

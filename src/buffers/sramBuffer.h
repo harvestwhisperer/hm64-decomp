@@ -47,7 +47,7 @@ typedef struct {
     u8 houseExtensionConstructionCounter; // 0x3E
     u8 unk_3F;
     u16 chickenFeedQuantity;    // 0x40-0x41
-    u8 unk_42;                  // gCameraRotationOffset
+    u8 cameraRotationOffset;
 
     u8 harvestKing;             // 0x43
     u8 harvestCoinFinder;       // 0x44
@@ -71,13 +71,13 @@ typedef struct {
     u8 elliGrievingCounter;    // 0x5E
     u8 unk_5F;
 
-    u32 unk_60;                 // totalTurnipsShipped
-    u32 unk_64;                 // totalPotatoesShipped
-    u32 unk_68;                 // totalEggplantsShipped
-    u32 unk_6E;                 // totalCabbageShipped
-    u32 unk_70;                 // totalStrawberriesShipped
-    u32 unk_74;                 // totalTomatoesShipped
-    u32 unk_78;                 // totalCornShipped
+    u32 totalTurnipsShipped;
+    u32 totalPotatoesShipped;
+    u32 totalEggplantsShipped;
+    u32 totalCabbageShipped;
+    u32 totalStrawberriesShipped;
+    u32 totalTomatoesShipped;
+    u32 totalCornShipped;
 
     u32 totalMilkShipped;       // 0x7C-0x7F
     u32 totalEggsShipped;       // 0x80-0x83
@@ -213,15 +213,10 @@ typedef struct {
         u8 typeCounter;         // 0x12
         u8 conditionCounter;    // 0x13
         u16 flags;              // 0x14-0x15
-        u8 unk_16;              // 0x16
-        u8 unk_17;              // 0x17
-        u8 unk_18;              // 0x18
-        u8 unk_19;              // 0x19
-        u8 unk_1A;              // 0x1A
-        u8 unk_1B;              // 0x1B
-        u8 unk_1C;              // 0x1C
-        u8 unk_1D;              // 0x1D
-        u8 milkType;          // 0x1E
+        u8 motherName[6];       // 0x16-0x1B
+        u8 birthdaySeason;      // 0x1C
+        u8 birthdayDayOfMonth;  // 0x1D
+        u8 cowFestivalPlacement; // 0x1E
         u8 padding;             // 0x1F
     } farmAnimals[8];           // 0x800-0x8FF
 

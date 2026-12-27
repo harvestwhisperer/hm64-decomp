@@ -143,9 +143,9 @@ void initializeMainProcess(void) {
     
     u8 i;
     
-    stepMainLoop = 0;
+    stepMainLoop = FALSE;
     engineStateFlags = 0;
-    mainLoopCallbackCurrentIndex = 0;
+    mainLoopCallbackCurrentIndex = NO_OP;
 
     vblankCounter = 0;
 

@@ -807,19 +807,19 @@ extern u32 checkDailyEventBit(u16 bitIndex);
 extern void setDailyEventBit(u16 bitIndex);
 extern void clearDailyEventBit(u16 bitIndex);
 
-extern void setLifeEventBit(u16);
-extern void clearLifeEventBit(u16);
+extern void setLifeEventBit(u16 bitIndex);
+extern void clearLifeEventBit(u16 bitIndex);
 extern u32 checkLifeEventBit(u16 bitIndex);
 
 extern u32 checkSpecialDialogueBit(u16 bitIndex);
 extern void setSpecialDialogueBit(u16 bitIndex);
 extern void clearSpecialDialogueBit(u16 bitIndex);
 
-extern u32 checkMailRead(u16);
-extern void setMail(u16);
-extern void clearReadLetterBit(u16);
+extern u32 checkMailRead(u16 bitIndex);
+extern void setMail(u16 bitIndex);
+extern void clearReadLetterBit(u16 bitIndex);
 
-void setAlbumPictureFromLetter(u8 pictureBitIndex);
+void setAlbumPictureFromLetter(u8 letterIndex);
 extern void setRecipes(void);
 
 extern void handleWifeMorningHelp(void);
@@ -830,7 +830,7 @@ extern void updateFarmStatusRain(void);
 extern void updateFarmStatusSnow(void);
 extern void updateFarmStatusTyphoon(void);
 extern s32 getSumNpcAffection(void);
-extern void func_80064CF0(void);
+extern void updateFarmStatusEarthquake(void);
 
 extern void func_800657B4();
 extern void func_800657C4();

@@ -377,6 +377,6 @@ u8 checkAllSfxInactive(void) {
         }
     }
     
-    return count == 4;
+    return count == MAX_ACTIVE_SFX;
 
 }

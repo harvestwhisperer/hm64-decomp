@@ -29,6 +29,27 @@
 #define ENTITY_ASSET_ACTIVE 1
 #define ENTITY_ASSET_IS_TYPE_1_SPRITE 2
 
+/* sentinels */
+#define NO_ENTITY 0xFFFF
+#define NO_SHADOW_SPRITE 0xFF
+
+/* tracking modes; 0-7 = attachment offset rotated by that direction instead of the target's */
+#define TRACKING_MODE_MATCH_DIRECTION 0xFE // offset rotates with the target, and its direction is copied
+#define TRACKING_MODE_ROTATE_OFFSET 0xFF // offset rotates with the target
+
+/* animation script values */
+#define ENTITY_ANIMATION_OFFSET_MASK 0x1FFF
+#define ENTITY_ANIMATION_TYPE_MASK 0x6000
+
+/* terrain collision flags; sides relative to the movement direction */
+#define TERRAIN_COLLISION_LEFT 0x2
+#define TERRAIN_COLLISION_RIGHT 0x20
+#define TERRAIN_COLLISION_FRONT_LEFT 0xF00
+#define TERRAIN_COLLISION_FRONT_RIGHT 0xF000
+#define TERRAIN_COLLISION_LEFT_MASK 0xF0F
+#define TERRAIN_COLLISION_RIGHT_MASK 0xF0F0
+#define TERRAIN_COLLISION_FRONT_MASK 0xFF00
+
 typedef struct {
 	u16 animationIndex;
 	u16 nextAnimationIndex;
@@ -55,7 +76,7 @@ typedef struct {
 	u16 entityCollidedWithIndex; 
 	u16	buttonPressed;
 	u16 collision; // 0x5C
-	u16 unk_5E; // also tracks entity collided with; used by animals
+	u16 proximityEntityIndex; // entity in proximity that did not press the button; used by animals
 	u16 shadowSpriteIndex; // 0x60;
 	u16 paletteIndex;
 	s16 yOffset;
@@ -101,52 +122,52 @@ extern void initializeEntities(void);
 extern bool initializeEntityAsset(u16 entityAssetIndex, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32 romSpritesheetIndexStart, u32 romSpritesheetIndexEnd, u8 isType1Sprite, u8 shadowSpriteIndex, u16* animationScripts);
 extern bool initializeEntity(u16 entityIndex, u16 globalSpriteIndex, u16 shadowSpriteIndex, u8* vaddrTexture1, u8* vaddrTexture2, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u32* vaddrSpritesheetIndex);
 extern bool initializeAnimalEntity(u16 index, u16* vaddrPalette, AnimationFrameMetadata* vaddrAnimationMetadata, u32* vaddrTextureToPaletteLookup, u32* vaddrSpritesheetIndex);
-extern bool loadEntity(u16, u16, u8);      
+extern bool loadEntity(u16 index, u16 entityAssetIndex, u8 transformExempt);      
 extern void loadAllPendingEntities(void);
 extern bool initializeShadowSprite(u16 index, u32 romTextureStart, u32 romTextureEnd, u32 romAssetsIndexStart, u32 romAssetsIndexEnd, u32* vaddrSpritesheet, u16* vaddrPalette, u16* vaddrUnknownAssetSheet, u16* vaddrAnimationMetadata, u16 animationIndex, u8 frameIndex);           
-extern bool setEntityAttachmentOffset(u16 entityIndex, s16, s16, s16);
-extern bool setMainMapIndex(u16 arg0);     
-extern bool setEntityColor(u16, u8, u8, u8, u8);        
-extern bool setEntityTrackingTarget(u16, u16, u16);             
-extern bool setEntityShadow(u16, u8);
+extern bool setEntityAttachmentOffset(u16 entityIndex, s16 x, s16 y, s16 z);
+extern bool setMainMapIndex(u16 mapIndex);     
+extern bool setEntityColor(u16 index, u8 r, u8 g, u8 b, u8 a);        
+extern bool setEntityTrackingTarget(u16 index, u16 targetEntityIndex, u16 trackingMode);             
+extern bool setEntityShadow(u16 index, u8 shadowSpriteIndex);
 extern bool updateEntityRGBA(u16 entityIndex, u8 r, u8 g, u8 b, u8 a, s16 rate);
-extern bool setEntityAnimation(u16, u16); 
-extern bool setEntityDirection(u16, u8);   
+extern bool setEntityAnimation(u16 index, u16 animationIndex); 
+extern bool setEntityDirection(u16 index, u8 direction);   
 extern void pauseEntities();    
 extern void unpauseEntities();               
-extern void rotateAllEntities(s16); 
-extern void setEntitiesRGBA(u8, u8, u8, u8);               
-extern void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16);
-extern bool deactivateEntity(u16);      
-extern bool setEntityCoordinates(u16, f32, f32, f32);   
+extern void rotateAllEntities(s16 rotationDelta); 
+extern void setEntitiesRGBA(u8 r, u8 g, u8 b, u8 a);               
+extern void setEntitiesRGBAWithTransition(u8 r, u8 g, u8 b, u8 a, s16 rate);
+extern bool deactivateEntity(u16 index);      
+extern bool setEntityCoordinates(u16 entityIndex, f32 x, f32 y, f32 z);   
 extern void pauseAllEntityLoads();
 extern bool unpauseEntity(u16 index); 
 extern bool pauseEntity(u16 index);
-extern bool setEntityMapSpaceIndependent(u16, bool);  
+extern bool setEntityMapSpaceIndependent(u16 index, bool flag);  
 extern bool checkEntityMapSpaceDependent(u16 entityIndex);
-extern bool setEntityMovementVector(u16, f32, f32, f32, f32);           
-extern bool checkEntityAnimationStateChanged(u16); 
-extern bool setEntityPaletteIndex(u16 entityIndex, u16);
-extern bool setCameraTrackingEntity(u16, u16);
+extern bool setEntityMovementVector(u16 entityIndex, f32 x, f32 y, f32 z, f32 speed);           
+extern bool checkEntityAnimationStateChanged(u16 index); 
+extern bool setEntityPaletteIndex(u16 entityIndex, u16 paletteIndex);
+extern bool setCameraTrackingEntity(u16 entityIndex, u16 flag);
 extern bool setEntityCollisionBuffers(u16 entityIndex, u8 xValue, u8 yValue);
-extern bool setEntitySpriteDimensions(u16 index, u8 arg1, u8 arg2);
+extern bool setEntitySpriteDimensions(u16 entityAssetIndex, u8 spriteWidth, u8 spriteHeight);
 extern bool setEntityYMovement(u16 entityIndex, bool flag);                                                   
 extern bool checkEntityPaused(u16 entityIndex);        
 extern void updateEntities(void);                          
-extern bool setEntityCollidable(u16, u8);                            
-extern bool setEntityTracksCollisions(u16, u8);                            
-extern bool enableEntityMovement(u16, u8);         
-extern u16 checkEntityProximity(u16 entityIndex, f32, f32, u16);
-extern u8 getLevelInteractionIndexFromEntityPosition(u16, f32, f32);     
+extern bool setEntityCollidable(u16 index, u8 flag);                            
+extern bool setEntityTracksCollisions(u16 index, u8 flag);                            
+extern bool enableEntityMovement(u16 index, u8 flag);         
+extern u16 checkEntityProximity(u16 entityIndex, f32 x, f32 z, u16 buttonPressed);
+extern u8 getLevelInteractionIndexFromEntityPosition(u16 entityIndex, f32 x, f32 z);     
 extern u16 getAnimationOffsetFromScript(u16* ptr, u16 offset);  
-extern Vec3f getEntityRelativeGroundObjectCoords(u16, f32, f32);                  
+extern Vec3f getEntityRelativeGroundObjectCoords(u16 entityIndex, f32 x, f32 z);                  
 extern bool setEntityHandlesMultipleCollisions(u16 index, u8 flag);
 extern Vec3f getEntityTileCoordinates(u16 index);    
 extern u8 detectEntityOverlap(Entity* entity, u16 entityIndex, f32 deltaX, f32 deltaZ, u16 collisionWidth, u16 collisionHeight);
 extern bool checkEntityShouldPlaySoundEffect(u16 entityIndex);   
 extern bool checkTerrainCollisionInDirection(u16 entityIndex, s16 z, u8 direction);        
 extern Vec3f projectEntityPosition(u16 entityIndex, s16 z, u8 direction);
-extern bool setEntityDirectionalAnimation(u16 entityIndex, u16);
+extern bool setEntityDirectionalAnimation(u16 entityIndex, u16 animationIndex);
 
 extern Entity entities[MAX_ENTITIES];
 extern EntityAssetDescriptor entityAssetDescriptors[MAX_ENTITY_ASSETS];

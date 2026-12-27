@@ -45,7 +45,7 @@ void controllerInit(void) {
         controllers[i].analogStick.direction = 0;
         controllers[i].analogStick.magnitude = 0;
 
-        for (j = 0; j < 24; j++) {
+        for (j = 0; j < CONTROLLER_BUTTON_COUNT; j++) {
             controllers[i].buttonFrameCounters[j] = 0;
         }
 
@@ -61,7 +61,7 @@ void controllerInit(void) {
         gControllers[i].analogStick.direction = 0;
         gControllers[i].analogStick.magnitude = 0;
 
-        for (j = 0; j < 24; j++) {
+        for (j = 0; j < CONTROLLER_BUTTON_COUNT; j++) {
             gControllers[i].buttonFrameCounters[j] = 0;
         }
     }
@@ -103,7 +103,7 @@ void readControllerData(void) {
                 controllers[i].buttonReleased =  (controllers[i].button ^ controllers[i].buttonHeld) & controllers[i].buttonHeld;
                 controllers[i].buttonHeld = controllers[i].button;
                 
-                for (j = 0; j < 24; j++) {
+                for (j = 0; j < CONTROLLER_BUTTON_COUNT; j++) {
                     
                     // if bit set
                     if ((controllers[i].button >> j) & 1) {
@@ -225,7 +225,7 @@ void calculateAnalogStickDirection(u8 controllerIndex) {
 
     if (analogStick.direction < 3 && analogStick.magnitude < 3) {
         
-        controllers[controllerIndex].analogStick.direction = 0xFF;
+        controllers[controllerIndex].analogStick.direction = DIRECTION_NONE;
         
     } else {
         
@@ -234,19 +234,19 @@ void calculateAnalogStickDirection(u8 controllerIndex) {
             controllers[controllerIndex].analogStick.magnitude = analogStick.direction - analogStick.magnitude;
             
             if ((analogStick.direction / 2) < controllers[controllerIndex].analogStick.magnitude) {
-                if ((analogStick.rawX << 0x18) < 0) {
+                if ((analogStick.rawX << 24) < 0) {
                     controllers[controllerIndex].analogStick.direction = DIRECTION_W;
                 } else {
                     controllers[controllerIndex].analogStick.direction = DIRECTION_E;
                 }
-            } else if ((analogStick.rawY << 0x18) < 0) {
-                if ((analogStick.rawX << 0x18) < 0) {
+            } else if ((analogStick.rawY << 24) < 0) {
+                if ((analogStick.rawX << 24) < 0) {
                     controllers[controllerIndex].analogStick.direction = DIRECTION_SW;
                 } else {
                     controllers[controllerIndex].analogStick.direction = DIRECTION_SE;
                 }
             } else {
-                if ((analogStick.rawX << 0x18) < 0) {
+                if ((analogStick.rawX << 24) < 0) {
                     controllers[controllerIndex].analogStick.direction = DIRECTION_NW;
                 } else {
                     controllers[controllerIndex].analogStick.direction = DIRECTION_NE;
@@ -285,44 +285,44 @@ void calculateAnalogStickDirection(u8 controllerIndex) {
         }
      }
     
-    if (controllers[controllerIndex].analogStick.magnitude >= MAX_DIRECTIONS) {
-        controllers[controllerIndex].analogStick.magnitude = DIRECTION_E;
+    if (controllers[controllerIndex].analogStick.magnitude >= 7) {
+        controllers[controllerIndex].analogStick.magnitude = 6;
     }
     
     controllers[controllerIndex].button |= (0x10000 << (controllers[controllerIndex].analogStick.direction)); 
    
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004D788);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", openControllerPak);
 
-bool func_8004D788(u8 contIndex) {
+bool openControllerPak(u8 contIndex) {
     
     bool result;
     u32 error;
     
-    bool temp;
+    bool retry;
     
     nuContPakOpen(&controllers[contIndex].pak, contIndex);
     
-    result = controllers[contIndex].pak.type != 2;
+    result = controllers[contIndex].pak.type != NU_CONT_PAK_TYPE_RUMBLE;
     
-    error = 2;
+    error = PFS_ERR_NEW_PACK;
     
     if (controllers[contIndex].pak.error) {
         
-        temp = controllers[contIndex].pak.error == 2;
+        retry = controllers[contIndex].pak.error == PFS_ERR_NEW_PACK;
 
         result = FALSE;
         
-        if (controllers[contIndex].pak.error == 10)  {
+        if (controllers[contIndex].pak.error == PFS_ERR_ID_FATAL)  {
             nuContPakRepairId(&controllers[contIndex].pak);
             if (controllers[contIndex].pak.error == error) {
-                temp = TRUE;
+                retry = TRUE;
             }
         }
         
-        if (temp) {
-            if (func_8004D788(contIndex)) {
+        if (retry) {
+            if (openControllerPak(contIndex)) {
                 result = TRUE;
             }
         }
@@ -333,41 +333,41 @@ bool func_8004D788(u8 contIndex) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004D87C);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", getControllerPakFreeBytes);
 
-s32 func_8004D87C(u8 contIndex) {
+s32 getControllerPakFreeBytes(u8 contIndex) {
     return nuContPakGetFree(&controllers[contIndex].pak);
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004D8B4);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", getControllerPakFileCounts);
 
-u32 func_8004D8B4(u8 contIndex, s32 *max_files, s32 *used_files) {
+u32 getControllerPakFileCounts(u8 contIndex, s32 *max_files, s32 *used_files) {
     nuContPakFileNum(&controllers[contIndex].pak, max_files, used_files);
     return controllers[contIndex].pak.error == 0;
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004D904);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", setControllerPakCodes);
 
-u32 func_8004D904(u8 contIndex, u8 *companyCode, u8 *gameCode) {
+u32 setControllerPakCodes(u8 contIndex, u8 *companyCode, u8 *gameCode) {
     nuContPakCodeSet(companyCode, gameCode);
     return !controllers[contIndex].pak.error;
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004D954);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", openControllerPakFile);
 
-u8 func_8004D954(u8 contIndex, u8* noteName, u8 *extName) {
+u8 openControllerPakFile(u8 contIndex, u8* noteName, u8 *extName) {
     nuContPakFileOpenJis(&controllers[contIndex].pak, noteName, extName, NU_CONT_PAK_MODE_NOCREATE, 0);
     return !controllers[contIndex].pak.error;
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004D9AC);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", readControllerPakFile);
 
-u32 func_8004D9AC(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size, s32 buf) {
+u32 readControllerPakFile(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size, s32 buf) {
 
     nuContPakFileOpenJis(&controllers[contIndex].pak, noteName, extName, NU_CONT_PAK_MODE_NOCREATE, 0);
 
     if (!controllers[contIndex].pak.error) {
-        nuContPakFileReadWrite(&controllers[contIndex].pak, offset, size, buf, 0);
+        nuContPakFileReadWrite(&controllers[contIndex].pak, offset, size, buf, NU_CONT_PAK_READ);
         return !controllers[contIndex].pak.error;
     }
     
@@ -375,14 +375,14 @@ u32 func_8004D9AC(u8 contIndex, u8 *noteName, u8 *extName, s32 offset, s32 size,
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004DA48);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", writeControllerPakFile);
 
-u32 func_8004DA48(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size, u8* buf) {
+u32 writeControllerPakFile(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size, u8* buf) {
 
-    nuContPakFileOpenJis(&controllers[contIndex].pak, noteName, extName, 1, size);
+    nuContPakFileOpenJis(&controllers[contIndex].pak, noteName, extName, NU_CONT_PAK_MODE_CREATE, size);
 
     if (!controllers[contIndex].pak.error) {
-        nuContPakFileReadWrite(&controllers[contIndex].pak, offset, size, buf, NU_CONT_PAK_MODE_CREATE);
+        nuContPakFileReadWrite(&controllers[contIndex].pak, offset, size, buf, NU_CONT_PAK_WRITE);
         return !controllers[contIndex].pak.error;
     }
 
@@ -390,9 +390,9 @@ u32 func_8004DA48(u8 contIndex, u8* noteName, u8* extName, s32 offset, s32 size,
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/controller", func_8004DAF4);
+//INCLUDE_ASM("asm/nonmatchings/system/controller", deleteControllerPakFile);
 
-u32 func_8004DAF4(u8 contIndex, u8 *noteName, u8 *extName) {
+u32 deleteControllerPakFile(u8 contIndex, u8 *noteName, u8 *extName) {
     
     nuContPakFileOpenJis(&controllers[contIndex].pak, noteName, extName, NU_CONT_PAK_MODE_NOCREATE, 0);
 

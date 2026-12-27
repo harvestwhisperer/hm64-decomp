@@ -15,7 +15,27 @@
 #define RANKING_FLAG_HAVE_BABY 4  
 #define RANKING_FLAG_HAVE_HORSE 8
 
+#define GAME_SLOT_AVAILABLE 1
 #define GAME_SLOT_ACTIVE 2
+
+// controller pak note status
+#define CONTROLLER_PAK_NOTE_AVAILABLE 1
+#define CONTROLLER_PAK_NOTE_EXISTS    2
+
+// loadDiarySlotData status
+#define DIARY_SLOT_LOAD        0
+#define DIARY_SLOT_EMPTY       1
+#define DIARY_SLOT_UNAVAILABLE 2
+
+#define DIARY_ACTION_DELETE       0
+#define DIARY_ACTION_MOVE         1
+#define DIARY_ACTION_FARM_RANKING 2
+#define DIARY_ACTION_OK           3
+
+#define SRAM_SIGNATURE_LENGTH 16
+#define SAVE_DATA_SIZE 0x1000
+#define FARM_RANKING_SRAM_OFFSET 0x4000
+#define FARM_RANKING_DATA_SIZE 0x100
 
 #define LOAD_GAME_ACTION_FADE_IN_DIARY      0
 #define LOAD_GAME_ACTION_SELECT_DIARY       1
@@ -41,17 +61,17 @@
 typedef struct {
     u8 gamePakNoteNameA[15]; // "HARVESTMOON" + padding
     u8 numGamePaks;
-    u32 unk_10;
+    u32 gamePakNoteExtNameA;
     u8 controllerPakStatus;
     u8 gamePakNoteNameB[20];
-    u8 unk_29;
+    u8 controllerPakStatusB;
     u8 gamePakExtension[6]; // "E9NYWE"
     struct {
         s32 maxFiles;         
         s32 usedFiles;        
         s32 freeBytes;       
     } gamePakInfo;
-    u8 unk_3C;
+    u8 controllerPakOpened;
     u8 gamePakEnabled;
     u8 unk_3E;
     u8 unk_3F;
@@ -66,9 +86,9 @@ typedef struct {
     u8 flags[4];
     u8 diaryHighlighted;
     u8 actionColumnHighlighted;
-    u8 unk_72;                
+    u8 moveSourceDiary;
     u8 showControllerPakScreen; 
-    u8 unk_74;                
+    u8 moveSourceIsGamePak;
     u8 action; // move/delete
 } LoadGameScreenContext;
 
@@ -137,7 +157,7 @@ typedef struct {
 extern FarmRankingData gFarmRankingData;
 
 extern void initializeLoadGameScreen(bool returningFromRanking);
-extern bool saveGameToSram(u8 gameSlot);
+extern bool saveGameToSram(u8 saveSlot);
 extern void gameSelectCallback(void);
 extern void farmRankingScreenCallback(void);
 

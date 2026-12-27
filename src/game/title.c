@@ -46,9 +46,9 @@ void loadDogTitleSprite(void);
 
 //INCLUDE_ASM("asm/nonmatchings/game/title", initializeTitleScreen);
 
-void initializeTitleScreen(u8 arg0) {
+void initializeTitleScreen(u8 skipToMenu) {
     
-    rowHighlighted = 0;
+    rowHighlighted = TITLE_MENU_PLAY;
     dogAnimationIndex = 0;
     unk_4 = 0;
     dogIdleCounter = 0;
@@ -61,7 +61,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(HARVEST_MOON_64_LOGO, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(HARVEST_MOON_64_LOGO, 255, 255, 255, 255);
     setBilinearFiltering(HARVEST_MOON_64_LOGO, TRUE);
-    startSpriteAnimation(HARVEST_MOON_64_LOGO, 0, 0xFE);
+    startSpriteAnimation(HARVEST_MOON_64_LOGO, 0, SPRITE_ANIMATION_MODE_LOOP);
      
     dmaSprite(COPYRIGHT_INFO, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(COPYRIGHT_INFO, 0.0f, -96.0f, 64.0f);
@@ -69,7 +69,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteRotation(COPYRIGHT_INFO, 0.0f, 0.0f, 0.0f);
     setSpriteBlendMode(COPYRIGHT_INFO, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(COPYRIGHT_INFO, 255, 255, 255, 255);
-    startSpriteAnimation(COPYRIGHT_INFO, 1, 0xFE);
+    startSpriteAnimation(COPYRIGHT_INFO, 1, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(PUSH_THE_START_SIGN_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(PUSH_THE_START_SIGN_1, centerCoordinate + 160.0f, -16.0f, 48.0f);
@@ -78,7 +78,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(PUSH_THE_START_SIGN_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(PUSH_THE_START_SIGN_1, 255, 255, 255, 255);
     setBilinearFiltering(PUSH_THE_START_SIGN_1, TRUE);
-    startSpriteAnimation(PUSH_THE_START_SIGN_1, 3, 0xFE);
+    startSpriteAnimation(PUSH_THE_START_SIGN_1, 3, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(PLAY_SIGN, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(PLAY_SIGN, centerCoordinate - 160.0f, -12.0f, 48.0f);
@@ -87,7 +87,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(PLAY_SIGN, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(PLAY_SIGN, 255, 255, 255, 255);
     setBilinearFiltering(PLAY_SIGN, TRUE);
-    startSpriteAnimation(PLAY_SIGN, 5, 0xFE);
+    startSpriteAnimation(PLAY_SIGN, 5, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(HOW_TO_PLAY_SIGN, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(HOW_TO_PLAY_SIGN, centerCoordinate - 160.0f, -44.0f, 48.0f);
@@ -96,7 +96,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(HOW_TO_PLAY_SIGN, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(HOW_TO_PLAY_SIGN, 255, 255, 255, 255);
     setBilinearFiltering(HOW_TO_PLAY_SIGN, TRUE);
-    startSpriteAnimation(HOW_TO_PLAY_SIGN, 7, 0xFE);
+    startSpriteAnimation(HOW_TO_PLAY_SIGN, 7, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(SIGN_POST_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(SIGN_POST_1, centerCoordinate + 160.0f, -32.0f, 40.0f);
@@ -105,7 +105,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(SIGN_POST_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(SIGN_POST_1, 255, 255, 255, 255);
     setBilinearFiltering(SIGN_POST_1, TRUE);
-    startSpriteAnimation(SIGN_POST_1, 2, 0xFE);
+    startSpriteAnimation(SIGN_POST_1, 2, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(SIGN_POST_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(SIGN_POST_2, centerCoordinate - 192.0f, -32.0f, 40.0f);
@@ -114,7 +114,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(SIGN_POST_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(SIGN_POST_2, 255, 255, 255, 255);
     setBilinearFiltering(SIGN_POST_2, TRUE);
-    startSpriteAnimation(SIGN_POST_2, 2, 0xFE);
+    startSpriteAnimation(SIGN_POST_2, 2, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(SIGN_POST_3, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(SIGN_POST_3, centerCoordinate - 128.0f, -32.0f, 40.0f);
@@ -123,7 +123,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(SIGN_POST_3, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(SIGN_POST_3, 255, 255, 255, 255);
     setBilinearFiltering(SIGN_POST_3, TRUE);
-    startSpriteAnimation(SIGN_POST_3, 2, 0xFE);
+    startSpriteAnimation(SIGN_POST_3, 2, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(SKY_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(SKY_1, centerCoordinate + 160.0f, 0.0f, 56.0f);
@@ -132,7 +132,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(SKY_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(SKY_1, 255, 255, 255, 255);
     setBilinearFiltering(SKY_1, TRUE);
-    startSpriteAnimation(SKY_1, 9, 0xFE);
+    startSpriteAnimation(SKY_1, 9, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(SKY_1_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(SKY_1_2, centerCoordinate - 160.0f, 0.0f, 56.0f);
@@ -141,7 +141,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(SKY_1_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(SKY_1_2, 255, 255, 255, 255);
     setBilinearFiltering(SKY_1_2, TRUE);
-    startSpriteAnimation(SKY_1_2, 9, 0xFE);
+    startSpriteAnimation(SKY_1_2, 9, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(CLOUD_1_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CLOUD_1_1, centerCoordinate + 160.0f, 64.0f, 64.0f);
@@ -150,7 +150,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(CLOUD_1_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(CLOUD_1_1, 255, 255, 255, 255);
     setBilinearFiltering(CLOUD_1_1, TRUE);
-    startSpriteAnimation(CLOUD_1_1, 16, 0xFE);
+    startSpriteAnimation(CLOUD_1_1, 16, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(CLOUD_2_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CLOUD_2_1, centerCoordinate + 32.0f, 96.0f, 64.0f);
@@ -159,7 +159,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(CLOUD_2_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(CLOUD_2_1, 255, 255, 255, 255);
     setBilinearFiltering(CLOUD_2_1, TRUE);
-    startSpriteAnimation(CLOUD_2_1, 17, 0xFE);
+    startSpriteAnimation(CLOUD_2_1, 17, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(CLOUD_3_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CLOUD_3_1, centerCoordinate + 224.0f, 80.0f, 64.0f);
@@ -168,7 +168,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(CLOUD_3_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(CLOUD_3_1, 255, 255, 255, 255);
     setBilinearFiltering(CLOUD_3_1, TRUE);
-    startSpriteAnimation(CLOUD_3_1, 18, 0xFE);
+    startSpriteAnimation(CLOUD_3_1, 18, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(CLOUD_3_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CLOUD_3_2, centerCoordinate - 64.0f, 72.0f, 64.0f);
@@ -177,7 +177,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(CLOUD_3_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(CLOUD_3_2, 255, 255, 255, 255);
     setBilinearFiltering(CLOUD_3_2, TRUE);
-    startSpriteAnimation(CLOUD_3_2, 18, 0xFE);
+    startSpriteAnimation(CLOUD_3_2, 18, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(CLOUD_2_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CLOUD_2_2, centerCoordinate - 192.0f, 108.0f, 64.0f);
@@ -186,7 +186,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(CLOUD_2_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(CLOUD_2_2, 255, 255, 255, 255);
     setBilinearFiltering(CLOUD_2_2, TRUE);
-    startSpriteAnimation(CLOUD_2_2, 17, 0xFE);
+    startSpriteAnimation(CLOUD_2_2, 17, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(CLOUD_1_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CLOUD_1_2, centerCoordinate - 288.0f, 88.0f, 64.0f);
@@ -195,7 +195,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(CLOUD_1_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(CLOUD_1_2, 255, 255, 255, 255);
     setBilinearFiltering(CLOUD_1_2, TRUE);
-    startSpriteAnimation(CLOUD_1_2, 16, 0xFE);
+    startSpriteAnimation(CLOUD_1_2, 16, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(DIRT_ROAD_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(DIRT_ROAD_1, centerCoordinate + 160.0f, 0.0f, 8.0f);
@@ -204,7 +204,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(DIRT_ROAD_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(DIRT_ROAD_1, 255, 255, 255, 255);
     setBilinearFiltering(DIRT_ROAD_1, TRUE);
-    startSpriteAnimation(DIRT_ROAD_1, 10, 0xFE);
+    startSpriteAnimation(DIRT_ROAD_1, 10, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(DIRT_ROAD_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(DIRT_ROAD_2, centerCoordinate - 160.0f, 0.0f, 8.0f);
@@ -213,7 +213,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(DIRT_ROAD_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(DIRT_ROAD_2, 255, 255, 255, 255);
     setBilinearFiltering(DIRT_ROAD_2, TRUE);
-    startSpriteAnimation(DIRT_ROAD_2, 10, 0xFE);
+    startSpriteAnimation(DIRT_ROAD_2, 10, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(FAR_GRASS_1_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(FAR_GRASS_1_1, centerCoordinate + 160.0f, 0.0f, 16.0f);
@@ -222,7 +222,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(FAR_GRASS_1_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(FAR_GRASS_1_1, 255, 255, 255, 255);
     setBilinearFiltering(FAR_GRASS_1_1, TRUE);
-    startSpriteAnimation(FAR_GRASS_1_1, 11, 0xFE);
+    startSpriteAnimation(FAR_GRASS_1_1, 11, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(FAR_GRASS_2_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(FAR_GRASS_2_1, centerCoordinate + 160.0f, 0.0f, 24.0f);
@@ -231,7 +231,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(FAR_GRASS_2_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(FAR_GRASS_2_1, 255, 255, 255, 255);
     setBilinearFiltering(FAR_GRASS_2_1, TRUE);
-    startSpriteAnimation(FAR_GRASS_2_1, 12, 0xFE);
+    startSpriteAnimation(FAR_GRASS_2_1, 12, SPRITE_ANIMATION_MODE_LOOP);
 
     dmaSprite(NEAR_GRASS_1, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(NEAR_GRASS_1, centerCoordinate + 160.0f, 0.0f, 32.0f);
@@ -240,7 +240,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(NEAR_GRASS_1, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(NEAR_GRASS_1, 255, 255, 255, 255);
     setBilinearFiltering(NEAR_GRASS_1, TRUE);
-    startSpriteAnimation(NEAR_GRASS_1, 14, 0xFE);
+    startSpriteAnimation(NEAR_GRASS_1, 14, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(FAR_GRASS_1_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(FAR_GRASS_1_2, centerCoordinate - 160.0f, 0.0f, 16.0f);
@@ -249,7 +249,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(FAR_GRASS_1_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(FAR_GRASS_1_2, 255, 255, 255, 255);
     setBilinearFiltering(FAR_GRASS_1_2, TRUE);
-    startSpriteAnimation(FAR_GRASS_1_2, 11, 0xFE);
+    startSpriteAnimation(FAR_GRASS_1_2, 11, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(FAR_GRASS_2_2, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(FAR_GRASS_2_2, centerCoordinate - 160.0f, 0.0f, 24.0f);
@@ -258,7 +258,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(FAR_GRASS_2_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(FAR_GRASS_2_2, 255, 255, 255, 255);
     setBilinearFiltering(FAR_GRASS_2_2, TRUE);
-    startSpriteAnimation(FAR_GRASS_2_2, 12, 0xFE);
+    startSpriteAnimation(FAR_GRASS_2_2, 12, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(FAR_GRASS_3, &_titleSpritesTextureSegmentRomStart, &_titleSpritesTextureSegmentRomEnd, &_titleSpritesAssetsIndexSegmentRomStart, &_titleSpritesAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)TITLE_SCREEN_SPRITES_TEXTURE_BUFFER, NULL, (u16*)TITLE_SCREEN_SPRITES_PALETTE_BUFFER, (AnimationFrameMetadata*)TITLE_SCREEN_SPRITE_ANIMATION_FRAME_METADATA_BUFFER, (u32*)TITLE_SCREEN_SPRITES_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(FAR_GRASS_3, centerCoordinate - 160.0f, 0.0f, 32.0f);
@@ -267,7 +267,7 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(FAR_GRASS_3, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(FAR_GRASS_3, 255, 255, 255, 255);
     setBilinearFiltering(FAR_GRASS_3, TRUE);
-    startSpriteAnimation(FAR_GRASS_3, 14, 0xFE);
+    startSpriteAnimation(FAR_GRASS_3, 14, SPRITE_ANIMATION_MODE_LOOP);
     
     dmaSprite(PUSH_THE_START_SIGN_2, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u8*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(PUSH_THE_START_SIGN_2, -54.0f, -24.0f, 56.0f);
@@ -276,13 +276,13 @@ void initializeTitleScreen(u8 arg0) {
     setSpriteBlendMode(PUSH_THE_START_SIGN_2, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(PUSH_THE_START_SIGN_2, 255, 255, 255, 255);
     setBilinearFiltering(PUSH_THE_START_SIGN_2, TRUE);
-    startSpriteAnimation(PUSH_THE_START_SIGN_2, 3, 0xFE);
+    startSpriteAnimation(PUSH_THE_START_SIGN_2, 3, SPRITE_ANIMATION_MODE_LOOP);
     
     setMainLoopCallbackFunctionIndex(TITLE_SCREEN);
     
-    if (arg0 != 0) {
+    if (skipToMenu != 0) {
 
-        mode = 2;
+        mode = TITLE_MODE_SETUP_MENU;
 
         adjustSpriteViewSpacePosition(PUSH_THE_START_SIGN_1, 320.0f, 0.0f, 0.0f);
         adjustSpriteViewSpacePosition(PLAY_SIGN, 320.0f, 0.0f, 0.0f);
@@ -309,7 +309,7 @@ void initializeTitleScreen(u8 arg0) {
 
     } else {
 
-        mode = 0;
+        mode = TITLE_MODE_PUSH_START;
     
     }
     
@@ -332,7 +332,7 @@ void loadDogTitleSprite(void) {
     setSpriteBlendMode(DOG_TITLE_SPRITE, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(DOG_TITLE_SPRITE, 255, 255, 255, 255);
     // sitting
-    startSpriteAnimation(DOG_TITLE_SPRITE, 29, 0xFE);
+    startSpriteAnimation(DOG_TITLE_SPRITE, 29, SPRITE_ANIMATION_MODE_LOOP);
 }
 
 static inline void deactivateTitleScreenSprites() {
@@ -375,7 +375,7 @@ void titleScreenMainLoopCallback(void) {
     switch (mode) {
 
         // initial title screen, waiting to push start
-        case 0:
+        case TITLE_MODE_PUSH_START:
 
             frameCounter++;
 
@@ -411,7 +411,7 @@ void titleScreenMainLoopCallback(void) {
 
                 stopAudioSequenceWithDefaultFadeOut(TITLE_THEME);
 
-                mode = 5;
+                mode = TITLE_MODE_EXIT_TO_DEMO;
                 set = TRUE;
 
             }
@@ -422,14 +422,14 @@ void titleScreenMainLoopCallback(void) {
                     
                     resetAnimationState(PUSH_THE_START_SIGN_1);
                     // bounce sign
-                    startSpriteAnimation(PUSH_THE_START_SIGN_1, 4, 0xFF);
+                    startSpriteAnimation(PUSH_THE_START_SIGN_1, 4, SPRITE_ANIMATION_MODE_ONCE);
                     
                     resetAnimationState(DOG_TITLE_SPRITE);
                     resetAnimationState(PUSH_THE_START_SIGN_2);
                     // running
-                    startSpriteAnimation(DOG_TITLE_SPRITE, 8, 0xFE);
+                    startSpriteAnimation(DOG_TITLE_SPRITE, 8, SPRITE_ANIMATION_MODE_LOOP);
     
-                    mode = 1;
+                    mode = TITLE_MODE_SCROLL_TO_MENU;
                     playSfx(SELECT_1_SFX);
 
                 }
@@ -439,7 +439,7 @@ void titleScreenMainLoopCallback(void) {
             break;
         
         // move to other sign
-        case 1:
+        case TITLE_MODE_SCROLL_TO_MENU:
 
             if (unk_4 < 64) {
 
@@ -467,7 +467,7 @@ void titleScreenMainLoopCallback(void) {
                 adjustSpriteViewSpacePosition(CLOUD_1_2, 1.0f, 0, 0);
 
             } else {
-                mode = 2;
+                mode = TITLE_MODE_SETUP_MENU;
                 unk_4 = 0;
             }
 
@@ -476,30 +476,30 @@ void titleScreenMainLoopCallback(void) {
             break;
         
         // load sign
-        case 2:
+        case TITLE_MODE_SETUP_MENU:
 
             resetAnimationState(DOG_TITLE_SPRITE);
             // sitting
-            startSpriteAnimation(DOG_TITLE_SPRITE, 29, 0xFE);
+            startSpriteAnimation(DOG_TITLE_SPRITE, 29, SPRITE_ANIMATION_MODE_LOOP);
 
             setSpriteViewSpacePosition(PUSH_THE_START_SIGN_2, -56.0f, -20.0f, 56.0f);
-            startSpriteAnimation(PUSH_THE_START_SIGN_2, 3, 0xFE);
+            startSpriteAnimation(PUSH_THE_START_SIGN_2, 3, SPRITE_ANIMATION_MODE_LOOP);
             
-            mode = 3;
-            rowHighlighted = 0;
+            mode = TITLE_MODE_MENU;
+            rowHighlighted = TITLE_MENU_PLAY;
 
             break;
         
         // handle sign input; start game or how to play
-        case 3:
+        case TITLE_MODE_MENU:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {        
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {        
 
                 if (!set) {
 
-                    if (rowHighlighted != 1) {
+                    if (rowHighlighted != TITLE_MENU_HOW_TO_PLAY) {
                         setSpriteViewSpacePosition(PUSH_THE_START_SIGN_2, -56.0f, -52.0f, 56.0f);
-                        rowHighlighted = 1;
+                        rowHighlighted = TITLE_MENU_HOW_TO_PLAY;
                         playSfx(MOVE_CURSOR_SFX);
                     }
 
@@ -508,13 +508,13 @@ void titleScreenMainLoopCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
 
                 if (!set) {
 
-                    if (rowHighlighted != 0) {
+                    if (rowHighlighted != TITLE_MENU_PLAY) {
                         setSpriteViewSpacePosition(PUSH_THE_START_SIGN_2, -56.0f, -20.0f, 56.0f);
-                        rowHighlighted = 0;
+                        rowHighlighted = TITLE_MENU_PLAY;
                         playSfx(MOVE_CURSOR_SFX);
                     }
 
@@ -528,14 +528,14 @@ void titleScreenMainLoopCallback(void) {
 
                 if (!set) {
                     
-                    if (rowHighlighted == 0) {
+                    if (rowHighlighted == TITLE_MENU_PLAY) {
                         resetAnimationState(PLAY_SIGN);
                         // bounce sign
-                        startSpriteAnimation(PLAY_SIGN, 6, 0xFF);
+                        startSpriteAnimation(PLAY_SIGN, 6, SPRITE_ANIMATION_MODE_ONCE);
                     } else {
                         resetAnimationState(HOW_TO_PLAY_SIGN);
                         // bounce sign
-                        startSpriteAnimation(HOW_TO_PLAY_SIGN, 8, 0xFF);
+                        startSpriteAnimation(HOW_TO_PLAY_SIGN, 8, SPRITE_ANIMATION_MODE_ONCE);
                     }
                       
                     updateSpriteRGBA(HARVEST_MOON_64_LOGO, 0, 0, 0, 0, 8);
@@ -565,7 +565,7 @@ void titleScreenMainLoopCallback(void) {
                     updateSpriteRGBA(CLOUD_2_2, 0, 0, 0, 0, 8);
                     updateSpriteRGBA(CLOUD_1_2, 0, 0, 0, 0, 8);
     
-                    mode = 4;
+                    mode = TITLE_MODE_EXIT_TO_SELECTION;
     
                     playSfx(SELECT_1_SFX);
                     
@@ -578,23 +578,23 @@ void titleScreenMainLoopCallback(void) {
             break;
 
         // leaving title screen
-        case 4:
+        case TITLE_MODE_EXIT_TO_SELECTION:
             
             if (checkSpriteRGBAUpdateFinished(HARVEST_MOON_64_LOGO)) {
 
                 deactivateTitleScreenSprites();
                 
-                if (rowHighlighted == 0) {
+                if (rowHighlighted == TITLE_MENU_PLAY) {
                     initializeLoadGameScreen(FALSE);
                 } else {
-                    launchIntroCutscene(CUTSCENE_HOW_TO_PLAY_INTRO, FARM_SPAWN_POINT_1, 0);
+                    launchIntroCutscene(CUTSCENE_HOW_TO_PLAY_INTRO, FARM_SPAWN_POINT_1, ENTITY_LAYOUT_FARM);
                 }
             }
 
             break;
 
         // fade out to intro cutscene after timeout 
-        case 5:
+        case TITLE_MODE_EXIT_TO_DEMO:
             
             if (checkSpriteRGBAUpdateFinished(HARVEST_MOON_64_LOGO) && checkDefaultSequenceChannelOpen(TITLE_THEME)) {
                 
@@ -602,13 +602,13 @@ void titleScreenMainLoopCallback(void) {
  
                 switch (demoCutsceneIndex) {
                     case 0:
-                        launchIntroCutscene(CUTSCENE_DEMO_1, FARM_SPAWN_POINT_1, 1);
+                        launchIntroCutscene(CUTSCENE_DEMO_1, FARM_SPAWN_POINT_1, ENTITY_LAYOUT_DEFAULT);
                         break;
                     case 1:
-                        launchIntroCutscene(CUTSCENE_DEMO_2, MOUNTAIN_2_SPAWN_POINT_1, 1);
+                        launchIntroCutscene(CUTSCENE_DEMO_2, MOUNTAIN_2_SPAWN_POINT_1, ENTITY_LAYOUT_DEFAULT);
                         break;
                     case 2:
-                        launchIntroCutscene(CUTSCENE_DEMO_3, VILLAGE_1_SPAWN_POINT_1, 1);
+                        launchIntroCutscene(CUTSCENE_DEMO_3, VILLAGE_1_SPAWN_POINT_1, ENTITY_LAYOUT_DEFAULT);
                         break;
                     default:
                         break;
@@ -637,42 +637,42 @@ void handleDogAnimation(void) {
         switch (dogAnimationIndex) {
             case 0:
                 // barking
-                startSpriteAnimation(DOG_TITLE_SPRITE, 11, 0xFF);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 11, SPRITE_ANIMATION_MODE_ONCE);
                 dogAnimationIndex = 0xFF;
                 break;
             case 1:
                 // sniffing
-                startSpriteAnimation(DOG_TITLE_SPRITE, 19, 0xFF);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 19, SPRITE_ANIMATION_MODE_ONCE);
                 dogAnimationIndex = 0xFF;
                 break;
             case 2:
                 // sitting happy
-                startSpriteAnimation(DOG_TITLE_SPRITE, 45, 0xFF);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 45, SPRITE_ANIMATION_MODE_ONCE);
                 dogAnimationIndex = 0xFF;
                 break;
             case 3:
                 // sleeping
-                startSpriteAnimation(DOG_TITLE_SPRITE, 50, 0xFF);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 50, SPRITE_ANIMATION_MODE_ONCE);
                 dogAnimationIndex = 0xFF;
                 break;            
             case 4:
                 // wagging tail
-                startSpriteAnimation(DOG_TITLE_SPRITE, 72, 0xFF);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 72, SPRITE_ANIMATION_MODE_ONCE);
                 dogAnimationIndex = 0xFF;
                 break;         
             case 5:
                 // digging
-                startSpriteAnimation(DOG_TITLE_SPRITE, 99, 0xFF);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 99, SPRITE_ANIMATION_MODE_ONCE);
                 dogAnimationIndex = 0xFF;
                 break;            
             case 6:
                 // peeing
-                startSpriteAnimation(DOG_TITLE_SPRITE, 105, 0xFF);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 105, SPRITE_ANIMATION_MODE_ONCE);
                 dogAnimationIndex = 0xFF;
                 break;            
             default:
                 // sitting
-                startSpriteAnimation(DOG_TITLE_SPRITE, 29, 0xFE);
+                startSpriteAnimation(DOG_TITLE_SPRITE, 29, SPRITE_ANIMATION_MODE_LOOP);
                 if (dogIdleCounter >= 31) {
                     dogAnimationIndex = getRandomNumberInRange(0, 10);
                     dogIdleCounter = 0;
@@ -699,10 +699,10 @@ void updateGrassAnimation(void) {
             resetAnimationState(FAR_GRASS_2_2);
             resetAnimationState(FAR_GRASS_3);
 
-            startSpriteAnimation(FAR_GRASS_2_1, 12, 0xFE);
-            startSpriteAnimation(NEAR_GRASS_1, 14, 0xFE);
-            startSpriteAnimation(FAR_GRASS_2_2, 12, 0xFE);
-            startSpriteAnimation(FAR_GRASS_3, 14, 0xFE);
+            startSpriteAnimation(FAR_GRASS_2_1, 12, SPRITE_ANIMATION_MODE_LOOP);
+            startSpriteAnimation(NEAR_GRASS_1, 14, SPRITE_ANIMATION_MODE_LOOP);
+            startSpriteAnimation(FAR_GRASS_2_2, 12, SPRITE_ANIMATION_MODE_LOOP);
+            startSpriteAnimation(FAR_GRASS_3, 14, SPRITE_ANIMATION_MODE_LOOP);
 
         } else {
             
@@ -711,10 +711,10 @@ void updateGrassAnimation(void) {
             resetAnimationState(FAR_GRASS_2_2);
             resetAnimationState(FAR_GRASS_3);
 
-            startSpriteAnimation(FAR_GRASS_2_1, 13, 0xFE);
-            startSpriteAnimation(NEAR_GRASS_1, 15, 0xFE);
-            startSpriteAnimation(FAR_GRASS_2_2, 13, 0xFE);
-            startSpriteAnimation(FAR_GRASS_3, 15, 0xFE);
+            startSpriteAnimation(FAR_GRASS_2_1, 13, SPRITE_ANIMATION_MODE_LOOP);
+            startSpriteAnimation(NEAR_GRASS_1, 15, SPRITE_ANIMATION_MODE_LOOP);
+            startSpriteAnimation(FAR_GRASS_2_2, 13, SPRITE_ANIMATION_MODE_LOOP);
+            startSpriteAnimation(FAR_GRASS_3, 15, SPRITE_ANIMATION_MODE_LOOP);
 
         }
     }

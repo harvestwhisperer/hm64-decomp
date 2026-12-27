@@ -45,19 +45,31 @@
 // 41-46
 #define TV_OFF_SFX 47
 #define DOOR_OPEN_SFX 50
-// 51-55
+// 51-53
+#define COW_HAPPY_SFX 54
+#define COW_HIT_SFX 55
 #define HORSE_NEIGH 56
-// 57-58
+#define HORSE_HAPPY_SFX 57
+#define SHEEP_SFX 58
 #define DOG_BARK_1_SFX 59
-// 60-62
+#define DOG_HIT_SFX 60
+// 61-62
 #define ROOSTER 63
 #define CHICKEN_CLUCK 64
-// 65
+#define CHICKEN_HIT_SFX 65
 #define BIRD_CHIRP 66
 #define CAT_MEOW 67
 // 68-69
 #define BIRD_CHIRP_2 70
-// 71-85
+// 71
+#define BIRD_1_SFX 72
+#define BIRD_2_SFX 73
+// 74-76
+#define MONKEY_SFX 77
+#define CICADA_1_SFX 78
+// 79-80
+#define CICADA_2_SFX 81
+// 82-85
 #define FLUSH_SFX 86
 #define TEXT_PRINT_SFX 87
 // 88

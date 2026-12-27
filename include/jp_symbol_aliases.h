@@ -17,8 +17,6 @@
 #define func_800293B8 func_80029308
 #define func_8002620C func_800261BC
 #define func_80026220 func_800261D0
-#define func_80026230 func_800261E0
-#define func_80026248 func_800261F8
 
 /* src/system/sceneGraph.c */
 #define D_80189135    D_801895D5
@@ -27,8 +25,6 @@
 /* src/system/graphic.c */
 #define func_80027B74 func_80027AC4
 #define func_80028C00 func_80028B50
-#define func_80028E14 func_80028D64
-#define func_80028E60 func_80028DB0
 #define func_80028EA8 func_80028DF8
 
 /* src/system/sprite.c */
@@ -50,11 +46,6 @@
 
 /* src/system/map.c */
 #define func_80037350_US func_800372A0 
-#define func_80037400_US func_80037350 
-#define func_80037388    func_800372D8 
-#define func_800374C0    func_80037410
-#define func_800387E0    func_80038730 
-#define func_800387F8    func_80038748 
 #define func_80038514    func_80038464 
 
 /* src/system/audio.c  */
@@ -63,21 +54,11 @@
 
 /* src/system/flags.c */
 #define func_8004DEE4 func_8004DE24
-#define func_8004DF08 func_8004DE48
 #define D_80181B8C    D_8018202C
 
 /* src/system/dialogue.c */
-#define func_80043408 func_80043358
 
 /* src/system/controller.c  */
-#define func_8004D788 func_8004D6D0
-#define func_8004D87C func_8004D7C4
-#define func_8004D8B4 func_8004D7FC
-#define func_8004D904 func_8004D84C
-#define func_8004D954 func_8004D89C
-#define func_8004D9AC func_8004D8F4
-#define func_8004DA48 func_8004D990
-#define func_8004DAF4 func_8004DA3C
 
 /* src/game/initialize.c */
 #define func_800657B4 func_800654B8
@@ -115,13 +96,9 @@
 #define D_8016FB00    D_8016FFA0
 
 /* src/system/cutscene.c */
-#define func_80046A58 func_800469A8
-#define func_80046BF8 func_80046B48
-#define func_80046C48 func_80046B98
 #define D_80113558    D_801134C8
 
 /* src/game/levelInteractions.c */
-#define func_80061690 func_800612D8
 
 /* src/game/transition.c */
 #define func_8005CDCC func_8005CB4C
@@ -177,7 +154,6 @@
 #define D_80204DF0 D_80205280
 
 /* src/game/gameStatus.c (folded into game.c via #include) */
-#define func_80064CF0 func_800649F4
 #define func_800657AC func_800654B0
 
 #endif

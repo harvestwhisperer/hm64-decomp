@@ -42,15 +42,15 @@ extern s32 __osSpSetPc(u32 pc);
 void mainLoop(void) {
 
     stepMainLoop = FALSE;
-    engineStateFlags = 1;
+    engineStateFlags = ENGINE_MAIN_LOOP_ACTIVE;
     
-    // wait 60 frames until engineStateFlags |= 2
+    // wait 60 frames until ENGINE_60_VBLANKS_ELAPSED is set
     func_80026284();
 
     // toggle flags
     func_8004DEC8();
 
-    // could be inline func_80026230
+    // could be inline setMainLoopCallbackInterval
     D_80182BA0 = 1;
     D_8020564C = 0;
 
@@ -58,7 +58,7 @@ void mainLoop(void) {
 
         nuGfxDisplayOn();
 
-        while (engineStateFlags & 1) {
+        while (engineStateFlags & ENGINE_MAIN_LOOP_ACTIVE) {
 
             while (stepMainLoop == FALSE);
 
@@ -162,18 +162,18 @@ void func_80026220(void) {
     D_80204B38 = 0;
 }
 
-//INCLUDE_ASM("asm/nonmatchings/mainLoop", func_80026230);
+//INCLUDE_ASM("asm/nonmatchings/mainLoop", setMainLoopCallbackInterval);
 
 // unused
-void func_80026230(u16 num) {
+void setMainLoopCallbackInterval(u16 num) {
     D_80182BA0 = num;
 }
 
 void noOpCallback(void) {}
 
-//INCLUDE_ASM("asm/nonmatchings/mainLoop", func_80026248);
+//INCLUDE_ASM("asm/nonmatchings/mainLoop", waitMainLoopSteps);
 
-inline void func_80026248(u16 count)
+inline void waitMainLoopSteps(u16 count)
 {
 
   u16 counter = 1;
@@ -203,9 +203,9 @@ void func_80026284(void)
 {
 
     // first 60 frames
-    while (!(engineStateFlags & 2)) {
+    while (!(engineStateFlags & ENGINE_60_VBLANKS_ELAPSED)) {
 
-        func_80026248(1);
+        waitMainLoopSteps(1);
 
     }
 
@@ -221,7 +221,7 @@ u8 gfxRetraceCallback(int pendingGfx) {
   
     pendingGfxNum = pendingGfx;
 
-    engineStateFlags &= ~2;
+    engineStateFlags &= ~ENGINE_60_VBLANKS_ELAPSED;
     
     readControllerData();
 
@@ -230,7 +230,7 @@ u8 gfxRetraceCallback(int pendingGfx) {
     
     if (vblankCounter > 59) {
         vblankCounter = 0;
-        engineStateFlags |= 2;
+        engineStateFlags |= ENGINE_60_VBLANKS_ELAPSED;
     }
     
     // no op

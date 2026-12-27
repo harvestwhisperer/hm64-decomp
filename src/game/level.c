@@ -619,10 +619,10 @@ void initializeMapAdditionsForLevel(u16 levelIndex);
 
 //INCLUDE_ASM("asm/nonmatchings/game/level", setSpawnPoint);
 
-void setSpawnPoint(u16 index) {
-    u16 temp = gSpawnPointIndex;
-    gSpawnPointIndex = index;
-    previousSpawnPoint = temp;
+void setSpawnPoint(u16 spawnPointIndex) {
+    u16 currentSpawnPoint = gSpawnPointIndex;
+    gSpawnPointIndex = spawnPointIndex;
+    previousSpawnPoint = currentSpawnPoint;
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/level", loadMapAtSpawnPoint);
@@ -649,7 +649,7 @@ void loadMapAtSpawnPoint(u16 spawnPoint) {
         setInitialMapRotation(MAIN_MAP_INDEX, defaultMapRotations[gMapWithSeasonIndex] % 8);
     }
      
-    setMapViewPositionAndCurrentTile(MAIN_MAP_INDEX, 0, 0, 0, 8, 8);
+    setMapViewPositionAndExtent(MAIN_MAP_INDEX, 0, 0, 0, 8, 8);
     setLevelCutscene(gBaseMapIndex);
     setupLevelMap(gBaseMapIndex);
     setMainMapIndex(MAIN_MAP_INDEX);
@@ -767,8 +767,8 @@ void loadLevelGroundObjects(u16 mapIndex) {
     switch (mapIndex) {
 
         case FARM:
-            groundObjectsGridX = 0xE;
-            groundObjectsGridZ = 0xB;
+            groundObjectsGridX = 14;
+            groundObjectsGridZ = 11;
             loadGroundObjects(MAIN_MAP_INDEX, 14, 11, (u8*)GROUND_OBJECTS_TEXTURE_BUFFER, (u16*)GROUND_OBJECTS_PALETTE_BUFFER, (u32*)GROUND_OBJECTS_SPRITE_TO_PALETTE_LOOKUP_BUFFER, &_groundObjectsTextureSegmentRomStart, &_groundObjectsTextureSegmentRomEnd, &_groundObjectsAssetsIndexSegmentRomStart, &_groundObjectsAssetsIndexSegmentRomEnd, 96); 
             break;
         case GREENHOUSE:
@@ -813,9 +813,9 @@ void loadLevelGroundObjects(u16 mapIndex) {
             loadGroundObjects(MAIN_MAP_INDEX, 2, 2, (u8*)GROUND_OBJECTS_TEXTURE_BUFFER, (u16*)GROUND_OBJECTS_PALETTE_BUFFER, (u32*)GROUND_OBJECTS_SPRITE_TO_PALETTE_LOOKUP_BUFFER, &_groundObjectsTextureSegmentRomStart, &_groundObjectsTextureSegmentRomEnd, &_groundObjectsAssetsIndexSegmentRomStart, &_groundObjectsAssetsIndexSegmentRomEnd, 0); 
             break;    
         case RANCH:
-            groundObjectsGridX = 0x10;
-            groundObjectsGridZ = 0xA;
-            loadGroundObjects(MAIN_MAP_INDEX, 0x10, 0xA, (u8*)GROUND_OBJECTS_TEXTURE_BUFFER, (u16*)GROUND_OBJECTS_PALETTE_BUFFER, (u32*)GROUND_OBJECTS_SPRITE_TO_PALETTE_LOOKUP_BUFFER, &_groundObjectsTextureSegmentRomStart, &_groundObjectsTextureSegmentRomEnd, &_groundObjectsAssetsIndexSegmentRomStart, &_groundObjectsAssetsIndexSegmentRomEnd, 0); 
+            groundObjectsGridX = 16;
+            groundObjectsGridZ = 10;
+            loadGroundObjects(MAIN_MAP_INDEX, 16, 10, (u8*)GROUND_OBJECTS_TEXTURE_BUFFER, (u16*)GROUND_OBJECTS_PALETTE_BUFFER, (u32*)GROUND_OBJECTS_SPRITE_TO_PALETTE_LOOKUP_BUFFER, &_groundObjectsTextureSegmentRomStart, &_groundObjectsTextureSegmentRomEnd, &_groundObjectsAssetsIndexSegmentRomStart, &_groundObjectsAssetsIndexSegmentRomEnd, 0); 
             break;   
             
     }
@@ -835,79 +835,79 @@ void loadLevelGroundObjects(u16 mapIndex) {
         case GREENHOUSE:        
             
             switch (gSeason) {                      
-                case 1:                                    
+                case SPRING:                                    
                     setGroundObjectBitmap(MAIN_MAP_INDEX, 2, 3, 0, 8.0f, 0);
                     break;
-                case 2:                      
-                    setGroundObjectBitmap(MAIN_MAP_INDEX, 2, 0x26, 0, 8.0f, 0);
+                case SUMMER:                      
+                    setGroundObjectBitmap(MAIN_MAP_INDEX, 2, 38, 0, 8.0f, 0);
                     break;
-                case 3:                                    
-                    setGroundObjectBitmap(MAIN_MAP_INDEX, 2, 0x29, 0, 8.0f, 0);
+                case AUTUMN:                                    
+                    setGroundObjectBitmap(MAIN_MAP_INDEX, 2, 41, 0, 8.0f, 0);
                     break;
             }
             
             if (gSeason == WINTER) {
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 1, 0x1F, 0, 8.0f, 0);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 3, 0x21, 0, 8.0f, 0);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 4, 0x24, 0, 8.0f, 0);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 0x2C, 0x20, 16.0f, 8.0f, 16.0f);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 0x2D, 0x25, 16.0f, 8.0f, 16.0f);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 1, 31, 0, 8.0f, 0);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 3, 33, 0, 8.0f, 0);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 4, 36, 0, 8.0f, 0);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 44, 32, 16.0f, 8.0f, 16.0f);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 45, 37, 16.0f, 8.0f, 16.0f);
             } else {
                 setGroundObjectBitmap(MAIN_MAP_INDEX, 1, 0, 0, 8.0f, 0);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 3, 0x1D, 0, 8.0f, 0);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 4, 0x1E, 0, 8.0f, 0);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 0x2C, 8, 16.0f, 8.0f, 16.0f);
-                setGroundObjectBitmap(MAIN_MAP_INDEX, 0x2D, 0x19, 16.0f, 8.0f, 16.0f);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 3, 29, 0, 8.0f, 0);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 4, 30, 0, 8.0f, 0);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 44, 8, 16.0f, 8.0f, 16.0f);
+                setGroundObjectBitmap(MAIN_MAP_INDEX, 45, 25, 16.0f, 8.0f, 16.0f);
             }
             
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 5, 0x22, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 6, 0x23, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 5, 34, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 6, 35, 0, 8.0f, 0);
             setGroundObjectBitmap(MAIN_MAP_INDEX, 7, 7, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 8, 0x27, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 9, 0x28, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0xA, 9, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0xB, 0x3F, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0xC, 0x40, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 13, 0x41, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0xE, 13, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0xF, 1, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x10, 0x2C, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x11, 0x2D, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x12, 0xA, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x13, 2, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x14, 4, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x15, 5, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x16, 6, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x17, 0x31, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x18, 0x32, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x19, 0x33, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x1A, 0x34, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x1B, 0xB, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x1C, 0x39, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x1D, 0x3A, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x1E, 0x3B, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x1F, 0x3C, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x20, 0xC, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x21, 0xE, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x22, 0xF, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x23, 0x10, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x24, 0x11, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x25, 0x12, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x26, 0x13, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x27, 0x14, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x28, 0x15, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x29, 0x16, -8.0f, 8.0f, -8.0f);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x2A, 0x17, -8.0f, 8.0f, -8.0f);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x2B, 0x18, -8.0f, 8.0f, -8.0f);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x30, 0x2A, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x31, 0x2B, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x32, 0x2E, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x33, 0x2F, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x34, 0x30, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x35, 0x35, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x36, 0x36, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x37, 0x37, 0, 8.0f, 0);
-            setGroundObjectBitmap(MAIN_MAP_INDEX, 0x38, 0x38, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 8, 39, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 9, 40, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 10, 9, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 11, 63, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 12, 64, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 13, 65, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 14, 13, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 15, 1, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 16, 44, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 17, 45, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 18, 10, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 19, 2, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 20, 4, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 21, 5, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 22, 6, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 23, 49, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 24, 50, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 25, 51, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 26, 52, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 27, 11, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 28, 57, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 29, 58, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 30, 59, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 31, 60, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 32, 12, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 33, 14, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 34, 15, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 35, 16, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 36, 17, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 37, 18, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 38, 19, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 39, 20, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 40, 21, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 41, 22, -8.0f, 8.0f, -8.0f);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 42, 23, -8.0f, 8.0f, -8.0f);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 43, 24, -8.0f, 8.0f, -8.0f);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 48, 42, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 49, 43, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 50, 46, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 51, 47, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 52, 48, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 53, 53, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 54, 54, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 55, 55, 0, 8.0f, 0);
+            setGroundObjectBitmap(MAIN_MAP_INDEX, 56, 56, 0, 8.0f, 0);
 
             break;
         
@@ -935,9 +935,9 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
 
             if (checkDailyEventBit(FED_DOG)) {
-                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0x13, -464.0f, 96.0f, 112.0f, 0xFF, 0xFF, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 19, -464.0f, 96.0f, 112.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
             } else {
-                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0xF, -464.0f, 96.0f, 112.0f, 0xFF, 0xFF, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 15, -464.0f, 96.0f, 112.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
             }
 
             dmaSprite(MAP_OBJECT_2, &_farmPondTextureSegmentRomStart, &_farmPondTextureSegmentRomEnd, &_farmPondAssetsIndexSegmentRomStart, &_farmPondAssetsIndexSegmentRomEnd, &_farmPondSpritesheetIndexSegmentRomStart, &_farmPondSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, 1,1);
@@ -945,10 +945,10 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_2, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_2, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_2, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
             
-            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, 304.f, 64.0f, -384.0f, 0, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, 304.f, 64.0f, -384.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             break;
 
@@ -959,7 +959,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
             setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 6, -160.0f, 32.0f, -112.0f, 0xFF, 0xFF, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 6, -160.0f, 32.0f, -112.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
 
             if (checkLifeEventBit(HAVE_TURTLE_FIGURINE)) {
 
@@ -968,7 +968,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0x10, 8.0f, 72.0f, -168.0f, 0xFF, 0xFF, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 16, 8.0f, 72.0f, -168.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
                 
             }
             
@@ -979,7 +979,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_3, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_3, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_3, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 9, 104.0f, 0, 24.0f, 0xFF, 0xFF, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 9, 104.0f, 0, 24.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
                 
             }
             
@@ -993,9 +993,9 @@ void loadLevelMapObjects(u16 levelIndex) {
 
                 // cabinet
                 if (checkLifeEventBit(HAVE_CABINET)) {
-                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0x12, -192.0f, 64.0f, 104.0f, 0xFF, 0xFF, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 18, -192.0f, 64.0f, 104.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
                 } else {
-                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0x12, -176.0f, 0, 88.0f, 0xFF, 0xFF, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 18, -176.0f, 0, 88.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
                 }
 
             }
@@ -1007,7 +1007,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_5, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_5, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_5, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 0x11, -176.0f, 24.0f, -160.0f, 0xFF, 0xFF, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 17, -176.0f, 24.0f, -160.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
                 
             }
             
@@ -1018,7 +1018,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_6, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_6, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_6, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 5, MAP_OBJECT_6, 4, -40.0f, 8.0f, 8.0f, 0xFF, 0xFF, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 5, MAP_OBJECT_6, 4, -40.0f, 8.0f, 8.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
             
             }
             
@@ -1033,7 +1033,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 10, -48.f, 16.0f, -80.0f, 0xFF, 0xFF, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 10, -48.f, 16.0f, -80.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
         		
             }
             
@@ -1046,27 +1046,27 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -288.0f, 0.0f, -140.0f, 0x5A, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -288.0f, 0.0f, -140.0f, 90, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             dmaSprite(MAP_OBJECT_2, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
             setSpriteScale(MAP_OBJECT_2, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_2, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_2, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_2, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, -224.0f, 0.0f, 320.0f, 0, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, -224.0f, 0.0f, 320.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             dmaSprite(MAP_OBJECT_3, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
             setSpriteScale(MAP_OBJECT_3, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_3, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_3, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_3, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_3, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_3, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_3, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 1, 160.0f, 32.0f, -160.0f, 0, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 1, 160.0f, 32.0f, -160.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             if (!checkLifeEventBit(SMASHED_MOUNTAIN_BOULDER)) {
 
@@ -1077,9 +1077,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteColor(MAP_OBJECT_4, 255, 255, 255, 255);
 
                 if (gSeason == WINTER) {
-                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, 192.0f, 88.0f, -208.0f, 0xFF, 0, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, 192.0f, 88.0f, -208.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
                 } else {
-                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 1, 192.0f, 88.0f, -208.0f, 0xFF, 0, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 1, 192.0f, 88.0f, -208.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
                 }
             }
              
@@ -1092,20 +1092,20 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
 
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 224.0f, 0, -254.0f, 0x5A, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 224.0f, 0, -254.0f, 90, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             dmaSprite(MAP_OBJECT_2, &_mountainWaterTextureSegmentRomStart, &_mountainWaterTextureSegmentRomEnd, &_mountainWaterAssetsIndexSegmentRomStart, &_mountainWaterAssetsIndexSegmentRomEnd, &_mountainWaterSpritesheetIndexSegmentRomStart, &_mountainWaterSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_2_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_A_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_A_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_A_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_A_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
             setSpriteScale(MAP_OBJECT_2, 6.0f, 1.0f, 6.0f);
             setSpriteAxisMapping(MAP_OBJECT_2, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_2, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_2, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
             
-            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, 192.0f, 0, 416.0f, 0, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, 192.0f, 0, 416.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
         
             if (checkLifeEventBit(BRIDGE_COMPLETED)) {
 
@@ -1120,7 +1120,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBaseRGBA(MAP_OBJECT_3, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_3, 255, 255, 255, 255);
 
-                setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 0, 96.0f, 224.0f, -448.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 0, 96.0f, 224.0f, -448.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
                     dmaSprite(MAP_OBJECT_4, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
@@ -1132,7 +1132,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_4, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_4, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_4, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, 96.0f, 224.0f, -376, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, 96.0f, 224.0f, -376, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
                     dmaSprite(MAP_OBJECT_5, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
@@ -1144,7 +1144,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_5, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_5, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_5, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 0, 304.0f, 224.0f, -432.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 0, 304.0f, 224.0f, -432.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
                     dmaSprite(MAP_OBJECT_6, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
@@ -1156,7 +1156,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_6, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_6, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_6, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 5, MAP_OBJECT_6, 0, 304.0f, 224.0f, -368.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 5, MAP_OBJECT_6, 0, 304.0f, 224.0f, -368.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
                 
             }
             
@@ -1171,9 +1171,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
                 setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
                 setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-                setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+                setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
                 setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 0, 216.0f, -128.0f, 0, 0xFE, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 0, 216.0f, -128.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
                 if (gSeason != WINTER) {
                     dmaSprite(MAP_OBJECT_3, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
@@ -1185,7 +1185,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_3, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_3, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_3, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 0, -192.0f, 228.0f, 4.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 2, MAP_OBJECT_3, 0, -192.0f, 228.0f, 4.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
                     dmaSprite(MAP_OBJECT_4, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_4_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
@@ -1197,7 +1197,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_4, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_4, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_4, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, -192.0f, 224.0f, 64.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 3, MAP_OBJECT_4, 0, -192.0f, 224.0f, 64.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
                     dmaSprite(MAP_OBJECT_5, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_5_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
@@ -1209,7 +1209,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_5, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_5, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_5, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 0, -408.0f, 224.0f, -16.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 4, MAP_OBJECT_5, 0, -408.0f, 224.0f, -16.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
                 if (gSeason != WINTER) {
                     dmaSprite(MAP_OBJECT_6, &_bridgeTextureSegmentRomStart, &_bridgeTextureSegmentRomEnd, &_bridgeAssetsIndexSegmentRomStart, &_bridgeAssetsIndexSegmentRomEnd, &_bridgeSpritesheetIndexSegmentRomStart, &_bridgeSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_1, (u8*)MAP_OBJECT_BRIDGE_SLOT_6_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_C_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_C_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_C_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_C_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
@@ -1221,7 +1221,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_6, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_6, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_6, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 5, MAP_OBJECT_6, 0, -408.0f, 224.0f, 48.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 5, MAP_OBJECT_6, 0, -408.0f, 224.0f, 48.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
 
             } else {
 
@@ -1230,7 +1230,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                 setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 255);
                 setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 3, -160.0f, 224.0f, 8.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 3, -160.0f, 224.0f, 8.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
                 
             }
             
@@ -1239,9 +1239,9 @@ void loadLevelMapObjects(u16 levelIndex) {
                 dmaSprite(MAP_OBJECT_2, &_steamTextureSegmentRomStart, &_steamTextureSegmentRomEnd, &_steamAssetsIndexSegmentRomStart, &_steamAssetsIndexSegmentRomEnd, &_steamSpritesheetIndexSegmentRomStart, &_steamSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_STEAM_TEXTURE_1, (u8*)MAP_OBJECT_STEAM_TEXTURE_2, (u16*)MAP_OBJECT_STEAM_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_STEAM_ANIM_METADATA, (u32*)MAP_OBJECT_STEAM_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_STEAM_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
                 setSpriteScale(MAP_OBJECT_2, 2.0f, 2.0f, 1.0f);
                 setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_MODULATED);
-                setSpriteBaseRGBA(MAP_OBJECT_2, 0xFF, 0xFF, 0xFF, 0x60);
+                setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 96);
                 setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
-                setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, 0.0f, 256.0f, -136.0f, 0xFF, 0xFE, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, 0.0f, 256.0f, -136.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             }
             
@@ -1254,9 +1254,9 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 0.0f, 64.0f, -96.0f, 0x5A, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 0.0f, 64.0f, -96.0f, 90, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             break;
 
@@ -1267,9 +1267,9 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 304.f, 112.0f, -10.0f, 0, 0xFE, 0, 1);
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, 304.f, 112.0f, -10.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 1);
             
             break;
 
@@ -1280,9 +1280,9 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -40.0f, 64.0f, -208.0f, 0, 0xFE, 0, 0);    
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -40.0f, 64.0f, -208.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);    
 
             break;
         
@@ -1293,9 +1293,9 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -256.0f, 104.f, -24.0f, 0, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -256.0f, 104.f, -24.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
             
             if (gSeason == SPRING) {
                 
@@ -1305,7 +1305,7 @@ void loadLevelMapObjects(u16 levelIndex) {
                     setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_DECAL);
                     setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 255);
                     setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
-                    setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 13, 80.0f, 128.0f, 208.0f, 0xFF, 0xFF, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 13, 80.0f, 128.0f, 208.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
                 }
 
                 // sowing festival
@@ -1322,14 +1322,14 @@ void loadLevelMapObjects(u16 levelIndex) {
                         
                     } 
 
-                    setMapObject(MAIN_MAP_INDEX, 5, 0x67, 0, 176.0f, 96.0f, -96.0f, 0xFF, 0xFE, 0, 0);
-                    setMapObject(MAIN_MAP_INDEX, 6, 0x68, 1, 176.0f, 96.0f, -128.0f, 0xFF, 0xFE, 0, 0);
-                    setMapObject(MAIN_MAP_INDEX, 7, 0x69, 0, 176.0f, 96.0f, -160.0f, 0xFF, 0xFE, 0, 0);
-                    setMapObject(MAIN_MAP_INDEX, 8, 0x6A, 1, 176.0f, 96.0f, -192.0f, 0xFF, 0xFE, 0, 0);
-                    setMapObject(MAIN_MAP_INDEX, 9, 0x6B, 0, 176.0f, 96.0f, 64.0f, 0xFF, 0xFE, 0, 0);
-                    setMapObject(MAIN_MAP_INDEX, 0xA, 0x6C, 1, 176.0f, 96.0f, 96.0f, 0xFF, 0xFE, 0, 0);
-                    setMapObject(MAIN_MAP_INDEX, 0xB, 0x6D, 0, 176.0f, 96.0f, 128.0f, 0xFF, 0xFE, 0, 0);
-                    setMapObject(MAIN_MAP_INDEX, 0xC, 0x6E, 1, 176.0f, 96.0f, 160.0f, 0xFF, 0xFE, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 5, 103, 0, 176.0f, 96.0f, -96.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 6, 104, 1, 176.0f, 96.0f, -128.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 7, 105, 0, 176.0f, 96.0f, -160.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 8, 106, 1, 176.0f, 96.0f, -192.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 9, 107, 0, 176.0f, 96.0f, 64.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 10, 108, 1, 176.0f, 96.0f, 96.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 11, 109, 0, 176.0f, 96.0f, 128.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
+                    setMapObject(MAIN_MAP_INDEX, 12, 110, 1, 176.0f, 96.0f, 160.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
                     
                 }
 
@@ -1354,18 +1354,18 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteAxisMapping(MAP_OBJECT_1, SPRITE_BILLBOARD_XZ);
             setSpriteTriangleWinding(MAP_OBJECT_1, SPRITE_RENDERING_REVERSE_WINDING);
             setSpriteBlendMode(MAP_OBJECT_1, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_1, 0xFF, 0xFF, 0xFF, 0x80);
+            setSpriteBaseRGBA(MAP_OBJECT_1, 255, 255, 255, 128);
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
 
-            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -128.0f, 8.0f, -128.0f, 0, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -128.0f, 8.0f, -128.0f, 0, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
             dmaSprite(MAP_OBJECT_2, &_steamTextureSegmentRomStart, &_steamTextureSegmentRomEnd, &_steamAssetsIndexSegmentRomStart, &_steamAssetsIndexSegmentRomEnd, &_steamSpritesheetIndexSegmentRomStart, &_steamSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_1, (u8*)MAP_OBJECT_SLOT_3_TEXTURE_2, (u16*)MAP_OBJECT_METADATA_B_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_METADATA_B_ANIM_METADATA, (u32*)MAP_OBJECT_METADATA_B_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_METADATA_B_TEXTURE_TO_PALETTE_LOOKUP, 1, 1);
             setSpriteScale(MAP_OBJECT_2, 1.6f, 1.6f, 1.0f);
             setSpriteBlendMode(MAP_OBJECT_2, SPRITE_BLEND_ALPHA_MODULATED);
-            setSpriteBaseRGBA(MAP_OBJECT_2, 0xFF, 0xFF, 0xFF, 0x60);
+            setSpriteBaseRGBA(MAP_OBJECT_2, 255, 255, 255, 96);
             setSpriteColor(MAP_OBJECT_2, 255, 255, 255, 255);
 
-            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, -64.0f, 64.0f, -80.0f, 0xFF, 0xFE, 0, 0);
+            setMapObject(MAIN_MAP_INDEX, 1, MAP_OBJECT_2, 0, -64.0f, 64.0f, -80.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
            
             break;
         
@@ -1443,7 +1443,7 @@ void loadLevelMapObjects(u16 levelIndex) {
             }
             if (checkShopItemShouldBeDisplayed(RICK_STORE_RUG_ITEM)) {
                 loadShopItemSprite(RICK_STORE_RUG_ITEM);
-                setStaticMapAddition(0, 0);
+                setStaticMapAddition(MAIN_MAP_INDEX, 0);
             }
             
             break;
@@ -1496,9 +1496,9 @@ void loadLevelMapObjects(u16 levelIndex) {
             setSpriteColor(MAP_OBJECT_1, 255, 255, 255, 255);
             
             if (checkSpecialDialogueBit(GRAPEVINE_SPIRIT_AWAKENED_DIALOGUE)) {
-                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 1, -416.0f, 144.0f, -352.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 1, -416.0f, 144.0f, -352.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
             } else {
-                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -416.0f, 144.0f, -352.0f, 0xFF, 0, 0, 0);
+                setMapObject(MAIN_MAP_INDEX, 0, MAP_OBJECT_1, 0, -416.0f, 144.0f, -352.0f, MAP_OBJECT_NO_ROTATION, 0, 0, 0);
             }
 
         break;
@@ -1526,7 +1526,7 @@ void setChickenFeedSprite(u8 itemIndex) {
     setSpriteBaseRGBA(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
     setSpriteColor(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
 
-    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 12, chickenFeedCoordinates[itemIndex].x, chickenFeedCoordinates[itemIndex].y, chickenFeedCoordinates[itemIndex].z, 0xFF, 0xFF, 0, 0);
+    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 12, chickenFeedCoordinates[itemIndex].x, chickenFeedCoordinates[itemIndex].y, chickenFeedCoordinates[itemIndex].z, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
     
 }
 
@@ -1552,7 +1552,7 @@ void setBarnFodderSprite(u8 itemIndex) {
     setSpriteBaseRGBA(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
     setSpriteColor(itemIndex + MAP_OBJECT_1, 255, 255, 255, 255);
 
-    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 0xB, barnFodderCoordinates[itemIndex].x, barnFodderCoordinates[itemIndex].y, barnFodderCoordinates[itemIndex].z, 0xFF, 0xFF, 0, 0);
+    setMapObject(MAIN_MAP_INDEX, itemIndex, MAP_OBJECT_1 + itemIndex, 11, barnFodderCoordinates[itemIndex].x, barnFodderCoordinates[itemIndex].y, barnFodderCoordinates[itemIndex].z, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
 
 }
 
@@ -1563,39 +1563,39 @@ void initializeMapAdditionsForLevel(u16 levelIndex) {
     switch (levelIndex) {
         case FARM:
             setMapAdditionSequenceStep(MAIN_MAP_INDEX, 9, 0, 0, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0xA, 0, 2, 3);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0xA, 1, 3, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0xB, 0, 4, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0xC, 0, 1, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 13, 0, 0xC, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0xE, 0, 0xA, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0xF, 0, 0xB, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x10, 0, 13, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x11, 0, 9, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x13, 0, 0xE, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x14, 0, 0xF, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x12, 0, 0x11, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x12, 1, 0x12, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x12, 2, 0x11, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x12, 3, 0x13, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x12, 4, 0x14, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1A, 0, 0x1A, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1B, 0, 2, 3);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1B, 1, 3, 8);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1B, 2, 2, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1B, 3, 0x1B, 2);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1C, 0, 0x1C, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1D, 0, 0x1D, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0x1E, 0, 0x1E, 1);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0, 0, 0x20, 0);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 1, 0, 0x21, 0);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 2, 0, 0x22, 0);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 3, 0, 0x1F, 0);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 10, 0, 2, 3);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 10, 1, 3, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 11, 0, 4, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 12, 0, 1, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 13, 0, 12, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 14, 0, 10, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 15, 0, 11, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 16, 0, 13, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 17, 0, 9, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 19, 0, 14, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 20, 0, 15, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 18, 0, 17, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 18, 1, 18, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 18, 2, 17, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 18, 3, 19, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 18, 4, 20, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 26, 0, 26, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 27, 0, 2, 3);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 27, 1, 3, 8);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 27, 2, 2, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 27, 3, 27, 2);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 28, 0, 28, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 29, 0, 29, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 30, 0, 30, 1);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 0, 0, 32, 0);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 1, 0, 33, 0);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 2, 0, 34, 0);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 3, 0, 31, 0);
             setMapAdditionSequenceStep(MAIN_MAP_INDEX, 4, 0, 5, 0);
             setMapAdditionSequenceStep(MAIN_MAP_INDEX, 5, 0, 6, 0);
             setMapAdditionSequenceStep(MAIN_MAP_INDEX, 6, 0, 7, 0);
             setMapAdditionSequenceStep(MAIN_MAP_INDEX, 7, 0, 8, 0);
-            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 8, 0, 0x10, 0);
+            setMapAdditionSequenceStep(MAIN_MAP_INDEX, 8, 0, 16, 0);
             break;
         default:
             break;
@@ -1813,31 +1813,31 @@ void setAdditionalMapAdditionsForLevel(u16 mapIndex) {
         case FARM:
             if (checkLifeEventBit(HAVE_KITCHEN)) {
                 if (checkLifeEventBit(HAVE_BATHROOM)) {
-                    setStaticMapAddition(MAIN_MAP_INDEX, 0x10);
+                    setStaticMapAddition(MAIN_MAP_INDEX, 16);
                 } else {
-                    setStaticMapAddition(MAIN_MAP_INDEX, 0xE);
+                    setStaticMapAddition(MAIN_MAP_INDEX, 14);
                 }
             } else if (checkLifeEventBit(HAVE_BATHROOM)) {
-                setStaticMapAddition(MAIN_MAP_INDEX, 0xF);
+                setStaticMapAddition(MAIN_MAP_INDEX, 15);
             }
             if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                setStaticMapAddition(MAIN_MAP_INDEX, 0x13);
+                setStaticMapAddition(MAIN_MAP_INDEX, 19);
             }
             if (checkLifeEventBit(HAVE_LOG_TERRACE)) {
-                setStaticMapAddition(MAIN_MAP_INDEX, 0x11);
+                setStaticMapAddition(MAIN_MAP_INDEX, 17);
             }
             if (checkLifeEventBit(HAVE_STAIRS)) {
-                setStaticMapAddition(MAIN_MAP_INDEX, 0x1A);
+                setStaticMapAddition(MAIN_MAP_INDEX, 26);
             }
             if (checkLifeEventBit(HAVE_NEW_DOG_HOUSE)) {
-                setStaticMapAddition(MAIN_MAP_INDEX, 0x1C);
+                setStaticMapAddition(MAIN_MAP_INDEX, 28);
             }
             if (checkLifeEventBit(HAVE_STABLE)) {
-                setStaticMapAddition(MAIN_MAP_INDEX, 0x1D);
+                setStaticMapAddition(MAIN_MAP_INDEX, 29);
             }
             if (checkLifeEventBit(GREENHOUSE_DESTROYED)) {
                 // patch of dirt where greenhouse was
-                setStaticMapAddition(MAIN_MAP_INDEX, 0x1E);
+                setStaticMapAddition(MAIN_MAP_INDEX, 30);
             }
             break;
         case HOUSE:
@@ -1880,7 +1880,7 @@ void setAdditionalMapAdditionsForLevel(u16 mapIndex) {
             }
             break;
         case COOP:
-            if (getTotalChickenCount() == 6 && getIncubatingEggCount() == 0) {
+            if (getTotalChickenCount() == TOTAL_CHICKEN_STALLS && getIncubatingEggCount() == 0) {
                 setStaticMapAddition(MAIN_MAP_INDEX, 1);
             }
             break;
@@ -1912,7 +1912,7 @@ void setAdditionalMapAdditionsForLevel(u16 mapIndex) {
             }
             break;
         case BEACH:
-            activateMapAddition(MAIN_MAP_INDEX, MAIN_MAP_INDEX, 1);
+            activateMapAddition(MAIN_MAP_INDEX, 0, 1);
             break;
         case VINEYARD_CELLAR:
             if (CUTSCENE_VINEYARD_KAREN_CELLAR < gCutsceneIndex && gCutsceneIndex < CUTSCENE_VINEYARD_KAREN_RETURN) {
@@ -1959,7 +1959,7 @@ u8 getMapForSpawnPoint(u8 spawnPoint) {
 
 u16 getCantEnterTextIndex(u16 spawnPoint) {
 
-    u16 index = 0xFFFF;
+    u16 textIndex = 0xFFFF;
 
     u16 mapIndex = spawnPointToMap[spawnPoint];
 
@@ -1969,20 +1969,20 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
 
             if (!checkLifeEventBit(MARRIED) || gWife != ANN) {
                 if (!checkLifeEventBit(ANN_CLIFF_MARRIED)) {
-                    index = 226;
+                    textIndex = 226;
                     break;
                 }
             }
             
-            index = 216;
+            textIndex = 216;
             break;
 
         case RANCH_BARN:
             
             if (gDayOfWeek != THURSDAY) {
-                index = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
+                textIndex = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
             } else {
-                index = 188;
+                textIndex = 188;
             }
 
             break;
@@ -1990,37 +1990,37 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
         case RANCH_STORE:
 
             if (gDayOfWeek != THURSDAY) {
-                index = (7 < gHour && gHour < 17) == 0 ? 199 : 0xFFFF;
+                textIndex = (7 < gHour && gHour < 17) == 0 ? 199 : 0xFFFF;
             } else {
-                index = 199;
+                textIndex = 199;
             }
             
             break;
 
         case RANCH_HOUSE:
-            index = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
+            textIndex = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
             break;
 
         case RACE_TRACK:
 
-            index = 187;
+            textIndex = 187;
             
             if (9 < gHour && gHour < 18) {
 
                 switch (gSeason) {
                     case SPRING:
                         if (gDayOfMonth == 17) {
-                            index = 0xFFFF;
+                            textIndex = 0xFFFF;
                         }
                         break;
                     case AUTUMN:
                         if (gDayOfMonth == 28) {
-                            index = 0xFFFF;
+                            textIndex = 0xFFFF;
                         }
                         break;
                     case WINTER:
                         if (gDayOfMonth == 19) {
-                            index = 0xFFFF;
+                            textIndex = 0xFFFF;
                         }
                         break;
                 }
@@ -2030,7 +2030,7 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
 
         case CARPENTER_HUT:
 
-            index = 176;
+            textIndex = 176;
             
             if (gDayOfWeek != TUESDAY) {
                 
@@ -2038,7 +2038,7 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
 
                     if (gYear != 1 || ((gSeason != AUTUMN || !(20 <= gDayOfMonth && gDayOfMonth < 28)) && (gSeason != WINTER || !(8 < gDayOfMonth && gDayOfMonth < 17)))) {
                         if (7 < gHour && gHour < 18) {
-                            index = 0xFFFF;
+                            textIndex = 0xFFFF;
                         }
                     }
                 }
@@ -2048,27 +2048,27 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
             break;
 
         case DUMPLING_HOUSE:
-            index = (7 < gHour && gHour < 17) == 0 ? 189 : 0xFFFF;
+            textIndex = (7 < gHour && gHour < 17) == 0 ? 189 : 0xFFFF;
             break;
 
         case ELLI_ROOM:
 
             if (!checkLifeEventBit(MARRIED) || gWife != ELLI) {
                 if (!checkLifeEventBit(ELLI_JEFF_MARRIED)) {
-                    index = 225;
+                    textIndex = 225;
                     break;
                 }
             }
 
-            index = 216;
+            textIndex = 216;
             break;
 
         case BAKERY:
 
             if (gDayOfWeek != MONDAY) {
-                index = (8 < gHour && gHour < 17) == 0 ? 194 : 0xFFFF;
+                textIndex = (8 < gHour && gHour < 17) == 0 ? 194 : 0xFFFF;
             } else {
-                index = 194;
+                textIndex = 194;
             }
             
             break;
@@ -2077,34 +2077,34 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
             
             if (!checkLifeEventBit(MARRIED) || gWife != POPURI) {
                 if (!checkLifeEventBit(POPURI_GRAY_MARRIED)) {
-                    index = 224;
+                    textIndex = 224;
                     break;
                 }
             }
 
-            index = 216;
+            textIndex = 216;
             break;
 
         case FLOWER_SHOP:
 
             if (gDayOfWeek != SUNDAY) {
-                index = (8 < gHour && gHour < 17) == 0 ? 193 : 0xFFFF;
+                textIndex = (8 < gHour && gHour < 17) == 0 ? 193 : 0xFFFF;
             } else {
-                index = 193;
+                textIndex = 193;
             }
 
             break;
 
         case CHURCH:
-            index = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
+            textIndex = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
             break;
         
         case SOUVENIR_SHOP:
             
-            if (gDayOfWeek != 1) {
-                index = (8 < gHour && gHour < 17) == 0 ? 196 : 0xFFFF;
+            if (gDayOfWeek != MONDAY) {
+                textIndex = (8 < gHour && gHour < 17) == 0 ? 196 : 0xFFFF;
             } else {
-                index = 196;
+                textIndex = 196;
             }
             
             break;
@@ -2112,30 +2112,30 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
         case RICK_STORE:
             
             if (gWeather == SUNNY && gDayOfWeek != WEDNESDAY && gDayOfWeek != SATURDAY && gDayOfWeek != SUNDAY) {
-                index = (9 < gHour && gHour < 18) == 0 ? 195 : 0xFFFF;
+                textIndex = (9 < gHour && gHour < 18) == 0 ? 195 : 0xFFFF;
             } else {
-                index = 195;
+                textIndex = 195;
             }
         
             break;
         
         case MIDWIFE_HOUSE:
-            index = (8 < gHour && gHour < 17) == 0 ? 189 : 0xFFFF;
+            textIndex = (8 < gHour && gHour < 17) == 0 ? 189 : 0xFFFF;
             break;
         
         case TAVERN:
             
             if (gDayOfWeek != SUNDAY) {
-                index = NIGHTTIME == 0 ? 197 : 0xFFFF;
+                textIndex = NIGHTTIME == 0 ? 197 : 0xFFFF;
             } else {
-                index = 197;
+                textIndex = 197;
             }
             
             break;
         
         case LIBRARY:
 
-            index = 198;
+            textIndex = 198;
             
             if (gDayOfWeek != MONDAY) {
                 
@@ -2143,7 +2143,7 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
                     case SUMMER:
                         if ((1 <= gDayOfMonth && gDayOfMonth < 11) == 0) {
                             if (8 < gHour && gHour < 17) {
-                                index = 0xFFFF;
+                                textIndex = 0xFFFF;
                             }
                         }
                         break;
@@ -2152,7 +2152,7 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
                             if (gDayOfMonth != 30) {
                     default:
                                 if (8 < gHour && gHour < 17) {
-                                    index = 0xFFFF;
+                                    textIndex = 0xFFFF;
                                 }
                             }
                         }
@@ -2164,24 +2164,24 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
 
         case MARIA_ROOM:
             
-            if (!checkLifeEventBit(MARRIED) || gWife != 0) {
+            if (!checkLifeEventBit(MARRIED) || gWife != MARIA) {
               
                 if (!checkLifeEventBit(MARIA_HARRIS_MARRIED)) {
-                    index = 223;
+                    textIndex = 223;
                     break;
                 }
             }
 
-            index = 216;
+            textIndex = 216;
 
             break;
 
         case MAYOR_HOUSE:
 
             if (gDayOfWeek != SUNDAY && gDayOfWeek != FRIDAY) {
-                index = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
+                textIndex = (7 < gHour && gHour < 17) == 0 ? 188 : 0xFFFF;
             } else {
-                index = 188;
+                textIndex = 188;
             }
             
             break;
@@ -2189,23 +2189,23 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
         case POTION_SHOP:
             
             if (gDayOfWeek != SATURDAY && gDayOfWeek != SUNDAY) {
-                index = (8 < gHour && gHour < 17) == 0 ? 228 : 0xFFFF;
+                textIndex = (8 < gHour && gHour < 17) == 0 ? 228 : 0xFFFF;
             } else {
-                index = 228;
+                textIndex = 228;
             }
             
             break;
 
         case HARVEST_SPRITE_CAVE:
-            index = (6 < gHour && gHour < 19) == 0 ? 189 : 0xFFFF;
+            textIndex = (6 < gHour && gHour < 19) == 0 ? 189 : 0xFFFF;
             break;
 
         case MINE:
 
             if (gSeason == WINTER && (7 < gDayOfMonth && gDayOfMonth < 31)) {
-                index = (8 < gHour && gHour < 17) == 0 ? 178 : 0xFFFF;
+                textIndex = (8 < gHour && gHour < 17) == 0 ? 178 : 0xFFFF;
             } else {
-                index = 178;
+                textIndex = 178;
             }
 
             break;
@@ -2214,29 +2214,29 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
 
             if (!checkLifeEventBit(MARRIED) || gWife != KAREN) {
                 if (!checkLifeEventBit(KAREN_KAI_MARRIED)) {                
-                    index = 227;
+                    textIndex = 227;
                     break;
                 }
             }
 
-            index = 216;
+            textIndex = 216;
             
             break;
 
         case VINEYARD_HOUSE:
 
-            index = 188;
+            textIndex = 188;
 
             if (gSeason != AUTUMN || !(7 < gDayOfMonth && gDayOfMonth < 11)) {
                 if (7 < gHour && gHour < 17) {
-                    index = 0xFFFF;
+                    textIndex = 0xFFFF;
                 }   
             }
 
             break;
 
         case VINEYARD_CELLAR:
-            index = (7 < gHour && gHour < 18) == 0 ? 188 : 0xFFFF;
+            textIndex = (7 < gHour && gHour < 18) == 0 ? 188 : 0xFFFF;
             break;
         
         case RANCH:
@@ -2251,7 +2251,7 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
         case SQUARE:
         case POTION_SHOP_BEDROOM:
         // unused/cut map
-        case 65:
+        case EMPTY_MAP_2:
         case CAVE:
         case MINE_2:
         case VINEYARD:
@@ -2264,13 +2264,13 @@ u16 getCantEnterTextIndex(u16 spawnPoint) {
         case COOP:
         case KITCHEN:
         case BATHROOM:
-            index = 0xFFFF;
+            textIndex = 0xFFFF;
             break;
         
         default:
             break;
     }
 
-    return index;
+    return textIndex;
 
 }

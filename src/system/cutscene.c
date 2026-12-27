@@ -95,9 +95,9 @@ void cutsceneHandlerBranchOnEntityDirection(u16);
 void cutsceneHandlerSetEntityPhysicsFlags(u16);
 void cutsceneHandlerSetEntityPalette(u16);
 void cutsceneHandlerSetEntitySpriteDimensions(u16);
-void cutsceneHandlerSetShadowFlags(u16);
+void cutsceneHandlerSetShadowSpriteIndex(u16);
 void cutsceneHandlerSetSpriteScale(u16);
-void cutsceneHandlerSetSpriteRenderngLayer(u16);
+void cutsceneHandlerSetSpriteBlendMode(u16);
 void cutsceneHandlerInitializeMessageBoxType2(u16);
 void cutsceneHandlerInitMapAddition(u16);
 void cutsceneHandlerBranchOnRandom(u16);
@@ -196,9 +196,9 @@ void (*cutsceneCommandHandlers[])(u16) = {
     cutsceneHandlerSetEntityPhysicsFlags,
     cutsceneHandlerSetEntityPalette,
     cutsceneHandlerSetEntitySpriteDimensions,
-    cutsceneHandlerSetShadowFlags,
+    cutsceneHandlerSetShadowSpriteIndex,
     cutsceneHandlerSetSpriteScale,
-    cutsceneHandlerSetSpriteRenderngLayer,
+    cutsceneHandlerSetSpriteBlendMode,
     cutsceneHandlerInitializeMessageBoxType2,
     cutsceneHandlerInitMapAddition,
     cutsceneHandlerBranchOnRandom,
@@ -303,10 +303,10 @@ bool spawnCutsceneExecutor(u16 index, void *bytecodePtr) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/cutscene", func_80046A58);
+//INCLUDE_ASM("asm/nonmatchings/system/cutscene", setCutsceneExecutorBytecodePtr);
 
 // unused
-bool func_80046A58(u16 index, void* bytecodePtr) {
+bool setCutsceneExecutorBytecodePtr(u16 index, void* bytecodePtr) {
     
     bool result = FALSE;
 
@@ -369,9 +369,9 @@ void deactivateCutsceneExecutors(void) {
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/cutscene", func_80046BF8);
+//INCLUDE_ASM("asm/nonmatchings/system/cutscene", pauseCutsceneExecutor);
 
-bool func_80046BF8(u16 index) {
+bool pauseCutsceneExecutor(u16 index) {
 
     bool result = FALSE;
     
@@ -384,9 +384,9 @@ bool func_80046BF8(u16 index) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/cutscene", func_80046C48);
+//INCLUDE_ASM("asm/nonmatchings/system/cutscene", resumeCutsceneExecutor);
 
-bool func_80046C48(u16 index) {
+bool resumeCutsceneExecutor(u16 index) {
 
     bool result = FALSE;
     
@@ -476,7 +476,7 @@ void updateCutsceneExecutors(void) {
                 cutsceneExecutors[i].coordinates.y = entities[cutsceneExecutors[i].assetIndex].coordinates.y;
                 cutsceneExecutors[i].coordinates.z = entities[cutsceneExecutors[i].assetIndex].coordinates.z;
                 
-                if (cutsceneExecutors[i].entityCollidedWithIndex != 0xFFFF && entities[cutsceneExecutors[i].assetIndex].entityCollidedWithIndex == cutsceneExecutors[i].entityCollidedWithIndex && cutsceneExecutors[i].targetButtonMask == entities[cutsceneExecutors[i].assetIndex].buttonPressed) {
+                if (cutsceneExecutors[i].entityCollidedWithIndex != NO_ENTITY && entities[cutsceneExecutors[i].assetIndex].entityCollidedWithIndex == cutsceneExecutors[i].entityCollidedWithIndex && cutsceneExecutors[i].targetButtonMask == entities[cutsceneExecutors[i].assetIndex].buttonPressed) {
                     cutsceneExecutors[i].entityCollidedWithIndex = 0xFFFF;
                     cutsceneExecutors[i].waitFrames = 0;
                     cutsceneExecutors[i].bytecodePtr = cutsceneExecutors[i].callbackBytecodePtr;
@@ -549,11 +549,11 @@ void updateCutsceneSpriteAnimation(u16 index) {
 
             switch (animation) {
 
-                case 0xFFFF:
+                case CUTSCENE_ANIM_SEQUENCE_END:
                     endCutsceneSpriteAnimationSequence(index);
                     break;
 
-                case 0xFFFE:
+                case CUTSCENE_ANIM_SEQUENCE_LOOP:
                     cutsceneHandlerAdjustAnimationDataPtr(index);
                     break;
 
@@ -594,9 +594,9 @@ void updateCutsceneSpriteAnimation(u16 index) {
                         cutsceneExecutors[index].coordinates.z + cutsceneExecutors[index].movementVector.z);
 
                     if (animationModeOrFrameIndex == 0xFE) {
-                        cutsceneExecutors[index].flags |= CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT;
+                        cutsceneExecutors[index].flags |= CUTSCENE_ANIMATION_LOOP;
                     } else {
-                        cutsceneExecutors[index].flags &= ~CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT;
+                        cutsceneExecutors[index].flags &= ~CUTSCENE_ANIMATION_LOOP;
                     }
 
                     break;
@@ -630,7 +630,7 @@ void updateCutsceneSpriteAnimation(u16 index) {
 
 void endCutsceneSpriteAnimationSequence(u16 index) {
     cutsceneExecutors[index].animationFrameCounter = 1;
-    cutsceneExecutors[index].flags &= ~CUTSCENE_ASSET_BEHAVIOR_WANDER;
+    cutsceneExecutors[index].flags &= ~CUTSCENE_SPRITE_ASSET;
 }
 
 //INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerAdjustAnimationDataPtr); 
@@ -648,7 +648,7 @@ void updateCutsceneEntityMovement(u16 index) {
 
     Vec3f vec;
 
-    u32 temp;
+    u32 randomValue;
     
     if ((cutsceneExecutors[index].behaviorFlags & (CUTSCENE_ASSET_BEHAVIOR_MOVING_DEFAULT | CUTSCENE_ASSET_BEHAVIOR_RUNNING))) {
 
@@ -658,11 +658,11 @@ void updateCutsceneEntityMovement(u16 index) {
                 
                 if (!getRandomNumberInRange(0, 16)) {
     
-                    temp = getRandomNumberInRange(0, 16);
+                    randomValue = getRandomNumberInRange(0, 16);
     
-                    if (temp < 8) {
+                    if (randomValue < 8) {
 
-                        cutsceneExecutors[index].entityDirectionOrMapRotation = ((s32)temp & 0xFFFE);
+                        cutsceneExecutors[index].entityDirectionOrMapRotation = ((s32)randomValue & 0xFFFE);
 
                         setEntityDirection(cutsceneExecutors[index].assetIndex, convertWorldDirectionToScreenDirection(cutsceneExecutors[index].entityDirectionOrMapRotation, gMainMapIndex));
 
@@ -816,11 +816,11 @@ void cutsceneHandlerSetAnimationDataPtr(u16 index) {
 
     u32 offset;
 
-    CutsceneSetAnimDataPtrCmd *ptr = (CutsceneSetAnimDataPtrCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetAnimDataPtrCmd *cmd = (CutsceneSetAnimDataPtrCmd*)cutsceneExecutors[index].bytecodePtr;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    offset = ptr->offset;
+    offset = cmd->offset;
     
     cutsceneExecutors[index].animationDataPtr = cutsceneExecutors[index].bytecodePtr + offset;
     cutsceneExecutors[index].animationFrameCounter = 0;
@@ -922,12 +922,12 @@ void cutsceneHandlerSetFrameDelta(u16 index) {
 // idle
 void cutsceneHandlerSetWaitFrames(u16 index) {
 
-    CutsceneWaitFramesCmd* ptr = (CutsceneWaitFramesCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneWaitFramesCmd* cmd = (CutsceneWaitFramesCmd*)cutsceneExecutors[index].bytecodePtr;
     u16 waitFrames;
 
     (u16*)cutsceneExecutors[index].bytecodePtr += 1;
 
-    waitFrames = ptr->frames;
+    waitFrames = cmd->frames;
     
     cutsceneExecutors[index].waitFrames = waitFrames;
     
@@ -977,18 +977,18 @@ void cutsceneHandlerReturnFromSubroutine(u16 index) {
 
 void cutsceneHandlerBranchOnCurrentButton(u16 index) {
 
-    CutsceneBranchOnCurrentButtonCmd* ptr = (CutsceneBranchOnCurrentButtonCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchOnCurrentButtonCmd* cmd = (CutsceneBranchOnCurrentButtonCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    if (controllers[ptr->controllerIndex].button & ptr->buttonMask) {
+    if (controllers[cmd->controllerIndex].button & cmd->buttonMask) {
 
         cutsceneExecutors[index].bytecodePtr += 6;
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
         cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr; 
         
     } else {
-        cutsceneExecutors[index].bytecodePtr += 0xA;
+        cutsceneExecutors[index].bytecodePtr += 10;
     }
 
 }
@@ -997,11 +997,11 @@ void cutsceneHandlerBranchOnCurrentButton(u16 index) {
 
 void cutsceneHandlerBranchOnButtonPressed(u16 index) {
 
-    CutsceneBranchOnButtonPressedCmd* ptr = cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchOnButtonPressedCmd* cmd = cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    if (controllers[ptr->controllerIndex].buttonPressed & ptr->buttonMask) {
+    if (controllers[cmd->controllerIndex].buttonPressed & cmd->buttonMask) {
         
         cutsceneExecutors[index].bytecodePtr += 6;
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
@@ -1017,11 +1017,11 @@ void cutsceneHandlerBranchOnButtonPressed(u16 index) {
 
 void cutsceneHandlerBranchOnButtonRepeat(u16 index) {
 
-    CutsceneBranchOnButtonRepeatCmd* ptr = (CutsceneBranchOnButtonRepeatCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchOnButtonRepeatCmd* cmd = (CutsceneBranchOnButtonRepeatCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    if (controllers[ptr->controllerIndex].buttonRepeat & ptr->buttonMask) {
+    if (controllers[cmd->controllerIndex].buttonRepeat & cmd->buttonMask) {
 
         cutsceneExecutors[index].bytecodePtr += 6;
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
@@ -1037,7 +1037,7 @@ void cutsceneHandlerBranchOnButtonRepeat(u16 index) {
 
 void cutsceneHandlerSpawnExecutor(u16 index) {
 
-    CutsceneSpawnExecutorCmd* ptr = (CutsceneSpawnExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSpawnExecutorCmd* cmd = (CutsceneSpawnExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 executorIndex;
     s32 offset;
@@ -1045,11 +1045,11 @@ void cutsceneHandlerSpawnExecutor(u16 index) {
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    executorIndex = ptr->executorIndex;
+    executorIndex = cmd->executorIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    offset = ptr->offset;
+    offset = cmd->offset;
     spawnedPtr = cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
@@ -1064,20 +1064,20 @@ void cutsceneHandlerSpawnExecutor(u16 index) {
 
 void cutsceneHandlerSetOtherExecutorBytecodePtr(u16 index) {
 
-    CutsceneSetOtherExecutorPtrCmd* ptr = (CutsceneSetOtherExecutorPtrCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetOtherExecutorPtrCmd* cmd = (CutsceneSetOtherExecutorPtrCmd*)cutsceneExecutors[index].bytecodePtr;
     u16 executorIndex;
     u32 offset;
     u32 spawnedPtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    executorIndex = ptr->executorIndex;
+    executorIndex = cmd->executorIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2; 
 
     spawnedPtr = cutsceneExecutors[index].bytecodePtr;
 
-    offset = ptr->offset;
+    offset = cmd->offset;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -1098,12 +1098,12 @@ void cutsceneHandlerSetOtherExecutorBytecodePtr(u16 index) {
 
 void cutsceneHandlerDeactivateExecutor(u16 index) {
 
-    CutsceneDeactivateExecutorCmd* ptr = (CutsceneDeactivateExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneDeactivateExecutorCmd* cmd = (CutsceneDeactivateExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
     u16 executorIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    executorIndex = ptr->executorIndex;
+    executorIndex = cmd->executorIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -1129,68 +1129,68 @@ void cutsceneHandlerDMASprite(u16 index) {
     u32* spritesheetIndexVaddr;
     u16 assetType;
 
-    CutsceneDmaSpriteIndexCmd* ptr;
-    CutsceneSpriteDMAManagerCmd* ptr2;
+    CutsceneDmaSpriteIndexCmd* cmd;
+    CutsceneSpriteDMAManagerCmd* dmaCmd;
 
-    ptr = (CutsceneDmaSpriteIndexCmd*)cutsceneExecutors[index].bytecodePtr;
+    cmd = (CutsceneDmaSpriteIndexCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    cutsceneExecutors[index].assetIndex = ptr->spriteIndex;
+    cutsceneExecutors[index].assetIndex = cmd->spriteIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    ptr2 = (CutsceneSpriteDMAManagerCmd*)cutsceneExecutors[index].bytecodePtr;
+    dmaCmd = (CutsceneSpriteDMAManagerCmd*)cutsceneExecutors[index].bytecodePtr;
 
-    assetType = ptr2->assetType;
-
-    cutsceneExecutors[index].bytecodePtr += 4;
-
-    romTextureStart = ptr2->romTextureStart;
+    assetType = dmaCmd->assetType;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    romTextureEnd = ptr2->romTextureEnd;
+    romTextureStart = dmaCmd->romTextureStart;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    romAssetsIndexStart = ptr2->romAssetsIndexStart;
+    romTextureEnd = dmaCmd->romTextureEnd;
+
+    cutsceneExecutors[index].bytecodePtr += 4;
+
+    romAssetsIndexStart = dmaCmd->romAssetsIndexStart;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    romAssetsIndexEnd = ptr2->romAssetsIndexEnd;
+    romAssetsIndexEnd = dmaCmd->romAssetsIndexEnd;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    romSpritesheetIndexStart = ptr2->romSpritesheetIndexStart;
+    romSpritesheetIndexStart = dmaCmd->romSpritesheetIndexStart;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    romSpritesheetIndexEnd = ptr2->romSpritesheetIndexEnd;
+    romSpritesheetIndexEnd = dmaCmd->romSpritesheetIndexEnd;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    texture1Vaddr = ptr2->texture1Vaddr;
+    texture1Vaddr = dmaCmd->texture1Vaddr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    texture2Vaddr = ptr2->texture2Vaddr;
+    texture2Vaddr = dmaCmd->texture2Vaddr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    paletteVaddr = ptr2->paletteVaddr;
+    paletteVaddr = dmaCmd->paletteVaddr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    animationVaddr = ptr2->animationVaddr;
+    animationVaddr = dmaCmd->animationVaddr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    spriteToPaletteVaddr = ptr2->spriteToPaletteVaddr;
+    spriteToPaletteVaddr = dmaCmd->spriteToPaletteVaddr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
  
-    spritesheetIndexVaddr = ptr2->spritesheetIndexVaddr;
+    spritesheetIndexVaddr = dmaCmd->spritesheetIndexVaddr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -1344,7 +1344,7 @@ void cutsceneHandlerSetEntityAnimations(u16 index) {
 // unused
 void cutsceneHandlerDoDMA(u16 index) {
 
-    CutsceneDMACmd* ptr = (CutsceneDMACmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneDMACmd* cmd = (CutsceneDMACmd*)cutsceneExecutors[index].bytecodePtr;
     
     u32 romAddrStart;
     u32 romAddrEnd; 
@@ -1352,15 +1352,15 @@ void cutsceneHandlerDoDMA(u16 index) {
     
     cutsceneExecutors[index].bytecodePtr += 4;
     
-    romAddrStart = ptr->romAddrStart;
+    romAddrStart = cmd->romAddrStart;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    romAddrEnd = ptr->romAddrEnd;
+    romAddrEnd = cmd->romAddrEnd;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    vaddr = ptr->vaddr;
+    vaddr = cmd->vaddr;
     
     cutsceneExecutors[index].bytecodePtr += 4;
     
@@ -1373,18 +1373,18 @@ void cutsceneHandlerDoDMA(u16 index) {
 // set u8 value
 void cutsceneHandlerSetU8Value(u16 index) {
 
-    CutsceneSetU8ValueCmd* ptr = (CutsceneSetU8ValueCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetU8ValueCmd* cmd = (CutsceneSetU8ValueCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u8 value;
     u8* variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    value = ptr->value;
+    value = cmd->value;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    variablePtr = ptr->variablePtr;
+    variablePtr = cmd->variablePtr;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -1398,22 +1398,22 @@ void cutsceneHandlerSetU8Value(u16 index) {
 // sets D_80189824
 void cutsceneHandlerSetU16Value(u16 index) {
 
-    CutsceneSetU16ValueCmd* ptr = (CutsceneSetU16ValueCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetU16ValueCmd* cmd = (CutsceneSetU16ValueCmd*)cutsceneExecutors[index].bytecodePtr;
 
-    u16 unk_2;
-    u16* unk_4;
+    u16 value;
+    u16* variablePtr;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    unk_2 = ptr->unk_2;
+    value = cmd->value;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    unk_4 = ptr->unk_4;
+    variablePtr = cmd->variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
     
-    *unk_4 = unk_2;
+    *variablePtr = value;
     
 }
 
@@ -1421,18 +1421,18 @@ void cutsceneHandlerSetU16Value(u16 index) {
 
 void cutsceneHandlerSetU32Value(u16 index) {
 
-    CutsceneSetU32ValueCmd* ptr = (CutsceneSetU32ValueCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetU32ValueCmd* cmd = (CutsceneSetU32ValueCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u32 cutsceneIndex;
     u32* cutsceneIndexPtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    cutsceneIndex = ptr->cutsceneIndex;
+    cutsceneIndex = cmd->cutsceneIndex;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    cutsceneIndexPtr = ptr->cutsceneIndexPtr;
+    cutsceneIndexPtr = cmd->cutsceneIndexPtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -1482,19 +1482,19 @@ void cutsceneHandlerBranchU16VarInRange(u16 index) {
     u16 min;
     u16 max;
 
-    CutsceneBranchU16VariableWithinRange* ptr = (CutsceneBranchU16VariableWithinRange*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchU16VariableWithinRange* cmd = (CutsceneBranchU16VariableWithinRange*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    min = ptr->min;
+    min = cmd->min;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    max = ptr->max;
+    max = cmd->max;
 
     cutsceneExecutors[index].bytecodePtr += 4;    
 
-    variablePtr = ptr->variablePtr;
+    variablePtr = cmd->variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;    
 
@@ -1512,28 +1512,28 @@ void cutsceneHandlerBranchU16VarInRange(u16 index) {
 // branch if u32 value outside range
 void cutsceneHandlerBranchU32VarInRange(u16 index) {
 
-    CutsceneBranchU32VariableWithinRange* ptr = (CutsceneBranchU32VariableWithinRange*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchU32VariableWithinRange* cmd = (CutsceneBranchU32VariableWithinRange*)cutsceneExecutors[index].bytecodePtr;
 
-    u16 unk_2;
+    u16 padding;
     u32 min;
     u32 max;
     u32* variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    unk_2 = ptr->unk_2;
+    padding = cmd->padding;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    min = ptr->min;
+    min = cmd->min;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    max = ptr->max;
+    max = cmd->max;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    variablePtr = ptr->variablePtr;
+    variablePtr = cmd->variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
  
@@ -1553,18 +1553,18 @@ void cutsceneHandlerBranchU32VarInRange(u16 index) {
 // sets gCutsceneCompletionFlags
 void cutsceneHandlerSetSpecialBit(u16 index) {
 
-    CutsceneSetSpecialBitCmd* ptr = (CutsceneSetSpecialBitCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetSpecialBitCmd* cmd = (CutsceneSetSpecialBitCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 bit;
     s32* bitfield;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    bit = ptr->bit;
+    bit = cmd->bit;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    bitfield = ptr->bitfield;
+    bitfield = cmd->bitfield;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -1576,18 +1576,18 @@ void cutsceneHandlerSetSpecialBit(u16 index) {
 
 void cutsceneHandlerClearSpecialBit(u16 index) {
 
-    CutsceneClearSpecialBitCmd* ptr = (CutsceneClearSpecialBitCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneClearSpecialBitCmd* cmd = (CutsceneClearSpecialBitCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 bit;
     u32* bitfield;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    bit = ptr->bit;
+    bit = cmd->bit;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    bitfield = ptr->bitfield;
+    bitfield = cmd->bitfield;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -1599,7 +1599,7 @@ void cutsceneHandlerClearSpecialBit(u16 index) {
 
 void cutsceneHandlerBranchOnSpecialBit(u16 index) {
 
-    CutsceneBranchOnSpecialBitCmd* ptr = (CutsceneBranchOnSpecialBitCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchOnSpecialBitCmd* cmd = (CutsceneBranchOnSpecialBitCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 bit;
     u32* bitfield;
@@ -1627,11 +1627,11 @@ void cutsceneHandlerBranchOnSpecialBit(u16 index) {
 
 void cutsceneHandlerSetAssetRotation(u16 index) {
 
-    CutsceneSetAssetRotationCmd* ptr = (CutsceneSetAssetRotationCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetAssetRotationCmd* cmd = (CutsceneSetAssetRotationCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    cutsceneExecutors[index].entityDirectionOrMapRotation = ptr->direction;
+    cutsceneExecutors[index].entityDirectionOrMapRotation = cmd->direction;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -1650,15 +1650,15 @@ void cutsceneHandlerSetAssetRotation(u16 index) {
 // set up cutscene object as map asset
 void cutsceneHandlerSetupMapAsset(u16 index) {
 
-    CutsceneMapControllerIndexCmd *ptr = (CutsceneMapControllerIndexCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneMapControllerIndexCmd *cmd = (CutsceneMapControllerIndexCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    cutsceneExecutors[index].assetIndex = ptr->index;
+    cutsceneExecutors[index].assetIndex = cmd->index;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    setMapViewPositionAndCurrentTile(cutsceneExecutors[index].assetIndex, mapControllers[cutsceneExecutors[index].assetIndex].viewPosition.x, mapControllers[cutsceneExecutors[index].assetIndex].viewPosition.y, mapControllers[cutsceneExecutors[index].assetIndex].viewPosition.z, 8, 8);
+    setMapViewPositionAndExtent(cutsceneExecutors[index].assetIndex, mapControllers[cutsceneExecutors[index].assetIndex].viewPosition.x, mapControllers[cutsceneExecutors[index].assetIndex].viewPosition.y, mapControllers[cutsceneExecutors[index].assetIndex].viewPosition.z, 8, 8);
     enableMapController(cutsceneExecutors[index].assetIndex);
     setMainMapIndex(cutsceneExecutors[index].assetIndex);
 
@@ -1714,18 +1714,18 @@ void cutsceneHandlerEntityWalk(u16 index) {
 
 void cutsceneHandlerSetMapRotation(u16 index) {
 
-    CutsceneSetMapRotationCmd* ptr = (CutsceneSetMapRotationCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetMapRotationCmd* cmd = (CutsceneSetMapRotationCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 mapIndex;
-    u8 arg1, rotation;
+    u8 direction, rotation;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    mapIndex = ptr->mapIndex;
+    mapIndex = cmd->mapIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    arg1 = ptr->arg1;
+    direction = cmd->direction;
 
     cutsceneExecutors[index].bytecodePtr++;
 
@@ -1735,7 +1735,7 @@ void cutsceneHandlerSetMapRotation(u16 index) {
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    startMapRotation(mapIndex, arg1, rotation);
+    startMapRotation(mapIndex, direction, rotation);
     
 }
 
@@ -1744,13 +1744,13 @@ void cutsceneHandlerSetMapRotation(u16 index) {
 // set behavior flags
 void cutsceneHandlerSetBehaviorFlags(u16 index) {
 
-    CutsceneSetBehaviorFlagsCmd* ptr = (CutsceneSetBehaviorFlagsCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetBehaviorFlagsCmd* cmd = (CutsceneSetBehaviorFlagsCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u8 behaviorFlags;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    behaviorFlags = ptr->behaviorFlags;
+    behaviorFlags = cmd->behaviorFlags;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -1791,7 +1791,7 @@ void cutsceneHandlerSetEntityWander(u16 index) {
 
 void cutsceneHandlerInitializeMessageBoxType1(u16 index) {
     
-    CutsceneInitMessageBoxType1Cmd* ptr = (CutsceneInitMessageBoxType1Cmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneInitMessageBoxType1Cmd* cmd = (CutsceneInitMessageBoxType1Cmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 messageBoxIndex;
     u16 textAddressesIndex;
@@ -1799,19 +1799,19 @@ void cutsceneHandlerInitializeMessageBoxType1(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    messageBoxIndex = ptr->messageBoxIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    textAddressesIndex = ptr->textAddressesIndex;
+    textAddressesIndex = cmd->textAddressesIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    textIndex = ptr->textIndex;
+    textIndex = cmd->textIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    initializeMessageBox(messageBoxIndex, textAddressesIndex, textIndex, 0x8000);
+    initializeMessageBox(messageBoxIndex, textAddressesIndex, textIndex, MESSAGE_BOX_MODE_NO_AUTO_RESET);
     
 }
 
@@ -1819,13 +1819,13 @@ void cutsceneHandlerInitializeMessageBoxType1(u16 index) {
 
 void cutsceneHandlerWaitMessageBoxClosed(u16 index) {
 
-    CutsceneWaitMessageBoxClosedCmd* ptr = (CutsceneWaitMessageBoxClosedCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneWaitMessageBoxClosedCmd* cmd = (CutsceneWaitMessageBoxClosedCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    messageBoxIndex = ptr->messageBoxIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -1842,26 +1842,26 @@ void cutsceneHandlerWaitMessageBoxClosed(u16 index) {
 
 void cutsceneHandlerSetMessageBoxViewSpacePosition(u16 index) {
 
-    CutsceneSetMessageBoxPositionCmd* ptr = (CutsceneSetMessageBoxPositionCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetMessageBoxPositionCmd* cmd = (CutsceneSetMessageBoxPositionCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 messageBoxIndex;
     f32 x, y, z;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    messageBoxIndex = ptr->messageBoxIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    x = ptr->x;
+    x = cmd->x;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    y = ptr->y;
+    y = cmd->y;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    z = ptr->z;
+    z = cmd->z;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -1874,13 +1874,13 @@ void cutsceneHandlerSetMessageBoxViewSpacePosition(u16 index) {
 // reset message box avatar
 void cutsceneHandlerResetMessageBoxAvatar(u16 index) {
 
-    CutsceneResetMessageBoxAvatarCmd* ptr = (CutsceneResetMessageBoxAvatarCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneResetMessageBoxAvatarCmd* cmd = (CutsceneResetMessageBoxAvatarCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 messageBoxIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    messageBoxIndex = ptr->messageBoxIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -1938,13 +1938,13 @@ void cutsceneHandlerEntityRun(u16 index) {
 
 void cutsceneHandlerSetEntityAnimation(u16 index) {
 
-    CutsceneEntitySetAnimationCmd* ptr = (CutsceneEntitySetAnimationCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneEntitySetAnimationCmd* cmd = (CutsceneEntitySetAnimationCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 animation;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    animation = ptr->animation;
+    animation = cmd->animation;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -1958,13 +1958,13 @@ void cutsceneHandlerSetEntityAnimation(u16 index) {
 
 void cutsceneHandlerSetEntityDirectionalAnimation(u16 index) {
 
-    CutsceneEntitySetAnimationWithDirectionCmd* ptr = (CutsceneEntitySetAnimationWithDirectionCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneEntitySetAnimationWithDirectionCmd* cmd = (CutsceneEntitySetAnimationWithDirectionCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 animation;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    animation = ptr->animation;
+    animation = cmd->animation;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -1998,13 +1998,13 @@ void cutsceneHandlerSetCallbackBytecodePtr(u16 index) {
 
 void cutsceneHandlerPauseEntity(u16 index) {
 
-    CutscenePauseEntityCmd* ptr = (CutscenePauseEntityCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutscenePauseEntityCmd* cmd = (CutscenePauseEntityCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 entityIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    entityIndex = ptr->entityIndex;
+    entityIndex = cmd->entityIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2016,13 +2016,13 @@ void cutsceneHandlerPauseEntity(u16 index) {
 
 void cutsceneHandlerUnpauseEntity(u16 index) {
     
-    CutsceneUnpauseEntityCmd* ptr = (CutsceneUnpauseEntityCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneUnpauseEntityCmd* cmd = (CutsceneUnpauseEntityCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 entityIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    entityIndex = ptr->entityIndex;
+    entityIndex = cmd->entityIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -2036,11 +2036,11 @@ void cutsceneHandlerFlipEntityDirection(u16 index) {
 
     u16 entityIndex;
     
-    CutsceneFlipEntityDirectionCmd* ptr = (CutsceneFlipEntityDirectionCmd*)cutsceneExecutors[index].bytecodePtr; 
+    CutsceneFlipEntityDirectionCmd* cmd = (CutsceneFlipEntityDirectionCmd*)cutsceneExecutors[index].bytecodePtr; 
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    entityIndex = ptr->entityIndex;
+    entityIndex = cmd->entityIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -2097,7 +2097,7 @@ void cutsceneHandlerSetEntityNonCollidable(u16 index) {
 
 void cutsceneHandlerSetupEntity(u16 index) {
 
-    CutsceneSetupEntityCmd* ptr = (CutsceneSetupEntityCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetupEntityCmd* cmd = (CutsceneSetupEntityCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 entityIndex;
     u16 entityAssetIndex;
@@ -2105,20 +2105,20 @@ void cutsceneHandlerSetupEntity(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    entityIndex = ptr->entityIndex;
+    entityIndex = cmd->entityIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    entityAssetIndex = ptr->entityAssetIndex;
+    entityAssetIndex = cmd->entityAssetIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    flag = ptr->flag;
+    flag = cmd->flag;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
     loadEntity(entityIndex, entityAssetIndex, flag);
-    setEntityTrackingTarget(entityIndex, 0xFFFF, 0xFF);
+    setEntityTrackingTarget(entityIndex, NO_ENTITY, 0xFF);
     setEntityAttachmentOffset(entityIndex, 0, 0, 0);
     setEntityCollidable(entityIndex, TRUE);
     setEntityYMovement(entityIndex, TRUE);
@@ -2132,13 +2132,13 @@ void cutsceneHandlerSetupEntity(u16 index) {
 // unused handler
 void cutsceneHandlerSetEntityMapSpaceIndependentFlag(u16 index) {
 
-    CutsceneSetEntityMapSpaceIndependentFlagCmd* ptr = (CutsceneSetEntityMapSpaceIndependentFlagCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetEntityMapSpaceIndependentFlagCmd* cmd = (CutsceneSetEntityMapSpaceIndependentFlagCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 flag;
 
     cutsceneExecutors[index].bytecodePtr +=  2;
 
-    flag = ptr->flag;
+    flag = cmd->flag;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2150,18 +2150,18 @@ void cutsceneHandlerSetEntityMapSpaceIndependentFlag(u16 index) {
 
 void cutsceneHandlerLoadMap(u16 index) {
 
-    CutsceneLoadMapCmd* ptr = (CutsceneLoadMapCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneLoadMapCmd* cmd = (CutsceneLoadMapCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 mapDataIndex;
     u16 mapIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    mapDataIndex = ptr->mapDataIndex;
+    mapDataIndex = cmd->mapDataIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    mapIndex = ptr->mainMapIndex;
+    mapIndex = cmd->mainMapIndex;
 
     cutsceneExecutors[index].bytecodePtr += 4;
     
@@ -2207,7 +2207,7 @@ void cutsceneHandlerSetRGBA(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    if (r == 0xFE && g == 0xFE && b == 0xFE && a == 0xFE) {
+    if (r == CUTSCENE_RGBA_USE_MAP_LIGHTING && g == CUTSCENE_RGBA_USE_MAP_LIGHTING && b == CUTSCENE_RGBA_USE_MAP_LIGHTING && a == CUTSCENE_RGBA_USE_MAP_LIGHTING) {
 
         r = currentMapLightingRGBA.r;
         g = currentMapLightingRGBA.g;
@@ -2257,7 +2257,7 @@ void cutsceneHandlerUpdateRGBA(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    if (r == 0xFE && g == 0xFE && b == 0xFE && a == 0xFE) {
+    if (r == CUTSCENE_RGBA_USE_MAP_LIGHTING && g == CUTSCENE_RGBA_USE_MAP_LIGHTING && b == CUTSCENE_RGBA_USE_MAP_LIGHTING && a == CUTSCENE_RGBA_USE_MAP_LIGHTING) {
 
         r = targetMapLightingRGBA.r;
         g = targetMapLightingRGBA.g;
@@ -2284,7 +2284,7 @@ void cutsceneHandlerUpdateRGBA(u16 index) {
 
 void cutsceneHandlerUpdateU8Value(u16 index) {
 
-    CutsceneU8UpdateCmd* ptr = (CutsceneU8UpdateCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneU8UpdateCmd* cmd = (CutsceneU8UpdateCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u8* valuePtr;
     s8 value;
@@ -2293,15 +2293,15 @@ void cutsceneHandlerUpdateU8Value(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    value = ptr->value;
+    value = cmd->value;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    max = ptr->max;
+    max = cmd->max;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    valuePtr = ptr->valuePtr;
+    valuePtr = cmd->valuePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -2313,7 +2313,7 @@ void cutsceneHandlerUpdateU8Value(u16 index) {
 
 void cutsceneHandlerUpdateU16Value(u16 index) {
 
-    CutsceneU16UpdateCmd* ptr = (CutsceneU16UpdateCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneU16UpdateCmd* cmd = (CutsceneU16UpdateCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16* valuePtr;
     s16 value;
@@ -2321,15 +2321,15 @@ void cutsceneHandlerUpdateU16Value(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    value = ptr->value;
+    value = cmd->value;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    max = ptr->max;
+    max = cmd->max;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    valuePtr = ptr->valuePtr;
+    valuePtr = cmd->valuePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -2341,7 +2341,7 @@ void cutsceneHandlerUpdateU16Value(u16 index) {
 
 void cutsceneHandlerUpdateU32Value(u16 index) {
 
-    CutsceneU32UpdateCmd* ptr = (CutsceneU32UpdateCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneU32UpdateCmd* cmd = (CutsceneU32UpdateCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u32* valuePtr;
     s32 value;
@@ -2349,15 +2349,15 @@ void cutsceneHandlerUpdateU32Value(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    value = ptr->value;
+    value = cmd->value;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    max = ptr->max;
+    max = cmd->max;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    valuePtr = ptr->valuePtr;
+    valuePtr = cmd->valuePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -2370,13 +2370,13 @@ void cutsceneHandlerUpdateU32Value(u16 index) {
 // deactivate map auxillary objects (map objects and weather sprites)
 void cutsceneHandlerDeactivateMapObjects(u16 index) {
 
-    CutsceneDeactivateMapObjectsCmd* ptr = (CutsceneDeactivateMapObjectsCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneDeactivateMapObjectsCmd* cmd = (CutsceneDeactivateMapObjectsCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 mapIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    mapIndex = ptr->mapIndex;
+    mapIndex = cmd->mapIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2415,7 +2415,7 @@ void cutsceneHandlerUpdateGlobalRGBA(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    if (r == 0xFE && g == 0xFE && b == 0xFE && a == 0xFE) {
+    if (r == CUTSCENE_RGBA_USE_MAP_LIGHTING && g == CUTSCENE_RGBA_USE_MAP_LIGHTING && b == CUTSCENE_RGBA_USE_MAP_LIGHTING && a == CUTSCENE_RGBA_USE_MAP_LIGHTING) {
 
         r = targetMapLightingRGBA.r;
         g = targetMapLightingRGBA.g;
@@ -2500,19 +2500,19 @@ void cutsceneHandlerCheckEntityCollision(u16 index) {
     u16 collisionWidth;
     u16 collisionHeight;
 
-    CutsceneCheckEntityCollisionCmd *ptr = (CutsceneCheckEntityCollisionCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneCheckEntityCollisionCmd *cmd = (CutsceneCheckEntityCollisionCmd*)cutsceneExecutors[index].bytecodePtr;
     
     cutsceneExecutors[index].bytecodePtr += 2;   
 
-    entityIndex = ptr->entityIndex;
+    entityIndex = cmd->entityIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    collisionWidth = ptr->collisionWidth;
+    collisionWidth = cmd->collisionWidth;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    collisionHeight = ptr->collisionHeight;
+    collisionHeight = cmd->collisionHeight;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2528,7 +2528,7 @@ void cutsceneHandlerCheckEntityCollision(u16 index) {
 
 void cutsceneHandlerInitializeDialogueSession(u16 index) {
 
-    CutsceneInitDialogueSessionCmd* ptr = (CutsceneInitDialogueSessionCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneInitDialogueSessionCmd* cmd = (CutsceneInitDialogueSessionCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 dialoguesIndex;
     u16 dialogueBytecodeAddressIndex;
@@ -2536,15 +2536,15 @@ void cutsceneHandlerInitializeDialogueSession(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    dialoguesIndex = ptr->dialoguesIndex;
+    dialoguesIndex = cmd->dialoguesIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    dialogueBytecodeAddressIndex = ptr->dialogueBytecodeAddressIndex;
+    dialogueBytecodeAddressIndex = cmd->dialogueBytecodeAddressIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    dialogueIndex = ptr->dialogueIndex;
+    dialogueIndex = cmd->dialogueIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2556,13 +2556,13 @@ void cutsceneHandlerInitializeDialogueSession(u16 index) {
 
 void cutsceneHandlerWaitForDialogueInput(u16 index) {
 
-    CutsceneWaitForDialogueInputCmd* ptr = (CutsceneWaitForDialogueInputCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneWaitForDialogueInputCmd* cmd = (CutsceneWaitForDialogueInputCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 dialoguesIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    dialoguesIndex = ptr->dialoguesIndex;
+    dialoguesIndex = cmd->dialoguesIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2575,25 +2575,25 @@ void cutsceneHandlerWaitForDialogueInput(u16 index) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerBranchOnDialogue);
 
-// branch on dialogue (unk_17 value)
+// branch on dialogue (selected menu row)
 void cutsceneHandlerBranchOnDialogue(u16 index) {
 
-    CutsceneBranchOnDialogueCmd* ptr = (CutsceneBranchOnDialogueCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchOnDialogueCmd* cmd = (CutsceneBranchOnDialogueCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 dialoguesIndex;
-    u16 unk;
+    u16 targetMenuRow;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    dialoguesIndex = ptr->dialoguesIndex;
+    dialoguesIndex = cmd->dialoguesIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    unk = ptr->unk;
+    targetMenuRow = cmd->targetMenuRow;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    if (dialogues[dialoguesIndex].sessionManager.selectedMenuRow == unk) {
+    if (dialogues[dialoguesIndex].sessionManager.selectedMenuRow == targetMenuRow) {
 
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
         cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr;
@@ -2638,7 +2638,7 @@ void cutsceneHandlerWaitEntityAnimation(u16 index) {
 
 void cutsceneHandlerSetMessageBoxAssetIndices(u16 index) {
 
-    CutsceneSetMessageBoxAssetsCmd* ptr = (CutsceneSetMessageBoxAssetsCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetMessageBoxAssetsCmd* cmd = (CutsceneSetMessageBoxAssetsCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 spriteIndex;
     u8 dialogueWindowIndex;
@@ -2647,11 +2647,11 @@ void cutsceneHandlerSetMessageBoxAssetIndices(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;    
 
-    spriteIndex = ptr->spriteIndex;
+    spriteIndex = cmd->spriteIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    dialogueWindowIndex = ptr->dialogueWindowIndex;
+    dialogueWindowIndex = cmd->dialogueWindowIndex;
 
     cutsceneExecutors[index].bytecodePtr++;
 
@@ -2672,7 +2672,7 @@ void cutsceneHandlerSetMessageBoxAssetIndices(u16 index) {
 
 void cutsceneHandlerSetEntityTrackingTarget(u16 index) {
 
-    CutsceneSetEntityTrackingTargetCmd* ptr = (CutsceneSetEntityTrackingTargetCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetEntityTrackingTargetCmd* cmd = (CutsceneSetEntityTrackingTargetCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 targetEntityIndex;
     s16 x, y, z;
@@ -2680,23 +2680,23 @@ void cutsceneHandlerSetEntityTrackingTarget(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    targetEntityIndex = ptr->targetEntityIndex;
+    targetEntityIndex = cmd->targetEntityIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    x = ptr->arg1;
+    x = cmd->x;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    y = ptr->arg2;
+    y = cmd->y;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    z = ptr->arg3;
+    z = cmd->z;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    trackingMode = ptr->trackingMode;
+    trackingMode = cmd->trackingMode;
     
     cutsceneExecutors[index].bytecodePtr++;
 
@@ -2715,13 +2715,13 @@ void cutsceneHandlerSetEntityTrackingTarget(u16 index) {
 
 void cutsceneHandlerSetHoldingAnimationFlag(u16 index) {
 
-    CutsceneSetHoldingAnimationFlagCmd* ptr = (CutsceneSetHoldingAnimationFlagCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetHoldingAnimationFlagCmd* cmd = (CutsceneSetHoldingAnimationFlagCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 useCarryingAnimation;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    useCarryingAnimation = ptr->useCarryingAnimations;
+    useCarryingAnimation = cmd->useCarryingAnimations;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2737,14 +2737,14 @@ void cutsceneHandlerSetHoldingAnimationFlag(u16 index) {
 
 void cutsceneHandlerWaitMapRotation(u16 index) {
 
-    CutsceneMapControllerIndexCmd* ptr = (CutsceneMapControllerIndexCmd*)cutsceneExecutors[index].bytecodePtr; 
+    CutsceneMapControllerIndexCmd* cmd = (CutsceneMapControllerIndexCmd*)cutsceneExecutors[index].bytecodePtr; 
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    if (!(mapControllers[ptr->index].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE))) {
+    if (!(mapControllers[cmd->index].flags & (MAP_CONTROLLER_ROTATING_COUNTERCLOCKWISE | MAP_CONTROLLER_ROTATING_CLOCKWISE))) {
         cutsceneExecutors[index].bytecodePtr += 2;
     } else {
-        cutsceneExecutors[index].bytecodePtr = ptr;
+        cutsceneExecutors[index].bytecodePtr = cmd;
         cutsceneExecutors[index].waitFrames = 1;
     }
 
@@ -2754,18 +2754,18 @@ void cutsceneHandlerWaitMapRotation(u16 index) {
 
 void cutsceneHandlerBranchOnEntityDirection(u16 index) {
 
-    CutsceneBranchOnEntityDirectionCmd* ptr = (CutsceneBranchOnEntityDirectionCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchOnEntityDirectionCmd* cmd = (CutsceneBranchOnEntityDirectionCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 entityIndex;
     u8 targetDirecton;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    entityIndex = ptr->entityIndex;
+    entityIndex = cmd->entityIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    targetDirecton = ptr->targetDirecton;
+    targetDirecton = cmd->targetDirecton;
     
     cutsceneExecutors[index].bytecodePtr++;
     cutsceneExecutors[index].bytecodePtr++;
@@ -2786,17 +2786,17 @@ void cutsceneHandlerBranchOnEntityDirection(u16 index) {
 
 void cutsceneHandlerSetEntityPhysicsFlags(u16 index) {
 
-    CutsceneSetEntityPhysicsFlagsCmd* ptr = (CutsceneSetEntityPhysicsFlagsCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetEntityPhysicsFlagsCmd* cmd = (CutsceneSetEntityPhysicsFlagsCmd*)cutsceneExecutors[index].bytecodePtr;
 
-    u16 temp;
-
-    cutsceneExecutors[index].bytecodePtr += 2;
-
-    temp = ptr->unk_2;
+    u16 mode;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    switch (temp) {
+    mode = cmd->mode;
+
+    cutsceneExecutors[index].bytecodePtr += 2;
+
+    switch (mode) {
 
         case 0:
             setEntityCollidable(cutsceneExecutors[index].assetIndex, FALSE);
@@ -2825,13 +2825,13 @@ void cutsceneHandlerSetEntityPhysicsFlags(u16 index) {
 
 void cutsceneHandlerSetEntityPalette(u16 index) {
 
-    CutsceneSetEntityPaletteCmd* ptr = (CutsceneSetEntityPaletteCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetEntityPaletteCmd* cmd = (CutsceneSetEntityPaletteCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 paletteIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    paletteIndex = ptr->paletteIndex;
+    paletteIndex = cmd->paletteIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -2859,22 +2859,22 @@ void cutsceneHandlerSetEntitySpriteDimensions(u16 index) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerSetShadowFlags);
+//INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerSetShadowSpriteIndex);
 
-void cutsceneHandlerSetShadowFlags(u16 index) {
+void cutsceneHandlerSetShadowSpriteIndex(u16 index) {
 
     u16 entityAssetIndex;
     u16 flags;
     
-    CutsceneSetShadowFlagsCmd* ptr = (CutsceneSetShadowFlagsCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetShadowFlagsCmd* cmd = (CutsceneSetShadowFlagsCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    entityAssetIndex = ptr->entityAssetIndex;
+    entityAssetIndex = cmd->entityAssetIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    flags = ptr->flags;
+    flags = cmd->flags;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -2906,17 +2906,17 @@ void cutsceneHandlerSetSpriteScale(u16 index) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerSetSpriteRenderngLayer);
+//INCLUDE_ASM("asm/nonmatchings/system/cutscene", cutsceneHandlerSetSpriteBlendMode);
 
-void cutsceneHandlerSetSpriteRenderngLayer(u16 index) {
+void cutsceneHandlerSetSpriteBlendMode(u16 index) {
 
-    CutsceneSetSpriteRenderingLayerCmd* ptr = (CutsceneSetSpriteRenderingLayerCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetSpriteRenderingLayerCmd* cmd = (CutsceneSetSpriteRenderingLayerCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 renderingLayerFlags;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    renderingLayerFlags = ptr->renderingLayer;
+    renderingLayerFlags = cmd->renderingLayer;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -2930,7 +2930,7 @@ void cutsceneHandlerSetSpriteRenderngLayer(u16 index) {
 
 void cutsceneHandlerInitializeMessageBoxType2(u16 index) {
 
-    CutsceneInitMessageBoxType2Cmd* ptr = (CutsceneInitMessageBoxType2Cmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneInitMessageBoxType2Cmd* cmd = (CutsceneInitMessageBoxType2Cmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 messageBoxIndex;
     u16 textAddressesIndex;
@@ -2938,19 +2938,19 @@ void cutsceneHandlerInitializeMessageBoxType2(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    messageBoxIndex = ptr->messageBoxIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    textAddressesIndex = ptr->textAddressesIndex;
+    textAddressesIndex = cmd->textAddressesIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    textIndex = ptr->textIndex;
+    textIndex = cmd->textIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    initializeMessageBox(messageBoxIndex, textAddressesIndex, textIndex, 0x100000);
+    initializeMessageBox(messageBoxIndex, textAddressesIndex, textIndex, MESSAGE_BOX_SILENT);
     
 }
 
@@ -2961,15 +2961,15 @@ void cutsceneHandlerInitMapAddition(u16 index) {
     u16 mapAdditionIndex;
     u16 flag;
     
-    CutsceneInitMapAdditionCmd* ptr = (CutsceneInitMapAdditionCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneInitMapAdditionCmd* cmd = (CutsceneInitMapAdditionCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    mapAdditionIndex = ptr->mapAdditionIndex;
+    mapAdditionIndex = cmd->mapAdditionIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    flag = ptr->flag;
+    flag = cmd->flag;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -2983,25 +2983,25 @@ void cutsceneHandlerInitMapAddition(u16 index) {
 // branch on random value
 void cutsceneHandlerBranchOnRandom(u16 index) {
 
-    CutsceneBranchOnRandomCmd* ptr= (CutsceneBranchOnRandomCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchOnRandomCmd* cmd= (CutsceneBranchOnRandomCmd*)cutsceneExecutors[index].bytecodePtr;
 
-    u16 unk_2;
-    u16 unk_4;
-    u16 temp;
-
-    cutsceneExecutors[index].bytecodePtr += 2;
-
-    unk_2 = ptr->unk_2;
+    u16 min;
+    u16 max;
+    u16 randomValue;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    unk_4 = ptr->unk_4;
+    min = cmd->min;
+
+    cutsceneExecutors[index].bytecodePtr += 2;
+
+    max = cmd->max;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    temp = getRandomNumberInRange(0, 100);
+    randomValue = getRandomNumberInRange(0, 100);
 
-    if ((temp < unk_2) ^ 1 && (unk_4 < temp) ^ 1) {
+    if ((randomValue < min) ^ 1 && (max < randomValue) ^ 1) {
 
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
         cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr;
@@ -3016,27 +3016,27 @@ void cutsceneHandlerBranchOnRandom(u16 index) {
 
 void cutsceneHandlerBranchIfU16PtrInRange(u16 index) {
 
-    CutsceneBranchIfU16PtrInRangeCmd* ptr = (CutsceneBranchIfU16PtrInRangeCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchIfU16PtrInRangeCmd* cmd = (CutsceneBranchIfU16PtrInRangeCmd*)cutsceneExecutors[index].bytecodePtr;
     
-    u16* unk_4;
-    u16* unk_8;
-    u32 unk_C;
+    u16* variablePtr;
+    u16* minPtr;
+    u32 max;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    unk_4 = ptr->unk_4;
+    variablePtr = cmd->variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    unk_8 = ptr->unk_8;
+    minPtr = cmd->minPtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    unk_C = ptr->unk_C;
+    max = cmd->max;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    if (*unk_4 >= *unk_8 && unk_C >= *unk_4) {
+    if (*variablePtr >= *minPtr && max >= *variablePtr) {
 
         cutsceneExecutors[index].returnPtr = cutsceneExecutors[index].bytecodePtr + 4;
         cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr;
@@ -3051,12 +3051,12 @@ void cutsceneHandlerBranchIfU16PtrInRange(u16 index) {
 
 void cutsceneHandlerPauseExecutor(u16 index) {
 
-    CutscenePauseExecutorCmd* ptr = (CutscenePauseExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutscenePauseExecutorCmd* cmd = (CutscenePauseExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
     u16 executorIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    executorIndex = ptr->executorIndex;
+    executorIndex = cmd->executorIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -3069,12 +3069,12 @@ void cutsceneHandlerPauseExecutor(u16 index) {
 
 void cutsceneHandlerUnpauseExecutor(u16 index) {
 
-    CutsceneUnpauseExecutorCmd* ptr = (CutsceneUnpauseExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneUnpauseExecutorCmd* cmd = (CutsceneUnpauseExecutorCmd*)cutsceneExecutors[index].bytecodePtr;
     u16 executorIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    executorIndex = ptr->executorIndex;
+    executorIndex = cmd->executorIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -3134,11 +3134,11 @@ void cutsceneHandlerSetSpritePalette(u16 index) {
 
     u16 paletteIndex;
     
-    CutsceneSetSpritePaletteCmd* ptr = (CutsceneSetSpritePaletteCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetSpritePaletteCmd* cmd = (CutsceneSetSpritePaletteCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    paletteIndex = ptr->paletteIndex;
+    paletteIndex = cmd->paletteIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
@@ -3150,30 +3150,30 @@ void cutsceneHandlerSetSpritePalette(u16 index) {
 
 void cutsceneHandlerBranchIfU8PtrInRange(u16 index) {
 
-    CutsceneBranchIfU8PtrInRangeCmd* ptr = (CutsceneBranchIfU8PtrInRangeCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneBranchIfU8PtrInRangeCmd* cmd = (CutsceneBranchIfU8PtrInRangeCmd*)cutsceneExecutors[index].bytecodePtr;
 
-    u8* temp1;
-    u8* temp2;
-    u32 temp3;
+    u8* variablePtr;
+    u8* minPtr;
+    u32 max;
     
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    temp1 = ptr->unk_4;
+    variablePtr = cmd->variablePtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    temp2 = ptr->unk_8;
+    minPtr = cmd->minPtr;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    temp3 = ptr->unk_C;
+    max = cmd->max;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
-    if (*temp1 >= *temp2) {
+    if (*variablePtr >= *minPtr) {
 
-        if (temp3 >= *temp1) {
-            cutsceneExecutors[index].returnPtr = (u16*)ptr + 10;
+        if (max >= *variablePtr) {
+            cutsceneExecutors[index].returnPtr = (u16*)cmd + 10;
             cutsceneExecutors[index].bytecodePtr += *(s16*)cutsceneExecutors[index].bytecodePtr;
             return;
         }
@@ -3192,19 +3192,19 @@ void cutsceneHandlerSetAudioSequence(u16 index) {
     u8 *sequenceStart;
     u8 *sequenceEnd;
 
-    CutsceneSetAudioSequenceCmd* ptr = (CutsceneSetAudioSequenceCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetAudioSequenceCmd* cmd = (CutsceneSetAudioSequenceCmd*)cutsceneExecutors[index].bytecodePtr;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    sequenceIndex = ptr->sequenceIndex;
+    sequenceIndex = cmd->sequenceIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    sequenceStart = ptr->sequenceStart;
+    sequenceStart = cmd->sequenceStart;
     
     cutsceneExecutors[index].bytecodePtr += 4;
     
-    sequenceEnd = ptr->sequenceEnd;
+    sequenceEnd = cmd->sequenceEnd;
     
     cutsceneExecutors[index].bytecodePtr += 4;    
 
@@ -3244,18 +3244,18 @@ void cutsceneHandlerSetAudioSequence(u16 index) {
 
 void cutsceneHandlerStopAudioSequenceWithFadeOut(u16 index) {
 
-    CutsceneStopSequenceWithFadeCmd* ptr = (CutsceneStopSequenceWithFadeCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneStopSequenceWithFadeCmd* cmd = (CutsceneStopSequenceWithFadeCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 sequenceIndex;
     u32 speed;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    sequenceIndex = ptr->sequenceIndex;
+    sequenceIndex = cmd->sequenceIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    speed = ptr->speed;
+    speed = cmd->speed;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -3267,7 +3267,7 @@ void cutsceneHandlerStopAudioSequenceWithFadeOut(u16 index) {
 
 void cutsceneHandlerSetAudioSequenceVolume(u16 index) {
 
-    CutsceneSetAudioSequenceVolumeCmd* ptr = (CutsceneSetAudioSequenceVolumeCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetAudioSequenceVolumeCmd* cmd = (CutsceneSetAudioSequenceVolumeCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 sequenceIndex;
     s32 targetVolume;
@@ -3275,15 +3275,15 @@ void cutsceneHandlerSetAudioSequenceVolume(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    sequenceIndex = ptr->sequenceIndex;
+    sequenceIndex = cmd->sequenceIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    targetVolume = ptr->targetVolume;
+    targetVolume = cmd->targetVolume;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    volume = ptr->volume;
+    volume = cmd->volume;
     
     cutsceneExecutors[index].bytecodePtr += 2;    
 
@@ -3295,18 +3295,18 @@ void cutsceneHandlerSetAudioSequenceVolume(u16 index) {
 
 void cutsceneHandlerSetSfx(u16 index) {
 
-    CutsceneSetSfxCmd* ptr = (CutsceneSetSfxCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetSfxCmd* cmd = (CutsceneSetSfxCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u32 sfxIndex;
     u16 volume;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    sfxIndex = ptr->sfxIndex;
+    sfxIndex = cmd->sfxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    volume = ptr->volume;
+    volume = cmd->volume;
 
     cutsceneExecutors[index].bytecodePtr += 4;
 
@@ -3321,18 +3321,18 @@ void cutsceneHandlerSetSfx(u16 index) {
 
 void cutsceneHandlerIdleWhileAudioSequencePlaying(u16 index) {
 
-    CutsceneIdleWhileSequencePlayingCmd* ptr = (CutsceneIdleWhileSequencePlayingCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneIdleWhileSequencePlayingCmd* cmd = (CutsceneIdleWhileSequencePlayingCmd*)cutsceneExecutors[index].bytecodePtr;
 
     u16 sequenceIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    sequenceIndex = ptr->sequenceIndex;
+    sequenceIndex = cmd->sequenceIndex;
 
     if (!gAudioSequences[sequenceIndex].flags) {
         cutsceneExecutors[index].bytecodePtr += 2;
     } else {
-        cutsceneExecutors[index].bytecodePtr = ptr;
+        cutsceneExecutors[index].bytecodePtr = cmd;
         cutsceneExecutors[index].waitFrames = 1;
     }
 
@@ -3349,11 +3349,11 @@ void cutsceneHandlerUpdateMessageBoxRGBA(u16 index) {
     u8 a;
     s16 flags;
 
-    CutsceneUpdateMessageBoxRgbaCmd* ptr = (CutsceneUpdateMessageBoxRgbaCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneUpdateMessageBoxRgbaCmd* cmd = (CutsceneUpdateMessageBoxRgbaCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    messageBoxIndex = ptr->messageBoxIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -3387,11 +3387,11 @@ void cutsceneHandlerWaitMessageBoxReady(u16 index) {
 
     u16 messageBoxIndex;
     
-    CutsceneWaitMessageBoxReadyCmd* ptr = (CutsceneWaitMessageBoxReadyCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneWaitMessageBoxReadyCmd* cmd = (CutsceneWaitMessageBoxReadyCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    messageBoxIndex = ptr->messageBoxIndex;
+    messageBoxIndex = cmd->messageBoxIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -3406,12 +3406,12 @@ void cutsceneHandlerWaitMessageBoxReady(u16 index) {
 
 void cutsceneHandlerSetSpriteBilinearFiltering(u16 index) {
 
-    CutsceneSetSpriteBilinearCmd* ptr = (CutsceneSetSpriteBilinearCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetSpriteBilinearCmd* cmd = (CutsceneSetSpriteBilinearCmd*)cutsceneExecutors[index].bytecodePtr;
     u16 useBilinearFiltering;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    useBilinearFiltering = ptr->useBilinearFilterng;
+    useBilinearFiltering = cmd->useBilinearFilterng;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
@@ -3423,7 +3423,7 @@ void cutsceneHandlerSetSpriteBilinearFiltering(u16 index) {
 
 void cutsceneHandlerSetMapAddition(u16 index) {
 
-    CutsceneSetMapAdditionCmd* ptr = (CutsceneSetMapAdditionCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetMapAdditionCmd* cmd = (CutsceneSetMapAdditionCmd*)cutsceneExecutors[index].bytecodePtr;
     
     u16 mapAdditionIndex;
     u8 x;
@@ -3431,11 +3431,11 @@ void cutsceneHandlerSetMapAddition(u16 index) {
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    mapAdditionIndex = ptr->mapAdditionIndex;
+    mapAdditionIndex = cmd->mapAdditionIndex;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    x = ptr->x;
+    x = cmd->x;
 
     cutsceneExecutors[index].bytecodePtr++;
 
@@ -3458,15 +3458,15 @@ void cutsceneHandlerSetMapGroundObject(u16 index) {
     u8 x;
     u8 z;
 
-    CutsceneSetMapGroundObjectCmd* ptr = (CutsceneSetMapGroundObjectCmd*)cutsceneExecutors[index].bytecodePtr;
+    CutsceneSetMapGroundObjectCmd* cmd = (CutsceneSetMapGroundObjectCmd*)cutsceneExecutors[index].bytecodePtr;
 
     cutsceneExecutors[index].bytecodePtr += 2;
 
-    spriteIndex = ptr->spriteIndex;
+    spriteIndex = cmd->spriteIndex;
     
     cutsceneExecutors[index].bytecodePtr += 2;
     
-    x = ptr->x;
+    x = cmd->x;
 
     cutsceneExecutors[index].bytecodePtr++;
     

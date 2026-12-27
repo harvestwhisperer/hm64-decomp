@@ -204,7 +204,7 @@ Gfx* renderSceneGraph(Gfx* dl, SceneMatrices* matrices) {
                        
             }
 
-            if (sceneNodes[i].flags & 0x80) {
+            if (sceneNodes[i].flags & SCENE_NODE_Z_OFFSET) {
                 guTranslate(&sceneNodes[i].translation, vec.x, vec.y, vec.z + 24.0f);
             } else {
                 guTranslate(&sceneNodes[i].translation, vec.x, vec.y, vec.z);

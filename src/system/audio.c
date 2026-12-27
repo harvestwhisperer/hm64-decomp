@@ -100,9 +100,9 @@ void updateAudio(void) {
 
         if (gSfx[j].flags & AUDIO_ACTIVE) {
 
-            if (gSfx[j].flags & 2) {
+            if (gSfx[j].flags & AUDIO_START) {
                 gSfx[j].handle = nuAuStlSndPlayerPlay(gSfx[j].sfxIndex);
-                gSfx[j].flags &= ~2;
+                gSfx[j].flags &= ~AUDIO_START;
             }
             
             if (gSfx[j].flags & AUDIO_STOP) {
@@ -213,7 +213,7 @@ bool setAudioSequenceVolumes(u16 index, s32 targetVolume, s16 fadeInRate) {
          
         if (gAudioSequences[index].flags & AUDIO_ACTIVE) {
 
-            targetVolume &= (~targetVolume >> 0x1F);
+            targetVolume &= (~targetVolume >> 31);
             
             if (targetVolume > MAX_VOLUME) {
                 targetVolume = MAX_VOLUME;
@@ -235,7 +235,7 @@ bool setAudioSequenceVolumes(u16 index, s32 targetVolume, s16 fadeInRate) {
 //INCLUDE_ASM("asm/nonmatchings/system/audio", func_8003D4E4);
 
 // unused
-bool func_8003D4E4(u16 sequenceIndex, s32 arg1) {
+bool func_8003D4E4(u16 sequenceIndex, s32 value) {
     
     bool result = FALSE;
 
@@ -243,9 +243,9 @@ bool func_8003D4E4(u16 sequenceIndex, s32 arg1) {
         
         if (gAudioSequences[sequenceIndex].flags & AUDIO_ACTIVE) {
         
-            gAudioSequences[sequenceIndex].unused1 = arg1;
+            gAudioSequences[sequenceIndex].unused1 = value;
         
-            if (arg1 < 0) {
+            if (value < 0) {
                  gAudioSequences[sequenceIndex].unused1 = 0;
             }
         
@@ -264,7 +264,7 @@ bool func_8003D4E4(u16 sequenceIndex, s32 arg1) {
 //INCLUDE_ASM("asm/nonmatchings/system/audio", func_8003D570);
 
 // unused
-bool func_8003D570(u16 sequenceIndex, s32 arg1) {
+bool func_8003D570(u16 sequenceIndex, s32 value) {
     
     bool result = FALSE;
 
@@ -272,9 +272,9 @@ bool func_8003D570(u16 sequenceIndex, s32 arg1) {
         
         if (gAudioSequences[sequenceIndex].flags & AUDIO_ACTIVE) {
             
-            gAudioSequences[sequenceIndex].unused2 = arg1;
+            gAudioSequences[sequenceIndex].unused2 = value;
             
-            if (arg1 < 0) {
+            if (value < 0) {
                  gAudioSequences[sequenceIndex].unused2 = 0;
             }
             
@@ -426,7 +426,7 @@ bool setSfxFrequency(u32 sfxIndex, s32 frequency) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/audio", setSfxPan);
 
-bool setSfxPan(u32 sfxIndex, s32 arg1) {
+bool setSfxPan(u32 sfxIndex, s32 pan) {
 
     u16 i = 0;
     bool result = FALSE;
@@ -437,9 +437,9 @@ bool setSfxPan(u32 sfxIndex, s32 arg1) {
 
             if (gSfx[i].sfxIndex == sfxIndex) {
 
-                gSfx[i].pan = arg1;
+                gSfx[i].pan = pan;
                 
-                if (arg1 < 0) {
+                if (pan < 0) {
                     gSfx[i].pan = 0;
                 }
                 

@@ -18,7 +18,7 @@
 /* global sprite state flags */
 #define SPRITE_ACTIVE 0x1
 #define SPRITE_ANIMATION_HEADER_PROCESSED 0x2
-// 4
+#define SPRITE_DMA_TEXTURES 0x4 // textures are loaded from ROM frame by frame
 #define SPRITE_ANIMATION_PLAYING 0x8
 #define SPRITE_ANIMATION_LOOPS 0x10
 #define SPRITE_ANIMATION_PAUSED 0x20
@@ -30,6 +30,11 @@
 #define SPRITE_DESTROY_ON_ANIMATION_END 0x800 
 
 #define SHADOW_ALPHA 96
+
+/* animationModeOrFrameIndex values; any other value shows that single frame */
+#define SPRITE_ANIMATION_MODE_ONCE 0xFF
+#define SPRITE_ANIMATION_MODE_LOOP 0xFE
+#define SPRITE_ANIMATION_MODE_DESTROY_ON_END 0xFD
 
 typedef struct {
 	u16 objectCount; // overloaded field set from both header value (total frame count) and from AnimationFrameMetadata value (number of bitmap metadata objects)
@@ -67,7 +72,7 @@ typedef struct {
 	u8 frameTickCounter;
 	bool audioTrigger;
     u16 paletteIndex; 
-	u8 animationCounter[2];
+	u8 loadedAnimationFrame[2];
 	u16 renderingFlags;
     u16 stateFlags; // 0xCA
 } SpriteObject;
@@ -78,7 +83,7 @@ extern bool setSpriteType2(u16 index, u32* animationIndexPtr, u32* spritesheetIn
 extern bool setSpriteType1(u16 index, u32* animationIndexPtr, u32* spritesheetIndexPtr, u32* paletteIndexPtr, u8* spriteToPaletteMappingPtr, u32 romTexturePtr, u8* texturePtr, u8* texture2Ptr);
 extern bool deactivateSprite(u16 index);
 extern void deactivateGlobalSprites(void);
-extern bool startSpriteAnimation(u16 index, u16 offset, u8);
+extern bool startSpriteAnimation(u16 spriteIndex, u16 animationIndex, u8 animationModeOrFrameIndex);
 extern bool resetAnimationState(u16);   
 extern bool resumeSpriteAnimation(u16);
 extern bool pauseSpriteAnimation(u16); 
@@ -88,7 +93,7 @@ extern bool setSpriteViewSpacePosition(u16 index, f32 x, f32 y, f32 z);
 extern bool setSpriteScale(u16, f32, f32, f32);                                                                                                        
 extern bool adjustSpriteViewSpacePosition(u16, f32, f32, f32);    
 extern bool setSpriteRotation(u16, f32, f32, f32);                        
-extern bool updateSpriteRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 arg5);
+extern bool updateSpriteRGBA(u16 index, u8 r, u8 g, u8 b, u8 a, s16 rate);
 extern bool updateSpriteAlpha(u16, u8, s16);
 extern bool setSpriteAnchorAlignment(u16 index, u16, u16);
 extern bool setSpriteAxisMapping(u16, u16);

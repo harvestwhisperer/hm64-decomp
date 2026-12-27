@@ -555,6 +555,7 @@
  * ============================================ */
 #define CUTSCENE_DEMO_1 1500
 #define CUTSCENE_DEMO_2 1501
+#define CUTSCENE_DEMO_MOUNTAIN_1 1502
 #define CUTSCENE_DEMO_3 1503
 
 /* ============================================

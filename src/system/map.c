@@ -13,26 +13,26 @@
 // forward declarations
 Vec3f getTerrainHeight(TerrainQuad *quad, f32 x, f32 z, u8 fallbackHeight);
 void updateCameraViewBounds(MapCameraView*);
-bool checkTileVisible(MainMap *map, u8 arg1, u8 arg2);       
+bool checkTileVisible(MainMap *map, u8 x, u8 z);       
 bool updateGridsWithMapAdditions(u16, u16, u8, u8, u16);       
 Vec3f getMapGroundObjectCoordinates(u16, f32, f32);                  
 inline u16 getTileIndexFromGrid(u16 mapIndex, u8 x, u8 z);
-Gfx* prepareTileTextures(Gfx* dl, MainMap* map, u8 arg2);
+Gfx* prepareTileTextures(Gfx* dl, MainMap* map, u8 textureIndex);
 u16 getMapGroundObjectSpriteIndex(u16, f32, f32);  
 void initializeMesh(MainMap*); 
 void setGridToTileTextureMappings(u16 mapIndex);
 void setMapGrid(MapGrid*, u8*);                 
-u8* func_800374C0(TileRenderingInfo*, u8*);
+u8* setTileRenderingInfo(TileRenderingInfo*, u8*);
 u8* setTileVertexData(Tile* vtx, u8* data);    
-u16* getTileVtxPtrFromCount(u16 arg0, void *arg1);
+u16* getTileVtxPtrFromCount(u16 count, void *vtxDataPtr);
 u32 setTileVertices(MainMap*, u16, f32, f32, f32);
 Gfx* renderTiles(Gfx*, MainMap*, u16, u8);
 u16 buildTileRenderingCommands(Gfx*, MainMap*, TileRenderingInfo[]);  
-Gfx* appendTileToDL(Gfx* arg0, MainMap* arg1, u16 arg2, f32 arg3, f32 arg4, f32 arg5);
+Gfx* appendTileToDL(Gfx* dl, MainMap* mainMap, u16 tileIndex, f32 x, f32 y, f32 z);
 void setCoreMapObjects(MainMap*);  
 void setCoreMapObject(CoreMapObject* coreMapObject, u8* data);                        
 void setCoreMapObjectsMetadata(CoreMapObjectsMetadata* metadata, u8* data); 
-u8* getCoreMapObjectPtrFromCount(u16 arg0, u8* arg1);     
+u8* getCoreMapObjectPtrFromCount(u16 objectCount, u8* ptr);     
 void setTerrainQuad(TerrainQuad *quad, u8* quadData, u16 vtxIndex);
 u8* getMapAdditionsMetadataPtrFromIndex(u16 mapAdditionIndex, u8 *ptr);
 void setupCoreMapObjectSprites(MainMap*); 
@@ -51,19 +51,19 @@ f32 frustumEdgeCoefficient1;
 f32 frustumEdgeCoefficient2;
 f32 frustumEdgeCoefficient3;
 
-CoreMapObject coreMapObjects[0x100];
+CoreMapObject coreMapObjects[MAX_CORE_MAP_OBJECTS];
 
 u8 globalBobbingYOffset;
 u8 globalBobbingFrameCounter;
 
-u8 gridPositionToX[1596];
-u8 gridPositionToZ[1596];
+u8 gridPositionToX[MAX_MAP_WIDTH * MAX_MAP_HEIGHT];
+u8 gridPositionToZ[MAX_MAP_WIDTH * MAX_MAP_HEIGHT];
 
 Gfx mapDisplayList[2][6912] __attribute__((aligned(16)));
 Vtx tileVertices[2][2560];
 
 Vtx groundObjectVertices[2][320][4];
-Gfx groundObjectBitmapsDisplayList[2][0x1000] __attribute__((aligned(16)));
+Gfx groundObjectBitmapsDisplayList[2][4096] __attribute__((aligned(16)));
 
 // FIXME: fake volatile?
 volatile u16 previousGridPositionForTileTexture[MAX_TILE_TEXTURES];
@@ -144,7 +144,7 @@ u8 D_80112D10[27][27] = {
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
 };
 
-u8 gridIndexToTileIndexX[20 * 24] = {
+u8 gridIndexToTileIndexX[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
     0x10, 0x11, 0x12, 0x13, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B,
     0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
@@ -177,7 +177,7 @@ u8 gridIndexToTileIndexX[20 * 24] = {
     0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13,
 };
 
-u8 gridIndexToTileIndexZ[20 * 24] = {
+u8 gridIndexToTileIndexZ[GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,
@@ -288,7 +288,7 @@ void initializeMap(void) {
   
         for (j = 0; j < MAX_MAP_TILES; j++) {
             mainMap[i].tiles[j].renderingCommandsOffset = 0;
-            mainMap[i].tiles[j].triCount = 0;
+            mainMap[i].tiles[j].renderingCommandCount = 0;
             mainMap[i].tiles[j].yOffset = 0;
             mainMap[i].tiles[j].fallbackHeight = 0;
             mainMap[i].tiles[j].textureIndex = 0;
@@ -340,11 +340,11 @@ bool setupMap(u16 mapIndex,
 
         mainMap[mapIndex].mapAdditionsMetadataPtr = mapAdditionsMetadataPtr;
 
-        for (j = 0; j < 16; j++) {
+        for (j = 0; j < MAX_CORE_MAP_OBJECT_TYPES; j++) {
 
             mainMap[mapIndex].coreMapObjectsMetadata[j].spriteIndex = 0; 
             mainMap[mapIndex].coreMapObjectsMetadata[j].repeatObjectCount = 0; 
-            mainMap[mapIndex].coreMapObjectsMetadata[j].unk_0 = 0; 
+            mainMap[mapIndex].coreMapObjectsMetadata[j].firstObjectIndex = 0; 
 
         }
 
@@ -357,23 +357,23 @@ bool setupMap(u16 mapIndex,
         }
 
         for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
-            mainMap[mapIndex].groundObjects.spriteIndexToGrid[i] = 0xFFFF;
+            mainMap[mapIndex].groundObjects.spriteIndexToGrid[i] = GRID_POSITION_NONE;
         }
 
         for (i = 0; i < MAX_WEATHER_SPRITES; i++) {
             mainMap[mapIndex].weatherSprites[i].flags = 0;
         }
 
-        for (i = 0; i < 480; i++) {
+        for (i = 0; i < GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT; i++) {
             mainMap[mapIndex].groundObjects.gridToSpriteIndex[i] = 0;
-            mainMap[mapIndex].groundObjects.previousGridToSpriteIndex[i] = 0;
-            mainMap[mapIndex].groundObjects.nextGridToSpriteIndex[i] = 0;
+            mainMap[mapIndex].groundObjects.previousGridPosition[i] = 0;
+            mainMap[mapIndex].groundObjects.nextGridPosition[i] = 0;
         }
 
         for (i = 0; i < MAX_MAP_ADDITIONS; i++) {
 
-            for (j = 0; j < 16; j++) {
-                mainMap[mapIndex].mapAdditions[i].modificationSequence[j] = 0xFFFF;
+            for (j = 0; j < MAX_MAP_ADDITION_STEPS; j++) {
+                mainMap[mapIndex].mapAdditions[i].modificationSequence[j] = MAP_ADDITION_SEQUENCE_END;
                 mainMap[mapIndex].mapAdditions[i].processingDelays[j] = 0;
             }
             
@@ -393,13 +393,13 @@ bool setupMap(u16 mapIndex,
         centerTileX = mainMap[mapIndex].mapGrid.mapWidth / 2;
         centerTileZ = mainMap[mapIndex].mapGrid.mapHeight / 2;
 
-        setMapCameraView(mapIndex, centerTileX, centerTileZ, centerTileX, centerTileZ, 0.0f, 0.0f, 0.0f, 1);
+        setMapCameraView(mapIndex, centerTileX, centerTileZ, centerTileX, centerTileZ, 0.0f, 0.0f, 0.0f, TRUE);
         updateCameraViewBounds(&mainMap[mapIndex].mapCameraView);
 
         mainMap[mapIndex].mapState.mapOriginX = ((mainMap[mapIndex].mapGrid.mapWidth * mainMap[mapIndex].mapGrid.tileSizeX) / 2) + (mainMap[mapIndex].mapGrid.tileSizeX / 2);
         mainMap[mapIndex].mapState.mapOriginZ = ((mainMap[mapIndex].mapGrid.mapHeight * mainMap[mapIndex].mapGrid.tileSizeZ) / 2) + (mainMap[mapIndex].mapGrid.tileSizeZ / 2);
 
-        for (i = 0; i < 1596; i++) {
+        for (i = 0; i < MAX_MAP_WIDTH * MAX_MAP_HEIGHT; i++) {
             gridPositionToX[i] = i % mainMap[mapIndex].mapGrid.mapWidth;
             gridPositionToZ[i] = i / mainMap[mapIndex].mapGrid.mapWidth;
         }
@@ -477,15 +477,15 @@ bool setMapTranslation(u16 mapIndex, f32 x, f32 y, f32 z) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", setMapScale);
 
-bool setMapScale(u16 mapIndex, f32 arg1, f32 arg2, f32 arg3) {
+bool setMapScale(u16 mapIndex, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
     
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
         
-        mainMap[mapIndex].mapGlobals.scale.x = arg1;
-        mainMap[mapIndex].mapGlobals.scale.y = arg2;
-        mainMap[mapIndex].mapGlobals.scale.z = arg3;
+        mainMap[mapIndex].mapGlobals.scale.x = x;
+        mainMap[mapIndex].mapGlobals.scale.y = y;
+        mainMap[mapIndex].mapGlobals.scale.z = z;
         
         result = TRUE;
 
@@ -496,15 +496,15 @@ bool setMapScale(u16 mapIndex, f32 arg1, f32 arg2, f32 arg3) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", setMapRotation);
 
-bool setMapRotation(u16 mapIndex, f32 arg1, f32 arg2, f32 arg3) {
+bool setMapRotation(u16 mapIndex, f32 x, f32 y, f32 z) {
 
     bool result = FALSE;
     
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
         
-        mainMap[mapIndex].mapGlobals.rotation.x = arg1;
-        mainMap[mapIndex].mapGlobals.rotation.y = arg2;
-        mainMap[mapIndex].mapGlobals.rotation.z = arg3;
+        mainMap[mapIndex].mapGlobals.rotation.x = x;
+        mainMap[mapIndex].mapGlobals.rotation.y = y;
+        mainMap[mapIndex].mapGlobals.rotation.z = z;
         
         result = TRUE;
 
@@ -516,21 +516,21 @@ bool setMapRotation(u16 mapIndex, f32 arg1, f32 arg2, f32 arg3) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", setMapRGBA);
 
-bool setMapRGBA(u16 mapIndex, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
+bool setMapRGBA(u16 mapIndex, u8 r, u8 g, u8 b, u8 a) {
     
     bool result = FALSE;
     
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
         
-        mainMap[mapIndex].mapGlobals.currentRGBA.r = arg1;
-        mainMap[mapIndex].mapGlobals.currentRGBA.g = arg2;
-        mainMap[mapIndex].mapGlobals.currentRGBA.b = arg3;
-        mainMap[mapIndex].mapGlobals.currentRGBA.a = arg4;
+        mainMap[mapIndex].mapGlobals.currentRGBA.r = r;
+        mainMap[mapIndex].mapGlobals.currentRGBA.g = g;
+        mainMap[mapIndex].mapGlobals.currentRGBA.b = b;
+        mainMap[mapIndex].mapGlobals.currentRGBA.a = a;
         
-        mainMap[mapIndex].mapGlobals.targetRGBA.r = arg1;
-        mainMap[mapIndex].mapGlobals.targetRGBA.g = arg2;
-        mainMap[mapIndex].mapGlobals.targetRGBA.b = arg3;
-        mainMap[mapIndex].mapGlobals.targetRGBA.a = arg4;
+        mainMap[mapIndex].mapGlobals.targetRGBA.r = r;
+        mainMap[mapIndex].mapGlobals.targetRGBA.g = g;
+        mainMap[mapIndex].mapGlobals.targetRGBA.b = b;
+        mainMap[mapIndex].mapGlobals.targetRGBA.a = a;
     
         result = TRUE; 
 
@@ -542,16 +542,16 @@ bool setMapRGBA(u16 mapIndex, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", setMapCameraView);
 
-bool setMapCameraView(u16 mapIndex, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 x, f32 y, f32 z, bool updateCameraBounds) {
+bool setMapCameraView(u16 mapIndex, u8 cameraTileX, u8 cameraTileZ, u8 viewExtentX, u8 viewExtentZ, f32 x, f32 y, f32 z, bool updateCameraBounds) {
 
     bool result = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
 
-        mainMap[mapIndex].mapCameraView.cameraTileX = arg1;
-        mainMap[mapIndex].mapCameraView.cameraTileZ = arg2;
-        mainMap[mapIndex].mapCameraView.viewExtentX = arg3;
-        mainMap[mapIndex].mapCameraView.viewExtentZ = arg4;
+        mainMap[mapIndex].mapCameraView.cameraTileX = cameraTileX;
+        mainMap[mapIndex].mapCameraView.cameraTileZ = cameraTileZ;
+        mainMap[mapIndex].mapCameraView.viewExtentX = viewExtentX;
+        mainMap[mapIndex].mapCameraView.viewExtentZ = viewExtentZ;
 
         mainMap[mapIndex].mapCameraView.viewOffset.x = -x;
         mainMap[mapIndex].mapCameraView.viewOffset.y = -y;
@@ -636,16 +636,16 @@ bool adjustMapRotation(u16 mapIndex, f32 x, f32 y, f32 z) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", adjustMapRGBA);
 
-bool adjustMapRGBA(u16 mapIndex, s8 arg1, s8 arg2, s8 arg3, s8 arg4) {
+bool adjustMapRGBA(u16 mapIndex, s8 r, s8 g, s8 b, s8 a) {
 
     bool result = FALSE;
     
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
         
-        mainMap[mapIndex].mapGlobals.currentRGBA.r += arg1;
-        mainMap[mapIndex].mapGlobals.currentRGBA.g += arg2;
-        mainMap[mapIndex].mapGlobals.currentRGBA.b += arg3;
-        mainMap[mapIndex].mapGlobals.currentRGBA.a += arg4;
+        mainMap[mapIndex].mapGlobals.currentRGBA.r += r;
+        mainMap[mapIndex].mapGlobals.currentRGBA.g += g;
+        mainMap[mapIndex].mapGlobals.currentRGBA.b += b;
+        mainMap[mapIndex].mapGlobals.currentRGBA.a += a;
         
         result = TRUE;
 
@@ -661,7 +661,7 @@ bool setMapRGBAWithTransition(u16 mapIndex, u8 r, u8 g, u8 b, u8 a, s16 rate) {
 
     bool result;
 
-    f32 temp;
+    f32 difference;
 
     s16 absRate = getAbsoluteValue(rate);
 
@@ -679,36 +679,36 @@ bool setMapRGBAWithTransition(u16 mapIndex, u8 r, u8 g, u8 b, u8 a, s16 rate) {
         mainMap[mapIndex].mapState.flags &= ~MAP_RGBA_FINISHED;
 
         if (mainMap[mapIndex].mapGlobals.targetRGBA.r < mainMap[mapIndex].mapGlobals.currentRGBA.r) {
-            temp = mainMap[mapIndex].mapGlobals.currentRGBA.r - mainMap[mapIndex].mapGlobals.targetRGBA.r;
+            difference = mainMap[mapIndex].mapGlobals.currentRGBA.r - mainMap[mapIndex].mapGlobals.targetRGBA.r;
         } else {
-            temp = mainMap[mapIndex].mapGlobals.targetRGBA.r - mainMap[mapIndex].mapGlobals.currentRGBA.r;
+            difference = mainMap[mapIndex].mapGlobals.targetRGBA.r - mainMap[mapIndex].mapGlobals.currentRGBA.r;
         }
 
-        mainMap[mapIndex].mapGlobals.deltaRGBA.r = (temp * absRate) / 255.0f;
+        mainMap[mapIndex].mapGlobals.deltaRGBA.r = (difference * absRate) / 255.0f;
         
         if (mainMap[mapIndex].mapGlobals.targetRGBA.g < mainMap[mapIndex].mapGlobals.currentRGBA.g) {
-            temp = mainMap[mapIndex].mapGlobals.currentRGBA.g - mainMap[mapIndex].mapGlobals.targetRGBA.g;
+            difference = mainMap[mapIndex].mapGlobals.currentRGBA.g - mainMap[mapIndex].mapGlobals.targetRGBA.g;
         } else {
-            temp = mainMap[mapIndex].mapGlobals.targetRGBA.g - mainMap[mapIndex].mapGlobals.currentRGBA.g;
+            difference = mainMap[mapIndex].mapGlobals.targetRGBA.g - mainMap[mapIndex].mapGlobals.currentRGBA.g;
         }
 
-        mainMap[mapIndex].mapGlobals.deltaRGBA.g = (temp * absRate) / 255.0f;
+        mainMap[mapIndex].mapGlobals.deltaRGBA.g = (difference * absRate) / 255.0f;
 
         if (mainMap[mapIndex].mapGlobals.targetRGBA.b < mainMap[mapIndex].mapGlobals.currentRGBA.b) {
-            temp = mainMap[mapIndex].mapGlobals.currentRGBA.b - mainMap[mapIndex].mapGlobals.targetRGBA.b;
+            difference = mainMap[mapIndex].mapGlobals.currentRGBA.b - mainMap[mapIndex].mapGlobals.targetRGBA.b;
         } else {
-            temp = mainMap[mapIndex].mapGlobals.targetRGBA.b - mainMap[mapIndex].mapGlobals.currentRGBA.b;
+            difference = mainMap[mapIndex].mapGlobals.targetRGBA.b - mainMap[mapIndex].mapGlobals.currentRGBA.b;
         }
 
-        mainMap[mapIndex].mapGlobals.deltaRGBA.b = (temp * absRate) / 255.0f;
+        mainMap[mapIndex].mapGlobals.deltaRGBA.b = (difference * absRate) / 255.0f;
         
         if (mainMap[mapIndex].mapGlobals.targetRGBA.a < mainMap[mapIndex].mapGlobals.currentRGBA.a) {
-            temp = mainMap[mapIndex].mapGlobals.currentRGBA.a - mainMap[mapIndex].mapGlobals.targetRGBA.a;
+            difference = mainMap[mapIndex].mapGlobals.currentRGBA.a - mainMap[mapIndex].mapGlobals.targetRGBA.a;
         } else {
-            temp = mainMap[mapIndex].mapGlobals.targetRGBA.a - mainMap[mapIndex].mapGlobals.currentRGBA.a;
+            difference = mainMap[mapIndex].mapGlobals.targetRGBA.a - mainMap[mapIndex].mapGlobals.currentRGBA.a;
         }
 
-        mainMap[mapIndex].mapGlobals.deltaRGBA.a = (temp * absRate) / 255.0f;
+        mainMap[mapIndex].mapGlobals.deltaRGBA.a = (difference * absRate) / 255.0f;
 
         result = TRUE;
 
@@ -721,38 +721,38 @@ bool setMapRGBAWithTransition(u16 mapIndex, u8 r, u8 g, u8 b, u8 a, s16 rate) {
 //INCLUDE_ASM("asm/nonmatchings/system/map", adjustMapCameraView);
 
 // unused
-bool adjustMapCameraView(u16 mapIndex, s8 arg1, s8 arg2, s8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7) {
+bool adjustMapCameraView(u16 mapIndex, s8 cameraTileX, s8 cameraTileZ, s8 viewExtentX, u8 viewExtentZ, f32 x, f32 y, f32 z) {
 
     bool result = FALSE; 
 
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) { 
 
-        mainMap[mapIndex].mapCameraView.cameraTileX += arg1;
+        mainMap[mapIndex].mapCameraView.cameraTileX += cameraTileX;
 
         mainMap[mapIndex].mapCameraView.frustumCorner0.y = 0;
         mainMap[mapIndex].mapCameraView.frustumCorner1.y = 0;
         mainMap[mapIndex].mapCameraView.frustumCorner2.y = 0;
         mainMap[mapIndex].mapCameraView.frustumCorner3.y = 0;
         
-        mainMap[mapIndex].mapCameraView.cameraTileZ += arg2;
-        mainMap[mapIndex].mapCameraView.viewExtentX += arg3;
-        mainMap[mapIndex].mapCameraView.viewExtentZ += arg4;
+        mainMap[mapIndex].mapCameraView.cameraTileZ += cameraTileZ;
+        mainMap[mapIndex].mapCameraView.viewExtentX += viewExtentX;
+        mainMap[mapIndex].mapCameraView.viewExtentZ += viewExtentZ;
 
-        mainMap[mapIndex].mapCameraView.viewOffset.x += arg5;
-        mainMap[mapIndex].mapCameraView.viewOffset.y += arg6;
-        mainMap[mapIndex].mapCameraView.viewOffset.z += arg7;
+        mainMap[mapIndex].mapCameraView.viewOffset.x += x;
+        mainMap[mapIndex].mapCameraView.viewOffset.y += y;
+        mainMap[mapIndex].mapCameraView.viewOffset.z += z;
 
-        mainMap[mapIndex].mapCameraView.frustumCorner0.x += arg1;
-        mainMap[mapIndex].mapCameraView.frustumCorner0.z += arg2;
+        mainMap[mapIndex].mapCameraView.frustumCorner0.x += cameraTileX;
+        mainMap[mapIndex].mapCameraView.frustumCorner0.z += cameraTileZ;
 
-        mainMap[mapIndex].mapCameraView.frustumCorner1.x += arg1;
-        mainMap[mapIndex].mapCameraView.frustumCorner1.z += arg2;
+        mainMap[mapIndex].mapCameraView.frustumCorner1.x += cameraTileX;
+        mainMap[mapIndex].mapCameraView.frustumCorner1.z += cameraTileZ;
 
-        mainMap[mapIndex].mapCameraView.frustumCorner2.x += arg1;
-        mainMap[mapIndex].mapCameraView.frustumCorner2.z += arg2;
+        mainMap[mapIndex].mapCameraView.frustumCorner2.x += cameraTileX;
+        mainMap[mapIndex].mapCameraView.frustumCorner2.z += cameraTileZ;
 
-        mainMap[mapIndex].mapCameraView.frustumCorner3.x += arg1;
-        mainMap[mapIndex].mapCameraView.frustumCorner3.z += arg2;
+        mainMap[mapIndex].mapCameraView.frustumCorner3.x += cameraTileX;
+        mainMap[mapIndex].mapCameraView.frustumCorner3.z += cameraTileZ;
         
         result = TRUE;
     
@@ -764,7 +764,7 @@ bool adjustMapCameraView(u16 mapIndex, s8 arg1, s8 arg2, s8 arg3, u8 arg4, f32 a
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", setMapObject);
 
-bool setMapObject(u16 mapIndex, u8 index, u16 spriteIndex, u16 animationIndex, f32 x, f32 y, f32 z, u8 arg7, u8 animationMode, bool screenWrap, bool argA) {
+bool setMapObject(u16 mapIndex, u8 index, u16 spriteIndex, u16 animationIndex, f32 x, f32 y, f32 z, u8 yRotationOffset, u8 animationMode, bool screenWrap, bool bobbing) {
 
     bool result = FALSE; 
 
@@ -777,7 +777,7 @@ bool setMapObject(u16 mapIndex, u8 index, u16 spriteIndex, u16 animationIndex, f
         mainMap[mapIndex].mapObjects[index].coordinates.y = y;
         mainMap[mapIndex].mapObjects[index].coordinates.z = z;
 
-        mainMap[mapIndex].mapObjects[index].unk_10 = arg7;
+        mainMap[mapIndex].mapObjects[index].yRotationOffset = yRotationOffset;
         mainMap[mapIndex].mapObjects[index].animationMode = animationMode;
 
         mainMap[mapIndex].mapObjects[index].flags |= MAP_OBJECT_ACTIVE;
@@ -786,8 +786,8 @@ bool setMapObject(u16 mapIndex, u8 index, u16 spriteIndex, u16 animationIndex, f
             mainMap[mapIndex].mapObjects[index].flags |= MAP_OBJECT_SCREEN_WRAP;
         }
 
-        if (argA) {
-            mainMap[mapIndex].mapObjects[index].flags |= 8;
+        if (bobbing) {
+            mainMap[mapIndex].mapObjects[index].flags |= MAP_OBJECT_BOBBING;
         }
 
         result = TRUE;
@@ -917,7 +917,7 @@ bool setMapGroundObjectSpriteIndex(u16 mapIndex, u16 spriteIndex, u8 x, u8 z) {
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
 
         // FIXME: likely a multidimensional array
-        mainMap[mapIndex].groundObjects.gridToSpriteIndex[z * 0x14 + x] = spriteIndex;
+        mainMap[mapIndex].groundObjects.gridToSpriteIndex[z * GROUND_OBJECT_GRID_WIDTH + x] = spriteIndex;
         result = TRUE;
 
     }
@@ -961,7 +961,7 @@ static inline u16 getTileIndexFromGrid_static_inline(u16 mapIndex, u8 x, u8 z) {
 
 f32 getTerrainHeightAtPosition(u16 mapIndex, f32 x, f32 z) {
     
-    Vec3f vec;
+    Vec3f heightResult;
     TerrainQuad quad;
 
     f32 result;
@@ -997,9 +997,9 @@ f32 getTerrainHeightAtPosition(u16 mapIndex, f32 x, f32 z) {
         
         setTerrainQuad(&quad, mainMap[mapIndex].terrainQuads, tileIndex);
         
-        vec = getTerrainHeight(&quad, xRemainder, zRemainder, mainMap[mapIndex].tiles[tileIndex].fallbackHeight);
+        heightResult = getTerrainHeight(&quad, xRemainder, zRemainder, mainMap[mapIndex].tiles[tileIndex].fallbackHeight);
         
-        result = mainMap[mapIndex].tiles[tileIndex].yOffset + vec.y;
+        result = mainMap[mapIndex].tiles[tileIndex].yOffset + heightResult.y;
         
     }
 
@@ -1106,16 +1106,16 @@ Vec3f getTerrainHeight(TerrainQuad *quad, f32 x, f32 z, u8 fallbackHeight) {
 
 bool checkTileHasGroundObject(u16 mapIndex, f32 x, f32 z) {
 
-    Vec3f vec;
+    Vec3f groundObjectCoordinates;
     
     bool result = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
 
-        vec = getMapGroundObjectCoordinates(0, x, z);
+        groundObjectCoordinates = getMapGroundObjectCoordinates(MAIN_MAP_INDEX, x, z);
 
-        if (vec.y != 65535.0f) {
-            result = getMapGroundObjectSpriteIndex(MAIN_MAP_INDEX, vec.x, vec.z) != 0;
+        if (groundObjectCoordinates.y != MAP_POSITION_INVALID_Y) {
+            result = getMapGroundObjectSpriteIndex(MAIN_MAP_INDEX, groundObjectCoordinates.x, groundObjectCoordinates.z) != 0;
         }
 
     }
@@ -1243,46 +1243,46 @@ bool checkTileVisible(MainMap *map, u8 x, u8 z) {
 void updateVisibilityGrid(MainMap* mainMap) {
 
     u8 i, j;
-    u8 temp1, temp2, temp3, temp4;
+    u8 startX, startZ, endX, endZ;
     
     mainMap->mapCameraView.viewExtentX = 13;
     mainMap->mapCameraView.viewExtentZ = 13;
 
-    for (i = 0; i < 38; i++) {
+    for (i = 0; i < MAX_MAP_HEIGHT; i++) {
 
-        for (j = 0; j < 42; j++) {
+        for (j = 0; j < MAX_MAP_WIDTH; j++) {
             mainMap->visibilityGrid[i][j] = 0;
         }
         
     }
 
     if (mainMap->mapCameraView.cameraTileX < mainMap->mapCameraView.viewExtentX) {
-        temp1 = mainMap->mapCameraView.viewExtentX - mainMap->mapCameraView.cameraTileX;    
+        startX = mainMap->mapCameraView.viewExtentX - mainMap->mapCameraView.cameraTileX;    
     } else {
-        temp1 = 0;
+        startX = 0;
     }
 
     if (mainMap->mapCameraView.cameraTileZ < mainMap->mapCameraView.viewExtentZ) {
-        temp2 = mainMap->mapCameraView.viewExtentZ - mainMap->mapCameraView.cameraTileZ;
+        startZ = mainMap->mapCameraView.viewExtentZ - mainMap->mapCameraView.cameraTileZ;
     } else {    
-        temp2 = 0;
+        startZ = 0;
     }
 
     if ((mainMap->mapCameraView.cameraTileX + mainMap->mapCameraView.viewExtentX) >= mainMap->mapGrid.mapWidth) {
-        temp3 = mainMap->mapCameraView.viewExtentX + (mainMap->mapGrid.mapWidth - mainMap->mapCameraView.cameraTileX);
+        endX = mainMap->mapCameraView.viewExtentX + (mainMap->mapGrid.mapWidth - mainMap->mapCameraView.cameraTileX);
     } else {
-        temp3 = (mainMap->mapCameraView.viewExtentX * 2) | 1;
+        endX = (mainMap->mapCameraView.viewExtentX * 2) | 1;
     } 
 
     if ((mainMap->mapCameraView.cameraTileZ + mainMap->mapCameraView.viewExtentZ) >= mainMap->mapGrid.mapHeight) {
-        temp4 = mainMap->mapCameraView.viewExtentZ + (mainMap->mapGrid.mapHeight - mainMap->mapCameraView.cameraTileZ);
+        endZ = mainMap->mapCameraView.viewExtentZ + (mainMap->mapGrid.mapHeight - mainMap->mapCameraView.cameraTileZ);
     } else {
-        temp4 = (mainMap->mapCameraView.viewExtentZ * 2) | 1;
+        endZ = (mainMap->mapCameraView.viewExtentZ * 2) | 1;
     } 
 
-    for (i = temp2; i < temp4; i++) {
+    for (i = startZ; i < endZ; i++) {
         
-        for (j = temp1; j < temp3; j++) {
+        for (j = startX; j < endX; j++) {
             mainMap->visibilityGrid[(mainMap->mapCameraView.cameraTileZ - mainMap->mapCameraView.viewExtentZ) + i][(mainMap->mapCameraView.cameraTileX - mainMap->mapCameraView.viewExtentX) + j] = D_80112D10[i][j];
         } 
     }
@@ -1301,23 +1301,23 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
     u8 height, width;
     u8 x, z;
     
-    u16 tempIndex;
+    u16 gridIndex;
     u16 temp2;
     
-    u8 *ptr;
-    u8 *ptr2;
+    u8 *metadataPtr;
+    u8 *levelInteractionGrid;
 
     if (mapIndex  == MAIN_MAP_INDEX) {
 
         if (mainMap[mapIndex].mapState.flags & MAP_ACTIVE) {
 
-            ptr = getMapAdditionsMetadataPtrFromIndex(mapAdditionIndex, mainMap[mapIndex].mapAdditionsMetadataPtr);
+            metadataPtr = getMapAdditionsMetadataPtrFromIndex(mapAdditionIndex, mainMap[mapIndex].mapAdditionsMetadataPtr);
 
-            x = *ptr++;
-            z = *ptr++;
+            x = *metadataPtr++;
+            z = *metadataPtr++;
             
-            height = *ptr++;
-            width = *ptr++;
+            height = *metadataPtr++;
+            width = *metadataPtr++;
 
             if (overridePosition) {
                 x = xCoord;
@@ -1329,12 +1329,12 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
 
                 for (j = 0; j < height; j++) {
 
-                    swap.byte[0] = *ptr++;
-                    swap.byte[1] = *ptr++;
+                    swap.byte[0] = *metadataPtr++;
+                    swap.byte[1] = *metadataPtr++;
 
-                    tempIndex = (mainMap[mapIndex].mapGrid.mapWidth * (z + i)) + x + j;
+                    gridIndex = (mainMap[mapIndex].mapGrid.mapWidth * (z + i)) + x + j;
                     
-                    mainMap[mapIndex].mapGrid.gridToTileIndex[tempIndex] = swap.halfword;
+                    mainMap[mapIndex].mapGrid.gridToTileIndex[gridIndex] = swap.halfword;
 
                 }
                 
@@ -1344,13 +1344,13 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
 
                 for (j = 0; j < height; j++) {
 
-                    swap.byte[0] = *ptr++;
+                    swap.byte[0] = *metadataPtr++;
                     
-                    ptr2 = mainMap[mapIndex].gridToLevelInteractionIndex + 1;
+                    levelInteractionGrid = mainMap[mapIndex].gridToLevelInteractionIndex + 1;
 
-                    tempIndex = (mainMap[mapIndex].mapGrid.mapWidth * (z + i)) + x + j;
+                    gridIndex = (mainMap[mapIndex].mapGrid.mapWidth * (z + i)) + x + j;
 
-                    ptr2[tempIndex] = swap.byte[0];
+                    levelInteractionGrid[gridIndex] = swap.byte[0];
 
                 }
                 
@@ -1371,19 +1371,19 @@ u8 updateGridsWithMapAdditions(u16 mapIndex, u16 mapAdditionIndex, u8 xCoord, u8
 // takes in rotated entity coordinates and returns index for interactable object/exit from rodata array per level
 u8 getLevelInteractionIndexFromPosition(u16 mapIndex, f32 x, f32 z) {
 
-    Vec3f vec1;
+    Vec3f tileCoordinates;
     u8 levelInteractionIndex = 0;
-    u8* ptr;
+    u8* levelInteractionGrid;
     
     if (mapIndex == MAIN_MAP_INDEX) {
         
         if (mainMap[mapIndex].mapState.flags & MAP_ACTIVE) {
         
-            vec1 = getTileCoordinates(&mainMap[mapIndex], x, z);
+            tileCoordinates = getTileCoordinates(&mainMap[mapIndex], x, z);
 
-            ptr = mainMap[mapIndex].gridToLevelInteractionIndex + 1; 
+            levelInteractionGrid = mainMap[mapIndex].gridToLevelInteractionIndex + 1; 
 
-            levelInteractionIndex = (ptr + (mainMap[mapIndex].mapGrid.mapWidth * (u8)vec1.z))[(u8)vec1.x];
+            levelInteractionIndex = (levelInteractionGrid + (mainMap[mapIndex].mapGrid.mapWidth * (u8)tileCoordinates.z))[(u8)tileCoordinates.x];
             
         }
         
@@ -1399,19 +1399,19 @@ u8 getLevelInteractionIndexFromPosition(u16 mapIndex, f32 x, f32 z) {
 // manually set level interaction index on grid
 bool setLevelInteractionIndexAtPosition(u16 mapIndex, u8 levelInteractionIndex, f32 x, f32 z) {
 
-    Vec3f vec1;
+    Vec3f tileCoordinates;
 
-    u8 *ptr;
+    u8 *levelInteractionGrid;
     
     bool result = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE) {
 
-        vec1 = getTileCoordinates(&mainMap[mapIndex], x, z);
+        tileCoordinates = getTileCoordinates(&mainMap[mapIndex], x, z);
 
-        ptr = mainMap[mapIndex].gridToLevelInteractionIndex + 1;
+        levelInteractionGrid = mainMap[mapIndex].gridToLevelInteractionIndex + 1;
         
-        (ptr + (mainMap[mapIndex].mapGrid.mapWidth * (u8)vec1.z))[(u8)vec1.x] = levelInteractionIndex;
+        (levelInteractionGrid + (mainMap[mapIndex].mapGrid.mapWidth * (u8)tileCoordinates.z))[(u8)tileCoordinates.x] = levelInteractionIndex;
 
         result = TRUE;
         
@@ -1429,7 +1429,7 @@ Vec3f convertWorldToTileCoordinates(u16 mapIndex, f32 x, f32 z) {
 
     tileCoordinates.x = 0.0f;
     tileCoordinates.z = 0.0f;
-    tileCoordinates.y = 65535.0f;
+    tileCoordinates.y = MAP_POSITION_INVALID_Y;
 
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
         
@@ -1455,11 +1455,11 @@ Vec3f getMapGroundObjectCoordinates(u16 mapIndex, f32 x, f32 z) {
         
         vec = getTileCoordinates(&mainMap[mapIndex], x, z);
         
-        if (mainMap[mapIndex].groundObjects.x < vec.x && mainMap[mapIndex].groundObjects.z < vec.z && vec.x < (mainMap[mapIndex].groundObjects.x + 0x14) && vec.z < (mainMap[mapIndex].groundObjects.z + 0x18)) {
+        if (mainMap[mapIndex].groundObjects.x < vec.x && mainMap[mapIndex].groundObjects.z < vec.z && vec.x < (mainMap[mapIndex].groundObjects.x + GROUND_OBJECT_GRID_WIDTH) && vec.z < (mainMap[mapIndex].groundObjects.z + GROUND_OBJECT_GRID_HEIGHT)) {
             vec.x -= mainMap[mapIndex].groundObjects.x;
             vec.z -= mainMap[mapIndex].groundObjects.z;
         } else {
-            vec.y = 65535.0f;
+            vec.y = MAP_POSITION_INVALID_Y;
         }
     }
 
@@ -1476,7 +1476,7 @@ u16 getMapGroundObjectSpriteIndex(u16 mapIndex, f32 x, f32 z) {
     u16 result = 0;
     
     if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE) {
-        result = mainMap[mapIndex].groundObjects.gridToSpriteIndex[((u8)z * 20) + (u8)x];        
+        result = mainMap[mapIndex].groundObjects.gridToSpriteIndex[((u8)z * GROUND_OBJECT_GRID_WIDTH) + (u8)x];        
     }
 
     return result;
@@ -1494,7 +1494,7 @@ bool setMapGroundObjectSpriteIndexFromFloat(u16 mapIndex, u16 spriteIndex, f32 x
     if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE) {
 
         // FIXME: array indexing
-        mainMap[mapIndex].groundObjects.gridToSpriteIndex[(u8)z * 0x14 + (u8)x] = spriteIndex;    
+        mainMap[mapIndex].groundObjects.gridToSpriteIndex[(u8)z * GROUND_OBJECT_GRID_WIDTH + (u8)x] = spriteIndex;    
         result = TRUE;
         
     }
@@ -1524,7 +1524,7 @@ void initializeMesh(MainMap* mainMap) {
     u16 i, j;
     
     u16 currentVtx;
-    u16 triCount;
+    u16 renderingCommandCount;
 
     u8* ptr;
 
@@ -1543,13 +1543,13 @@ void initializeMesh(MainMap* mainMap) {
             
             while (TRUE) {
 
-                ptr = func_800374C0(&tileRenderingInfo[j], ptr);
+                ptr = setTileRenderingInfo(&tileRenderingInfo[j], ptr);
     
-                if (tileRenderingInfo[j].flags & 0x80) {
-                    mainMap->tiles[i].textureIndex |= 0x80;
+                if (tileRenderingInfo[j].flags & TILE_RENDERING_TEXTURED) {
+                    mainMap->tiles[i].textureIndex |= TILE_HAS_TEXTURE;
                 }
 
-                if (tileRenderingInfo[j++].flags & 0x10) {
+                if (tileRenderingInfo[j++].flags & TILE_RENDERING_LAST) {
                     break;
                 } 
 
@@ -1558,10 +1558,10 @@ void initializeMesh(MainMap* mainMap) {
             mainMap->tiles[i].renderingCommandsOffset = currentVtx;
 
             // set coloring and triangles
-            triCount = buildTileRenderingCommands(&mainMap->tileRenderingCommands[currentVtx], mainMap, tileRenderingInfo);
+            renderingCommandCount = buildTileRenderingCommands(&mainMap->tileRenderingCommands[currentVtx], mainMap, tileRenderingInfo);
 
-            currentVtx += triCount;
-            mainMap->tiles[i].triCount = triCount;
+            currentVtx += renderingCommandCount;
+            mainMap->tiles[i].renderingCommandCount = renderingCommandCount;
             
             i++;
             
@@ -1585,8 +1585,8 @@ void setGridToTileTextureMappings(u16 mapIndex) {
 
     for (i = 0; i < MAX_TILE_TEXTURES + 1; i++) {
 
-        previousGridPositionForTileTexture[i] = 0xFFFF;
-        mainMap[mapIndex].textureToFirstGrid[i] = 0xFFFF;
+        previousGridPositionForTileTexture[i] = GRID_POSITION_NONE;
+        mainMap[mapIndex].textureToFirstGrid[i] = GRID_POSITION_NONE;
         
     }
 
@@ -1600,15 +1600,15 @@ void setGridToTileTextureMappings(u16 mapIndex) {
 
             tileIndex = getTileIndexFromGrid(mapIndex, k, j);
             
-            if (tileIndex != 0xFFFF) {
+            if (tileIndex != TILE_INDEX_NONE) {
 
-                if (!(mainMap[mapIndex].tiles[tileIndex].textureIndex & 0x80)) {
+                if (!(mainMap[mapIndex].tiles[tileIndex].textureIndex & TILE_HAS_TEXTURE)) {
                     i = MAX_TILE_TEXTURES;
                 } else {
-                    i = mainMap[mapIndex].tiles[tileIndex].textureIndex & 0x7F;
+                    i = mainMap[mapIndex].tiles[tileIndex].textureIndex & TILE_TEXTURE_INDEX_MASK;
                 }
 
-                if (previousGridPositionForTileTexture[i] == 0xFFFF) {
+                if (previousGridPositionForTileTexture[i] == GRID_POSITION_NONE) {
                     mainMap[mapIndex].textureToFirstGrid[i] = gridPosition;
                 } else {
                     mainMap[mapIndex].nextGridPositionWithSharedTile[previousGridPositionForTileTexture[i]] = gridPosition;
@@ -1626,9 +1626,9 @@ void setGridToTileTextureMappings(u16 mapIndex) {
 
     for (i = 0; i < MAX_TILE_TEXTURES + 1; i++) {
         
-        if (previousGridPositionForTileTexture[i] != 0xFFFF) {
+        if (previousGridPositionForTileTexture[i] != GRID_POSITION_NONE) {
             
-            mainMap[mapIndex].nextGridPositionWithSharedTile[previousGridPositionForTileTexture[i]] = 0xFFFF;
+            mainMap[mapIndex].nextGridPositionWithSharedTile[previousGridPositionForTileTexture[i]] = GRID_POSITION_NONE;
 
         } 
         
@@ -1640,46 +1640,46 @@ void setGridToTileTextureMappings(u16 mapIndex) {
 
 void setGroundObjects(u16 mapIndex) {
 
-    u16 tempArr[0x40];
+    u16 lastGridPositions[MAX_GROUND_OBJECTS];
     
     u16 i, j;
     u8 k, m;
     u16 l;
     
-    u16 temp;
+    u16 previousGridPosition;
 
     for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
-        mainMap[mapIndex].groundObjects.spriteIndexToGrid[i] = 0xFFFF;
+        mainMap[mapIndex].groundObjects.spriteIndexToGrid[i] = GRID_POSITION_NONE;
     }
 
-    for (j = 0; j < 0x1E0; j++) {
-        mainMap[mapIndex].groundObjects.previousGridToSpriteIndex[j] = 0;
-        mainMap[mapIndex].groundObjects.nextGridToSpriteIndex[j] = 0;
+    for (j = 0; j < GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT; j++) {
+        mainMap[mapIndex].groundObjects.previousGridPosition[j] = 0;
+        mainMap[mapIndex].groundObjects.nextGridPosition[j] = 0;
     }
 
     for (k = 0; k < MAX_GROUND_OBJECTS; k++) {
-        mainMap[mapIndex].groundObjects.spriteIndexToGrid[k] = 0xFFFF;
-        tempArr[k] = 0xFFFF;
+        mainMap[mapIndex].groundObjects.spriteIndexToGrid[k] = GRID_POSITION_NONE;
+        lastGridPositions[k] = GRID_POSITION_NONE;
     }
     
-    for (l = 0; l < 0x1E0; l++) {
+    for (l = 0; l < GROUND_OBJECT_GRID_WIDTH * GROUND_OBJECT_GRID_HEIGHT; l++) {
 
         if (mainMap[mapIndex].groundObjects.gridToSpriteIndex[l] && mainMap[mapIndex].groundObjects.gridToSpriteIndex[l] != 0xFFFF) {
 
-            if (mainMap[mapIndex].groundObjects.spriteIndexToGrid[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] == 0xFFFF) {
+            if (mainMap[mapIndex].groundObjects.spriteIndexToGrid[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] == GRID_POSITION_NONE) {
 
                 mainMap[mapIndex].groundObjects.spriteIndexToGrid[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
-                tempArr[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
-                mainMap[mapIndex].groundObjects.previousGridToSpriteIndex[l] = 0xFFFF;
+                lastGridPositions[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
+                mainMap[mapIndex].groundObjects.previousGridPosition[l] = GRID_POSITION_NONE;
                 
             } else {
 
-                temp = tempArr[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]];
+                previousGridPosition = lastGridPositions[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]];
                 
-                tempArr[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
+                lastGridPositions[mainMap[mapIndex].groundObjects.gridToSpriteIndex[l]] = l;
                 
-                mainMap[mapIndex].groundObjects.nextGridToSpriteIndex[temp] = l;
-                mainMap[mapIndex].groundObjects.previousGridToSpriteIndex[l] = temp;
+                mainMap[mapIndex].groundObjects.nextGridPosition[previousGridPosition] = l;
+                mainMap[mapIndex].groundObjects.previousGridPosition[l] = previousGridPosition;
 
             }
             
@@ -1689,8 +1689,8 @@ void setGroundObjects(u16 mapIndex) {
 
     for (m = 0; m < MAX_GROUND_OBJECTS; m++) {
 
-        if (tempArr[m] != 0xFFFF) {
-            mainMap[mapIndex].groundObjects.nextGridToSpriteIndex[tempArr[m]] = 0xFFFF;
+        if (lastGridPositions[m] != GRID_POSITION_NONE) {
+            mainMap[mapIndex].groundObjects.nextGridPosition[lastGridPositions[m]] = GRID_POSITION_NONE;
         }
         
     }
@@ -1738,31 +1738,31 @@ u8* func_80037350_US(TileRenderingInfo* tileRenderingInfo, u8* data) {
     // skip header
     data = &data[4];
     
-    tileRenderingInfo->data2[0] = *data++;
-    tileRenderingInfo->data2[1] = *data++;
-    tileRenderingInfo->data2[2] = *data++;
-    tileRenderingInfo->data2[3] = *data++;
+    tileRenderingInfo->textureSOrG[0] = *data++;
+    tileRenderingInfo->textureSOrG[1] = *data++;
+    tileRenderingInfo->textureSOrG[2] = *data++;
+    tileRenderingInfo->textureSOrG[3] = *data++;
 
     return data;
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/map", func_80037388);
+//INCLUDE_ASM("asm/nonmatchings/system/map", setUntexturedTileRenderingInfo);
 
-inline u8* func_80037388(TileRenderingInfo* tileRenderingInfo, u8* data, u8 arg2) {
+inline u8* setUntexturedTileRenderingInfo(TileRenderingInfo* tileRenderingInfo, u8* data, u8 hasSecondTriangle) {
     
     Swap16 swap;
 
-    tileRenderingInfo->data1[0] = *data++;
-    tileRenderingInfo->data2[0] = *data++;
-    tileRenderingInfo->data3[0] = *data++;
+    tileRenderingInfo->vtxIndexOrR[0] = *data++;
+    tileRenderingInfo->textureSOrG[0] = *data++;
+    tileRenderingInfo->textureTOrB[0] = *data++;
 
     swap.byte[1] = *data++;
     swap.byte[0] = *data++;
     
     tileRenderingInfo->triangle1Bitfield = swap.halfword;
 
-    if (arg2) {
+    if (hasSecondTriangle) {
 
         swap.byte[1] = *data++;
         swap.byte[0] = *data++;
@@ -1777,21 +1777,21 @@ inline u8* func_80037388(TileRenderingInfo* tileRenderingInfo, u8* data, u8 arg2
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", func_80037400);
 
-inline u8* func_80037400_US(TileRenderingInfo* tileRenderingInfo, u8* data, bool flag) {
+inline u8* setTexturedTileRenderingInfo(TileRenderingInfo* tileRenderingInfo, u8* data, bool hasSecondTriangle) {
     
     Swap16 swap;
     u8 i;
         
     for (i = 0; i < 3; i++) {
-        tileRenderingInfo->data1[i] = *data++;
-        tileRenderingInfo->data2[i] = *data++;
-        tileRenderingInfo->data3[i] = *data++;
+        tileRenderingInfo->vtxIndexOrR[i] = *data++;
+        tileRenderingInfo->textureSOrG[i] = *data++;
+        tileRenderingInfo->textureTOrB[i] = *data++;
     }
 
-    if (flag) {
-        tileRenderingInfo->data1[3] = *data++;
-        tileRenderingInfo->data2[3] = *data++;
-        tileRenderingInfo->data3[3] = *data++;
+    if (hasSecondTriangle) {
+        tileRenderingInfo->vtxIndexOrR[3] = *data++;
+        tileRenderingInfo->textureSOrG[3] = *data++;
+        tileRenderingInfo->textureTOrB[3] = *data++;
     }
     
     swap.byte[1] = *data++;
@@ -1799,7 +1799,7 @@ inline u8* func_80037400_US(TileRenderingInfo* tileRenderingInfo, u8* data, bool
 
     tileRenderingInfo->triangle1Bitfield = swap.halfword;
 
-    if (flag) {
+    if (hasSecondTriangle) {
 
         swap.byte[1] = *data++;
         swap.byte[0] = *data++;
@@ -1812,24 +1812,24 @@ inline u8* func_80037400_US(TileRenderingInfo* tileRenderingInfo, u8* data, bool
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/map", func_800374C0);
+//INCLUDE_ASM("asm/nonmatchings/system/map", setTileRenderingInfo);
 
-u8* func_800374C0(TileRenderingInfo* tileRenderingInfo, u8* data) {
+u8* setTileRenderingInfo(TileRenderingInfo* tileRenderingInfo, u8* data) {
 
     tileRenderingInfo->flags = *data++;
     
-    if (tileRenderingInfo->flags & 0x20) {
+    if (tileRenderingInfo->flags & TILE_RENDERING_UNUSED_DATA) {
         tileRenderingInfo->unused1 = *data++;
         tileRenderingInfo->unused2 = *data++;
     }
 
-    if (tileRenderingInfo->flags & 0x80) {
+    if (tileRenderingInfo->flags & TILE_RENDERING_TEXTURED) {
 
-        data = func_80037400_US(tileRenderingInfo, data, tileRenderingInfo->flags & 0x40);
+        data = setTexturedTileRenderingInfo(tileRenderingInfo, data, tileRenderingInfo->flags & TILE_RENDERING_TWO_TRIANGLES);
         
     } else {
 
-        data = func_80037388(tileRenderingInfo, data, tileRenderingInfo->flags & 0x40);
+        data = setUntexturedTileRenderingInfo(tileRenderingInfo, data, tileRenderingInfo->flags & TILE_RENDERING_TWO_TRIANGLES);
 
     }
 
@@ -1980,7 +1980,7 @@ Gfx* renderTiles(Gfx* dl, MainMap* mainMap, u16 gridIndex, u8 textureIndex) {
         // get next grid position that shares the tile
         gridIndex = mainMap->nextGridPositionWithSharedTile[gridIndex];
         
-    } while (gridIndex != 0xFFFF);
+    } while (gridIndex != GRID_POSITION_NONE);
 
     return dl;
     
@@ -2007,7 +2007,7 @@ inline Gfx* buildMapDisplayList(Gfx* dl, MainMap* mainMap, u16 startingVertex) {
         gridIndex = mainMap->textureToFirstGrid[i];
         
         // if this texture is used
-        if (gridIndex != 0xFFFF) {
+        if (gridIndex != GRID_POSITION_NONE) {
             dl = renderTiles(dl, mainMap, gridIndex, i);
         }
 
@@ -2034,21 +2034,21 @@ u16 buildTileRenderingCommands(Gfx* dl, MainMap* mainMap, TileRenderingInfo tile
     do {
 
         // update texture coordinates for vertice
-        if (tileRenderingInfo[i].flags & 0x80) {
+        if (tileRenderingInfo[i].flags & TILE_RENDERING_TEXTURED) {
 
             *dl++ = (Gfx)gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_ON); count++;
             *dl++ = (Gfx)gsDPSetCombineMode(G_CC_MODULATEIDECALA, G_CC_MODULATEIDECALA); count++;
             
-            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[0], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[0] << 0x16) | (tileRenderingInfo[i].data3[0] << 6)); count++;
+            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].vtxIndexOrR[0], G_MWO_POINT_ST, (tileRenderingInfo[i].textureSOrG[0] << 22) | (tileRenderingInfo[i].textureTOrB[0] << 6)); count++;
             
-            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[1], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[1] << 0x16) | (tileRenderingInfo[i].data3[1] << 6)); count++;
+            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].vtxIndexOrR[1], G_MWO_POINT_ST, (tileRenderingInfo[i].textureSOrG[1] << 22) | (tileRenderingInfo[i].textureTOrB[1] << 6)); count++;
             
-            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[2], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[2] << 0x16) | (tileRenderingInfo[i].data3[2] << 6)); count++;
+            *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].vtxIndexOrR[2], G_MWO_POINT_ST, (tileRenderingInfo[i].textureSOrG[2] << 22) | (tileRenderingInfo[i].textureTOrB[2] << 6)); count++;
 
             // render quad with 2 triangles (add 4th vertex)
-            if (tileRenderingInfo[i].flags & 0x40) {
+            if (tileRenderingInfo[i].flags & TILE_RENDERING_TWO_TRIANGLES) {
 
-                *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].data1[3], G_MWO_POINT_ST, (tileRenderingInfo[i].data2[3] << 0x16) | (tileRenderingInfo[i].data3[3] << 6)); count++;
+                *dl++ = (Gfx)gsSPModifyVertex(tileRenderingInfo[i].vtxIndexOrR[3], G_MWO_POINT_ST, (tileRenderingInfo[i].textureSOrG[3] << 22) | (tileRenderingInfo[i].textureTOrB[3] << 6)); count++;
                 
             } 
         
@@ -2058,11 +2058,11 @@ u16 buildTileRenderingCommands(Gfx* dl, MainMap* mainMap, TileRenderingInfo tile
             *dl++ = (Gfx)gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF); count++;
             *dl++ = (Gfx)gsDPSetCombineLERP(PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0); count++;
     
-            *dl++ = (Gfx)gsDPSetPrimColor(0, 0, tileRenderingInfo[i].data1[0], tileRenderingInfo[i].data2[0], tileRenderingInfo[i].data3[0], 255); count++;
+            *dl++ = (Gfx)gsDPSetPrimColor(0, 0, tileRenderingInfo[i].vtxIndexOrR[0], tileRenderingInfo[i].textureSOrG[0], tileRenderingInfo[i].textureTOrB[0], 255); count++;
             
         } 
         
-        if (tileRenderingInfo[i].flags & 0x40) {
+        if (tileRenderingInfo[i].flags & TILE_RENDERING_TWO_TRIANGLES) {
             
             *dl++ = (Gfx)gsSP2Triangles(
                 (tileRenderingInfo[i].triangle1Bitfield & 0x7C00) >> 10, 
@@ -2086,7 +2086,7 @@ u16 buildTileRenderingCommands(Gfx* dl, MainMap* mainMap, TileRenderingInfo tile
 
         *dl++ = (Gfx)gsDPPipeSync(); count++;
 
-    } while (!(tileRenderingInfo[i++].flags & 0x10));
+    } while (!(tileRenderingInfo[i++].flags & TILE_RENDERING_LAST));
 
     return count;
     
@@ -2111,7 +2111,7 @@ Gfx* appendTileToDL(Gfx* dl, MainMap* mainMap, u16 tileIndex, f32 x, f32 y, f32 
     // get and appends modify vertex and triangle commands
     tempDl = &mainMap->tileRenderingCommands[mainMap->tiles[tileIndex].renderingCommandsOffset];
     
-    for (i = 0; i < mainMap->tiles[tileIndex].triCount; i++) {
+    for (i = 0; i < mainMap->tiles[tileIndex].renderingCommandCount; i++) {
         *dl++ = *tempDl++;
     }
 
@@ -2145,7 +2145,7 @@ void setCoreMapObjects(MainMap* mainMap) {
 
         setCoreMapObjectsMetadata(&mainMap->coreMapObjectsMetadata[i], coreMapObjectDataPtr);
 
-        mainMap->coreMapObjectsMetadata[i].unk_0 = count;
+        mainMap->coreMapObjectsMetadata[i].firstObjectIndex = count;
         j = 0;
         
         coreMapObjectDataPtr += 2;
@@ -2202,19 +2202,19 @@ u8* getCoreMapObjectPtrFromCount(u16 objectCount, u8* ptr) {
 
     CoreMapObjectsMetadata metadata;
     u16 i;
-    u8 temp;
+    u8 repeatObjectCount;
 
     ptr++;
 
     for (i = 0; i < objectCount; i++) {
         
         metadata.spriteIndex = ptr[0];
-        temp = ptr[1];
+        repeatObjectCount = ptr[1];
         
         ptr += 2;
-        ptr += (temp *  7);
+        ptr += (repeatObjectCount *  7);
         
-        metadata.repeatObjectCount = temp;
+        metadata.repeatObjectCount = repeatObjectCount;
    
     }
 
@@ -2261,16 +2261,16 @@ void setTerrainQuad(TerrainQuad* quad, u8* quadPtr, u16 tileIndex) {
     
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/map", func_800387E0);
+//INCLUDE_ASM("asm/nonmatchings/system/map", getCoreMapObjectTexturePtr);
 
-inline u8* func_800387E0(u16 arg0, u32* arg1) {
-    return (u8*)arg1 + arg1[arg0];
+inline u8* getCoreMapObjectTexturePtr(u16 spriteIndex, u32* textureIndex) {
+    return (u8*)textureIndex + textureIndex[spriteIndex];
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/map", func_800387F8);
+//INCLUDE_ASM("asm/nonmatchings/system/map", getCoreMapObjectPalettePtr);
 
-inline u8* func_800387F8(u16 arg0, u32* arg1) {
-    return (u8*)arg1 + arg1[arg0];
+inline u8* getCoreMapObjectPalettePtr(u16 spriteIndex, u32* paletteIndex) {
+    return (u8*)paletteIndex + paletteIndex[spriteIndex];
 }
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", updateGroundObjects);
@@ -2297,7 +2297,7 @@ bool updateGroundObjects(u16 mapIndex) {
 
 bool resetGroundObjectsLoaded(u16 mapIndex) {
     
-    bool result  = 0;
+    bool result  = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
         mainMap[mapIndex].mapState.flags &= ~MAP_GROUND_OBJECTS_LOADED;
@@ -2314,7 +2314,7 @@ u8* getMapAdditionsMetadataPtrFromIndex(u16 mapAdditionIndex, u8 *ptr) {
 
     u16 i;
     u32 size;
-    u32 temp;
+    u32 tileCount;
     
     // skip header
     ptr += 6;
@@ -2327,14 +2327,14 @@ u8* getMapAdditionsMetadataPtrFromIndex(u16 mapAdditionIndex, u8 *ptr) {
     
         size = *ptr++;
 
-        temp = *ptr++;
-        temp *= size;
+        tileCount = *ptr++;
+        tileCount *= size;
 
-        ptr += (temp * 2);
+        ptr += (tileCount * 2);
         
         i++;
 
-        ptr += temp;
+        ptr += tileCount;
             
     } 
 
@@ -2386,17 +2386,17 @@ u8* getMapAdditionsMetadataPtrFromIndex(u16 arg0, u8 *arg1) {
 //INCLUDE_ASM("asm/nonmatchings/system/map", setMapAdditionSequenceStep);
 
 // called by func_800735FC
-bool setMapAdditionSequenceStep(u16 mapIndex, u16 mapAdditionIndex, u16 arg2, u16 arg3, u16 arg4) {
+bool setMapAdditionSequenceStep(u16 mapIndex, u16 mapAdditionIndex, u16 step, u16 metadataIndex, u16 delay) {
 
     bool result = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE) {
 
-        if (mapAdditionIndex < 32 && !(mainMap[mapIndex].mapAdditions[mapAdditionIndex].flags & MAP_ADDITION_ACTIVE)) {
+        if (mapAdditionIndex < MAX_MAP_ADDITIONS && !(mainMap[mapIndex].mapAdditions[mapAdditionIndex].flags & MAP_ADDITION_ACTIVE)) {
 
-            if (arg2 < 16) {
-                mainMap[mapIndex].mapAdditions[mapAdditionIndex].modificationSequence[arg2] = arg3;
-                mainMap[mapIndex].mapAdditions[mapAdditionIndex].processingDelays[arg2] = arg4;
+            if (step < MAX_MAP_ADDITION_STEPS) {
+                mainMap[mapIndex].mapAdditions[mapAdditionIndex].modificationSequence[step] = metadataIndex;
+                mainMap[mapIndex].mapAdditions[mapAdditionIndex].processingDelays[step] = delay;
                 result = TRUE;
             }
 
@@ -2414,7 +2414,7 @@ bool activateMapAddition(u16 mapIndex, u16 mapAdditionIndex, bool loopFlag) {
 
     bool result = FALSE;
 
-    if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE && mapAdditionIndex < 32) {
+    if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE && mapAdditionIndex < MAX_MAP_ADDITIONS) {
 
         if (!(mainMap[mapIndex].mapAdditions[mapAdditionIndex].flags & MAP_ADDITION_ACTIVE)) {
 
@@ -2443,7 +2443,7 @@ bool initializeMapAdditionAtPosition(u16 mapIndex, u16 mapAdditionIndex, u8 x, u
 
     bool result = FALSE;
 
-    if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE && mapAdditionIndex < 32) {
+    if (mapIndex == MAIN_MAP_INDEX && mainMap[mapIndex].mapState.flags & MAP_ACTIVE && mapAdditionIndex < MAX_MAP_ADDITIONS) {
 
         if (!(mainMap[mapIndex].mapAdditions[mapAdditionIndex].flags & MAP_ADDITION_ACTIVE)) {
             
@@ -2453,7 +2453,7 @@ bool initializeMapAdditionAtPosition(u16 mapIndex, u16 mapAdditionIndex, u8 x, u
             mainMap[mapIndex].mapAdditions[mapAdditionIndex].x = x;
             mainMap[mapIndex].mapAdditions[mapAdditionIndex].z = z;
 
-            mainMap[mapIndex].mapAdditions[mapAdditionIndex].flags |= (MAP_ADDITION_ACTIVE | 2);
+            mainMap[mapIndex].mapAdditions[mapAdditionIndex].flags |= (MAP_ADDITION_ACTIVE | MAP_ADDITION_OVERRIDE_POSITION);
             
             result = TRUE;
 
@@ -2486,10 +2486,10 @@ bool setStaticMapAddition(u16 mapIndex, u16 mapAdditionIndex) {
 
 bool setMapAdditionIndexFromCoordinates(u16 mapIndex, u16 mapAdditionIndex, u8 x, u8 z) {
     
-    bool result  = 0;
+    bool result  = FALSE;
 
     if (mapIndex == MAIN_MAP_INDEX && (mainMap[mapIndex].mapState.flags & MAP_ACTIVE)) {
-        updateGridsWithMapAdditions(MAIN_MAP_INDEX, mainMap[mapIndex].mapAdditions[mapAdditionIndex].modificationSequence[0], x , z, 2);
+        updateGridsWithMapAdditions(MAIN_MAP_INDEX, mainMap[mapIndex].mapAdditions[mapAdditionIndex].modificationSequence[0], x , z, MAP_ADDITION_OVERRIDE_POSITION);
         result = TRUE;
     }
     
@@ -2501,7 +2501,7 @@ bool setMapAdditionIndexFromCoordinates(u16 mapIndex, u16 mapAdditionIndex, u8 x
 
 void setupCoreMapObjectSprites(MainMap* mainMap) {
     
-    Vec3f vec;
+    Vec3f tileCoordinates;
 
     f32 coordinateX, coordinateY, coordinateZ;
     f32 rotationX, rotationY, rotationZ;
@@ -2525,7 +2525,7 @@ void setupCoreMapObjectSprites(MainMap* mainMap) {
     while (i < mainMap->mapState.coreMapObjectsCount) {
 
         j = 0;
-        k = mainMap->coreMapObjectsMetadata[i].unk_0;
+        k = mainMap->coreMapObjectsMetadata[i].firstObjectIndex;
 
         while (j < mainMap->coreMapObjectsMetadata[i].repeatObjectCount) {
 
@@ -2555,31 +2555,31 @@ void setupCoreMapObjectSprites(MainMap* mainMap) {
             yPosition += mainMap->mapCameraView.viewOffset.y;
             zPosition += mainMap->mapCameraView.viewOffset.z;
 
-            vec = getTileCoordinates(mainMap, coordinateX - tileOffsetX, coordinateZ - tileOffsetZ);
+            tileCoordinates = getTileCoordinates(mainMap, coordinateX - tileOffsetX, coordinateZ - tileOffsetZ);
 
-            if (mainMap->visibilityGrid[(u8)vec.z][(u8)vec.x]) {
+            if (mainMap->visibilityGrid[(u8)tileCoordinates.z][(u8)tileCoordinates.x]) {
 
-                texturePtr = func_800387E0(mainMap->coreMapObjectsMetadata[i].spriteIndex, mainMap->coreMapObjectsTextures);
-                palettePtr = func_800387F8(mainMap->coreMapObjectsMetadata[i].spriteIndex, mainMap->coreMapObjectsPalettes);
+                texturePtr = getCoreMapObjectTexturePtr(mainMap->coreMapObjectsMetadata[i].spriteIndex, mainMap->coreMapObjectsTextures);
+                palettePtr = getCoreMapObjectPalettePtr(mainMap->coreMapObjectsMetadata[i].spriteIndex, mainMap->coreMapObjectsPalettes);
 
                 switch (coreMapObjects[k].flags & CORE_MAP_OBJECT_SPRITE_MODE_MASK) {
 
-                    case 0:
+                    case CORE_MAP_OBJECT_SCALE_1X:
                         scaleY = 1.0f;
                         scaleX = scaleY;
                         break;
                     
-                    case 4:
+                    case CORE_MAP_OBJECT_SCALE_2X:
                         scaleY = 2.0f;
                         scaleX = scaleY;
                         break;
 
-                    case 8:
+                    case CORE_MAP_OBJECT_SCALE_4X:
                         scaleY = 4.0f;
                         scaleX = scaleY;
                         break;
 
-                    case 0xC:
+                    case CORE_MAP_OBJECT_SCALE_8X:
                         scaleY = 8.0f;
                         scaleX = scaleY;
                         break;
@@ -2595,28 +2595,28 @@ void setupCoreMapObjectSprites(MainMap* mainMap) {
 
                     switch (coreMapObjects[k].flags & CORE_MAP_OBJECT_ROTATION_MODE_MASK) {
 
-                        case 0x70:
+                        case CORE_MAP_OBJECT_ROTATION_45:
                             rotationY = (s32)(rotationY + 45.0f) % 360;
                             break;
-                        case 0x10:
+                        case CORE_MAP_OBJECT_ROTATION_315:
                             rotationY = (s32)(rotationY + 315.0f) % 360;
                             break;
-                        case 0x20:
+                        case CORE_MAP_OBJECT_ROTATION_270:
                             rotationY = (s32)(rotationY + 270.0f) % 360;
                             break;
-                        case 0x30:
+                        case CORE_MAP_OBJECT_ROTATION_225:
                             rotationY = (s32)(rotationY + 225.0f) % 360;
                             break;
-                        case 0x40:
+                        case CORE_MAP_OBJECT_ROTATION_180:
                             rotationY = (s32)(rotationY + 180.0f) % 360;
                             break;
-                        case 0x50:
+                        case CORE_MAP_OBJECT_ROTATION_135:
                             rotationY = (s32)(rotationY + 135.0f) % 360;
                             break;
-                        case 0x60:
+                        case CORE_MAP_OBJECT_ROTATION_90:
                             rotationY = (s32)(rotationY + 90.0f) % 360;
                             break;
-                        case 0:
+                        case CORE_MAP_OBJECT_ROTATION_0:
                             break;
                     
                     }
@@ -2634,9 +2634,9 @@ void setupCoreMapObjectSprites(MainMap* mainMap) {
                 setBitmapRotation(bitmapIndex, rotationX, rotationY, rotationZ);
                 setBitmapScale(bitmapIndex, scaleX, scaleY, 1.0f);
 
-                setBitmapTriangleWinding(bitmapIndex, 0);
+                setBitmapTriangleWinding(bitmapIndex, FALSE);
                 setBitmapAnchorAlignment(bitmapIndex, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_NEGATIVE);
-                setBitmapAxisMapping(bitmapIndex, 2);
+                setBitmapAxisMapping(bitmapIndex, SPRITE_BILLBOARD_XY);
                                         
                 if (coreMapObjects[k].flags & CORE_MAP_OBJECT_ALPHA_BLEND) {
                     setBitmapBlendMode(bitmapIndex, SPRITE_BLEND_ALPHA_DECAL_NO_Z);
@@ -2731,8 +2731,8 @@ void setupMapObjectSprites(MainMap *mainMap) {
                     screenWrapOffsetZ -= ((mainMap->mapCameraView.viewExtentZ * mainMap->mapGrid.tileSizeZ) / 2); 
                 }
 
-                screenWrapOffsetX = (s32)((screenWrapOffsetX - xPosition) / 320) * 320;
-                screenWrapOffsetZ = (s32)((screenWrapOffsetZ - zPosition) / 240) * 240;
+                screenWrapOffsetX = (s32)((screenWrapOffsetX - xPosition) / SCREEN_WD) * SCREEN_WD;
+                screenWrapOffsetZ = (s32)((screenWrapOffsetZ - zPosition) / SCREEN_HT) * SCREEN_HT;
 
                 xPosition = (s32)xPosition + screenWrapOffsetX;
                 yPosition = (s32)yPosition;
@@ -2741,7 +2741,7 @@ void setupMapObjectSprites(MainMap *mainMap) {
             }
         
             tempF = mainMap->mapCameraView.viewOffset.y;
-            flags = mainMap->mapObjects[i].flags & 8;
+            flags = mainMap->mapObjects[i].flags & MAP_OBJECT_BOBBING;
 
             // FIXME: likely fake
             do {
@@ -2770,8 +2770,8 @@ void setupMapObjectSprites(MainMap *mainMap) {
         
             setSpriteViewSpacePosition(mainMap->mapObjects[i].spriteIndex, xPosition, yPosition, zPosition);
             
-            if (mainMap->mapObjects[i].unk_10 != 0xFF) {
-                setSpriteRotation(mainMap->mapObjects[i].spriteIndex, mainMap->mapGlobals.rotation.x, mainMap->mapGlobals.rotation.y + mainMap->mapObjects[i].unk_10, mainMap->mapGlobals.rotation.z);
+            if (mainMap->mapObjects[i].yRotationOffset != MAP_OBJECT_NO_ROTATION) {
+                setSpriteRotation(mainMap->mapObjects[i].spriteIndex, mainMap->mapGlobals.rotation.x, mainMap->mapGlobals.rotation.y + mainMap->mapObjects[i].yRotationOffset, mainMap->mapGlobals.rotation.z);
             }
             
             setSpriteColor(mainMap->mapObjects[i].spriteIndex, mainMap->mapGlobals.currentRGBA.r, mainMap->mapGlobals.currentRGBA.g, mainMap->mapGlobals.currentRGBA.b, mainMap->mapGlobals.currentRGBA.a);
@@ -2789,10 +2789,10 @@ void setupWeatherSprites(MainMap* mainMap) {
 
     u16 i;
 
-    s16 temp1;
-    s32 temp2;
-    s16 temp3;
-    s32 temp4;
+    s16 randomX;
+    s32 screenEdgeX;
+    s16 randomZ;
+    s32 screenEdgeZ;
     
     f32 xPosition, yPosition, zPosition;
     f32 cameraWorldX, cameraWorldZ;
@@ -2812,21 +2812,21 @@ void setupWeatherSprites(MainMap* mainMap) {
                 if (!(getRandomNumberInRange(0, 4))) {
                 
                     globalSprites[mainMap->weatherSprites[i].spriteIndex].stateFlags &= ~SPRITE_ANIMATION_CYCLE_ENDED;
-                    startSpriteAnimation(mainMap->weatherSprites[i].spriteIndex, mainMap->weatherSprites[i].animationIndex, 0xFE);
+                    startSpriteAnimation(mainMap->weatherSprites[i].spriteIndex, mainMap->weatherSprites[i].animationIndex, SPRITE_ANIMATION_MODE_LOOP);
                     
                     mainMap->weatherSprites[i].flags |= MAP_WEATHER_SPRITE_ANIMATION_STARTED;
                     
-                    temp1 = getRandomNumberInRange(0, 320);
-                    temp2 = (((mainMap->mapCameraView.cameraTileX - (mainMap->mapGrid.mapWidth / 2)) * mainMap->mapGrid.tileSizeX)) - 160;
+                    randomX = getRandomNumberInRange(0, SCREEN_WD);
+                    screenEdgeX = (((mainMap->mapCameraView.cameraTileX - (mainMap->mapGrid.mapWidth / 2)) * mainMap->mapGrid.tileSizeX)) - (SCREEN_WD / 2);
 
-                    mainMap->weatherSprites[i].coordinates.x = temp1 + temp2;
+                    mainMap->weatherSprites[i].coordinates.x = randomX + screenEdgeX;
                         
                     mainMap->weatherSprites[i].coordinates.y = 0;
                     
-                    temp3 = getRandomNumberInRange(0, 240);
-                    temp4 = (((mainMap->mapCameraView.cameraTileZ - (mainMap->mapGrid.mapHeight / 2)) * mainMap->mapGrid.tileSizeZ)) - 120;
+                    randomZ = getRandomNumberInRange(0, SCREEN_HT);
+                    screenEdgeZ = (((mainMap->mapCameraView.cameraTileZ - (mainMap->mapGrid.mapHeight / 2)) * mainMap->mapGrid.tileSizeZ)) - (SCREEN_HT / 2);
                     
-                    mainMap->weatherSprites[i].coordinates.z = temp3 + temp4;
+                    mainMap->weatherSprites[i].coordinates.z = randomZ + screenEdgeZ;
                     
                 }
             
@@ -2882,15 +2882,15 @@ void setupWeatherSprites(MainMap* mainMap) {
 
 void processMapSceneNode(u16 mapIndex, Gfx* dl) {
 
-    u16 temp = addSceneNode(dl, (0x8 | SCENE_NODE_UPDATE_ROTATION));
+    u16 sceneNodeIndex = addSceneNode(dl, (0x8 | SCENE_NODE_UPDATE_ROTATION));
     
-    addSceneNodePosition(temp, mainMap[mapIndex].mapGlobals.translation.x + mainMap[mapIndex].mapCameraView.viewOffset.x, 
+    addSceneNodePosition(sceneNodeIndex, mainMap[mapIndex].mapGlobals.translation.x + mainMap[mapIndex].mapCameraView.viewOffset.x, 
         mainMap[mapIndex].mapGlobals.translation.y + mainMap[mapIndex].mapCameraView.viewOffset.y, 
         mainMap[mapIndex].mapGlobals.translation.z + mainMap[mapIndex].mapCameraView.viewOffset.z);
 
-    addSceneNodeScaling(temp, mainMap[mapIndex].mapGlobals.scale.x, mainMap[mapIndex].mapGlobals.scale.y, mainMap[mapIndex].mapGlobals.scale.z);
+    addSceneNodeScaling(sceneNodeIndex, mainMap[mapIndex].mapGlobals.scale.x, mainMap[mapIndex].mapGlobals.scale.y, mainMap[mapIndex].mapGlobals.scale.z);
     
-    addSceneNodeRotation(temp, mainMap[mapIndex].mapGlobals.rotation.x, mainMap[mapIndex].mapGlobals.rotation.y, mainMap[mapIndex].mapGlobals.rotation.z);
+    addSceneNodeRotation(sceneNodeIndex, mainMap[mapIndex].mapGlobals.rotation.x, mainMap[mapIndex].mapGlobals.rotation.y, mainMap[mapIndex].mapGlobals.rotation.z);
 
 }
 
@@ -2910,7 +2910,7 @@ void processMapAdditions(u16 mapIndex) {
 
                 if (mainMap[mapIndex].mapAdditions[i].processingTimer == 0) { 
 
-                    if (mainMap[mapIndex].mapAdditions[i].modificationSequence[mainMap[mapIndex].mapAdditions[i].currentStep] != 0xFFFF) {
+                    if (mainMap[mapIndex].mapAdditions[i].modificationSequence[mainMap[mapIndex].mapAdditions[i].currentStep] != MAP_ADDITION_SEQUENCE_END) {
  
                         updateGridsWithMapAdditions(mapIndex, mainMap[mapIndex].mapAdditions[i].modificationSequence[mainMap[mapIndex].mapAdditions[i].currentStep], mainMap[mapIndex].mapAdditions[i].x, mainMap[mapIndex].mapAdditions[i].z, mainMap[mapIndex].mapAdditions[i].flags & MAP_ADDITION_OVERRIDE_POSITION);
                         mapAdditionAdded = TRUE;
@@ -2936,7 +2936,7 @@ void processMapAdditions(u16 mapIndex) {
 
                     mainMap[mapIndex].mapAdditions[i].currentStep++;
                     
-                    if (mainMap[mapIndex].mapAdditions[i].currentStep == 16) {
+                    if (mainMap[mapIndex].mapAdditions[i].currentStep == MAX_MAP_ADDITION_STEPS) {
                         mainMap[mapIndex].mapAdditions[i].flags &= ~MAP_ADDITION_ACTIVE;
                         done = TRUE;
                     } 
@@ -3151,7 +3151,7 @@ void updateMapGraphics(void) {
         
     }
 
-    if (dl - mapDisplayList[gGraphicsBufferIndex] >= 0x1B00) {
+    if (dl - mapDisplayList[gGraphicsBufferIndex] >= 6912) {
         __assert("EX", "s:/system/map.c", 3912);
     }
 
@@ -3211,8 +3211,8 @@ Vec3f getGroundObjectWorldPosition(u16 mapIndex, u8 x, u8 z) {
     
     vec.y = getTerrainHeightAtPosition(MAIN_MAP_INDEX, vec.x, vec.z);
     
-    if (x < mainMap[mapIndex].groundObjects.x || z < mainMap[mapIndex].groundObjects.z || x >= mainMap[mapIndex].groundObjects.x + 0x14 || z >= mainMap[mapIndex].groundObjects.z + 0x18) {
-        vec.y = 65535.0f;
+    if (x < mainMap[mapIndex].groundObjects.x || z < mainMap[mapIndex].groundObjects.z || x >= mainMap[mapIndex].groundObjects.x + GROUND_OBJECT_GRID_WIDTH || z >= mainMap[mapIndex].groundObjects.z + GROUND_OBJECT_GRID_HEIGHT) {
+        vec.y = MAP_POSITION_INVALID_Y;
     }
     
     return vec;
@@ -3221,13 +3221,13 @@ Vec3f getGroundObjectWorldPosition(u16 mapIndex, u8 x, u8 z) {
 
 //INCLUDE_ASM("asm/nonmatchings/system/map", addGroundObjectToSceneGraph);
 
-inline void addGroundObjectToSceneGraph(MainMap* map, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, Gfx* dl) {
+inline void addGroundObjectToSceneGraph(MainMap* map, f32 worldX, f32 worldY, f32 worldZ, f32 cameraX, f32 cameraZ, Gfx* dl) {
 
     Vec3f vec;
     
-    f32 x = (arg1 + map->mapState.mapOriginX + map->mapCameraView.viewOffset.x) - arg4;
-    f32 y = arg2 + map->mapCameraView.viewOffset.y;
-    f32 z = (arg3 + map->mapState.mapOriginZ + map->mapCameraView.viewOffset.z) - arg5;
+    f32 x = (worldX + map->mapState.mapOriginX + map->mapCameraView.viewOffset.x) - cameraX;
+    f32 y = worldY + map->mapCameraView.viewOffset.y;
+    f32 z = (worldZ + map->mapState.mapOriginZ + map->mapCameraView.viewOffset.z) - cameraZ;
 
     addSceneNodePosition(addSceneNode(dl, 8), x, y, z);
 
@@ -3252,8 +3252,8 @@ void renderGroundObjects(MainMap* mainMap) {
     u16 gridIndex;
     u32 index;
 
-    s16 temp1;
-    s16 temp2;
+    s16 gridOriginX;
+    s16 gridOriginZ;
     
     camera.x = mainMap->mapCameraView.cameraTileX * mainMap->mapGrid.tileSizeX;
 
@@ -3266,13 +3266,13 @@ void renderGroundObjects(MainMap* mainMap) {
         camera.y = mainMap->mapCameraView.cameraTileZ * mainMap->mapGrid.tileSizeZ;
     }
 
-    temp1 = mainMap->mapGrid.tileSizeX;
-    temp1 = (-(mainMap->mapGrid.mapWidth * mainMap->mapGrid.tileSizeX) / 2) 
-         + (temp1 * mainMap->groundObjects.x) - (mainMap->mapGrid.tileSizeX / 2);
+    gridOriginX = mainMap->mapGrid.tileSizeX;
+    gridOriginX = (-(mainMap->mapGrid.mapWidth * mainMap->mapGrid.tileSizeX) / 2) 
+         + (gridOriginX * mainMap->groundObjects.x) - (mainMap->mapGrid.tileSizeX / 2);
 
-    temp2 = mainMap->mapGrid.tileSizeZ;
-    temp2 = ((-(mainMap->mapGrid.mapHeight * mainMap->mapGrid.tileSizeZ) / 2) 
-         + (temp2 * mainMap->groundObjects.z)) - (mainMap->mapGrid.tileSizeZ / 2);
+    gridOriginZ = mainMap->mapGrid.tileSizeZ;
+    gridOriginZ = ((-(mainMap->mapGrid.mapHeight * mainMap->mapGrid.tileSizeZ) / 2) 
+         + (gridOriginZ * mainMap->groundObjects.z)) - (mainMap->mapGrid.tileSizeZ / 2);
 
     count = 0;
     
@@ -3282,7 +3282,7 @@ void renderGroundObjects(MainMap* mainMap) {
 
         for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
 
-             if (mainMap->groundObjects.spriteIndexToGrid[i] != 0xFFFF) {
+             if (mainMap->groundObjects.spriteIndexToGrid[i] != GRID_POSITION_NONE) {
 
                  startingPositionDl = dl;
                  
@@ -3297,9 +3297,9 @@ void renderGroundObjects(MainMap* mainMap) {
                          dl = renderGroundObject(dl, mainMap, &mainMap->groundObjectBitmaps[i], count);
 
                          addGroundObjectToSceneGraph(mainMap, 
-                            temp1 + (gridIndexToTileIndexX[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.x, 
+                            gridOriginX + (gridIndexToTileIndexX[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.x, 
                             mainMap->groundObjects.y + mainMap->groundObjectBitmaps[i].coordinates.y, 
-                            temp2 + (gridIndexToTileIndexZ[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.z, 
+                            gridOriginZ + (gridIndexToTileIndexZ[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.z, 
                             camera.x, camera.y, startingPositionDl);
                          
                          count++;
@@ -3308,9 +3308,9 @@ void renderGroundObjects(MainMap* mainMap) {
                          
                      }
                      
-                     gridIndex = mainMap->groundObjects.nextGridToSpriteIndex[gridIndex];
+                     gridIndex = mainMap->groundObjects.nextGridPosition[gridIndex];
                      
-                 } while (gridIndex != 0xFFFF);
+                 } while (gridIndex != GRID_POSITION_NONE);
  
              }
             
@@ -3320,7 +3320,7 @@ void renderGroundObjects(MainMap* mainMap) {
 
         for (i = 0; i < MAX_GROUND_OBJECTS; i++) {
 
-             if (mainMap->groundObjects.spriteIndexToGrid[i] != 0xFFFF) {
+             if (mainMap->groundObjects.spriteIndexToGrid[i] != GRID_POSITION_NONE) {
 
                  startingPositionDl = dl;
                  
@@ -3334,10 +3334,10 @@ void renderGroundObjects(MainMap* mainMap) {
                     
                         dl = renderGroundObject(dl, mainMap, &mainMap->groundObjectBitmaps[i], count);
 
-                        position.x = temp1 + (gridIndexToTileIndexX[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.x - 0.0f;
-                        position.z = temp2 + (gridIndexToTileIndexZ[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.z - 4.0f;
+                        position.x = gridOriginX + (gridIndexToTileIndexX[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.x - 0.0f;
+                        position.z = gridOriginZ + (gridIndexToTileIndexZ[gridIndex] * 32) + mainMap->groundObjectBitmaps[i].coordinates.z - 4.0f;
                          
-                        position.y = getTerrainHeightAtPosition(0, 
+                        position.y = getTerrainHeightAtPosition(MAIN_MAP_INDEX, 
                             position.x,
                             position.z); 
 
@@ -3353,9 +3353,9 @@ void renderGroundObjects(MainMap* mainMap) {
                         
                     }
                     
-                    gridIndex = mainMap->groundObjects.nextGridToSpriteIndex[gridIndex];
+                    gridIndex = mainMap->groundObjects.nextGridPosition[gridIndex];
                     
-                } while (gridIndex != 0xFFFF);
+                } while (gridIndex != GRID_POSITION_NONE);
 
              }
 
@@ -3363,7 +3363,7 @@ void renderGroundObjects(MainMap* mainMap) {
         
     }
     
-    if (dl - groundObjectBitmapsDisplayList[gGraphicsBufferIndex] >= 0x1000) {
+    if (dl - groundObjectBitmapsDisplayList[gGraphicsBufferIndex] >= 4096) {
         __assert("EX", "s:/system/map.c", 4221);
     }
     

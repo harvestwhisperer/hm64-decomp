@@ -31,6 +31,7 @@
 #include "assetIndices/maps.h"
 #include "assetIndices/sfxs.h"
 #include "assetIndices/sprites.h"
+#include "assetIndices/texts.h"
 
 #include "buffers/buffers.h"
 
@@ -480,62 +481,62 @@ u16 sendToFarmTextIndices[TOTAL_SHOP_ITEMS] = {
 };
 
 u16 shopItemTextAddressesIndex[TOTAL_SHOP_ITEMS] = {
-    6, // FLOWER_SHOP_TURNIP_SEEDS_ITEM
-    6, // FLOWER_SHOP_POTATO_SEEDS_ITEM
-    6, // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
-    6, // FLOWER_SHOP_GRASS_SEEDS_ITEM
-    6, // FLOWER_SHOP_TOMATO_SEEDS_ITEM
-    6, // FLOWER_SHOP_CORN_SEEDS_ITEM
-    6, // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
-    6, // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
-    6, // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
-    6, // (unused)
-    6, // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
-    6, // BAKERY_CAKE_ITEM
-    6, // BAKERY_PIE_ITEM
-    6, // BAKERY_COOKIES
-    6, // BAKERY_CAKE
-    6, // BAKERY_PIE
-    6, // BAKERY_TEA
-    6, // BAKERY_WATER
-    6, // (gap)
-    6, // RICK_STORE_MILKER_ITEM
-    6, // RICK_STORE_BRUSH_ITEM
-    6, // RICK_STORE_CLIPPERS_ITEM
-    6, // RICK_STORE_BLUE_FEATHER_ITEM
-    6, // RICK_STORE_RUG_ITEM
-    6, // RICK_STORE_CABINET_ITEM
-    6, // RICK_STORE_ICE_CREAM_MAKER_ITEM
-    6, // RANCH_STORE_CHICKEN_FEED_ITEM
-    6, // RANCH_STORE_MIRACLE_POTION_ITEM
-    6, // RANCH_STORE_COW_MEDICINE_ITEM
-    6, // RANCH_STORE_FODDER_ITEM
-    6, // RANCH_STORE_CHICKEN_ITEM
-    6, // RANCH_STORE_SHEEP_ITEM
-    6, // RANCH_STORE_COW_ITEM
-    6, // RANCH_STORE_SHOP_CANCEL
-    6, // POTION_SHOP_CURE_ALL_ITEM
-    6, // POTION_SHOP_VITAMIN_ITEM
-    6, // POTION_SHOP_STRONG_VITAMINS_ITEM
-    6, // SOUVENIR_SHOP_OCARINA_ITEM
-    6, // SOUVENIR_SHOP_VASE_EARLY_ITEM
-    6, // SOUVENIR_SHOP_BLUE_VASE_ITEM
-    6, // TAVERN_WINE_ITEM
-    6, // TAVERN_LIQUOR_ITEM
-    6, // TAVERN_BEER_ITEM
-    6, // TAVERN_MILK_ITEM
-    6, // TAVERN_WATERN_ITEM
-    4, // HORSE_RACE_TEA
-    4, // HORSE_RACE_MILK
-    4, // DOG_RACE_TEA
-    4, // DOR_RACE_MILK
-    4, // RACE_COOKIES
-    4, // FESTIVAL_COTTON_CANDY
-    4, // FESTIVAL_FRIED_OCTOPUS
-    4, // FESTIVAL_ROASTED_CORN
-    4, // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
-    4, // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
-    4  // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_TURNIP_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_POTATO_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_GRASS_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_TOMATO_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_CORN_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // (unused)
+    LEVEL_INTERACTIONS_TEXT_INDEX, // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // BAKERY_CAKE_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // BAKERY_PIE_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // BAKERY_COOKIES
+    LEVEL_INTERACTIONS_TEXT_INDEX, // BAKERY_CAKE
+    LEVEL_INTERACTIONS_TEXT_INDEX, // BAKERY_PIE
+    LEVEL_INTERACTIONS_TEXT_INDEX, // BAKERY_TEA
+    LEVEL_INTERACTIONS_TEXT_INDEX, // BAKERY_WATER
+    LEVEL_INTERACTIONS_TEXT_INDEX, // (gap)
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RICK_STORE_MILKER_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RICK_STORE_BRUSH_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RICK_STORE_CLIPPERS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RICK_STORE_BLUE_FEATHER_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RICK_STORE_RUG_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RICK_STORE_CABINET_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RICK_STORE_ICE_CREAM_MAKER_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_CHICKEN_FEED_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_MIRACLE_POTION_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_COW_MEDICINE_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_FODDER_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_CHICKEN_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_SHEEP_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_COW_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // RANCH_STORE_SHOP_CANCEL
+    LEVEL_INTERACTIONS_TEXT_INDEX, // POTION_SHOP_CURE_ALL_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // POTION_SHOP_VITAMIN_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // POTION_SHOP_STRONG_VITAMINS_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // SOUVENIR_SHOP_OCARINA_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // SOUVENIR_SHOP_VASE_EARLY_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // SOUVENIR_SHOP_BLUE_VASE_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_WINE_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_LIQUOR_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_BEER_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_MILK_ITEM
+    LEVEL_INTERACTIONS_TEXT_INDEX, // TAVERN_WATERN_ITEM
+    FESTIVALS_TEXT_INDEX,          // HORSE_RACE_TEA
+    FESTIVALS_TEXT_INDEX,          // HORSE_RACE_MILK
+    FESTIVALS_TEXT_INDEX,          // DOG_RACE_TEA
+    FESTIVALS_TEXT_INDEX,          // DOR_RACE_MILK
+    FESTIVALS_TEXT_INDEX,          // RACE_COOKIES
+    FESTIVALS_TEXT_INDEX,          // FESTIVAL_COTTON_CANDY
+    FESTIVALS_TEXT_INDEX,          // FESTIVAL_FRIED_OCTOPUS
+    FESTIVALS_TEXT_INDEX,          // FESTIVAL_ROASTED_CORN
+    FESTIVALS_TEXT_INDEX,          // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
+    FESTIVALS_TEXT_INDEX,          // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
+    FESTIVALS_TEXT_INDEX           // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
 };
 
 u16 prices[TOTAL_SHOP_ITEMS] = {
@@ -657,62 +658,62 @@ u16 shopItemMaxQuantities[TOTAL_SHOP_ITEMS] = {
 };
 
 u16 shopItemAnimationIndices[TOTAL_SHOP_ITEMS] = {
-    58,  // FLOWER_SHOP_TURNIP_SEEDS_ITEM
-    59,  // FLOWER_SHOP_POTATO_SEEDS_ITEM
-    60,  // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
-    65,  // FLOWER_SHOP_GRASS_SEEDS_ITEM
-    61,  // FLOWER_SHOP_TOMATO_SEEDS_ITEM
-    62,  // FLOWER_SHOP_CORN_SEEDS_ITEM
-    63,  // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
-    64,  // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
-    66,  // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
-    67,  // (unused)
-    68,  // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
-    0,   // BAKERY_CAKE_ITEM
-    0,   // BAKERY_PIE_ITEM
-    0,   // BAKERY_COOKIES
-    0,   // BAKERY_CAKE
-    0,   // BAKERY_PIE
-    0,   // BAKERY_TEA
-    0,   // BAKERY_WATER
-    0,   // (gap)
-    75,  // RICK_STORE_MILKER_ITEM
-    74,  // RICK_STORE_BRUSH_ITEM
-    73,  // RICK_STORE_CLIPPERS_ITEM
-    10,  // RICK_STORE_BLUE_FEATHER_ITEM
-    77,  // RICK_STORE_RUG_ITEM
-    76,  // RICK_STORE_CABINET_ITEM
-    76,  // RICK_STORE_ICE_CREAM_MAKER_ITEM
-    69,  // RANCH_STORE_CHICKEN_FEED_ITEM
-    71,  // RANCH_STORE_MIRACLE_POTION_ITEM
-    72,  // RANCH_STORE_COW_MEDICINE_ITEM
-    70,  // RANCH_STORE_FODDER_ITEM
-    0,   // RANCH_STORE_CHICKEN_ITEM
-    0,   // RANCH_STORE_SHEEP_ITEM
-    0,   // RANCH_STORE_COW_ITEM
-    0,   // RANCH_STORE_SHOP_CANCEL
-    0,   // POTION_SHOP_CURE_ALL_ITEM
-    0,   // POTION_SHOP_VITAMIN_ITEM
-    0,   // POTION_SHOP_STRONG_VITAMINS_ITEM
-    54,  // SOUVENIR_SHOP_OCARINA_ITEM
-    79,  // SOUVENIR_SHOP_VASE_EARLY_ITEM
-    78,  // SOUVENIR_SHOP_BLUE_VASE_ITEM
-    0,   // TAVERN_WINE_ITEM
-    0,   // TAVERN_LIQUOR_ITEM
-    0,   // TAVERN_BEER_ITEM
-    0,   // TAVERN_MILK_ITEM
-    0,   // TAVERN_WATERN_ITEM
-    0,   // HORSE_RACE_TEA
-    0,   // HORSE_RACE_MILK
-    0,   // DOG_RACE_TEA
-    0,   // DOR_RACE_MILK
-    0,   // RACE_COOKIES
-    0,   // FESTIVAL_COTTON_CANDY
-    0,   // FESTIVAL_FRIED_OCTOPUS
-    0,   // FESTIVAL_ROASTED_CORN
-    67,  // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
-    112, // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
-    112  // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
+    58,                     // FLOWER_SHOP_TURNIP_SEEDS_ITEM
+    59,                     // FLOWER_SHOP_POTATO_SEEDS_ITEM
+    60,                     // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
+    65,                     // FLOWER_SHOP_GRASS_SEEDS_ITEM
+    61,                     // FLOWER_SHOP_TOMATO_SEEDS_ITEM
+    62,                     // FLOWER_SHOP_CORN_SEEDS_ITEM
+    63,                     // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
+    64,                     // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
+    66,                     // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
+    67,                     // (unused)
+    68,                     // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
+    0,                      // BAKERY_CAKE_ITEM
+    0,                      // BAKERY_PIE_ITEM
+    0,                      // BAKERY_COOKIES
+    0,                      // BAKERY_CAKE
+    0,                      // BAKERY_PIE
+    0,                      // BAKERY_TEA
+    0,                      // BAKERY_WATER
+    0,                      // (gap)
+    75,                     // RICK_STORE_MILKER_ITEM
+    74,                     // RICK_STORE_BRUSH_ITEM
+    SHEARS_HELD_ITEM,       // RICK_STORE_CLIPPERS_ITEM
+    BLUE_FEATHER_HELD_ITEM, // RICK_STORE_BLUE_FEATHER_ITEM
+    77,                     // RICK_STORE_RUG_ITEM
+    76,                     // RICK_STORE_CABINET_ITEM
+    76,                     // RICK_STORE_ICE_CREAM_MAKER_ITEM
+    69,                     // RANCH_STORE_CHICKEN_FEED_ITEM
+    71,                     // RANCH_STORE_MIRACLE_POTION_ITEM
+    MEDICINE_HELD_ITEM,     // RANCH_STORE_COW_MEDICINE_ITEM
+    70,                     // RANCH_STORE_FODDER_ITEM
+    0,                      // RANCH_STORE_CHICKEN_ITEM
+    0,                      // RANCH_STORE_SHEEP_ITEM
+    0,                      // RANCH_STORE_COW_ITEM
+    0,                      // RANCH_STORE_SHOP_CANCEL
+    0,                      // POTION_SHOP_CURE_ALL_ITEM
+    0,                      // POTION_SHOP_VITAMIN_ITEM
+    0,                      // POTION_SHOP_STRONG_VITAMINS_ITEM
+    54,                     // SOUVENIR_SHOP_OCARINA_ITEM
+    79,                     // SOUVENIR_SHOP_VASE_EARLY_ITEM
+    78,                     // SOUVENIR_SHOP_BLUE_VASE_ITEM
+    0,                      // TAVERN_WINE_ITEM
+    0,                      // TAVERN_LIQUOR_ITEM
+    0,                      // TAVERN_BEER_ITEM
+    0,                      // TAVERN_MILK_ITEM
+    0,                      // TAVERN_WATERN_ITEM
+    0,                      // HORSE_RACE_TEA
+    0,                      // HORSE_RACE_MILK
+    0,                      // DOG_RACE_TEA
+    0,                      // DOR_RACE_MILK
+    0,                      // RACE_COOKIES
+    0,                      // FESTIVAL_COTTON_CANDY
+    0,                      // FESTIVAL_FRIED_OCTOPUS
+    0,                      // FESTIVAL_ROASTED_CORN
+    67,                     // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
+    EMPTY_BOTTLE_HELD_ITEM, // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
+    EMPTY_BOTTLE_HELD_ITEM  // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
 };
 
 Vec3f shopItemMapCoordinates[TOTAL_SHOP_ITEMS] = {
@@ -835,62 +836,62 @@ u8 *shopItemTextureBuffers[TOTAL_SHOP_ITEMS][2] = {
 
 // sprite index offsets for shop items
 u8 shopItemSpriteIndexOffsets[TOTAL_SHOP_ITEMS] = {
-    0,   // FLOWER_SHOP_TURNIP_SEEDS_ITEM
-    1,   // FLOWER_SHOP_POTATO_SEEDS_ITEM
-    2,   // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
-    3,   // FLOWER_SHOP_GRASS_SEEDS_ITEM
-    4,   // FLOWER_SHOP_TOMATO_SEEDS_ITEM
-    5,   // FLOWER_SHOP_CORN_SEEDS_ITEM
-    6,   // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
-    7,   // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
-    7,   // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
-    255, // (unused)
-    8,   // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
-    255, // BAKERY_CAKE_ITEM
-    255, // BAKERY_PIE_ITEM
-    255, // BAKERY_COOKIES
-    255, // BAKERY_CAKE
-    255, // BAKERY_PIE
-    255, // BAKERY_TEA
-    255, // BAKERY_WATER
-    255, // (gap)
-    0,   // RICK_STORE_MILKER_ITEM
-    1,   // RICK_STORE_BRUSH_ITEM
-    2,   // RICK_STORE_CLIPPERS_ITEM
-    3,   // RICK_STORE_BLUE_FEATHER_ITEM
-    5,   // RICK_STORE_RUG_ITEM
-    4,   // RICK_STORE_CABINET_ITEM
-    4,   // RICK_STORE_ICE_CREAM_MAKER_ITEM
-    0,   // RANCH_STORE_CHICKEN_FEED_ITEM
-    1,   // RANCH_STORE_MIRACLE_POTION_ITEM
-    2,   // RANCH_STORE_COW_MEDICINE_ITEM
-    3,   // RANCH_STORE_FODDER_ITEM
-    255, // RANCH_STORE_CHICKEN_ITEM
-    255, // RANCH_STORE_SHEEP_ITEM
-    255, // RANCH_STORE_COW_ITEM
-    255, // RANCH_STORE_SHOP_CANCEL
-    255, // POTION_SHOP_CURE_ALL_ITEM
-    255, // POTION_SHOP_VITAMIN_ITEM
-    255, // POTION_SHOP_STRONG_VITAMINS_ITEM
-    0,   // SOUVENIR_SHOP_OCARINA_ITEM
-    1,   // SOUVENIR_SHOP_VASE_EARLY_ITEM
-    1,   // SOUVENIR_SHOP_BLUE_VASE_ITEM
-    255, // TAVERN_WINE_ITEM
-    255, // TAVERN_LIQUOR_ITEM
-    255, // TAVERN_BEER_ITEM
-    255, // TAVERN_MILK_ITEM
-    255, // TAVERN_WATERN_ITEM
-    255, // HORSE_RACE_TEA
-    255, // HORSE_RACE_MILK
-    255, // DOG_RACE_TEA
-    255, // DOR_RACE_MILK
-    255, // RACE_COOKIES
-    255, // FESTIVAL_COTTON_CANDY
-    255, // FESTIVAL_FRIED_OCTOPUS
-    255, // FESTIVAL_ROASTED_CORN
-    1,   // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
-    2,   // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
-    2    // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
+    0,                   // FLOWER_SHOP_TURNIP_SEEDS_ITEM
+    1,                   // FLOWER_SHOP_POTATO_SEEDS_ITEM
+    2,                   // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
+    3,                   // FLOWER_SHOP_GRASS_SEEDS_ITEM
+    4,                   // FLOWER_SHOP_TOMATO_SEEDS_ITEM
+    5,                   // FLOWER_SHOP_CORN_SEEDS_ITEM
+    6,                   // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
+    7,                   // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
+    7,                   // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
+    SHOP_ITEM_NO_SPRITE, // (unused)
+    8,                   // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
+    SHOP_ITEM_NO_SPRITE, // BAKERY_CAKE_ITEM
+    SHOP_ITEM_NO_SPRITE, // BAKERY_PIE_ITEM
+    SHOP_ITEM_NO_SPRITE, // BAKERY_COOKIES
+    SHOP_ITEM_NO_SPRITE, // BAKERY_CAKE
+    SHOP_ITEM_NO_SPRITE, // BAKERY_PIE
+    SHOP_ITEM_NO_SPRITE, // BAKERY_TEA
+    SHOP_ITEM_NO_SPRITE, // BAKERY_WATER
+    SHOP_ITEM_NO_SPRITE, // (gap)
+    0,                   // RICK_STORE_MILKER_ITEM
+    1,                   // RICK_STORE_BRUSH_ITEM
+    2,                   // RICK_STORE_CLIPPERS_ITEM
+    3,                   // RICK_STORE_BLUE_FEATHER_ITEM
+    5,                   // RICK_STORE_RUG_ITEM
+    4,                   // RICK_STORE_CABINET_ITEM
+    4,                   // RICK_STORE_ICE_CREAM_MAKER_ITEM
+    0,                   // RANCH_STORE_CHICKEN_FEED_ITEM
+    1,                   // RANCH_STORE_MIRACLE_POTION_ITEM
+    2,                   // RANCH_STORE_COW_MEDICINE_ITEM
+    3,                   // RANCH_STORE_FODDER_ITEM
+    SHOP_ITEM_NO_SPRITE, // RANCH_STORE_CHICKEN_ITEM
+    SHOP_ITEM_NO_SPRITE, // RANCH_STORE_SHEEP_ITEM
+    SHOP_ITEM_NO_SPRITE, // RANCH_STORE_COW_ITEM
+    SHOP_ITEM_NO_SPRITE, // RANCH_STORE_SHOP_CANCEL
+    SHOP_ITEM_NO_SPRITE, // POTION_SHOP_CURE_ALL_ITEM
+    SHOP_ITEM_NO_SPRITE, // POTION_SHOP_VITAMIN_ITEM
+    SHOP_ITEM_NO_SPRITE, // POTION_SHOP_STRONG_VITAMINS_ITEM
+    0,                   // SOUVENIR_SHOP_OCARINA_ITEM
+    1,                   // SOUVENIR_SHOP_VASE_EARLY_ITEM
+    1,                   // SOUVENIR_SHOP_BLUE_VASE_ITEM
+    SHOP_ITEM_NO_SPRITE, // TAVERN_WINE_ITEM
+    SHOP_ITEM_NO_SPRITE, // TAVERN_LIQUOR_ITEM
+    SHOP_ITEM_NO_SPRITE, // TAVERN_BEER_ITEM
+    SHOP_ITEM_NO_SPRITE, // TAVERN_MILK_ITEM
+    SHOP_ITEM_NO_SPRITE, // TAVERN_WATERN_ITEM
+    SHOP_ITEM_NO_SPRITE, // HORSE_RACE_TEA
+    SHOP_ITEM_NO_SPRITE, // HORSE_RACE_MILK
+    SHOP_ITEM_NO_SPRITE, // DOG_RACE_TEA
+    SHOP_ITEM_NO_SPRITE, // DOR_RACE_MILK
+    SHOP_ITEM_NO_SPRITE, // RACE_COOKIES
+    SHOP_ITEM_NO_SPRITE, // FESTIVAL_COTTON_CANDY
+    SHOP_ITEM_NO_SPRITE, // FESTIVAL_FRIED_OCTOPUS
+    SHOP_ITEM_NO_SPRITE, // FESTIVAL_ROASTED_CORN
+    1,                   // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
+    2,                   // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
+    2                    // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
 };
 
 u8 shopItemSkipsHeldDisplay[TOTAL_SHOP_ITEMS] = {
@@ -1310,62 +1311,62 @@ u8 playerShopEndActionPhase[TOTAL_SHOP_ITEMS] = {
 
 // player animations table when interacting with shop items
 AnimationIndices playerShopAnimationIndices[TOTAL_SHOP_ITEMS] = {
-    { 11, 13 }, // FLOWER_SHOP_TURNIP_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_POTATO_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_GRASS_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_TOMATO_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_CORN_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
-    { 11, 13 }, // (unused)
-    { 11, 13 }, // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
-    { 0, 0 },   // BAKERY_CAKE_ITEM
-    { 0, 0 },   // BAKERY_PIE_ITEM
-    { 0, 0 },   // BAKERY_COOKIES
-    { 6, 8 },   // BAKERY_CAKE
-    { 6, 8 },   // BAKERY_PIE
-    { 20, 21 }, // BAKERY_TEA
-    { 20, 21 }, // BAKERY_WATER
-    { 0, 0 },   // (gap)
-    { 11, 13 }, // RICK_STORE_MILKER_ITEM
-    { 11, 13 }, // RICK_STORE_BRUSH_ITEM
-    { 11, 13 }, // RICK_STORE_CLIPPERS_ITEM
-    { 11, 13 }, // RICK_STORE_BLUE_FEATHER_ITEM
-    { 11, 13 }, // RICK_STORE_RUG_ITEM
-    { 11, 13 }, // RICK_STORE_CABINET_ITEM
-    { 11, 13 }, // RICK_STORE_ICE_CREAM_MAKER_ITEM
-    { 11, 13 }, // RANCH_STORE_CHICKEN_FEED_ITEM
-    { 11, 13 }, // RANCH_STORE_MIRACLE_POTION_ITEM
-    { 11, 13 }, // RANCH_STORE_COW_MEDICINE_ITEM
-    { 11, 13 }, // RANCH_STORE_FODDER_ITEM
-    { 0, 0 },   // RANCH_STORE_CHICKEN_ITEM
-    { 0, 0 },   // RANCH_STORE_SHEEP_ITEM
-    { 0, 0 },   // RANCH_STORE_COW_ITEM
-    { 0, 0 },   // RANCH_STORE_SHOP_CANCEL
-    { 0, 0 },   // POTION_SHOP_CURE_ALL_ITEM
-    { 0, 0 },   // POTION_SHOP_VITAMIN_ITEM
-    { 0, 0 },   // POTION_SHOP_STRONG_VITAMINS_ITEM
-    { 11, 13 }, // SOUVENIR_SHOP_OCARINA_ITEM
-    { 11, 13 }, // SOUVENIR_SHOP_VASE_EARLY_ITEM
-    { 11, 13 }, // SOUVENIR_SHOP_BLUE_VASE_ITEM
-    { 20, 21 }, // TAVERN_WINE_ITEM
-    { 20, 21 }, // TAVERN_LIQUOR_ITEM
-    { 20, 21 }, // TAVERN_BEER_ITEM
-    { 20, 21 }, // TAVERN_MILK_ITEM
-    { 20, 21 }, // TAVERN_WATERN_ITEM
-    { 20, 21 }, // HORSE_RACE_TEA
-    { 20, 21 }, // HORSE_RACE_MILK
-    { 20, 21 }, // DOG_RACE_TEA
-    { 20, 21 }, // DOR_RACE_MILK
-    { 6, 8 },   // RACE_COOKIES
-    { 6, 8 },   // FESTIVAL_COTTON_CANDY
-    { 6, 8 },   // FESTIVAL_FRIED_OCTOPUS
-    { 6, 8 },   // FESTIVAL_ROASTED_CORN
-    { 11, 13 }, // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
-    { 11, 13 }, // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
-    { 11, 13 }  // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_TURNIP_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_POTATO_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_CABBAGE_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_GRASS_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_TOMATO_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_CORN_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_EGGPLANT_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_MOON_DROP_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // (unused)
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // BAKERY_CAKE_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // BAKERY_PIE_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // BAKERY_COOKIES
+    { EATING, ANIM_EATING },            // BAKERY_CAKE
+    { EATING, ANIM_EATING },            // BAKERY_PIE
+    { DRINKING, ANIM_DRINKING },        // BAKERY_TEA
+    { DRINKING, ANIM_DRINKING },        // BAKERY_WATER
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // (gap)
+    { SHOPPING, ANIM_SHOPPING },        // RICK_STORE_MILKER_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RICK_STORE_BRUSH_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RICK_STORE_CLIPPERS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RICK_STORE_BLUE_FEATHER_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RICK_STORE_RUG_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RICK_STORE_CABINET_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RICK_STORE_ICE_CREAM_MAKER_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RANCH_STORE_CHICKEN_FEED_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RANCH_STORE_MIRACLE_POTION_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RANCH_STORE_COW_MEDICINE_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // RANCH_STORE_FODDER_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // RANCH_STORE_CHICKEN_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // RANCH_STORE_SHEEP_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // RANCH_STORE_COW_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // RANCH_STORE_SHOP_CANCEL
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // POTION_SHOP_CURE_ALL_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // POTION_SHOP_VITAMIN_ITEM
+    { CONTROLLER_INPUT, ANIM_DEFAULT }, // POTION_SHOP_STRONG_VITAMINS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // SOUVENIR_SHOP_OCARINA_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // SOUVENIR_SHOP_VASE_EARLY_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // SOUVENIR_SHOP_BLUE_VASE_ITEM
+    { DRINKING, ANIM_DRINKING },        // TAVERN_WINE_ITEM
+    { DRINKING, ANIM_DRINKING },        // TAVERN_LIQUOR_ITEM
+    { DRINKING, ANIM_DRINKING },        // TAVERN_BEER_ITEM
+    { DRINKING, ANIM_DRINKING },        // TAVERN_MILK_ITEM
+    { DRINKING, ANIM_DRINKING },        // TAVERN_WATERN_ITEM
+    { DRINKING, ANIM_DRINKING },        // HORSE_RACE_TEA
+    { DRINKING, ANIM_DRINKING },        // HORSE_RACE_MILK
+    { DRINKING, ANIM_DRINKING },        // DOG_RACE_TEA
+    { DRINKING, ANIM_DRINKING },        // DOR_RACE_MILK
+    { EATING, ANIM_EATING },            // RACE_COOKIES
+    { EATING, ANIM_EATING },            // FESTIVAL_COTTON_CANDY
+    { EATING, ANIM_EATING },            // FESTIVAL_FRIED_OCTOPUS
+    { EATING, ANIM_EATING },            // FESTIVAL_ROASTED_CORN
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM
+    { SHOPPING, ANIM_SHOPPING },        // FLOWER_FESTIVAL_EMPTY_BOTTLE_ITEM
+    { SHOPPING, ANIM_SHOPPING }         // FIREWORKS_FESTIVAL_EMPTY_BOTTLE_ITEM
 };
 
 
@@ -1373,9 +1374,9 @@ AnimationIndices playerShopAnimationIndices[TOTAL_SHOP_ITEMS] = {
 u8 handlePurchase(u16 storeItemIndex, s32 quantity);
 
 
-//INCLUDE_ASM("asm/nonmatchings/game/shop", intializeShopDialogue);
+//INCLUDE_ASM("asm/nonmatchings/game/shop", initializeShopDialogue);
 
-void intializeShopDialogue(u8 storeItemIndex) {
+void initializeShopDialogue(u8 storeItemIndex) {
 
     shopContext.mode = shopItemStartingMode[storeItemIndex];
 
@@ -1394,8 +1395,7 @@ void intializeShopDialogue(u8 storeItemIndex) {
 
 void loadShopItemSprite(u8 index) {
     
-    // TODO: label 98 with offset macro
-    dmaSprite(shopItemSpriteIndexOffsets[index] + 98,
+    dmaSprite(shopItemSpriteIndexOffsets[index] + SHOP_ITEMS,
         &_holdableItemsTextureSegmentRomStart, &_holdableItemsTextureSegmentRomEnd, 
         &_holdableItemsAssetsIndexSegmentRomStart, &_holdableItemsAssetsIndexSegmentRomEnd, 
         &_holdableItemsSpritesheetIndexSegmentRomStart, &_holdableItemsSpritesheetIndexSegmentRomEnd, 
@@ -1411,7 +1411,7 @@ void loadShopItemSprite(u8 index) {
     setSpriteBaseRGBA(SHOP_ITEMS + shopItemSpriteIndexOffsets[index], 255, 255, 255, 255);
     setSpriteColor(SHOP_ITEMS + shopItemSpriteIndexOffsets[index], 255, 255, 255, 255);
 
-    setMapObject(MAIN_MAP_INDEX, shopItemSpriteIndexOffsets[index], SHOP_ITEMS + shopItemSpriteIndexOffsets[index], getAnimationOffsetFromScript(&heldItemsAnimationScripts, getItemAnimationIndex(shopItemAnimationIndices[index])), shopItemMapCoordinates[index].x, shopItemMapCoordinates[index].y, shopItemMapCoordinates[index].z, 0xFF, 0xFF, 0, 0);
+    setMapObject(MAIN_MAP_INDEX, shopItemSpriteIndexOffsets[index], SHOP_ITEMS + shopItemSpriteIndexOffsets[index], getAnimationOffsetFromScript(&heldItemsAnimationScripts, getItemAnimationIndex(shopItemAnimationIndices[index])), shopItemMapCoordinates[index].x, shopItemMapCoordinates[index].y, shopItemMapCoordinates[index].z, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_ONCE, 0, 0);
 
 }
 
@@ -1419,7 +1419,7 @@ void loadShopItemSprite(u8 index) {
 
 void deactivateShopItemMapObject(u8 index) {
 
-    if (shopItemSpriteIndexOffsets[index] != 0xFF) {
+    if (shopItemSpriteIndexOffsets[index] != SHOP_ITEM_NO_SPRITE) {
         deactivateMapObject(MAIN_MAP_INDEX, shopItemSpriteIndexOffsets[index]);
     }
 
@@ -1436,7 +1436,7 @@ void handlePickUpShopItem(u8 shopItemIndex) {
         gPlayer.itemInfoIndex = initializeHeldItem(shopItemToItemInfoIndices[shopItemIndex], ITEM_STATE_PICKUP, shopItemAnimationIndices[shopItemIndex], 0, 0);
         playSfx(PICKING_UP_SFX);
 
-        if (shopItemSpriteIndexOffsets[shopItemIndex] != 0xFF) {
+        if (shopItemSpriteIndexOffsets[shopItemIndex] != SHOP_ITEM_NO_SPRITE) {
             deactivateMapObject(MAIN_MAP_INDEX, shopItemSpriteIndexOffsets[shopItemIndex]);
         }
     }
@@ -1456,22 +1456,22 @@ u8 checkCanPickUpShopItem(u8 index) {
 void shopDialogueCallback(void) {
 
     bool set = FALSE;
-    u8 temp;
+    u8 purchaseResult;
     u8 index;
 
     switch (shopContext.mode) {
 
         case SHOP_MODE_OPEN_DESCRIPTION:
             
-            setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
-            setMessageBoxSpriteIndices(0, 0, 0, 0);
-            setMessageBoxInterpolationWithFlags(0, -4, 0);
+            setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
+            setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
+            setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
             
             if (shopItemHasPurchaseConfirmation[shopContext.storeItemIndex] == FALSE) {
                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], shopContext.itemTextIndex, 0);
                 shopContext.mode = SHOP_MODE_COMMIT_PURCHASE;
             } else {
-                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], shopContext.itemTextIndex, 0x8000);
+                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], shopContext.itemTextIndex, MESSAGE_BOX_MODE_NO_AUTO_RESET);
                 shopContext.mode++; // SHOP_MODE_OPEN_PURCHASE_PROMPT
             }
             
@@ -1479,20 +1479,20 @@ void shopDialogueCallback(void) {
         
         case SHOP_MODE_OPEN_PURCHASE_PROMPT:
             
-            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & 4) {
+            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & MESSAGE_BOX_TEXT_COMPLETE) {
                 
                 loadShopIcons();
 
                 if (shopItemMaxQuantities[shopContext.storeItemIndex] >= 2) {
-                    setNumberSprites(0, 0x8F, &_shopIconsTextureSegmentRomStart, &_shopIconsTextureSegmentRomEnd, &_shopIconsAssetsIndexSegmentRomStart, &_shopIconsAssetsIndexSegmentRomEnd, (u8*)SHOP_ICONS_TEXTURE_BUFFER, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 2, 0, -16.0f, 64.0f, 256.0f, 10);
+                    setNumberSprites(0, 143, &_shopIconsTextureSegmentRomStart, &_shopIconsTextureSegmentRomEnd, &_shopIconsAssetsIndexSegmentRomStart, &_shopIconsAssetsIndexSegmentRomEnd, (u8*)SHOP_ICONS_TEXTURE_BUFFER, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 2, 0, -16.0f, 64.0f, 256.0f, 10);
                     dmaNumberSprites(0, shopContext.quantity, 1, 3);
                     updateShopQuantityArrows(shopItemMaxQuantities[shopContext.storeItemIndex]);
                 }
                 
-                setMessageBoxInterpolationWithFlags(0, -4, 2);
-                convertNumberToGameVariableString(0x12, shopContext.quantity * prices[shopContext.storeItemIndex], 0);
-                setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
-                setMessageBoxSpriteIndices(0, 0, 0, 0);
+                setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_INSTANT);
+                convertNumberToGameVariableString(18, shopContext.quantity * prices[shopContext.storeItemIndex], INLINE_TEXT);
+                setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
+                setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
                 initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], purchaseConfirmationTextIndices[shopContext.storeItemIndex], MESSAGE_BOX_MODE_NO_INPUT);
 
                 shopContext.mode++; // SHOP_MODE_AWAIT_QUANTITY_INPUT
@@ -1503,7 +1503,7 @@ void shopDialogueCallback(void) {
         
         case SHOP_MODE_AWAIT_QUANTITY_INPUT:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
 
                 if (!set) {
                     
@@ -1520,7 +1520,7 @@ void shopDialogueCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
 
                 if (!set) {
 
@@ -1537,7 +1537,7 @@ void shopDialogueCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
 
                 if (!set) {
 
@@ -1546,7 +1546,7 @@ void shopDialogueCallback(void) {
                         shopContext.quantity++;
                     
                         dmaNumberSprites(0, shopContext.quantity, 1, 3);
-                        convertNumberToGameVariableString(0x12, shopContext.quantity * prices[shopContext.storeItemIndex], 0);
+                        convertNumberToGameVariableString(18, shopContext.quantity * prices[shopContext.storeItemIndex], INLINE_TEXT);
                     
                         if (shopItemMaxQuantities[shopContext.storeItemIndex] >= 2) {
                             updateShopQuantityArrows(shopItemMaxQuantities[shopContext.storeItemIndex]);
@@ -1561,7 +1561,7 @@ void shopDialogueCallback(void) {
 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
 
                 if (!set) {
 
@@ -1572,7 +1572,7 @@ void shopDialogueCallback(void) {
                         shopContext.quantity--;
                     
                         dmaNumberSprites(0, shopContext.quantity, 1, 3);
-                        convertNumberToGameVariableString(0x12, shopContext.quantity * prices[shopContext.storeItemIndex], 0);
+                        convertNumberToGameVariableString(18, shopContext.quantity * prices[shopContext.storeItemIndex], INLINE_TEXT);
 
                         if (shopItemMaxQuantities[shopContext.storeItemIndex] >= 2) {
                             updateShopQuantityArrows(shopItemMaxQuantities[shopContext.storeItemIndex]);
@@ -1593,12 +1593,12 @@ void shopDialogueCallback(void) {
 
                     deactivateNumberSprites(0);
 
-                    resetAnimationState(0x82);
-                    resetAnimationState(0x83);
-                    resetAnimationState(0x84);
-                    deactivateSprite(0x85);
-                    deactivateSprite(0x86);
-                    deactivateSprite(0x87);
+                    resetAnimationState(SHOP_YES_ICON);
+                    resetAnimationState(SHOP_NO_ICON);
+                    resetAnimationState(SHOP_YES_NO_LABELS);
+                    deactivateSprite(SHOP_QUANTITY_UP_ARROW);
+                    deactivateSprite(SHOP_QUANTITY_DOWN_ARROW);
+                    deactivateSprite(SHOP_QUANTITY_BACKGROUND);
                     
                     if (shopContext.buySelected == FALSE) {
                         shopContext.mode = SHOP_MODE_COMMIT_PURCHASE;
@@ -1620,12 +1620,12 @@ void shopDialogueCallback(void) {
                     
                     deactivateNumberSprites(0);
 
-                    deactivateSprite(0x82);
-                    deactivateSprite(0x83);
-                    deactivateSprite(0x84);
-                    deactivateSprite(0x85);
-                    deactivateSprite(0x86);
-                    deactivateSprite(0x87);
+                    deactivateSprite(SHOP_YES_ICON);
+                    deactivateSprite(SHOP_NO_ICON);
+                    deactivateSprite(SHOP_YES_NO_LABELS);
+                    deactivateSprite(SHOP_QUANTITY_UP_ARROW);
+                    deactivateSprite(SHOP_QUANTITY_DOWN_ARROW);
+                    deactivateSprite(SHOP_QUANTITY_BACKGROUND);
                     
                     shopContext.buySelected = TRUE;
                     shopContext.mode = SHOP_MODE_DECLINE_PURCHASE;
@@ -1640,23 +1640,21 @@ void shopDialogueCallback(void) {
 
         case SHOP_MODE_COMMIT_PURCHASE:
 
-            temp = handlePurchase(shopContext.storeItemIndex, shopContext.quantity);
+            purchaseResult = handlePurchase(shopContext.storeItemIndex, shopContext.quantity);
 
             dmaNumberSprites(1, gGold, 8, 3);
-            setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
-            setMessageBoxSpriteIndices(0, 0, 0, 0);
-            setMessageBoxInterpolationWithFlags(0, -4, 0);
+            setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
+            setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
+            setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
 
-            switch (temp) {                        
+            switch (purchaseResult) {                        
                 
-                // not enough money
-                case 0:                                     
+                case PURCHASE_NOT_ENOUGH_MONEY:                                     
                     initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], notEnoughMoneyTextIndices[shopContext.storeItemIndex], 0);
                     shopContext.mode = SHOP_MODE_EXIT_AFTER_INSUFFICIENT_FUNDS;
                     break;
                 
-                // successful purchase
-                case 1:
+                case PURCHASE_SUCCESSFUL:
                     initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], postPurchaseTextIndices[shopContext.storeItemIndex], 0);
 
                     if (!shopItemSkipsHeldDisplay[shopContext.storeItemIndex]) {
@@ -1667,8 +1665,7 @@ void shopDialogueCallback(void) {
 
                     break;
                 
-                // no space in rucksack
-                case 2:                
+                case PURCHASE_SENT_TO_FARM:                
                     if (sendToFarmTextIndices[shopContext.storeItemIndex]) {
                         initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], sendToFarmTextIndices[shopContext.storeItemIndex], 0);
                     }
@@ -1681,13 +1678,12 @@ void shopDialogueCallback(void) {
 
                     break;
                 
-                // exceed max quantity
-                case 3:
+                case PURCHASE_EXCEEDS_MAX_QUANTITY:
                     initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], exceedMaxQuantityTextIndices[shopContext.storeItemIndex], 0);
                     shopContext.mode = SHOP_MODE_EXIT_DEFAULT;
                     break;
                 
-                case 4:
+                case PURCHASE_WITH_GIFT:
                     initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], shopGiftTextIndex, 0);
 
                     if (!shopItemSkipsHeldDisplay[shopContext.storeItemIndex]) {
@@ -1707,9 +1703,9 @@ void shopDialogueCallback(void) {
 
         case SHOP_MODE_DECLINE_PURCHASE:
 
-            setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
-            setMessageBoxSpriteIndices(0, 0, 0, 0);
-            setMessageBoxInterpolationWithFlags(0, -4, 0);
+            setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
+            setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
+            setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
             initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, shopItemTextAddressesIndex[shopContext.storeItemIndex], declinePurchaseTextIndices[shopContext.storeItemIndex], 0);
             shopContext.mode = SHOP_MODE_EXIT_DEFAULT;
 
@@ -1717,7 +1713,7 @@ void shopDialogueCallback(void) {
         
         case SHOP_MODE_EXIT_DEFAULT:
 
-            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & 4) {
+            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & MESSAGE_BOX_TEXT_COMPLETE) {
                 closeOverlayScreen();
                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                 setPlayerAction(playerShopAnimationIndices[shopContext.storeItemIndex].animationIndex, playerShopAnimationIndices[shopContext.storeItemIndex].nextAnimationIndex);
@@ -1730,7 +1726,7 @@ void shopDialogueCallback(void) {
 
         case SHOP_MODE_EXIT_SKIP_HELD_DISPLAY:
 
-            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & 4) {
+            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & MESSAGE_BOX_TEXT_COMPLETE) {
                 closeOverlayScreen();
                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                 setPlayerAction(playerShopAnimationIndices[shopContext.storeItemIndex].animationIndex, playerShopAnimationIndices[shopContext.storeItemIndex].nextAnimationIndex);
@@ -1743,7 +1739,7 @@ void shopDialogueCallback(void) {
 
         case SHOP_MODE_EXIT_AFTER_INSUFFICIENT_FUNDS:
 
-            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & 4) {
+            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & MESSAGE_BOX_TEXT_COMPLETE) {
                 closeOverlayScreen();
                 setMainLoopCallbackFunctionIndex(MAIN_GAME);
                 setPlayerAction(playerShopAnimationIndices[shopContext.storeItemIndex].animationIndex, playerShopAnimationIndices[shopContext.storeItemIndex].nextAnimationIndex);
@@ -1764,17 +1760,17 @@ void shopDialogueCallback(void) {
 
 u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
-    u8 result = 0;
+    u8 result = PURCHASE_NOT_ENOUGH_MONEY;
 
     if (gGold >= quantity*prices[storeItemIndex]) {
 
-        result = 1;
+        result = PURCHASE_SUCCESSFUL;
 
         switch (storeItemIndex) {
 
             case FLOWER_SHOP_TURNIP_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((turnipSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(TURNIP_SEEDS);
@@ -1785,7 +1781,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_POTATO_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((potatoSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(POTATO_SEEDS);
@@ -1796,7 +1792,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_CABBAGE_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((cabbageSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(CABBAGE_SEEDS);
@@ -1807,7 +1803,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_GRASS_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((grassSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(GRASS_SEEDS);
@@ -1818,7 +1814,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_TOMATO_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((tomatoSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(TOMATO_SEEDS);
@@ -1829,7 +1825,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_CORN_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((cornSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(CORN_SEEDS);
@@ -1840,7 +1836,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_EGGPLANT_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((eggplantSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(EGGPLANT_SEEDS);
@@ -1851,7 +1847,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_STRAWBERRY_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((strawberrySeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     result = storeTool(STRAWBERRY_SEEDS);
@@ -1862,7 +1858,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case FLOWER_SHOP_MOON_DROP_SEEDS_ITEM:
                 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
                 
                 if ((moondropSeedsQuantity + quantity) < MAX_SEEDS + 1) {
                     
@@ -1872,10 +1868,10 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                     if (!checkLifeEventBit(HAVE_FLOWER_SHOP_GIFT_CARD)) {
                         
                         acquireKeyItem(FLOWER_SHOP_CARD);
-                        shopGiftTextIndex = 0x24;
+                        shopGiftTextIndex = 36;
                         setLifeEventBit(HAVE_FLOWER_SHOP_GIFT_CARD);
                         flowerShopPoints += adjustValue(flowerShopPoints, quantity, MAX_FLOWER_SHOP_POINTS);
-                        result = 4;
+                        result = PURCHASE_WITH_GIFT;
                         
                     } else {
                         
@@ -1888,7 +1884,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
             
             case FLOWER_SHOP_BLUE_MIST_SEEDS_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((blueMistSeedsQuantity + quantity) < MAX_BLUE_MIST_SEEDS + 1) {
 
@@ -1898,10 +1894,10 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                     if (!checkLifeEventBit(HAVE_FLOWER_SHOP_GIFT_CARD)) {
 
                         acquireKeyItem(FLOWER_SHOP_CARD);
-                        shopGiftTextIndex = 0x24;
+                        shopGiftTextIndex = 36;
                         setLifeEventBit(HAVE_FLOWER_SHOP_GIFT_CARD);
                         flowerShopPoints += adjustValue(flowerShopPoints, quantity, MAX_FLOWER_SHOP_POINTS);
-                        result = 4;
+                        result = PURCHASE_WITH_GIFT;
 
                     } else {
 
@@ -1924,12 +1920,12 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                 if (!checkLifeEventBit(HAVE_BAKEY_CARD)) {
 
                     acquireKeyItem(BAKERY_CARD);
-                    shopGiftTextIndex = 0x41;
+                    shopGiftTextIndex = 65;
                     setLifeEventBit(HAVE_BAKEY_CARD);
 
                     bakeryCardPoints += adjustValue(bakeryCardPoints, quantity, MAX_BAKERY_CARD_POINTS);
 
-                    result = 4;
+                    result = PURCHASE_WITH_GIFT;
 
                 } else {
 
@@ -1948,13 +1944,13 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
                     acquireKeyItem(BAKERY_CARD);
 
-                    shopGiftTextIndex = 0x41;
+                    shopGiftTextIndex = 65;
 
                     setLifeEventBit(HAVE_BAKEY_CARD);
 
                     bakeryCardPoints += adjustValue(bakeryCardPoints, quantity, MAX_BAKERY_CARD_POINTS);
 
-                    result = 4;
+                    result = PURCHASE_WITH_GIFT;
 
                 } else {
                     bakeryCardPoints += adjustValue(bakeryCardPoints, quantity, MAX_BAKERY_CARD_POINTS);
@@ -2005,26 +2001,26 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case RICK_STORE_RUG_ITEM:
                 setLifeEventBit(HAVE_RUG);
-                result = 1;
+                result = PURCHASE_SUCCESSFUL;
                 break;
 
             case RICK_STORE_CABINET_ITEM:
                 setLifeEventBit(HAVE_CABINET);
                 setAnimalLocations(HOUSE);
-                result = 1;
+                result = PURCHASE_SUCCESSFUL;
                 break;
 
             case RICK_STORE_ICE_CREAM_MAKER_ITEM:
 
                 setLifeEventBit(HAVE_ICE_CREAM_MAKER);
                 setAnimalLocations(FARM);
-                result = 1;
+                result = PURCHASE_SUCCESSFUL;
 
                 break;
 
             case RANCH_STORE_CHICKEN_FEED_ITEM:
 
-                result = 3;
+                result = PURCHASE_EXCEEDS_MAX_QUANTITY;
 
                 if ((chickenFeedQuantity + quantity) < MAX_CHICKEN_FEED + 1) {
                     result = storeTool(CHICKEN_FEED);
@@ -2043,11 +2039,11 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case RANCH_STORE_FODDER_ITEM:
 
-                if ((fodderQuantity + quantity) < 999 + 1) {
-                    fodderQuantity += adjustValue(fodderQuantity, quantity, 999);
-                    result = 2;
+                if ((fodderQuantity + quantity) < MAX_FODDER + 1) {
+                    fodderQuantity += adjustValue(fodderQuantity, quantity, MAX_FODDER);
+                    result = PURCHASE_SENT_TO_FARM;
                 } else {
-                    result = 3;
+                    result = PURCHASE_EXCEEDS_MAX_QUANTITY;
                 }
 
                 break;
@@ -2057,7 +2053,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                 // check animal count
                 if (getTotalChickenCount() != 6) {
 
-                    result = 1;
+                    result = PURCHASE_SUCCESSFUL;
 
                     setDailyEventBit(PURCHASED_ANIMAL);
                     setDailyEventBit(DAILY_ANIMAL_TRANSACTION);
@@ -2065,22 +2061,22 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                     selectedAnimalType = CHICKEN_TYPE;
 
                 } else {
-                    result = 3;
+                    result = PURCHASE_EXCEEDS_MAX_QUANTITY;
                 }
 
                 break;
 
             case RANCH_STORE_SHEEP_ITEM:
 
-                if (getTotalFarmAnimalsCount() != 8) {
+                if (getTotalFarmAnimalsCount() != MAX_FARM_ANIMALS) {
                 
-                    result = 1;
+                    result = PURCHASE_SUCCESSFUL;
                     
                     if (!checkLifeEventBit(HAVE_BELL)) {
                         
                         storeTool(BELL);
                         shopGiftTextIndex = 83;
-                        result = 4;
+                        result = PURCHASE_WITH_GIFT;
                         setLifeEventBit(HAVE_BELL);
                         
                     }
@@ -2091,7 +2087,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                     
                 } else {
                     
-                    result = 3;
+                    result = PURCHASE_EXCEEDS_MAX_QUANTITY;
                     
                 }
 
@@ -2099,15 +2095,15 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
 
             case RANCH_STORE_COW_ITEM:
 
-                if (getTotalFarmAnimalsCount() != 8) {
+                if (getTotalFarmAnimalsCount() != MAX_FARM_ANIMALS) {
 
-                    result = 1;
+                    result = PURCHASE_SUCCESSFUL;
 
                     if (!checkLifeEventBit(HAVE_BELL)) {
 
                         storeTool(BELL);
                         shopGiftTextIndex = 83;
-                        result = 4;
+                        result = PURCHASE_WITH_GIFT;
                         setLifeEventBit(HAVE_BELL);
 
                     }
@@ -2117,33 +2113,33 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
                     selectedAnimalType = COW_TYPE;
 
                 } else {
-                    result = 3;
+                    result = PURCHASE_EXCEEDS_MAX_QUANTITY;
                 }
 
                 break;
 
             case POTION_SHOP_CURE_ALL_ITEM:
                 gPlayer.bottleContents = BOTTLE_CONTENTS_CURE_ALL_MEDICINE;
-                result = 1;
+                result = PURCHASE_SUCCESSFUL;
 
                 break;
 
             case POTION_SHOP_VITAMIN_ITEM:
                 gPlayer.bottleContents = BOTTLE_CONTENTS_VITAMIN_PREPARATION;
-                result = 1;
+                result = PURCHASE_SUCCESSFUL;
 
                 break;
 
             case POTION_SHOP_STRONG_VITAMINS_ITEM:
                 gPlayer.bottleContents = BOTTLE_CONTENTS_VITAMIN_GOLD;
-                result = 1;
+                result = PURCHASE_SUCCESSFUL;
 
                 break;
 
             case SOUVENIR_SHOP_OCARINA_ITEM:
                 acquireKeyItem(OCARINA);
                 setLifeEventBit(HAVE_OCARINA);
-                result = 1;
+                result = PURCHASE_SUCCESSFUL;
 
                 break;
 
@@ -2218,17 +2214,17 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
             
             case FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM:
 
-                if ((pinkCatMintSeedsQuantity + quantity) < 20 + 1) {
+                if ((pinkCatMintSeedsQuantity + quantity) < MAX_SEEDS + 1) {
 
                     result = storeTool(PINK_CAT_MINT_SEEDS);
-                    pinkCatMintSeedsQuantity += adjustValue(pinkCatMintSeedsQuantity, quantity, 20);
+                    pinkCatMintSeedsQuantity += adjustValue(pinkCatMintSeedsQuantity, quantity, MAX_SEEDS);
 
                     if (checkLifeEventBit(HAVE_FLOWER_SHOP_GIFT_CARD)) {
                         flowerShopPoints += adjustValue(flowerShopPoints, quantity, MAX_FLOWER_SHOP_POINTS);
                     }
 
                 } else {
-                    result = 3;
+                    result = PURCHASE_EXCEEDS_MAX_QUANTITY;
                 }
 
                 break;
@@ -2243,7 +2239,7 @@ u8 handlePurchase(u16 storeItemIndex, s32 quantity) {
        
         }
 
-        if (result == 1 || result == 2 || result == 4) {
+        if (result == PURCHASE_SUCCESSFUL || result == PURCHASE_SENT_TO_FARM || result == PURCHASE_WITH_GIFT) {
             gGold += adjustValue(gGold, (-quantity * prices[storeItemIndex]), MAX_GOLD);
         }
 
@@ -2265,10 +2261,10 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gSeason != SPRING) {
                 if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             } else {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2277,10 +2273,10 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gSeason != SPRING) {
                 if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             } else {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2289,10 +2285,10 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gSeason != SPRING) {
                 if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             } else {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2301,7 +2297,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
         case FLOWER_SHOP_GRASS_SEEDS_ITEM:
 
             if (gSeason == SPRING || gSeason == SUMMER) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2310,10 +2306,10 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gSeason != SUMMER) {
                 if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             } else {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2322,10 +2318,10 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gSeason != SUMMER) {
                 if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             } else {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2334,10 +2330,10 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gSeason != AUTUMN) {
                 if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             } else {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2346,7 +2342,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gSeason == WINTER) {
                 if (checkLifeEventBit(HAVE_GREENHOUSE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 
@@ -2355,7 +2351,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
         case FLOWER_SHOP_MOON_DROP_SEEDS_ITEM:
 
             if (gSeason == SPRING) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2367,9 +2363,9 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
                 if (gYear >= 2) {
 
                     if (gSeason == SUMMER) {
-                        result = 1;
+                        result = TRUE;
                     } else if (gSeason == SPRING && gDayOfMonth >= 24) {
-                        result = 1;
+                        result = TRUE;
                     }
 
                 }
@@ -2379,10 +2375,10 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
         case RICK_STORE_MILKER_ITEM:
 
-            if (!getTotalFarmAnimalsByType(2) && !getTotalFarmAnimalsByType(1) && !getTotalFarmAnimalsByType(0) && !getTotalFarmAnimalsByType(3)) {
+            if (!getTotalFarmAnimalsByType(ADULT_COW) && !getTotalFarmAnimalsByType(CALF) && !getTotalFarmAnimalsByType(BABY_COW) && !getTotalFarmAnimalsByType(PREGNANT_COW)) {
                 // removed code
             } else if (!checkHaveTool(MILKER)) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2390,17 +2386,17 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
         case RICK_STORE_BRUSH_ITEM:
 
             if (!checkHaveTool(BRUSH)) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
 
         case RICK_STORE_CLIPPERS_ITEM:
 
-            if (!getTotalFarmAnimalsByType(5) && !getTotalFarmAnimalsByType(4) && !getTotalFarmAnimalsByType(6)) {
+            if (!getTotalFarmAnimalsByType(ADULT_SHEEP) && !getTotalFarmAnimalsByType(BABY_SHEEP) && !getTotalFarmAnimalsByType(SHEARED_SHEEP)) {
                 // removed code
             } else if (!checkHaveTool(CLIPPERS)) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2408,7 +2404,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
         case RICK_STORE_BLUE_FEATHER_ITEM:
 
             if (checkBacheloretteReadyForMarriage() && !checkHaveTool(BLUE_FEATHER) && checkLifeEventBit(HAVE_KITCHEN) && !checkLifeEventBit(MARRIED) && !checkLifeEventBit(ENGAGED)) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2417,7 +2413,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gYear == 1 && !(gSeason < AUTUMN) || !(gYear < 2)) {
                 if (!checkLifeEventBit(HAVE_RUG)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 
@@ -2427,26 +2423,26 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gYear == 1 && !(gSeason < SUMMER) || !(gYear < 2)) {
                 if (!checkLifeEventBit(HAVE_CABINET)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 
             break;
 
         case RANCH_STORE_CHICKEN_FEED_ITEM:
-            result = 1;
+            result = TRUE;
             break;
 
         case RANCH_STORE_MIRACLE_POTION_ITEM:
 
 #ifdef _JP
-        if (getTotalFarmAnimalsByType(2) && !getTotalFarmAnimalsByType(3))
+        if (getTotalFarmAnimalsByType(ADULT_COW) && !getTotalFarmAnimalsByType(PREGNANT_COW))
 #else
-        if (getTotalFarmAnimalsByType(2) && !getTotalFarmAnimalsByType(3) && getTotalPregnantFamAnimals() == 0) 
+        if (getTotalFarmAnimalsByType(ADULT_COW) && !getTotalFarmAnimalsByType(PREGNANT_COW) && getTotalPregnantFarmAnimals() == 0) 
 #endif
             {
                 if (!checkHaveTool(MIRACLE_POTION)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 
@@ -2456,14 +2452,14 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (getTotalFarmAnimalsCount() != 0) {
                 if (!checkHaveTool(COW_MEDICINE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 
             break;
 
         case RANCH_STORE_FODDER_ITEM:
-            result = 1;
+            result = TRUE;
             break;
 
         case POTION_SHOP_CURE_ALL_ITEM:
@@ -2471,12 +2467,12 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
             if (gYear == 1 && !(gSeason < SUMMER) || !(gYear < 2)) {
                 if (checkHaveTool(EMPTY_BOTTLE) == TRUE) {
                     if (gPlayer.bottleContents == BOTTLE_CONTENTS_EMPTY) {
-                        result = 1;
+                        result = POTION_SHOP_CAN_BUY;
                     } else {
-                        result = 2;
+                        result = POTION_SHOP_BOTTLE_NOT_EMPTY;
                     }
                 } else {
-                    result = 3;
+                    result = POTION_SHOP_NO_BOTTLE;
                 }
             }
 
@@ -2487,12 +2483,12 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
             if (gYear == 1 && !(gSeason < AUTUMN) || !(gYear < 2)) {
                 if (checkHaveTool(EMPTY_BOTTLE) == TRUE) {
                     if (gPlayer.bottleContents == BOTTLE_CONTENTS_EMPTY) {
-                        result = 1;
+                        result = POTION_SHOP_CAN_BUY;
                     } else {
-                        result = 2;
+                        result = POTION_SHOP_BOTTLE_NOT_EMPTY;
                     }
                 } else {
-                    result = 3;
+                    result = POTION_SHOP_NO_BOTTLE;
                 }
             }
 
@@ -2505,13 +2501,13 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
                 if (checkHaveTool(EMPTY_BOTTLE) == TRUE) {
 
                     if (gPlayer.bottleContents == BOTTLE_CONTENTS_EMPTY) {
-                        result = 1;
+                        result = POTION_SHOP_CAN_BUY;
                     } else {
-                        result = 2;
+                        result = POTION_SHOP_BOTTLE_NOT_EMPTY;
                     }
 
                 } else {
-                    result = 3;
+                    result = POTION_SHOP_NO_BOTTLE;
                 }
             }
 
@@ -2519,9 +2515,9 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
         case SOUVENIR_SHOP_OCARINA_ITEM:
 
-            if (gYear == 1 && !(gSeason < AUTUMN) || !(gYear < SUMMER)) {
+            if (gYear == 1 && !(gSeason < AUTUMN) || !(gYear < 2)) {
                 if (!checkHaveKeyItem(OCARINA)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 
@@ -2530,7 +2526,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
         case SOUVENIR_SHOP_VASE_EARLY_ITEM:
 
             if (!checkLifeEventBit(GAVE_BLUE_ROCK_TO_SAIBARA) && !checkLifeEventBit(HAVE_VASE)) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2538,7 +2534,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
         case SOUVENIR_SHOP_BLUE_VASE_ITEM:
 
             if (checkLifeEventBit(GAVE_BLUE_ROCK_TO_SAIBARA) && !checkLifeEventBit(HAVE_VASE)) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2546,7 +2542,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
         case FLOWER_FESTIVAL_PINK_CAT_MINT_SEEDS_ITEM:
 
             if (gCutsceneIndex == CUTSCENE_FLOWER_FESTIVAL) {
-                result = 1;
+                result = TRUE;
             }
 
             break;
@@ -2555,7 +2551,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gCutsceneIndex == CUTSCENE_FLOWER_FESTIVAL) {
                 if (!checkHaveTool(EMPTY_BOTTLE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 
@@ -2565,7 +2561,7 @@ bool checkShopItemShouldBeDisplayed(u16 itemIndex) {
 
             if (gCutsceneIndex == CUTSCENE_FIREWORKS_FESTIVAL) {
                 if (!checkHaveTool(EMPTY_BOTTLE)) {
-                    result = 1;
+                    result = TRUE;
                 }
             }
 

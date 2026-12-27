@@ -69,6 +69,31 @@
 #define NPC_ANIMATION_TALKING           16 
 #define NPC_ANIMATION_FACE_PLAYER       32 
 
+/* baby ages in days */
+#define BABY_CRAWLING_AGE 30
+#define BABY_WALKING_AGE 120
+
+/* getBabyCarryingState */
+#define BABY_STATE_NONE 0
+#define BABY_STATE_CARRIED 1
+#define BABY_STATE_INFANT_IN_CRIB_DAY 2
+#define BABY_STATE_INFANT_IN_CRIB_NIGHT 3
+#define BABY_STATE_CRAWLING 4
+#define BABY_STATE_IN_CRIB_NIGHT 5
+#define BABY_STATE_WALKING 6
+
+/* getNPCBabyCarryingState */
+#define NPC_BABY_STATE_NONE 0
+#define NPC_BABY_STATE_CARRIED 1
+#define NPC_BABY_STATE_NEXT_TO_MOTHER 2
+
+/* checkNPCInteraction */
+#define NPC_INTERACTION_NONE 0
+#define NPC_INTERACTION_TALKED 1
+#define NPC_INTERACTION_PICKED_UP_BABY 2
+
+#define NO_NPC 0xFF // npcTalkingTo
+
 // 0x801FB9D0
 typedef struct {
 	Vec3f startingCoordinates;
@@ -90,12 +115,12 @@ typedef struct {
 } npcInfo;
 
 extern void deactivateNPCEntities();
-extern u8 setupNPCEntity(u8 npcIndex, int arg1);
+extern u8 setupNPCEntity(u8 npcIndex, int currentEntityOffset);
 extern void randomizeNPCLocations();
 extern void setupActiveNPCs();
 extern void updateNPCCoordinates();
 extern u8 checkNPCInteraction();
-extern bool getBlueFeatherResponse(u8 index, u16 arg1);
+extern bool getBlueFeatherResponse(u8 index, u16 dialogueIndex);
 extern void setNPCAnimations();
 extern void setNPCSpawningLocations();        
 extern bool findNPCToTalkTo(void);                      

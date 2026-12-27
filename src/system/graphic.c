@@ -30,9 +30,9 @@ static LookAt gSPLookAtBufferA;
 static LookAt gSPLookAtBufferB;
 
 Camera gCamera;
-Gfx initGfxList[2][0x20] __attribute__((aligned(16)));
-Gfx sceneGraphDisplayList[2][0x500] __attribute__((aligned(16)));
-Gfx viewportGfxList[2][0x20] __attribute__((aligned(16)));
+Gfx initGfxList[2][32] __attribute__((aligned(16)));
+Gfx sceneGraphDisplayList[2][1280] __attribute__((aligned(16)));
+Gfx viewportGfxList[2][32] __attribute__((aligned(16)));
 
 //INCLUDE_RODATA("asm/nonmatchings/systemgraphic", D_8011EC40);
 
@@ -140,8 +140,8 @@ volatile u8 renderScene() {
     gDPFullSync(dl++);
     gSPEndDisplayList(dl++);
     
-    if (dl - sceneGraphDisplayList[gGraphicsBufferIndex] >= 0x500) {
-        __assert("EX", "s:/system/graphic.c", 0x166);
+    if (dl - sceneGraphDisplayList[gGraphicsBufferIndex] >= 1280) {
+        __assert("EX", "s:/system/graphic.c", 358);
     }
 
     nuGfxTaskStart(sceneGraphDisplayList[gGraphicsBufferIndex], (s32)(dl - sceneGraphDisplayList[gGraphicsBufferIndex]) * sizeof(Gfx), NU_GFX_UCODE_F3DEX, NU_SC_NOSWAPBUFFER);
@@ -310,7 +310,7 @@ void setupBitmapVertices(Vtx vtxs[],
     u16 temp2;
 
     // coordinate mapping
-    switch ((flags >> 7) & 3) {
+    switch ((flags >> BITMAP_AXIS_SHIFT) & 3) {
 
         // Standard XY billboard (faces camera)
         case SPRITE_BILLBOARD_XY:
@@ -373,21 +373,21 @@ void setupBitmapVertices(Vtx vtxs[],
     vtxs[1].v.tc[1] = 0;
     
     // vertical alignment
-    switch ((flags >> 5) & 3) {
+    switch ((flags >> BITMAP_ANCHOR_V_SHIFT) & 3) {
 
-        case 2:
+        case SPRITE_ANCHOR_CENTER:
             vtxs[0].v.ob[coordinate2] = (centerOffsetY - textureOffset) - anchorY;
             vtxs[1].v.ob[coordinate2] = (centerOffsetY - textureOffset) - anchorY;
             vtxs[3].v.ob[coordinate2] = vtxs[2].v.ob[coordinate2] = temp = vtxs[0].v.ob[coordinate2] - textureSize;
             break;
 
-        case 1:
+        case SPRITE_ANCHOR_POSITIVE:
             vtxs[0].v.ob[coordinate2] = textureOffset - anchorY;
             vtxs[1].v.ob[coordinate2] = textureOffset - anchorY;
             vtxs[3].v.ob[coordinate2] = vtxs[2].v.ob[coordinate2] = temp2 = vtxs[0].v.ob[coordinate2] - textureSize;
             break;
 
-        case 3:
+        case SPRITE_ANCHOR_NEGATIVE:
             vtxs[0].v.ob[coordinate2] = (height - textureOffset) - anchorY;
             vtxs[1].v.ob[coordinate2] = (height - textureOffset) - anchorY;
             vtxs[3].v.ob[coordinate2] = vtxs[2].v.ob[coordinate2] = temp = vtxs[0].v.ob[coordinate2] - textureSize;
@@ -508,24 +508,24 @@ void rotateVector3D(Vec3f inputVec, Vec3f* outputVec, Vec3f rotationAngles) {
 //INCLUDE_ASM("asm/nonmatchings/system/graphic", func_80027B74);
 
 // unused or inline
-void func_80027B74(Vec3f arg0, Vec3f* arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void func_80027B74(Vec3f inputVec, Vec3f* outputVec, f32 sinX, f32 sinY, f32 arg4, f32 cosX, f32 cosY) {
     
-    f32 temp;
+    f32 zAfterYRotation;
     
     f32 tempX;
     f32 tempY;
     f32 tempZ;
     
-    tempX = (arg0.z * arg3) + (arg0.x * arg6);
+    tempX = (inputVec.z * sinY) + (inputVec.x * cosY);
     
-    temp = (arg0.z * arg6) - (arg0.x * arg3);
+    zAfterYRotation = (inputVec.z * cosY) - (inputVec.x * sinY);
     
-    tempY = (-temp * arg2) + (arg0.y * arg5);
-    tempZ = (temp * arg5) + (arg0.y * arg2);
+    tempY = (-zAfterYRotation * sinX) + (inputVec.y * cosX);
+    tempZ = (zAfterYRotation * cosX) + (inputVec.y * sinX);
     
-    arg1->x = tempX;
-    arg1->y = tempY;
-    arg1->z = tempZ;
+    outputVec->x = tempX;
+    outputVec->y = tempY;
+    outputVec->z = tempZ;
     
 }
 
@@ -677,91 +677,91 @@ Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffse
     f32 sinZ;
     f32 cosZ;
 
-    f32 temp1;
-    f32 temp2;
-    f32 temp3;
+    f32 tempX;
+    f32 tempY;
+    f32 tempZ;
     
-    Vec3f vec1;
-    Vec3f vec2;
-    Vec3f vec3;
-    Vec3f vec4;
-    Vec3f vec5;
+    Vec3f displacement;
+    Vec3f rotatedDisplacement;
+    Vec3f rotation;
+    Vec3f inputVec;
+    Vec3f rotationAngles;
     
-    f32 x;
-    f32 y;
-    f32 z;
+    f32 radiansX;
+    f32 radiansY;
+    f32 radiansZ;
 
-    if (direction != 0xFF) {
+    if (direction != DIRECTION_NONE) {
 
-        vec1.x = 0.0f;
-        vec1.y = yOffset;
-        vec1.z = zDisplacement;
+        displacement.x = 0.0f;
+        displacement.y = yOffset;
+        displacement.z = zDisplacement;
 
-        vec3.x = 0.0f;
-        vec3.y = directionYAngles[direction];
-        vec3.z = 0.0f;
+        rotation.x = 0.0f;
+        rotation.y = directionYAngles[direction];
+        rotation.z = 0.0f;
 
-        vec4 = vec1;
-        vec5 = vec3;
+        inputVec = displacement;
+        rotationAngles = rotation;
 
-        x = vec5.x * DEGREES_TO_RADIANS_CONSTANT;
-        y = vec5.y * DEGREES_TO_RADIANS_CONSTANT;
-        z = vec5.z * DEGREES_TO_RADIANS_CONSTANT;
+        radiansX = rotationAngles.x * DEGREES_TO_RADIANS_CONSTANT;
+        radiansY = rotationAngles.y * DEGREES_TO_RADIANS_CONSTANT;
+        radiansZ = rotationAngles.z * DEGREES_TO_RADIANS_CONSTANT;
 
-        sinX = sinf(x);
-        cosX = cosf(x);
+        sinX = sinf(radiansX);
+        cosX = cosf(radiansX);
 
-        sinY = sinf(y);
-        cosY = cosf(y);
+        sinY = sinf(radiansY);
+        cosY = cosf(radiansY);
 
-        sinZ = sinf(z);
-        cosZ = cosf(z);
+        sinZ = sinf(radiansZ);
+        cosZ = cosf(radiansZ);
 
-        vec2.x = vec4.x;
-        vec2.y = vec4.y;        
-        vec2.z = vec4.z;
+        rotatedDisplacement.x = inputVec.x;
+        rotatedDisplacement.y = inputVec.y;        
+        rotatedDisplacement.z = inputVec.z;
         
-        temp1 = vec4.x;
-        temp2 = vec4.y;
-        temp3 = vec4.z;
+        tempX = inputVec.x;
+        tempY = inputVec.y;
+        tempZ = inputVec.z;
 
-        if (z != 0.0f) {
-            vec2.x = (-temp2 * sinZ) + (temp1 * cosZ);
-            vec2.y = (temp2 * sinZ) + (temp1 * sinZ);
-            vec2.z = temp3;
+        if (radiansZ != 0.0f) {
+            rotatedDisplacement.x = (-tempY * sinZ) + (tempX * cosZ);
+            rotatedDisplacement.y = (tempY * sinZ) + (tempX * sinZ);
+            rotatedDisplacement.z = tempZ;
         }
 
-        temp1 = vec2.x;
-        temp2 = vec2.y;
-        temp3 = vec2.z;
+        tempX = rotatedDisplacement.x;
+        tempY = rotatedDisplacement.y;
+        tempZ = rotatedDisplacement.z;
         
-        if (y != 0.0f) {
-            vec2.x = (temp3 * sinY) + (temp1 * cosY);
-            vec2.y = temp2;
-            vec2.z = (temp3 * cosY) - (temp1 * sinY);
+        if (radiansY != 0.0f) {
+            rotatedDisplacement.x = (tempZ * sinY) + (tempX * cosY);
+            rotatedDisplacement.y = tempY;
+            rotatedDisplacement.z = (tempZ * cosY) - (tempX * sinY);
         }
 
-        temp1 = vec2.x;
-        temp2 = vec2.y;
-        temp3 = vec2.z;
+        tempX = rotatedDisplacement.x;
+        tempY = rotatedDisplacement.y;
+        tempZ = rotatedDisplacement.z;
         
-        if (x != 0.0f) {
-            vec2.x = temp1;
-            vec2.y = (-temp3 * sinX) + (temp2 * cosX);
-            vec2.z = (temp3 * cosX) + (temp2 * sinX);
+        if (radiansX != 0.0f) {
+            rotatedDisplacement.x = tempX;
+            rotatedDisplacement.y = (-tempZ * sinX) + (tempY * cosX);
+            rotatedDisplacement.z = (tempZ * cosX) + (tempY * sinX);
         }
         
     } else {
-        vec2.x = 0.0f;
-        vec2.y = yOffset;
-        vec2.z = 0.0f;
+        rotatedDisplacement.x = 0.0f;
+        rotatedDisplacement.y = yOffset;
+        rotatedDisplacement.z = 0.0f;
     }
 
-    return vec2;
+    return rotatedDisplacement;
 
     // alternate return type
     /*
-    *outputVec = vec2;
+    *outputVec = rotatedDisplacement;
     
     return outputVec;
     */
@@ -861,10 +861,10 @@ Gfx* setupCameraMatrices(Gfx* dl, Camera* camera, SceneMatrices* matrices) {
     u16 perspNorm;
 
     switch (camera->perspectiveMode) {
-        case 0:
+        case FALSE:
             guOrtho(&matrices->projection, camera->l, camera->r, camera->t, camera->b, camera->n, camera->f, 0.9999f);
             break;
-        case 1:
+        case TRUE:
             guPerspective(&matrices->projection, &perspNorm, camera->fov, camera->aspect, camera->near, camera->far, 1.0f);
             gSPPerspNormalize(dl++, perspNorm);
             break;
@@ -890,10 +890,10 @@ Gfx* func_80028C00(Gfx* dl, Camera* camera) {
     u16 perspNorm;
     
     switch (camera->perspectiveMode) {
-        case 0:
+        case FALSE:
             guOrtho(&camera->projection, camera->l, camera->r, camera->t, camera->b, camera->n, camera->f, 1.0f);
             break;
-        case 1:
+        case TRUE:
             guPerspective(&camera->projection, &perspNorm, camera->fov, camera->aspect, camera->near, camera->far, 1.0f);
             gSPPerspNormalize(dl++, perspNorm);
             break;
@@ -953,25 +953,25 @@ void setCameraLookAt(Camera* camera, f32 xEye, f32 yEye, f32 zEye, f32 atX, f32 
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/graphic", func_80028E14);
+//INCLUDE_ASM("asm/nonmatchings/system/graphic", setLight2Color);
 
 // unused
 // used by map as a static inline
-inline Gfx *func_80028E14(Gfx* dl, u8 a, u8 r, u8 g, u8 b) {
+inline Gfx *setLight2Color(Gfx* dl, u8 a, u8 r, u8 g, u8 b) {
 
-    gSPLightColor(dl++, LIGHT_2, (r << 0x18) + (g << 0x10) + (b << 8));
+    gSPLightColor(dl++, LIGHT_2, (r << 24) + (g << 16) + (b << 8));
 
     return dl++;
 
 }
 
-//INCLUDE_ASM("asm/nonmatchings/system/graphic", func_80028E60);
+//INCLUDE_ASM("asm/nonmatchings/system/graphic", setLight1Color);
 
 // unused
 // used by map as a static inline
-inline Gfx *func_80028E60(Gfx* dl, u8 a, u8 r, u8 g, u8 b) {
+inline Gfx *setLight1Color(Gfx* dl, u8 a, u8 r, u8 g, u8 b) {
 
-    gSPLightColor(dl++, LIGHT_1, (r << 0x18) + (g << 0x10) + (b << 8));
+    gSPLightColor(dl++, LIGHT_1, (r << 24) + (g << 16) + (b << 8));
 
     return dl++;
 
@@ -1014,7 +1014,7 @@ void adjustCurrentWorldRotationAngles(f32 x, f32 y, f32 z) {
 
 void nuGfxInit(void) {
 
-    Gfx	gfxList[0x100];
+    Gfx	gfxList[256];
     Gfx* gfxList_ptr;
     
     nuGfxThreadStart();

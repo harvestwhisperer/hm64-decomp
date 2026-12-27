@@ -29,6 +29,7 @@
 #define DIRECTION_NE  5
 #define DIRECTION_E   6
 #define DIRECTION_SE  7
+#define DIRECTION_NONE 0xFF
 
 // Map rotation index (CCW from S)
 #define MAP_ROTATION_S   0
@@ -83,7 +84,7 @@ extern f32 sinfRadians(f32);
 extern f32 cosfRadians(f32);
 extern void setBitmapFormat(BitmapObject *sprite, Texture *timg, u16 *palette);
 extern void setBitmapFormatAndSize(BitmapObject* sprite, u16* palette);
-extern Gfx* loadBitmapTexture(Gfx* dl, BitmapObject* arg1, u32 arg2, u16 arg3);
+extern Gfx* loadBitmapTexture(Gfx* dl, BitmapObject* sprite, u32 offset, u16 height);
 extern void setupBitmapVertices(Vtx vtxs[], u16 width, u16 height, u16 textureSize, u16 textureOffset, u16 flipHorizontal, u16 flipVertical, s16 anchorX, s16 anchorY, u16 flags, u8 r, u8 g, u8 b, u8 a);
 extern void rotateVector3D(Vec3f inputVec, Vec3f* outputVec, Vec3f rotationAngles);
 extern inline Plane calculatePlaneEquation(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 x3, f32 y3, f32 z3);
@@ -93,7 +94,7 @@ extern f32 evaluatePlaneEquation(f32 x, f32 y, f32 z, Plane plane);
 extern Vec3f getMovementVectorFromDirection(f32 zDisplacement, u8 direction, f32 yOffset);    
 extern u8* getTexturePtr(u16 index, u32* timgLookup);                   
 extern u16 *getPalettePtrType1(u16 index, u32 *paletteLookup);
-extern u16* getPalettePtrType2(u16 index, u32 *paletteLookup, u8 *arg2);
+extern u16* getPalettePtrType2(u16 index, u32 *paletteLookup, u8 *spriteToPaletteIndex);
 extern f32 getSpriteYValueFromDirection(u8 direction);    
 extern void setInitialWorldRotationAngles(f32 x, f32 y, f32 z);
 extern void drawFrame(void);  

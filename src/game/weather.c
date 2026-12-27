@@ -37,7 +37,7 @@ void setWeatherSprites(void) {
     
     u8 i;
     
-    u16 animationIndex = ((gWeather == RAIN || gWeather == 4) == FALSE) ? 0xFF : 0;
+    u16 animationIndex = ((gWeather == RAIN || gWeather == UNUSED_RAIN) == FALSE) ? 0xFF : 0;
 
     if (gWeather == SNOW) {
         animationIndex = 1;
@@ -109,13 +109,13 @@ void setForecast(void) {
 
 Vec4f setWeatherLighting(u8 weather) {
 
-    Vec4f vec;
+    Vec4f lightingRGBA;
     
-    vec.r = weatherLightingAdjustments[weather - 1][0];
-    vec.g = weatherLightingAdjustments[weather - 1][1];
-    vec.b = weatherLightingAdjustments[weather - 1][2];
-    vec.a = weatherLightingAdjustments[weather - 1][3];
+    lightingRGBA.r = weatherLightingAdjustments[weather - 1][0];
+    lightingRGBA.g = weatherLightingAdjustments[weather - 1][1];
+    lightingRGBA.b = weatherLightingAdjustments[weather - 1][2];
+    lightingRGBA.a = weatherLightingAdjustments[weather - 1][3];
         
-    return vec;
+    return lightingRGBA;
 
 }

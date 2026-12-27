@@ -28,7 +28,7 @@ typedef struct {
 } RacingContext;
 
 extern u16 setLevelCutscene(u16 mapIndex);
-extern u16 handleTimedDailyCutscenes(u8);  
+extern u16 handleTimedDailyCutscenes(u8 mapIndex);  
 extern u16 handleStartOfDayCutscenes();        
 extern u16 setDreamCutscenes();   
 extern void handleCutsceneCompletion();   

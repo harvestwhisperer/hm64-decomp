@@ -22,6 +22,7 @@
 
 #include "assetIndices/sfxs.h"
 #include "assetIndices/sprites.h"
+#include "assetIndices/texts.h"
 
 #include "buffers/buffers.h"
        
@@ -46,7 +47,7 @@ TVContext tvContext;
 #define TURN_OFF_TV() \
     do { \
         if (set) break; \
-        deactivateMapObject(MAIN_MAP_INDEX, 9); \
+        deactivateMapObject(MAIN_MAP_INDEX, TV_SCREEN_MAP_OBJECT); \
         closeOverlayScreen(); \
         setMainLoopCallbackFunctionIndex(MAIN_GAME); \
         playSfx(TV_OFF_SFX); \
@@ -69,7 +70,7 @@ void initializeTVAssets(void) {
     setTVDialogueIndex ();
     setTVPictureIndex();
     
-    deactivateMapObject(MAIN_MAP_INDEX, 9);
+    deactivateMapObject(MAIN_MAP_INDEX, TV_SCREEN_MAP_OBJECT);
 
     dmaSprite(TV_CONTENT, &_tvContentTextureSegmentRomStart, &_tvContentTextureSegmentRomEnd, &_tvContentAssetsIndexSegmentRomStart, &_tvContentAssetsIndexSegmentRomEnd, &_tvContentSpritesheetIndexSegmentRomStart, &_tvContentSpritesheetIndexSegmentRomEnd, (u8*)MAP_OBJECT_TV_TEXTURE_1, (u8*)MAP_OBJECT_TV_TEXTURE_2, (u16*)MAP_OBJECT_TV_PALETTE, (AnimationFrameMetadata*)MAP_OBJECT_TV_ANIM_METADATA, (u32*)MAP_OBJECT_TV_SPRITESHEET_INDEX, (u32*)MAP_OBJECT_TV_TEXTURE_TO_PALETTE_LOOKUP, 1, TRUE);
 
@@ -78,9 +79,9 @@ void initializeTVAssets(void) {
     setSpriteBlendMode(TV_CONTENT, SPRITE_BLEND_ALPHA_DECAL);
     setSpriteColor(TV_CONTENT, 255, 255, 255, 255);
     
-    setMapObject(MAIN_MAP_INDEX, 9, TV_CONTENT, tvContext.pictureIndex, -12.0f, 36.0f, -154.0f, 0xFF, 0xFE, 0, 0);
+    setMapObject(MAIN_MAP_INDEX, TV_SCREEN_MAP_OBJECT, TV_CONTENT, tvContext.pictureIndex, -12.0f, 36.0f, -154.0f, MAP_OBJECT_NO_ROTATION, SPRITE_ANIMATION_MODE_LOOP, 0, 0);
 
-    tvContext.mode = 0;
+    tvContext.mode = TV_MODE_LOAD;
 
 }
 
@@ -159,7 +160,7 @@ void setTVContentIndex(void) {
     }
 
     if (gWeather == TYPHOON) {
-        tvContext.contentIndex = 19;
+        tvContext.contentIndex = STATIC;
         return;
     }
     
@@ -258,7 +259,7 @@ void setTVContentIndex(void) {
                     tvContext.contentIndex = VARIETY_CUT_THE_VILLAIN;
                     break;
                 case TUESDAY:                                    
-                    tvContext.contentIndex = 13;
+                    tvContext.contentIndex = VARIETY_SING_TONIGHT;
                     break;
                 case WEDNESDAY:                                    
                     tvContext.contentIndex = VARIETY_THE_MONMON_SHOW;
@@ -267,7 +268,7 @@ void setTVContentIndex(void) {
                     tvContext.contentIndex = VARIETY_SPORTS;
                     break;
                 case FRIDAY:                                    
-                    tvContext.contentIndex = 16;
+                    tvContext.contentIndex = VARIETY_RED_STRING_OF_FATE;
                     break;
                 case SATURDAY:                                    
                     tvContext.contentIndex = VARIETY_SECRET_SOLIDER;
@@ -291,19 +292,19 @@ void setTVContentIndex(void) {
 
 void setTVDialogueIndex (void) {
 
-    tvContext.textIndex = 0xFF;
+    tvContext.textIndex = TV_NO_TEXT;
 
     switch (tvContext.contentIndex) {
 
         case BLUE_SCREEN:
-            tvContext.textIndex = 0xFF;
+            tvContext.textIndex = TV_NO_TEXT;
             break;
 
         default:
             break;
 
         case STATIC:
-            tvContext.textIndex = 0xFF;
+            tvContext.textIndex = TV_NO_TEXT;
             break;
 
         case SUNNY_FORECAST:
@@ -449,7 +450,7 @@ void setTVDialogueIndex (void) {
             if (gDayOfMonth == 19) {
                 tvContext.textIndex = 41;
             }
-            if (gDayOfMonth == 0x14) {
+            if (gDayOfMonth == 20) {
                 tvContext.textIndex = 42;
             }
             if (20 < gDayOfMonth && gDayOfMonth < 27) {
@@ -539,28 +540,28 @@ void setTVDialogueIndex (void) {
                 tvContext.textIndex = 78;
             } else {
                 switch (gSeason) {                          
-                    case 1:                          
+                    case SPRING:                          
                         if (gDayOfWeek == WEDNESDAY) {
                             tvContext.textIndex = 63;
                         } else {
                             tvContext.textIndex = 64;
                         }
                         break;
-                    case 2:                                     
+                    case SUMMER:                                     
                         if (gDayOfWeek == WEDNESDAY) {
                             tvContext.textIndex = 65;
                         } else {
                             tvContext.textIndex = 66;
                         }
                         break;
-                    case 3:                                     
+                    case AUTUMN:                                     
                         if (gDayOfWeek == WEDNESDAY) {
                             tvContext.textIndex = 67;
                         } else {
                             tvContext.textIndex = 68;
                         }
                         break;
-                    case 4:                                     
+                    case WINTER:                                     
                         if (gDayOfWeek == WEDNESDAY) {
                             tvContext.textIndex = 69;
                         } else {
@@ -599,31 +600,31 @@ void setTVDialogueIndex (void) {
             break;
 
         case VARIETY_CUT_THE_VILLAIN:
-            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[0] + 80;
+            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[0] + CUT_THE_VILLAIN_TEXT_BASE;
             break;
 
-        case 13:
-            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[1] + 90;
+        case VARIETY_SING_TONIGHT:
+            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[1] + SING_TONIGHT_TEXT_BASE;
             break;
 
         case VARIETY_THE_MONMON_SHOW:
-            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[2] + 100;
+            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[2] + THE_MONMON_SHOW_TEXT_BASE;
             break;
 
         case VARIETY_SPORTS:
-            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[3] + 110;
+            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[3] + SPORTS_TEXT_BASE;
             break;
 
-        case 16:
-            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[4] + 120;
+        case VARIETY_RED_STRING_OF_FATE:
+            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[4] + RED_STRING_OF_FATE_TEXT_BASE;
             break;
 
         case VARIETY_SECRET_SOLIDER:
-            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[5] + 130;
+            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[5] + SECRET_SOLDIER_TEXT_BASE;
             break;
 
         case VARIETY_ICHIGO:
-            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[6] + 150;
+            tvContext.textIndex = tvContext.varietyShowEpisodeCounters[6] + ICHIGO_TEXT_BASE;
             break;        
 
     }
@@ -643,28 +644,28 @@ void setTVPictureIndex(void) {
             tvContext.pictureIndex = STATIC_PICTURE;
             break;
         case SUNNY_FORECAST:
-            tvContext.pictureIndex = 3;
+            tvContext.pictureIndex = SUNNY_FORECAST_PICTURE;
             break;
         case RAIN_FORECAST:
-            tvContext.pictureIndex = 4;
+            tvContext.pictureIndex = RAIN_FORECAST_PICTURE;
             break;
         case SNOW_FORECAST: 
-            tvContext.pictureIndex = 5;
+            tvContext.pictureIndex = SNOW_FORECAST_PICTURE;
             break;
         case TYPHOON_FORECAST:
-            tvContext.pictureIndex = 6;
+            tvContext.pictureIndex = TYPHOON_FORECAST_PICTURE;
             break;
         case NEWS_SPRING:
-            tvContext.pictureIndex = 7;
+            tvContext.pictureIndex = NEWS_SPRING_PICTURE;
             break;
         case NEWS_SUMMER:
-            tvContext.pictureIndex = 8;
+            tvContext.pictureIndex = NEWS_SUMMER_PICTURE;
             break;
         case NEWS_AUTUMN:
-            tvContext.pictureIndex = 9;
+            tvContext.pictureIndex = NEWS_AUTUMN_PICTURE;
             break;
         case NEWS_WINTER:
-            tvContext.pictureIndex = 10;
+            tvContext.pictureIndex = NEWS_WINTER_PICTURE;
             break;
         case EDUCATIONAL_CHANNEL_1:
             tvContext.pictureIndex = EDUCATION_CHANNEL_PICTURE;
@@ -679,49 +680,49 @@ void setTVPictureIndex(void) {
         // variety show: unused in US version
         case VARIETY_CUT_THE_VILLAIN:
             // Cut the Villain!
-            tvContext.pictureIndex = 11;
+            tvContext.pictureIndex = CUT_THE_VILLAIN_PICTURE;
             break;
 
-        case 13:
+        case VARIETY_SING_TONIGHT:
             if (tvContext.varietyShowEpisodeCounters[1] == 3 || tvContext.varietyShowEpisodeCounters[1] == 6) {
-                tvContext.pictureIndex = 13;
+                tvContext.pictureIndex = SING_TONIGHT_PICTURE_2;
             } else if (tvContext.varietyShowEpisodeCounters[1] == 7) {
-                tvContext.pictureIndex = 13;
+                tvContext.pictureIndex = SING_TONIGHT_PICTURE_2;
                 break;
             } else {
                 // Sing Tonight!
-                tvContext.pictureIndex = 12;
+                tvContext.pictureIndex = SING_TONIGHT_PICTURE_1;
             }
             break;
             
         case VARIETY_THE_MONMON_SHOW:
             // The Monmon Show
-            tvContext.pictureIndex = 14;
+            tvContext.pictureIndex = THE_MONMON_SHOW_PICTURE;
             break;        
 
         case VARIETY_SPORTS:
             // sports
-            tvContext.pictureIndex = 15;
+            tvContext.pictureIndex = SPORTS_PICTURE;
             break;
 
-        case 16:
+        case VARIETY_RED_STRING_OF_FATE:
             if (!getRandomNumberInRange(0, 1)) {
                 // Red String of Fate
-                tvContext.pictureIndex = 17;
+                tvContext.pictureIndex = RED_STRING_OF_FATE_PICTURE_2;
                 break;
             } else {
-                tvContext.pictureIndex = 16;
+                tvContext.pictureIndex = RED_STRING_OF_FATE_PICTURE_1;
             }
             break;
 
         case VARIETY_SECRET_SOLIDER:
             // Secret Solider: Gon!
-            tvContext.pictureIndex = 18;
+            tvContext.pictureIndex = SECRET_SOLDIER_PICTURE;
             break;
 
         case VARIETY_ICHIGO:
             // Ichigo, Girl Detective
-            tvContext.pictureIndex = 19;
+            tvContext.pictureIndex = ICHIGO_PICTURE;
             break;
             
         default:
@@ -761,7 +762,7 @@ void setTVPictureIndex(void) {
 
 //         case TV_MODE_DIALOGUE:
 
-//             if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & 4) {
+//             if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & MESSAGE_BOX_TEXT_COMPLETE) {
 //                 tvContext.mode++;
 //             }
 
@@ -815,12 +816,12 @@ void tvMainLoopCallback(void) {
 
         case TV_MODE_LOAD:
 
-            if (tvContext.textIndex != 0xFF) {
+            if (tvContext.textIndex != TV_NO_TEXT) {
                 
-                setMessageBoxViewSpacePosition(0, 0, -64.0f, 352.0f);
-                setMessageBoxSpriteIndices(0, 1, 0, 0);
-                setMessageBoxInterpolationWithFlags(0, -4, 0);
-                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, 8, tvContext.textIndex, 0);
+                setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0, -64.0f, 352.0f);
+                setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
+                setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
+                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, TV_TEXT_INDEX, tvContext.textIndex, 0);
 
                 tvContext.mode++;
 
@@ -833,7 +834,7 @@ void tvMainLoopCallback(void) {
 
         case TV_MODE_DIALOGUE:
 
-            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & 4) {
+            if (messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & MESSAGE_BOX_TEXT_COMPLETE) {
                 tvContext.mode++;
             }
 

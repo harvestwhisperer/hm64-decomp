@@ -109,6 +109,20 @@
 #define SHOP_MODE_EXIT_AFTER_INSUFFICIENT_FUNDS     7  // exit after "not enough money" message; actionPhase = playerShopEndActionPhase[i]
 #define SHOP_MODE_DONE                           0xFF  // idle / no-op (default-case fall-through)
 
+// return values of handlePurchase
+#define PURCHASE_NOT_ENOUGH_MONEY 0
+#define PURCHASE_SUCCESSFUL 1
+#define PURCHASE_SENT_TO_FARM 2
+#define PURCHASE_EXCEEDS_MAX_QUANTITY 3
+#define PURCHASE_WITH_GIFT 4
+
+// return values of checkShopItemShouldBeDisplayed for the potion shop items
+#define POTION_SHOP_CAN_BUY 1
+#define POTION_SHOP_BOTTLE_NOT_EMPTY 2
+#define POTION_SHOP_NO_BOTTLE 3
+
+#define SHOP_ITEM_NO_SPRITE 0xFF
+
 // D_8023740A
 typedef struct {
     u16 itemTextIndex;
@@ -118,13 +132,13 @@ typedef struct {
     u8 buySelected;
 } ShopContext;
 
-extern void intializeShopDialogue(u8 storeItemIndex);
-extern void loadShopItemSprite(u8);                            
-extern void deactivateShopItemMapObject(u8);
-extern void handlePickUpShopItem(u8);    
+extern void initializeShopDialogue(u8 storeItemIndex);
+extern void loadShopItemSprite(u8 index);                            
+extern void deactivateShopItemMapObject(u8 index);
+extern void handlePickUpShopItem(u8 shopItemIndex);    
 extern u8 checkCanPickUpShopItem(u8 index);
 extern void shopDialogueCallback(void);
-extern u8 checkShopItemShouldBeDisplayed(u16);
+extern u8 checkShopItemShouldBeDisplayed(u16 itemIndex);
 
 extern ShopContext shopContext;
 

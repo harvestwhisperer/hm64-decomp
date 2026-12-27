@@ -26,6 +26,26 @@
 
 #define EGG_VALUE 50
 
+/* showTextBox, showMessageBox */
+#define TEXT_BOX_WITH_AVATAR 0
+#define TEXT_BOX_WITHOUT_AVATAR 1
+
+/* gHarvestKing, gHarvestCoinFinder, setHarvestKingName */
+#define HARVEST_KING_PLAYER 0
+#define HARVEST_KING_HARRIS 1
+#define HARVEST_KING_GRAY 2
+#define HARVEST_KING_JEFF 3
+#define HARVEST_KING_CLIFF 4
+#define HARVEST_KING_KAI 5
+
+/* gHouseExtensionSelection */
+#define HOUSE_EXTENSION_KITCHEN 0
+#define HOUSE_EXTENSION_BATHROOM 1
+#define HOUSE_EXTENSION_STAIRS 2
+#define HOUSE_EXTENSION_GREENHOUSE 3
+#define HOUSE_EXTENSION_LOG_TERRACE 4
+#define HOUSE_EXTENSION_BABY_BED 5
+
 typedef struct {
     u16 callbackIndex;
     u16 frameCount;
@@ -40,33 +60,33 @@ extern void setFestivalDailyBits(void);
 void setSpecialDialogues();             
 void setLetters();  
 
-extern void setDefaultBabyName(u8);
+extern void setDefaultBabyName(u8 wife);
 extern void setWifeNameString(u8 wife);   
 
 extern u8 getBacholeretteWithHighestAffection(u8 affectionLevel);
 
 extern void setHarvestKingName(u8 harvestKing);
 extern void setFlowerFestivalGoddess();
-extern u8 handleHouseConstruction(u8);   
+extern u8 handleHouseConstruction(u8 houseExtensionIndex);   
 
 extern void handleDailyShipment();   
 
 extern void updateFamilyStates();    
 extern void decrementFamilyAndPetAffection();      
 extern void clearNPCAlternateLocationDialogueBits();  
-extern void showDialogueTextBox(u8);   
-extern void showTextBox(u16 arg0, u16 arg1, u16 arg2, u32 arg3, u16 arg4);
-extern void showMessageBox(u16 arg0, u16 arg1, u16 arg2, u32 arg3, u16 arg4);
+extern void showDialogueTextBox(u8 dialogueMenuIndex);   
+extern void showTextBox(u16 messageBoxType, u16 textBankIndex, u16 textIndex, u32 flag, u16 flags);
+extern void showMessageBox(u16 messageBoxType, u16 dialogueBytecodeAddressesIndex, u16 dialogueIndex, u32 flag, u16 messageBoxFlags);
 extern void setLevelLighting(s16 rate, u16 callbackIndex);
-extern void handleExitLevel(u16, u16 callbackIndex); 
-extern void loadOverlayScreen(u16, u16);   
+extern void handleExitLevel(u16 unused, u16 callbackIndex); 
+extern void loadOverlayScreen(u16 delayedFramesCount, u16 callbackFunctionIndex);   
 extern void func_8005CDCC(); 
 extern u8 calculateAnimalDirectionToPlayer(f32 animalX, f32 animalZ, f32 playerX, f32 playerZ);
 extern void clearHeldItemsAtEndOfDay(void);
 extern bool checkBacheloretteReadyForMarriage(void);
-extern void func_80061690(u8);
-extern u8 handlePurchaseHouseExtension(u8);  
-extern u16 getTextIndexFromLetterIndex(u8);
+extern void setCowFestivalPlacementString(u8 cowFestivalPlacement);
+extern u8 handlePurchaseHouseExtension(u8 houseExtensionIndex);  
+extern u16 getTextIndexFromLetterIndex(u8 index);
 
 // main loop callback functions
 extern void setMapAudioAndLighting();

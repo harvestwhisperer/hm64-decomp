@@ -6,6 +6,7 @@
 #define TOTAL_ITEMS 67
 #define MAX_KEY_ITEMS 24 
 #define MAX_TOOLS 30
+#define MAX_ITEM_CONTEXTS 10
 
 /* holdable item flags */
 #define ITEM_EATABLE                    0x1  
@@ -83,6 +84,16 @@
 #define GRASS_SEEDS 27
 #define BLUE_FEATHER 28
 #define EMPTY_BOTTLE 29
+
+/* tool levels */
+#define TOOL_LEVEL_BASIC 0
+#define TOOL_LEVEL_SILVER 1
+#define TOOL_LEVEL_GOLDEN 2
+
+/* ToolUse toolUseState */
+#define TOOL_USE_STATE_INACTIVE 0
+#define TOOL_USE_STATE_ACTIVE 2
+// 3 and 4 are checked but never set
 
 /* key/special items */
 #define OCARINA 1
@@ -175,9 +186,11 @@
 #define EMPTY_BOTTLE_HELD_ITEM 112
 #define BOTTLE_WITH_WATER_HELD_ITEM 113
 #define BOTTLE_WITH_WINE_HELD_ITEM 114
-// 115-117
+#define BOTTLE_WITH_CURE_ALL_MEDICINE_HELD_ITEM 115
+#define BOTTLE_WITH_VITAMIN_PREPARATION_HELD_ITEM 116
+#define BOTTLE_WITH_VITAMIN_GOLD_HELD_ITEM 117
 #define BOTTLE_WITH_MILK_HELD_ITEM 118
-// 119
+#define BOTTLE_WITH_HONEY_HELD_ITEM 119
 #define BOTTLE_WITH_TEA_HELD_ITEM 120
 // 121-122
 #define PUPPY_1_HELD_ITEM 123
@@ -225,6 +238,7 @@
 #define OCARINA_HELD_ITEM 225
 
 /* held item dialogue indices */
+#define NO_ITEM_BEING_HELD 0xFF
 #define HELD_ITEM_DIALOGUE_TURNIP                1   // TURNIP (13)
 #define HELD_ITEM_DIALOGUE_POTATO                2   // POTATO (14)
 #define HELD_ITEM_DIALOGUE_CABBAGE               3   // CABBAGE (15)
@@ -335,12 +349,12 @@ extern void spawnFishingRodEntity(u8, u8, f32, f32, f32);
 extern void setItemEntityAnimation(u8, u8);
 extern void deactivateItemEntity(u8);
 extern void processToolUseState();
-extern u8 initializeHeldItem(u8 index, u8 arg1, u32 arg2, u16 arg3, bool arg4);
-extern u8 allocateHeldItemSlot(u8 index, u8 arg1, u32 arg2, u16 arg3, u8 arg4);
+extern u8 initializeHeldItem(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, bool useAttachment);
+extern u8 allocateHeldItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, u8 useAttachment);
 extern void clearHeldItemSlot(u8);
 extern void setItemState(u8, u8);
-extern void setItemAttachmentOffset(u8 index, f32 arg1, f32 arg2, f32 arg3);
-extern u16 getItemAnimationIndex(u16 arg0);
+extern void setItemAttachmentOffset(u8 index, f32 x, f32 y, f32 z);
+extern u16 getItemAnimationIndex(u16 index);
 extern u8 getItemStaminaValue(u16 index);
 extern u8 getItemFatigueValue(u16 index);
 extern void clearAllItemContextSlots();
@@ -352,9 +366,9 @@ extern void updateHeldItemState();
 extern u8 getToolLevel(u8 tool);
 extern u8 getItemStaminaIncreaseValue(u16 index);
 extern u8 getItemFatigueReductionValue(u16 index);
-extern u8 allocateThrownItemSlot(u8 index, u8 arg1, u32 heldItemIndex, u16 arg3, u8 arg4);
+extern u8 allocateThrownItemSlot(u8 index, u8 stateIndex, u32 heldItemIndex, u16 hasDirectionFrame, u8 useAttachment);
 
-extern ItemContext itemInfo[10];
+extern ItemContext itemInfo[MAX_ITEM_CONTEXTS];
 extern ToolUse toolUse;
 
 extern u32 totalTomatoesShipped;

@@ -46,16 +46,16 @@ u8 prohibitedNamesJP[13][6] = {
     { 0x6E, 0x77, 0xE1, 0xFF, 0xFF, 0xFF },
     { 0x96, 0x94, 0x77, 0xFF, 0xFF, 0xFF },
     { 0x53, 0x77, 0x9D, 0xFF, 0xFF, 0xFF },
-    { 0x76, 0x7D, 255, 255, 255, 255 },
+    { 0x76, 0x7D, 0xFF, 0xFF, 0xFF, 0xFF },
     { 0x55, 0x79, 0x7D, 0xFF, 0xFF, 0xFF },
     { 0x69, 0x77, 0x5C, 0xFF, 0xFF, 0xFF },
     { 0x80, 0x79, 0x51, 0xFF, 0xFF, 0xFF },
     { 0x84, 0x9F, 0x6B, 0xFF, 0xFF, 0xFF },
     { 0x57, 0x77, 0x6B, 0xFF, 0xFF, 0xFF },
-    { 0x55, 0x51, 255, 255, 255, 255 },
+    { 0x55, 0x51, 0xFF, 0xFF, 0xFF, 0xFF },
     { 0x58, 0x7D, 0x5F, 0xFF, 0xFF, 0xFF },
-    { 0x74, 0x52, 255, 255, 255, 255 },
-    { 0x71, 0x51, 255, 255, 255, 255 }
+    { 0x74, 0x52, 0xFF, 0xFF, 0xFF, 0xFF },
+    { 0x71, 0x51, 0xFF, 0xFF, 0xFF, 0xFF }
 };
 
 // columns x rows
@@ -144,26 +144,26 @@ static inline void setSpriteIndexOnFlags(s32 index) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/namingScreen", initializeNamingScreen);
 
-inline void initializeNamingScreen(u8* arg0, u8 arg1) {
+inline void initializeNamingScreen(u8* name, u8 screenType) {
 
     s32 i = 0;
     
-    namingScreenContext.screenType = arg1;
+    namingScreenContext.screenType = screenType;
     namingScreenContext.selectedSeason = 0;
 
-    namingScreenContext.name = arg0;
+    namingScreenContext.name = name;
 
     for (i = 0; i < NAME_LENGTH; i++) {
-        namingScreenContext.name[i] = 0xFF;
+        namingScreenContext.name[i] = char_TERMINATOR;
     } 
 
     loadNameSelectionSprites();
 
-    setMessageBoxViewSpacePosition(0, 0, -64.0f, 352.0f);
-    setMessageBoxInterpolationWithFlags(0, -4, 0);
-    setMessageBoxSpriteIndices(0, 1, 0, 0);
+    setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0, -64.0f, 352.0f);
+    setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
+    setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
     
-    namingScreenContext.dialogueIndex = arg1;
+    namingScreenContext.dialogueIndex = screenType;
 
     stopCurrentAudioSequence(NAMING_SCREEN_THEME);
     setCurrentAudioSequence(NAMING_SCREEN_THEME);
@@ -178,10 +178,10 @@ inline void initializeNamingScreen(u8* arg0, u8 arg1) {
 void namingScreenCallback(void) {
 
     s32 i;
-    s32 temp = (namingScreenContext.flags & NAMING_SCREEN_SCREEN_STATE_MASK) >> NAMING_SCREEN_SCREEN_STATE_SHIFT;
-    s32 temp2;
+    s32 screenState = (namingScreenContext.flags & NAMING_SCREEN_SCREEN_STATE_MASK) >> NAMING_SCREEN_SCREEN_STATE_SHIFT;
+    s32 selectedSeason;
 
-    if (globalSprites[144].stateFlags & SPRITE_RGBA_IN_PROGRESS) {
+    if (globalSprites[LANDSCAPE_BACKGROUND].stateFlags & SPRITE_RGBA_IN_PROGRESS) {
         
         if (namingScreenContext.flags & NAMING_SCREEN_GOTO_SEASON_SELECT) {
 
@@ -200,30 +200,30 @@ void namingScreenCallback(void) {
 
         if (namingScreenContext.flags & NAMING_SCREEN_GOTO_SEASON_CONFIRM) {
 
-            temp2 = namingScreenContext.selectedSeason;
+            selectedSeason = namingScreenContext.selectedSeason;
 
             deactivateNamingScreenSprites();
 
-            dmaSprite(0x80, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
-            dmaSprite(0x84, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+            dmaSprite(NAMING_SCREEN_NAME_SIGN, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+            dmaSprite(NAMING_SCREEN_BIRTHDAY_SIGN, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
 
             dmaSprite(LANDSCAPE_BACKGROUND, &_namingScreenBackgroundTextureSegmentRomStart, &_namingScreenBackgroundTextureSegmentRomEnd, &_namingScreenBackgroundAssetsIndexSegmentRomStart, &_namingScreenBackgroundAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_BACKGROUND_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_BACKGROUND_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_BACKGROUND_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_BACKGROUND_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
             setBilinearFiltering(LANDSCAPE_BACKGROUND, TRUE);
             setSpriteScale(LANDSCAPE_BACKGROUND, 2.0f, 2.0f, 1.0f);
 
-            startSpriteAnimation(0x80, 1, 0);
-            startSpriteAnimation(0x84, 2, 0);
+            startSpriteAnimation(NAMING_SCREEN_NAME_SIGN, 1, 0);
+            startSpriteAnimation(NAMING_SCREEN_BIRTHDAY_SIGN, 2, 0);
             startSpriteAnimation(LANDSCAPE_BACKGROUND, 0, 0);
 
-            setSpriteColor(0x80, 0, 0, 0, 0);
-            setSpriteColor(0x84, 0, 0, 0, 0);
+            setSpriteColor(NAMING_SCREEN_NAME_SIGN, 0, 0, 0, 0);
+            setSpriteColor(NAMING_SCREEN_BIRTHDAY_SIGN, 0, 0, 0, 0);
             setSpriteColor(LANDSCAPE_BACKGROUND, 0, 0, 0, 0);
 
-            updateSpriteRGBA(0x80, 255, 255, 255, 255, 8);
-            updateSpriteRGBA(0x84, 255, 255, 255, 255, 8);
+            updateSpriteRGBA(NAMING_SCREEN_NAME_SIGN, 255, 255, 255, 255, 8);
+            updateSpriteRGBA(NAMING_SCREEN_BIRTHDAY_SIGN, 255, 255, 255, 255, 8);
             updateSpriteRGBA(LANDSCAPE_BACKGROUND, 255, 255, 255, 255, 8);
 
-            namingScreenContext.dialogueIndex = 10;
+            namingScreenContext.dialogueIndex = NAMING_SCREEN_DIALOGUE_CONFIRM_NAME_AND_BIRTHDAY;
             namingScreenContext.flags &= ~NAMING_SCREEN_SCREEN_STATE_MASK;
             namingScreenContext.flags |= (NAMING_SCREEN_STATE_SEASON_CONFIRM << NAMING_SCREEN_SCREEN_STATE_SHIFT);
 
@@ -232,8 +232,8 @@ void namingScreenCallback(void) {
             setMessageBoxLineAndRowSizes(3, 6, 1);
             setMessageBoxSpacing(3, 0, 2);
             setMessageBoxFont(3, 14, 14, (u8*)FONT_TEXTURE_BUFFER, FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(3, 1, 1);
-            setMessageBoxSpriteIndices(3, 0xFF, 0xFF, 0xFF);
+            setMessageBoxInterpolationWithFlags(3, 1, TEXT_RENDER_MODE_LINE);
+            setMessageBoxSpriteIndices(3, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE);
             initializeMessageBox(3, NAMING_SCREEN_TEXT_INDEX, 13, MESSAGE_BOX_MODE_NO_INPUT);
             setMessageBoxRGBA(3, 0, 0, 0, 0);
             setMessageBoxRGBAWithTransition(3, 255, 255, 255, 255, 8);
@@ -243,9 +243,9 @@ void namingScreenCallback(void) {
             setMessageBoxLineAndRowSizes(4, 6, 1);
             setMessageBoxSpacing(4, 0, 2);
             setMessageBoxFont(4, 14, 14, (u8*)FONT_TEXTURE_BUFFER, FONT_PALETTE_1_BUFFER);
-            setMessageBoxInterpolationWithFlags(4, 1, 1);
-            setMessageBoxSpriteIndices(4, 0xFF, 0xFF, 0xFF);
-            initializeMessageBox(4, NAMING_SCREEN_TEXT_INDEX, temp2 + 14, MESSAGE_BOX_MODE_NO_INPUT);
+            setMessageBoxInterpolationWithFlags(4, 1, TEXT_RENDER_MODE_LINE);
+            setMessageBoxSpriteIndices(4, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE);
+            initializeMessageBox(4, NAMING_SCREEN_TEXT_INDEX, selectedSeason + 14, MESSAGE_BOX_MODE_NO_INPUT);
             setMessageBoxRGBA(4, 0, 0, 0, 0);
             setMessageBoxRGBAWithTransition(4, 255, 255, 255, 255, 8);
             
@@ -262,7 +262,7 @@ void namingScreenCallback(void) {
             deactivateMessageBox(4);
             loadNameSelectionSprites();
 
-            namingScreenContext.dialogueIndex = 12;
+            namingScreenContext.dialogueIndex = NAMING_SCREEN_DIALOGUE_REENTER_NAME;
             namingScreenContext.flags &= ~NAMING_SCREEN_RETURN_TO_NAMING;
 
             return;
@@ -271,13 +271,13 @@ void namingScreenCallback(void) {
 
          if (namingScreenContext.flags & NAMING_SCREEN_CONFIRM_AND_EXIT) {
 
-            setGameVariableString(0, gPlayer.name, 6);
+            setGameVariableString(0, gPlayer.name, NAME_LENGTH);
             
             deactivateNamingScreenSprites();
             deactivateMessageBox(3);
             deactivateMessageBox(4);
-            setMessageBoxSpriteIndices(0, 0, 0, 0);
-            setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
+            setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
+            setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
 
              switch (namingScreenContext.screenType) {
 
@@ -360,9 +360,9 @@ void namingScreenCallback(void) {
                 return;
             }
                  
-            if (dialogues[0].sessionManager.flags & 4) {
+            if (dialogues[0].sessionManager.flags & DIALOGUE_COMPLETED) {
                 
-                    switch (temp) {
+                    switch (screenState) {
 
                         case NAMING_SCREEN_STATE_NAMING_GRID:
                             handleNamingGridInput();
@@ -380,8 +380,8 @@ void namingScreenCallback(void) {
                                 
                                 setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 8);
                                 setMessageBoxRGBAWithTransition(4, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x80, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x84, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(NAMING_SCREEN_NAME_SIGN, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(NAMING_SCREEN_BIRTHDAY_SIGN, 0, 0, 0, 0, 8);
                                 updateSpriteRGBA(LANDSCAPE_BACKGROUND, 0, 0, 0, 0, 8);
                                 
                                 gPlayerBirthdaySeason = namingScreenContext.selectedSeason + 1;
@@ -394,8 +394,8 @@ void namingScreenCallback(void) {
 
                             setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 8);
                             setMessageBoxRGBAWithTransition(4, 0, 0, 0, 0, 8);
-                            updateSpriteRGBA(0x80, 0, 0, 0, 0, 8);
-                            updateSpriteRGBA(0x84, 0, 0, 0, 0, 8);
+                            updateSpriteRGBA(NAMING_SCREEN_NAME_SIGN, 0, 0, 0, 0, 8);
+                            updateSpriteRGBA(NAMING_SCREEN_BIRTHDAY_SIGN, 0, 0, 0, 0, 8);
                             updateSpriteRGBA(LANDSCAPE_BACKGROUND, 0, 0, 0, 0, 8);
 
                             return;
@@ -408,24 +408,24 @@ void namingScreenCallback(void) {
 
                                 setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 8);
                                 
-                                updateSpriteRGBA(0x80, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x81, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x82, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x8F, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(NAMING_SCREEN_CURSOR_HAND, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(NAMING_SCREEN_CHARACTER_GRID, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(NAMING_SCREEN_CURSOR_HIGHLIGHT, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(NAMING_SCREEN_WINDOW, 0, 0, 0, 0, 8);
                                 updateSpriteRGBA(LANDSCAPE_BACKGROUND, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x83, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x84, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x85, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x86, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x87, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x88, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x89, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x8A, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x8B, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x8C, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x8D, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x8E, 0, 0, 0, 0, 8);
-                                updateSpriteRGBA(0x91, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(131, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(132, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(133, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(134, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(135, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(136, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(137, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(138, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(139, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(140, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(141, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(142, 0, 0, 0, 0, 8);
+                                updateSpriteRGBA(NAMING_SCREEN_OK_BUTTON, 0, 0, 0, 0, 8);
     
                                 if (namingScreenContext.screenType != NAMING_SCREEN_TYPE_FARM) {
 
@@ -438,7 +438,7 @@ void namingScreenCallback(void) {
 
                             } else {
                                 namingScreenContext.flags &= ~NAMING_SCREEN_SCREEN_STATE_MASK;
-                                setSpritePaletteIndex(0x91, 4);
+                                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
                             }
                             
                         return;
@@ -462,109 +462,109 @@ void loadNameSelectionSprites(void) {
 
     s32 i = 0;
 
-    dmaSprite(0x80, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u8*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(NAMING_SCREEN_CURSOR_HAND, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u8*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     
-    dmaSprite(0x81, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x82, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x83, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x84, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x85, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x86, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x87, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x88, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8A, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8B, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8C, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8D, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8E, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8F, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(NAMING_SCREEN_CHARACTER_GRID, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(NAMING_SCREEN_CURSOR_HIGHLIGHT, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(131, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(132, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(133, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(134, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(135, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(136, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(138, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(139, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(140, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(141, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(142, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(NAMING_SCREEN_WINDOW, &_namingScreen2TextureSegmentRomStart, &_namingScreen2TextureSegmentRomEnd, &_namingScreen2AssetsIndexSegmentRomStart, &_namingScreen2AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     
     dmaSprite(LANDSCAPE_BACKGROUND, &_namingScreenBackgroundTextureSegmentRomStart, &_namingScreenBackgroundTextureSegmentRomEnd, &_namingScreenBackgroundAssetsIndexSegmentRomStart, &_namingScreenBackgroundAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_BACKGROUND_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_BACKGROUND_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_BACKGROUND_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_BACKGROUND_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     
-    dmaSprite(0x91, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u8*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(NAMING_SCREEN_OK_BUTTON, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u8*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     
-    setBilinearFiltering(0x8F, TRUE);
+    setBilinearFiltering(NAMING_SCREEN_WINDOW, TRUE);
     setBilinearFiltering(LANDSCAPE_BACKGROUND, TRUE);
 
     setSpriteScale(LANDSCAPE_BACKGROUND, 2.0f, 2.0f, 1.0f);
     
-    setSpriteViewSpacePosition(0x80, 0.0f, 0.0f, -1.0f);
-    setSpriteViewSpacePosition(0x81, 0.0f, -1.0f, 10.0f);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, -2.0f);
-    setSpriteViewSpacePosition(0x8F, 0.0f, 0.0f, 1.0f);
-    setSpriteViewSpacePosition(0x83, 8.0f, 72.0f, 20.0f);
-    setSpriteViewSpacePosition(0x84, 24.0f, 72.0f, 20.0f);
-    setSpriteViewSpacePosition(0x85, 40.0f, 72.0f, 20.0f);
-    setSpriteViewSpacePosition(0x86, 56.0f, 72.0f, 20.0f);
-    setSpriteViewSpacePosition(0x87, 72.0f, 72.0f, 20.0f);
-    setSpriteViewSpacePosition(0x88, 88.0f, 72.0f, 20.0f);
-    setSpriteViewSpacePosition(0x8A, 24.0f, 68.0f, 20.0f);
-    setSpriteViewSpacePosition(0x8B, 40.0f, 68.0f, 20.0f);
-    setSpriteViewSpacePosition(0x8C, 56.0f, 68.0f, 20.0f);
-    setSpriteViewSpacePosition(0x8D, 72.0f, 68.0f, 20.0f);
-    setSpriteViewSpacePosition(0x8E, 88.0f, 68.0f, 20.0f);
-    setSpriteViewSpacePosition(0x91, 0.0f, 0.0f, 20.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HAND, 0.0f, 0.0f, -1.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CHARACTER_GRID, 0.0f, -1.0f, 10.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HIGHLIGHT, 0.0f, 0.0f, -2.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_WINDOW, 0.0f, 0.0f, 1.0f);
+    setSpriteViewSpacePosition(131, 8.0f, 72.0f, 20.0f);
+    setSpriteViewSpacePosition(132, 24.0f, 72.0f, 20.0f);
+    setSpriteViewSpacePosition(133, 40.0f, 72.0f, 20.0f);
+    setSpriteViewSpacePosition(134, 56.0f, 72.0f, 20.0f);
+    setSpriteViewSpacePosition(135, 72.0f, 72.0f, 20.0f);
+    setSpriteViewSpacePosition(136, 88.0f, 72.0f, 20.0f);
+    setSpriteViewSpacePosition(138, 24.0f, 68.0f, 20.0f);
+    setSpriteViewSpacePosition(139, 40.0f, 68.0f, 20.0f);
+    setSpriteViewSpacePosition(140, 56.0f, 68.0f, 20.0f);
+    setSpriteViewSpacePosition(141, 72.0f, 68.0f, 20.0f);
+    setSpriteViewSpacePosition(142, 88.0f, 68.0f, 20.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_OK_BUTTON, 0.0f, 0.0f, 20.0f);
     
-    startSpriteAnimation(0x80, 3, 0);
+    startSpriteAnimation(NAMING_SCREEN_CURSOR_HAND, 3, 0);
 #ifdef _JP
-    startSpriteAnimation(0x81, 1, 0);
+    startSpriteAnimation(NAMING_SCREEN_CHARACTER_GRID, 1, 0);
 #else
-    startSpriteAnimation(0x81, 1, 2);
+    startSpriteAnimation(NAMING_SCREEN_CHARACTER_GRID, 1, 2);
 #endif
-    startSpriteAnimation(0x82, 2, 0);
-    startSpriteAnimation(0x8F, 0, 0);
+    startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
+    startSpriteAnimation(NAMING_SCREEN_WINDOW, 0, 0);
     startSpriteAnimation(LANDSCAPE_BACKGROUND, 0, 0);
-    startSpriteAnimation(0x83, 2, 0);
-    startSpriteAnimation(0x84, 2, 0);
-    startSpriteAnimation(0x85, 2, 0);
-    startSpriteAnimation(0x86, 2, 0);
-    startSpriteAnimation(0x87, 2, 0);
-    startSpriteAnimation(0x88, 2, 0);
-    startSpriteAnimation(0x8A, 2, 1);
-    startSpriteAnimation(0x8B, 2, 1);
-    startSpriteAnimation(0x8C, 2, 1);
-    startSpriteAnimation(0x8D, 2, 1);
-    startSpriteAnimation(0x8E, 2, 1);
-    startSpriteAnimation(0x91, 2, 0);
-    setSpritePaletteIndex(0x91, 3);
+    startSpriteAnimation(131, 2, 0);
+    startSpriteAnimation(132, 2, 0);
+    startSpriteAnimation(133, 2, 0);
+    startSpriteAnimation(134, 2, 0);
+    startSpriteAnimation(135, 2, 0);
+    startSpriteAnimation(136, 2, 0);
+    startSpriteAnimation(138, 2, 1);
+    startSpriteAnimation(139, 2, 1);
+    startSpriteAnimation(140, 2, 1);
+    startSpriteAnimation(141, 2, 1);
+    startSpriteAnimation(142, 2, 1);
+    startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
+    setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
     
-    setSpriteColor(0x80, 0, 0, 0, 0);
-    setSpriteColor(0x81, 0, 0, 0, 0);
-    setSpriteColor(0x82, 0, 0, 0, 0);
-    setSpriteColor(0x8F, 0, 0, 0, 0);
+    setSpriteColor(NAMING_SCREEN_CURSOR_HAND, 0, 0, 0, 0);
+    setSpriteColor(NAMING_SCREEN_CHARACTER_GRID, 0, 0, 0, 0);
+    setSpriteColor(NAMING_SCREEN_CURSOR_HIGHLIGHT, 0, 0, 0, 0);
+    setSpriteColor(NAMING_SCREEN_WINDOW, 0, 0, 0, 0);
     setSpriteColor(LANDSCAPE_BACKGROUND, 0, 0, 0, 0);
-    setSpriteColor(0x83, 0, 0, 0, 0);
-    setSpriteColor(0x84, 0, 0, 0, 0);
-    setSpriteColor(0x85, 0, 0, 0, 0);
-    setSpriteColor(0x86, 0, 0, 0, 0);
-    setSpriteColor(0x87, 0, 0, 0, 0);
-    setSpriteColor(0x88, 0, 0, 0, 0);
-    setSpriteColor(0x89, 0, 0, 0, 0);
-    setSpriteColor(0x8A, 0, 0, 0, 0);
-    setSpriteColor(0x8B, 0, 0, 0, 0);
-    setSpriteColor(0x8C, 0, 0, 0, 0);
-    setSpriteColor(0x8D, 0, 0, 0, 0);
-    setSpriteColor(0x8E, 0, 0, 0, 0);
-    setSpriteColor(0x91, 0, 0, 0, 0);
+    setSpriteColor(131, 0, 0, 0, 0);
+    setSpriteColor(132, 0, 0, 0, 0);
+    setSpriteColor(133, 0, 0, 0, 0);
+    setSpriteColor(134, 0, 0, 0, 0);
+    setSpriteColor(135, 0, 0, 0, 0);
+    setSpriteColor(136, 0, 0, 0, 0);
+    setSpriteColor(137, 0, 0, 0, 0);
+    setSpriteColor(138, 0, 0, 0, 0);
+    setSpriteColor(139, 0, 0, 0, 0);
+    setSpriteColor(140, 0, 0, 0, 0);
+    setSpriteColor(141, 0, 0, 0, 0);
+    setSpriteColor(142, 0, 0, 0, 0);
+    setSpriteColor(NAMING_SCREEN_OK_BUTTON, 0, 0, 0, 0);
     
-    updateSpriteRGBA(0x80, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x81, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x82, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8F, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(NAMING_SCREEN_CURSOR_HAND, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(NAMING_SCREEN_CHARACTER_GRID, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(NAMING_SCREEN_CURSOR_HIGHLIGHT, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(NAMING_SCREEN_WINDOW, 255, 255, 255, 255, 8);
     updateSpriteRGBA(LANDSCAPE_BACKGROUND, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x83, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x84, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x85, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x86, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x87, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x88, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x89, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8A, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8B, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8C, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8D, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8E, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x91, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(131, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(132, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(133, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(134, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(135, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(136, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(137, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(138, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(139, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(140, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(141, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(142, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(NAMING_SCREEN_OK_BUTTON, 255, 255, 255, 255, 8);
 
     namingScreenContext.gridY = 0;
     namingScreenContext.gridX = 0;
@@ -582,15 +582,15 @@ void loadNameSelectionSprites(void) {
 
     for (i = 0; i < NAME_LENGTH; i++) {
         
-        if (namingScreenContext.name[i] != 0xFF) {
+        if (namingScreenContext.name[i] != char_TERMINATOR) {
             
             setSpriteColor(NAMING_SCREEN_SPRITES_BASE + i, 255, 255, 255, 255);
             resetAnimationState(NAMING_SCREEN_SPRITES_BASE + i);
 
             if (i != 5) {
                
-                setSpriteColor(0x8A + i, 255, 255, 255, 255);
-                resetAnimationState(0x8A + i);
+                setSpriteColor(138 + i, 255, 255, 255, 255);
+                resetAnimationState(138 + i);
                 
             } 
 
@@ -602,7 +602,7 @@ void loadNameSelectionSprites(void) {
       
     namingScreenContext.flags |= i << NAMING_SCREEN_NAME_POSITION_SHIFT;
     
-    setGameVariableString(0, namingScreenContext.name, 6);
+    setGameVariableString(0, namingScreenContext.name, NAME_LENGTH);
     
     initializeEmptyMessageBox(3, (void*)MESSAGE_BOX_3_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(3, 48.0f, 72.0f, 30.0f);
@@ -610,8 +610,8 @@ void loadNameSelectionSprites(void) {
     setMessageBoxLineAndRowSizes(3, 6, 1);
     setMessageBoxSpacing(3, 2, 2);
     setMessageBoxFont(3, 14, 14, (u8*)FONT_TEXTURE_BUFFER, FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(3, 1, 1);
-    setMessageBoxSpriteIndices(3, 0xFF, 0xFF, 0xFF);
+    setMessageBoxInterpolationWithFlags(3, 1, TEXT_RENDER_MODE_LINE);
+    setMessageBoxSpriteIndices(3, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE);
     initializeMessageBox(3, NAMING_SCREEN_TEXT_INDEX, 13, MESSAGE_BOX_MODE_NO_INPUT);
     setMessageBoxRGBA(3, 0, 0, 0, 0);
     setMessageBoxRGBAWithTransition(3, 255, 255, 255, 255, 8);
@@ -625,16 +625,16 @@ bool selectCharacterOrConfirm(void) {
     bool result = FALSE; 
 
     s32 charsetFlags;
-    s32 tempFlags;
-    s32 tempFlags2;
+    s32 previousCharsetFlags;
+    s32 nextCharsetFlags;
     
     s32 characterPosition;
     u32 spriteIndex;
     u32 spriteIndex2;
     
     u8 character;
-    s32 temp, temp2;
-    u32 temp3;
+    s32 previousCharset, nextCharset;
+    u32 namePosition;
 
     if (namingScreenContext.gridX >= 10 && namingScreenContext.gridY == 5) {
 
@@ -643,67 +643,67 @@ bool selectCharacterOrConfirm(void) {
         // navigate to other charset (japanese version)
         if (namingScreenContext.gridX == 10) {
             
-            resetAnimationState(0x81);
+            resetAnimationState(NAMING_SCREEN_CHARACTER_GRID);
             
             switch (charsetFlags) {
                 case NAMING_SCREEN_CHARSET_HIRAGANA:
-                    temp = NAMING_SCREEN_CHARSET_ENGLISH;
-                    tempFlags = NAMING_SCREEN_CHARSET_ENGLISH;
+                    previousCharset = NAMING_SCREEN_CHARSET_ENGLISH;
+                    previousCharsetFlags = NAMING_SCREEN_CHARSET_ENGLISH;
                     break;
                 case NAMING_SCREEN_CHARSET_KATAKANA:
-                    temp = NAMING_SCREEN_CHARSET_HIRAGANA;
-                    tempFlags = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    previousCharset = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    previousCharsetFlags = NAMING_SCREEN_CHARSET_HIRAGANA;
                     break;
                 case NAMING_SCREEN_CHARSET_ENGLISH:
-                    temp = NAMING_SCREEN_CHARSET_KATAKANA;
-                    tempFlags = NAMING_SCREEN_CHARSET_KATAKANA;
+                    previousCharset = NAMING_SCREEN_CHARSET_KATAKANA;
+                    previousCharsetFlags = NAMING_SCREEN_CHARSET_KATAKANA;
                     break;
             }    
 
-            startSpriteAnimation(0x81, 1, temp);
-            charsetFlags = tempFlags;
+            startSpriteAnimation(NAMING_SCREEN_CHARACTER_GRID, 1, previousCharset);
+            charsetFlags = previousCharsetFlags;
         
         // navigate to other charset (japanese version)
         } else if (namingScreenContext.gridX == 11) {
             
-            resetAnimationState(0x81);
+            resetAnimationState(NAMING_SCREEN_CHARACTER_GRID);
                 
             switch (charsetFlags) {
                 case NAMING_SCREEN_CHARSET_HIRAGANA:
-                    temp2 = NAMING_SCREEN_CHARSET_KATAKANA;
-                    tempFlags2 = NAMING_SCREEN_CHARSET_KATAKANA;
+                    nextCharset = NAMING_SCREEN_CHARSET_KATAKANA;
+                    nextCharsetFlags = NAMING_SCREEN_CHARSET_KATAKANA;
                     break;
                 case NAMING_SCREEN_CHARSET_KATAKANA:
-                    temp2 = NAMING_SCREEN_CHARSET_ENGLISH;
-                    tempFlags2 = NAMING_SCREEN_CHARSET_ENGLISH;
+                    nextCharset = NAMING_SCREEN_CHARSET_ENGLISH;
+                    nextCharsetFlags = NAMING_SCREEN_CHARSET_ENGLISH;
                     break;
                 case NAMING_SCREEN_CHARSET_ENGLISH:
-                    temp2 = NAMING_SCREEN_CHARSET_HIRAGANA;
-                    tempFlags2 = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    nextCharset = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    nextCharsetFlags = NAMING_SCREEN_CHARSET_HIRAGANA;
                     break;
             }    
 
-            startSpriteAnimation(0x81, 1, temp2);
-            charsetFlags = tempFlags2;
+            startSpriteAnimation(NAMING_SCREEN_CHARACTER_GRID, 1, nextCharset);
+            charsetFlags = nextCharsetFlags;
                 
         // ok button
         } else if (namingScreenContext.gridX == 12) {
 
             // get current character index
-            temp3 = (namingScreenContext.flags & NAMING_SCREEN_NAME_POSITION_MASK) >> NAMING_SCREEN_NAME_POSITION_SHIFT;
+            namePosition = (namingScreenContext.flags & NAMING_SCREEN_NAME_POSITION_MASK) >> NAMING_SCREEN_NAME_POSITION_SHIFT;
                         
-            resetAnimationState(0x91);
-            startSpriteAnimation(0x91, 2, 2);
-            setSpritePaletteIndex(0x91, 5);
+            resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+            startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 2);
+            setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_PRESSED);
             
-            if (temp3 == 0) {
+            if (namePosition == 0) {
 
-                initializeDialogueSession(0, DIALOGUE_NAMING_SCREEN, 8, 0);
+                initializeDialogueSession(0, DIALOGUE_NAMING_SCREEN, NAMING_SCREEN_DIALOGUE_EMPTY_NAME, 0);
                 namingScreenContext.flags |= NAMING_SCREEN_EMPTY_NAME_ERROR;
 
 #ifdef _JP
             } else if (!checkNameProhibited()) {
-                initializeDialogueSession(0, DIALOGUE_NAMING_SCREEN, 13, 0);
+                initializeDialogueSession(0, DIALOGUE_NAMING_SCREEN, NAMING_SCREEN_DIALOGUE_PROHIBITED_NAME, 0);
                 namingScreenContext.flags |= NAMING_SCREEN_EMPTY_NAME_ERROR;
                 return FALSE;
 #endif
@@ -711,24 +711,24 @@ bool selectCharacterOrConfirm(void) {
             } else if (namingScreenContext.screenType == NAMING_SCREEN_TYPE_PLAYER) {
             
                 setMessageBoxRGBAWithTransition(3, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x80, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x81, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x82, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x8F, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x90, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x83, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x84, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x85, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x86, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x87, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x88, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x89, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x8A, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x8B, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x8C, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x8D, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x8E, 0, 0, 0, 0, 8);
-                updateSpriteRGBA(0x91, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(NAMING_SCREEN_CURSOR_HAND, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(NAMING_SCREEN_CHARACTER_GRID, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(NAMING_SCREEN_CURSOR_HIGHLIGHT, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(NAMING_SCREEN_WINDOW, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(LANDSCAPE_BACKGROUND, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(131, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(132, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(133, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(134, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(135, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(136, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(137, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(138, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(139, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(140, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(141, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(142, 0, 0, 0, 0, 8);
+                updateSpriteRGBA(NAMING_SCREEN_OK_BUTTON, 0, 0, 0, 0, 8);
                 
                 namingScreenContext.flags |= NAMING_SCREEN_GOTO_SEASON_SELECT;
                 result = TRUE;
@@ -736,7 +736,7 @@ bool selectCharacterOrConfirm(void) {
             } else {
 
                 namingScreenContext.flags |= (NAMING_SCREEN_STATE_ANIMAL_CONFIRM << NAMING_SCREEN_SCREEN_STATE_SHIFT);
-                initializeDialogueSession(0, DIALOGUE_NAMING_SCREEN, 11, 0);
+                initializeDialogueSession(0, DIALOGUE_NAMING_SCREEN, NAMING_SCREEN_DIALOGUE_CONFIRM_NAME, 0);
             
             }
 
@@ -750,7 +750,7 @@ bool selectCharacterOrConfirm(void) {
         characterPosition = ((namingScreenContext.flags & NAMING_SCREEN_NAME_POSITION_MASK) >> NAMING_SCREEN_NAME_POSITION_SHIFT);
         
         spriteIndex = NAMING_SCREEN_SPRITES_BASE + characterPosition;
-        spriteIndex2 = 0x89 + characterPosition;
+        spriteIndex2 = 137 + characterPosition;
         
         switch (namingScreenContext.flags & NAMING_SCREEN_CHARSET_MASK) {
 
@@ -768,7 +768,7 @@ bool selectCharacterOrConfirm(void) {
 
         }
 
-        if (characterPosition == 6) {
+        if (characterPosition == NAME_LENGTH) {
             namingScreenContext.name[5] = character;
         } else {
             namingScreenContext.name[characterPosition] = character;
@@ -783,7 +783,7 @@ bool selectCharacterOrConfirm(void) {
             
             resetAnimationState(spriteIndex);
             
-            if (characterPosition != 6) {
+            if (characterPosition != NAME_LENGTH) {
                 resetAnimationState(spriteIndex2 + 1);
             }
             
@@ -813,7 +813,7 @@ void moveCursorLeft(void) {
 
     namingScreenContext.gridX -= 1;
     
-    if ((namingScreenContext.gridX << 0x18) < 0) {
+    if ((namingScreenContext.gridX << 24) < 0) {
 
         namingScreenContext.gridX = 14;
         namingScreenContext.cursor.x = 104.0f;
@@ -869,7 +869,7 @@ void moveCursorUp(void) {
 
     namingScreenContext.gridY--;
 
-    if ((namingScreenContext.gridY << 0x18) < 0) {
+    if ((namingScreenContext.gridY << 24) < 0) {
 
         namingScreenContext.gridY = 5;
         namingScreenContext.cursor.y = -64.0f;
@@ -896,13 +896,13 @@ void moveCursorUp(void) {
         namingScreenContext.cursor.x = x + -126.0f + 6.0f;
         namingScreenContext.shadow.x = x + -116.0f + 6.0f;
 
-        resetAnimationState(0x82);
-        startSpriteAnimation(0x82, 2, 0);
+        resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+        startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
 
-        resetAnimationState(0x91);
-        startSpriteAnimation(0x91, 2, 0);
+        resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+        startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
 
-        setSpritePaletteIndex(0x91, 3);
+        setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
 
     }
 
@@ -915,7 +915,7 @@ void moveCursorUp(void) {
     
     namingScreenContext.gridY -= 1;
     
-    if ((namingScreenContext.gridY << 0x18) < 0) {
+    if ((namingScreenContext.gridY << 24) < 0) {
         
         namingScreenContext.gridY = 5;
 
@@ -936,13 +936,13 @@ void moveCursorUp(void) {
         namingScreenContext.cursor.x = (namingScreenContext.savedGridX * 16.0f) + -126.0f + 6.0f;
         namingScreenContext.shadow.x = (namingScreenContext.savedGridX * 16.0f) + -116.0f + 6.0f;
         
-        resetAnimationState(0x82);
-        startSpriteAnimation(0x82, 2, 0);
+        resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+        startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
 
-        resetAnimationState(0x91);
-        startSpriteAnimation(0x91, 2, 0);
+        resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+        startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
         
-        setSpritePaletteIndex(0x91, 3);
+        setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
         
     }
 
@@ -983,11 +983,11 @@ void moveCursorDown(void) {
             namingScreenContext.cursor.x = (namingScreenContext.gridX * 16.0f) + -126.0f + 6.0f;
             namingScreenContext.shadow.x = (namingScreenContext.gridX * 16.0f) + -116.0f + 6.0f;
             
-            resetAnimationState(0x82);
-            startSpriteAnimation(0x82, 2, 0);
-            resetAnimationState(0x91);
-            startSpriteAnimation(0x91, 2, 0);
-            setSpritePaletteIndex(0x91, 3);
+            resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+            startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
+            resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+            startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
+            setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
     
         }
     
@@ -1023,11 +1023,11 @@ void moveCursorDown(void) {
             namingScreenContext.shadow.x += -116.0f;
             namingScreenContext.shadow.x += 6.0f;
 
-            resetAnimationState(0x82);
-            startSpriteAnimation(0x82, 2, 0);
-            resetAnimationState(0x91);
-            startSpriteAnimation(0x91, 2, 0);
-            setSpritePaletteIndex(0x91, 3);
+            resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+            startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
+            resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+            startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
+            setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
             
         }
 
@@ -1054,10 +1054,10 @@ bool checkNameProhibited(void) {
         started = FALSE;
         mismatch = FALSE;
         
-        for (j = 0; j < 6; j++) {
+        for (j = 0; j < NAME_LENGTH; j++) {
             
             // skip leading blanks
-            if (!started && (namingScreenContext.name[j] == 0xEE || namingScreenContext.name[j] == 0xFF)) {
+            if (!started && (namingScreenContext.name[j] == char_SPACE || namingScreenContext.name[j] == char_TERMINATOR)) {
                 continue;
             }
             
@@ -1066,7 +1066,7 @@ bool checkNameProhibited(void) {
             if (namingScreenContext.name[j] != prohibitedNamesJP[i][j]) {
                 
                 // a space in the name matches the terminator in the prohibited name
-                if (namingScreenContext.name[j] != 0xEE || prohibitedNamesJP[i][j] != 0xFF) {
+                if (namingScreenContext.name[j] != char_SPACE || prohibitedNamesJP[i][j] != char_TERMINATOR) {
                     mismatch = TRUE;
                     break;
                 }
@@ -1089,9 +1089,9 @@ bool checkNameProhibited(void) {
 
 void deactivateNamingScreenSprites(void) {
 
-    s32 i = 0x80;
+    s32 i = 128;
 
-    while (i < 0x92) {
+    while (i < 146) {
         deactivateSprite(i);
         i++;
     } 
@@ -1104,7 +1104,7 @@ void deactivateNamingScreenSprites(void) {
 
     s32 i;
 
-    for (i = 0x80; i < 0x92; i++) {
+    for (i = 128; i < 146; i++) {
         deactivateSprite(i);
     } 
     
@@ -1116,21 +1116,21 @@ void deactivateNamingScreenSprites(void) {
 #ifdef _JP
 void updateBottomRowUI(void) {
 
-    s8 temp;
+    s8 columnOffset;
 
     if (namingScreenContext.gridY == 5) {
         
-        temp = namingScreenContext.gridX - 9;
+        columnOffset = namingScreenContext.gridX - 9;
         
-        switch (temp) {
+        switch (columnOffset) {
 
             case 0:
                 namingScreenContext.cursor.x = 21.0f;
                 namingScreenContext.shadow.x = 31.0f;
                 namingScreenContext.cursor.y = -64.0f;
                 namingScreenContext.shadow.y = -54.0f;
-                resetAnimationState(0x82);
-                startSpriteAnimation(0x82, 2, 0);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
                 break;
             
             case 1:
@@ -1139,8 +1139,8 @@ void updateBottomRowUI(void) {
                 namingScreenContext.shadow.x = 54.0f;
                 namingScreenContext.cursor.y = -69.0f;
                 namingScreenContext.shadow.y = -59.0f;
-                resetAnimationState(0x82);
-                startSpriteAnimation(0x82, 2, 2);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 2);
                 break;
             
             case 2:
@@ -1149,11 +1149,11 @@ void updateBottomRowUI(void) {
                 namingScreenContext.shadow.x = 80.0f;
                 namingScreenContext.cursor.y = -69.0f;
                 namingScreenContext.shadow.y = -59.0f;
-                resetAnimationState(0x82);
-                startSpriteAnimation(0x82, 2, 3);
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 0);
-                setSpritePaletteIndex(0x91, 3);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 3);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
                 break;
 
             case 3:
@@ -1163,10 +1163,10 @@ void updateBottomRowUI(void) {
                 namingScreenContext.cursor.x = 100.0f;
                 namingScreenContext.cursor.y = -95.0f;
                 
-                resetAnimationState(0x82);
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 1);
-                setSpritePaletteIndex(0x91, 4); 
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED); 
 
                 break;
 
@@ -1179,11 +1179,11 @@ void updateBottomRowUI(void) {
                 namingScreenContext.cursor.y = -64.0f;
                 namingScreenContext.shadow.y = -54.0f;
 
-                resetAnimationState(0x82);
-                startSpriteAnimation(0x82, 2, 0);
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 0);
-                setSpritePaletteIndex(0x91, 3);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
                 
                 break;
             
@@ -1195,10 +1195,10 @@ void updateBottomRowUI(void) {
                 namingScreenContext.cursor.x = 100.0f;
                 namingScreenContext.cursor.y = -95.0f;
 
-                resetAnimationState(0x82);
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 1);
-                setSpritePaletteIndex(0x91, 4);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
             
                 break;
             
@@ -1210,30 +1210,30 @@ void updateBottomRowUI(void) {
 #else
 void updateBottomRowUI(void) {
 
-    s8 temp;
+    s8 columnOffset;
 
     if (namingScreenContext.gridY == 5) {
         
-        temp = namingScreenContext.gridX - 9;
+        columnOffset = namingScreenContext.gridX - 9;
         
-        switch (temp) {
+        switch (columnOffset) {
 
             case 0:
             case 2:
                 namingScreenContext.savedGridX = 10;
                 namingScreenContext.gridX = 9;
                 
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 0);
-                setSpritePaletteIndex(0x91, 3);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
 
                 namingScreenContext.cursor.x = 21.0f;
                 namingScreenContext.shadow.x = 31.0f;
                 namingScreenContext.cursor.y = -64.0f;
                 namingScreenContext.shadow.y = -54.0f;
                 
-                resetAnimationState(0x82);
-                startSpriteAnimation(0x82, 2, 0);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
                 break;
 
             case 1:
@@ -1247,10 +1247,10 @@ void updateBottomRowUI(void) {
                 namingScreenContext.cursor.x = 100.0f;
                 namingScreenContext.cursor.y = -95.0f;
                 
-                resetAnimationState(0x82);
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 1);
-                setSpritePaletteIndex(0x91, 4); 
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED); 
 
                 break;
 
@@ -1263,11 +1263,11 @@ void updateBottomRowUI(void) {
                 namingScreenContext.cursor.y = -64.0f;
                 namingScreenContext.shadow.y = -54.0f;
 
-                resetAnimationState(0x82);
-                startSpriteAnimation(0x82, 2, 0);
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 0);
-                setSpritePaletteIndex(0x91, 3);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 0);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 0);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_IDLE);
                 
                 break;
             
@@ -1279,10 +1279,10 @@ void updateBottomRowUI(void) {
                 namingScreenContext.cursor.x = 100.0f;
                 namingScreenContext.cursor.y = -95.0f;
 
-                resetAnimationState(0x82);
-                resetAnimationState(0x91);
-                startSpriteAnimation(0x91, 2, 1);
-                setSpritePaletteIndex(0x91, 4);
+                resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+                resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+                startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+                setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
             
                 break;
             
@@ -1301,38 +1301,38 @@ void snapCursorToOKButton(void) {
         if (9 < namingScreenContext.gridX && namingScreenContext.gridX < 12) {
         
             namingScreenContext.savedGridX = namingScreenContext.gridX;
-            namingScreenContext.gridX = 0xA;
+            namingScreenContext.gridX = 10;
             namingScreenContext.cursor.x = 44.0f;
             namingScreenContext.shadow.x = 54.0f;
             namingScreenContext.cursor.y = -69.0f;
             namingScreenContext.shadow.y = -59.0f;
             
-            resetAnimationState(0x82);
-            startSpriteAnimation(0x82, 2, 2);
+            resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+            startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 2);
         
         } else if (namingScreenContext.gridX == 12) {
             
             namingScreenContext.savedGridX = namingScreenContext.gridX;
-            namingScreenContext.gridX = 0xB;
+            namingScreenContext.gridX = 11;
             namingScreenContext.cursor.x = 70.0f;
             namingScreenContext.shadow.x = 80.0f;
             namingScreenContext.cursor.y = -69.0f;
             namingScreenContext.shadow.y = -59.0f;
             
-            resetAnimationState(0x82);
-            startSpriteAnimation(0x82, 2, 3);
+            resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+            startSpriteAnimation(NAMING_SCREEN_CURSOR_HIGHLIGHT, 2, 3);
         
         } else if (namingScreenContext.gridX >= 13) {
         
             namingScreenContext.savedGridX = namingScreenContext.gridX;
-            namingScreenContext.gridX = 0xC;
+            namingScreenContext.gridX = 12;
             namingScreenContext.cursor.x = 100.0f;
             namingScreenContext.cursor.y = -95.0f;
             
-            resetAnimationState(0x82);
-            resetAnimationState(0x91);
-            startSpriteAnimation(0x91, 2, 1);
-            setSpritePaletteIndex(0x91, 4);
+            resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+            resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+            startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+            setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
         
         }
     
@@ -1350,10 +1350,10 @@ void snapCursorToOKButton(void) {
         namingScreenContext.cursor.x = 100.0f;
         namingScreenContext.cursor.y = -95.0f;
         
-        resetAnimationState(0x82);
-        resetAnimationState(0x91);
-        startSpriteAnimation(0x91, 2, 1);
-        setSpritePaletteIndex(0x91, 4);
+        resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+        resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+        startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+        setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
         
     }
 
@@ -1368,48 +1368,48 @@ void handleNamingGridInput(void) {
         
     bool set = FALSE;
     s32 index;
-    s32 temp, tempFlags;
-    s32 temp2, tempFlags2;
-    s32 tempCheck;
+    s32 nextCharset, nextCharsetFlags;
+    s32 previousCharset, previousCharsetFlags;
+    s32 currentCharset;
 
     if (namingScreenContext.flags & NAMING_SCREEN_EMPTY_NAME_ERROR) {
-        resetAnimationState(0x91);
-        startSpriteAnimation(0x91, 2, 1);
-        setSpritePaletteIndex(0x91, 4);
+        resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+        startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+        setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
         namingScreenContext.flags &= ~NAMING_SCREEN_EMPTY_NAME_ERROR;
     }
 
-    if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+    if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
         set = TRUE;
         moveCursorLeft();
-        setSfx(INVALID_BUZZ_SFX);
+        setSfx(MOVE_CURSOR_SFX + 1);
         setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
     }
 
     if (!set) {
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
             set = TRUE;
             moveCursorRight();
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         }
     }
 
     if (!set) {
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
             set = TRUE;
             moveCursorDown();
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         }
     }
 
     if (!set) {
 
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
             moveCursorUp();
             set = TRUE;
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         }
     }
@@ -1419,7 +1419,7 @@ void handleNamingGridInput(void) {
         if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
             set = TRUE;
-            setSfx(CLOSE_SFX);
+            setSfx(SELECT_1_SFX + 1);
             setSfxVolume(CLOSE_SFX, SFX_VOLUME);
 
             if (selectCharacterOrConfirm()) {
@@ -1435,21 +1435,21 @@ void handleNamingGridInput(void) {
         if (checkButtonPressed(CONTROLLER_1, BUTTON_B)) {
 
             set = TRUE;
-            setSfx(CLOSE_SFX);
+            setSfx(SELECT_1_SFX + 1);
             setSfxVolume(CLOSE_SFX, SFX_VOLUME);
             
             index = getSpriteIndexFromFlags(namingScreenContext.flags);
             
             if (index >= 0) {
                 
-                namingScreenContext.name[index] = 0xFF;
+                namingScreenContext.name[index] = char_TERMINATOR;
 
                 setSpriteIndexOnFlags(index);
 
                 startSpriteAnimation(NAMING_SCREEN_SPRITES_BASE + index, 2, 0);
                 
                 if (index != 5) {
-                    startSpriteAnimation(0x8A + index, 2, 1);
+                    startSpriteAnimation(138 + index, 2, 1);
                 }
                 
             }
@@ -1463,30 +1463,30 @@ void handleNamingGridInput(void) {
         if (checkButtonPressed(CONTROLLER_1, BUTTON_R)) {
 
             set = TRUE;
-            tempCheck = namingScreenContext.flags & NAMING_SCREEN_CHARSET_MASK;
+            currentCharset = namingScreenContext.flags & NAMING_SCREEN_CHARSET_MASK;
             
-            setSfx(9);
-            setSfxVolume(9, SFX_VOLUME);
-            resetAnimationState(0x81);
+            setSfx(OPEN_SFX + 1);
+            setSfxVolume(OPEN_SFX + 1, SFX_VOLUME);
+            resetAnimationState(NAMING_SCREEN_CHARACTER_GRID);
 
-            switch (tempCheck) {
+            switch (currentCharset) {
                 case NAMING_SCREEN_CHARSET_HIRAGANA:
-                    temp = NAMING_SCREEN_CHARSET_KATAKANA;
-                    tempFlags = NAMING_SCREEN_CHARSET_KATAKANA;
+                    nextCharset = NAMING_SCREEN_CHARSET_KATAKANA;
+                    nextCharsetFlags = NAMING_SCREEN_CHARSET_KATAKANA;
                     break;
                 case NAMING_SCREEN_CHARSET_KATAKANA:
-                    temp = NAMING_SCREEN_CHARSET_ENGLISH;
-                    tempFlags = NAMING_SCREEN_CHARSET_ENGLISH;
+                    nextCharset = NAMING_SCREEN_CHARSET_ENGLISH;
+                    nextCharsetFlags = NAMING_SCREEN_CHARSET_ENGLISH;
                     break;
                 case NAMING_SCREEN_CHARSET_ENGLISH:
-                    temp = NAMING_SCREEN_CHARSET_HIRAGANA;
-                    tempFlags = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    nextCharset = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    nextCharsetFlags = NAMING_SCREEN_CHARSET_HIRAGANA;
                     break;
             }
 
-            startSpriteAnimation(0x81, 1, temp);
+            startSpriteAnimation(NAMING_SCREEN_CHARACTER_GRID, 1, nextCharset);
             namingScreenContext.flags &= ~NAMING_SCREEN_CHARSET_MASK;
-            namingScreenContext.flags |= (tempFlags & NAMING_SCREEN_CHARSET_MASK);
+            namingScreenContext.flags |= (nextCharsetFlags & NAMING_SCREEN_CHARSET_MASK);
 
         }
 
@@ -1497,29 +1497,29 @@ void handleNamingGridInput(void) {
         if (checkButtonPressed(CONTROLLER_1, BUTTON_Z)) {
 
             set = TRUE;
-            tempCheck = namingScreenContext.flags & NAMING_SCREEN_CHARSET_MASK;
-            setSfx(9);
-            setSfxVolume(9, SFX_VOLUME);
-            resetAnimationState(0x81);
+            currentCharset = namingScreenContext.flags & NAMING_SCREEN_CHARSET_MASK;
+            setSfx(OPEN_SFX + 1);
+            setSfxVolume(OPEN_SFX + 1, SFX_VOLUME);
+            resetAnimationState(NAMING_SCREEN_CHARACTER_GRID);
 
-            switch (tempCheck) {
+            switch (currentCharset) {
                 case NAMING_SCREEN_CHARSET_HIRAGANA:
-                    temp2 = NAMING_SCREEN_CHARSET_ENGLISH;
-                    tempFlags2 = NAMING_SCREEN_CHARSET_ENGLISH;
+                    previousCharset = NAMING_SCREEN_CHARSET_ENGLISH;
+                    previousCharsetFlags = NAMING_SCREEN_CHARSET_ENGLISH;
                     break;
                 case NAMING_SCREEN_CHARSET_KATAKANA:
-                    temp2 = NAMING_SCREEN_CHARSET_HIRAGANA;
-                    tempFlags2 = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    previousCharset = NAMING_SCREEN_CHARSET_HIRAGANA;
+                    previousCharsetFlags = NAMING_SCREEN_CHARSET_HIRAGANA;
                     break;
                 case NAMING_SCREEN_CHARSET_ENGLISH:
-                    temp2 = NAMING_SCREEN_CHARSET_KATAKANA;
-                    tempFlags2 = NAMING_SCREEN_CHARSET_KATAKANA;
+                    previousCharset = NAMING_SCREEN_CHARSET_KATAKANA;
+                    previousCharsetFlags = NAMING_SCREEN_CHARSET_KATAKANA;
                     break;
             }
 
-            startSpriteAnimation(0x81, 1, temp2);
+            startSpriteAnimation(NAMING_SCREEN_CHARACTER_GRID, 1, previousCharset);
             namingScreenContext.flags &= ~NAMING_SCREEN_CHARSET_MASK;
-            namingScreenContext.flags |= (tempFlags2 & NAMING_SCREEN_CHARSET_MASK);
+            namingScreenContext.flags |= (previousCharsetFlags & NAMING_SCREEN_CHARSET_MASK);
 
         }
 
@@ -1536,20 +1536,20 @@ void handleNamingGridInput(void) {
             namingScreenContext.cursor.x = 100.0f;
             namingScreenContext.cursor.y = -95.0f;
             
-            resetAnimationState(0x82);
-            resetAnimationState(0x91);
-            startSpriteAnimation(0x91, 2, 1);
-            setSpritePaletteIndex(0x91, 4);
+            resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+            resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+            startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+            setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
             
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         
         }
 
     }
 
-    setSpriteViewSpacePosition(0x80, namingScreenContext.cursor.x, namingScreenContext.cursor.y, 20.0f);
-    setSpriteViewSpacePosition(0x82, namingScreenContext.shadow.x, namingScreenContext.shadow.y, 5.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HAND, namingScreenContext.cursor.x, namingScreenContext.cursor.y, 20.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HIGHLIGHT, namingScreenContext.shadow.x, namingScreenContext.shadow.y, 5.0f);
 
 }
 #else
@@ -1559,43 +1559,43 @@ void handleNamingGridInput(void) {
     s32 index;
 
     if (namingScreenContext.flags & NAMING_SCREEN_EMPTY_NAME_ERROR) {
-        resetAnimationState(0x91);
-        startSpriteAnimation(0x91, 2, 1);
-        setSpritePaletteIndex(0x91, 4);
+        resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+        startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+        setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
         namingScreenContext.flags &= ~NAMING_SCREEN_EMPTY_NAME_ERROR;
     }
 
-    if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+    if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
         set = TRUE;
         moveCursorLeft();
-        setSfx(INVALID_BUZZ_SFX);
+        setSfx(MOVE_CURSOR_SFX + 1);
         setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
     }
 
     if (!set) {
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
             set = TRUE;
             moveCursorRight();
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         }
     }
 
     if (!set) {
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
             set = TRUE;
             moveCursorDown();
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         }
     }
 
     if (!set) {
 
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
             moveCursorUp();
             set = TRUE;
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         }
     }
@@ -1605,7 +1605,7 @@ void handleNamingGridInput(void) {
         if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
 
             set = TRUE;
-            setSfx(CLOSE_SFX);
+            setSfx(SELECT_1_SFX + 1);
             setSfxVolume(CLOSE_SFX, SFX_VOLUME);
 
             if (selectCharacterOrConfirm()) {
@@ -1622,21 +1622,21 @@ void handleNamingGridInput(void) {
         if (checkButtonPressed(CONTROLLER_1, BUTTON_B)) {
 
             set = TRUE;
-            setSfx(CLOSE_SFX);
+            setSfx(SELECT_1_SFX + 1);
             setSfxVolume(CLOSE_SFX, SFX_VOLUME);
             
             index = getSpriteIndexFromFlags(namingScreenContext.flags);
             
             if (index >= 0) {
                 
-                namingScreenContext.name[index] = 0xFF;
+                namingScreenContext.name[index] = char_TERMINATOR;
 
                 setSpriteIndexOnFlags(index);
                 
                 startSpriteAnimation(NAMING_SCREEN_SPRITES_BASE + index, 2, 0);
                 
                 if (index != 5) {
-                    startSpriteAnimation(0x8A + index, 2, 1);
+                    startSpriteAnimation(138 + index, 2, 1);
                 }
                 
             }
@@ -1655,20 +1655,20 @@ void handleNamingGridInput(void) {
             namingScreenContext.cursor.x = 100.0f;
             namingScreenContext.cursor.y = -95.0f;
             
-            resetAnimationState(0x82);
-            resetAnimationState(0x91);
-            startSpriteAnimation(0x91, 2, 1);
-            setSpritePaletteIndex(0x91, 4);
+            resetAnimationState(NAMING_SCREEN_CURSOR_HIGHLIGHT);
+            resetAnimationState(NAMING_SCREEN_OK_BUTTON);
+            startSpriteAnimation(NAMING_SCREEN_OK_BUTTON, 2, 1);
+            setSpritePaletteIndex(NAMING_SCREEN_OK_BUTTON, OK_BUTTON_PALETTE_HIGHLIGHTED);
             
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         
         }
 
     }
 
-    setSpriteViewSpacePosition(0x80, namingScreenContext.cursor.x, namingScreenContext.cursor.y, 20.0f);
-    setSpriteViewSpacePosition(0x82, namingScreenContext.shadow.x, namingScreenContext.shadow.y, 5.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HAND, namingScreenContext.cursor.x, namingScreenContext.cursor.y, 20.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HIGHLIGHT, namingScreenContext.shadow.x, namingScreenContext.shadow.y, 5.0f);
 
 }
 #endif
@@ -1677,75 +1677,75 @@ void handleNamingGridInput(void) {
 
 void loadSeasonSelectionSprites(void) {
     
-    dmaSprite(0x80, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, DIALOGUE_ICON_TEXTURE_BUFFER, 0, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(NAMING_SCREEN_CURSOR_HAND, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, DIALOGUE_ICON_TEXTURE_BUFFER, 0, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     
     // season names
-    dmaSprite(0x83, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x84, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x85, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x86, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(131, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(132, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(133, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(134, &_calendarTextureSegmentRomStart, &_calendarTextureSegmentRomEnd, &_calendarAssetsIndexSegmentRomStart, &_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_SEASONS_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_SEASONS_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_SEASONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_SEASONS_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
     
-    dmaSprite(0x89, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8A, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8B, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
-    dmaSprite(0x8C, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(137, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(138, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(139, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
+    dmaSprite(140, &_namingScreen1TextureSegmentRomStart, &_namingScreen1TextureSegmentRomEnd, &_namingScreen1AssetsIndexSegmentRomStart, &_namingScreen1AssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_BUFFER, NULL, (u16*)NAMING_SCREEN_CONFIRMATION_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_CONFIRMATION_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_CONFIRMATION_SCREEN_TEXTURE_TO_PALETTE_BUFFER, NULL, 0, FALSE);
 
     dmaSprite(LANDSCAPE_BACKGROUND, &_namingScreenBackgroundTextureSegmentRomStart, &_namingScreenBackgroundTextureSegmentRomEnd, &_namingScreenBackgroundAssetsIndexSegmentRomStart, &_namingScreenBackgroundAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)NAMING_SCREEN_BACKGROUND_TEXTURE_BUFFER, 0, (u16*)NAMING_SCREEN_BACKGROUND_PALETTE_BUFFER, (AnimationFrameMetadata*)NAMING_SCREEN_BACKGROUND_ANIMATION_FRAME_METADATA_BUFFER, (u32*)NAMING_SCREEN_BACKGROUND_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
 
-    setSpriteViewSpacePosition(0x80, 0, 0, -1.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HAND, 0, 0, -1.0f);
 
-    setSpriteViewSpacePosition(0x83, -48.0f, 0, 10.0f);
-    setSpriteViewSpacePosition(0x84, 96.0f, 0, 10.0f);
-    setSpriteViewSpacePosition(0x85, -48.0f, -48.0f, 10.0f);
-    setSpriteViewSpacePosition(0x86, 96.0f, -48.0f, 10.0f);
+    setSpriteViewSpacePosition(131, -48.0f, 0, 10.0f);
+    setSpriteViewSpacePosition(132, 96.0f, 0, 10.0f);
+    setSpriteViewSpacePosition(133, -48.0f, -48.0f, 10.0f);
+    setSpriteViewSpacePosition(134, 96.0f, -48.0f, 10.0f);
 
-    setSpriteViewSpacePosition(0x89, 0, 0, 5.0f);
-    setSpriteViewSpacePosition(0x8A, 0, 0, 5.0f);
-    setSpriteViewSpacePosition(0x8B, 0, 0, 5.0f);
-    setSpriteViewSpacePosition(0x8C, 0, 0, 5.0f);
+    setSpriteViewSpacePosition(137, 0, 0, 5.0f);
+    setSpriteViewSpacePosition(138, 0, 0, 5.0f);
+    setSpriteViewSpacePosition(139, 0, 0, 5.0f);
+    setSpriteViewSpacePosition(140, 0, 0, 5.0f);
 
-    setSpritePaletteIndex(0x84, 0);
-    setSpritePaletteIndex(0x85, 0);
-    setSpritePaletteIndex(0x86, 0);
-    setSpritePaletteIndex(0x8A, 2);
-    setSpritePaletteIndex(0x8B, 3);
-    setSpritePaletteIndex(0x8C, 4);
+    setSpritePaletteIndex(132, 0);
+    setSpritePaletteIndex(133, 0);
+    setSpritePaletteIndex(134, 0);
+    setSpritePaletteIndex(138, 2);
+    setSpritePaletteIndex(139, 3);
+    setSpritePaletteIndex(140, 4);
     setBilinearFiltering(LANDSCAPE_BACKGROUND, TRUE);
     setSpriteScale(LANDSCAPE_BACKGROUND, 2.0f, 2.0f, 1.0f);
-    startSpriteAnimation(0x80, 3, 0);
-    startSpriteAnimation(0x83, 4, 0);
-    startSpriteAnimation(0x84, 4, 1);
-    startSpriteAnimation(0x85, 4, 2);
-    startSpriteAnimation(0x86, 4, 3);
-    startSpriteAnimation(0x89, 0, 0);
-    startSpriteAnimation(0x8A, 0, 1);
-    startSpriteAnimation(0x8B, 0, 2);
-    startSpriteAnimation(0x8C, 0, 3);
+    startSpriteAnimation(NAMING_SCREEN_CURSOR_HAND, 3, 0);
+    startSpriteAnimation(131, 4, 0);
+    startSpriteAnimation(132, 4, 1);
+    startSpriteAnimation(133, 4, 2);
+    startSpriteAnimation(134, 4, 3);
+    startSpriteAnimation(137, 0, 0);
+    startSpriteAnimation(138, 0, 1);
+    startSpriteAnimation(139, 0, 2);
+    startSpriteAnimation(140, 0, 3);
     startSpriteAnimation(LANDSCAPE_BACKGROUND, 0, 0);
-    setSpriteColor(0x80, 0, 0, 0, 0);
-    setSpriteColor(0x83, 0, 0, 0, 0);
-    setSpriteColor(0x84, 0, 0, 0, 0);
-    setSpriteColor(0x85, 0, 0, 0, 0);
-    setSpriteColor(0x86, 0, 0, 0, 0);
-    setSpriteColor(0x89, 0, 0, 0, 0);
-    setSpriteColor(0x8A, 0, 0, 0, 0);
-    setSpriteColor(0x8B, 0, 0, 0, 0);
-    setSpriteColor(0x8C, 0, 0, 0, 0);
+    setSpriteColor(NAMING_SCREEN_CURSOR_HAND, 0, 0, 0, 0);
+    setSpriteColor(131, 0, 0, 0, 0);
+    setSpriteColor(132, 0, 0, 0, 0);
+    setSpriteColor(133, 0, 0, 0, 0);
+    setSpriteColor(134, 0, 0, 0, 0);
+    setSpriteColor(137, 0, 0, 0, 0);
+    setSpriteColor(138, 0, 0, 0, 0);
+    setSpriteColor(139, 0, 0, 0, 0);
+    setSpriteColor(140, 0, 0, 0, 0);
     setSpriteColor(LANDSCAPE_BACKGROUND, 0, 0, 0, 0);
     
-    updateSpriteRGBA(0x80, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x83, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x84, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x85, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x86, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x89, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8A, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8B, 255, 255, 255, 255, 8);
-    updateSpriteRGBA(0x8C, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(NAMING_SCREEN_CURSOR_HAND, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(131, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(132, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(133, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(134, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(137, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(138, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(139, 255, 255, 255, 255, 8);
+    updateSpriteRGBA(140, 255, 255, 255, 255, 8);
     updateSpriteRGBA(LANDSCAPE_BACKGROUND, 255, 255, 255, 255, 8);
     
     namingScreenContext.selectedSeason = 0;
-    namingScreenContext.dialogueIndex = 9;
+    namingScreenContext.dialogueIndex = NAMING_SCREEN_DIALOGUE_CHOOSE_BIRTH_SEASON;
     namingScreenContext.cursor.x = -128.0f;
     namingScreenContext.cursor.y = 52.0f;
     namingScreenContext.flags &= ~NAMING_SCREEN_SCREEN_STATE_MASK;
@@ -1759,26 +1759,26 @@ void handleSeasonSelectionInput(void) {
     
     bool set = FALSE;
 
-    if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+    if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
 
         set = TRUE;
 
         moveSeasonCursorVertically();
 
-        setSfx(INVALID_BUZZ_SFX);
+        setSfx(MOVE_CURSOR_SFX + 1);
         setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
 
     }
 
     if (!set) {
 
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
 
             set = TRUE;
 
             moveSeasonCursorHorizontally();
 
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
         }
 
@@ -1786,14 +1786,14 @@ void handleSeasonSelectionInput(void) {
 
     if (!set) {
 
-        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
+        if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST) || checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
 
             set = TRUE;
 
             moveSeasonCursorVertically();
             moveSeasonCursorHorizontally();
 
-            setSfx(INVALID_BUZZ_SFX);
+            setSfx(MOVE_CURSOR_SFX + 1);
             setSfxVolume(INVALID_BUZZ_SFX, SFX_VOLUME);
 
         }
@@ -1804,18 +1804,18 @@ void handleSeasonSelectionInput(void) {
 
         if (checkButtonPressed(CONTROLLER_1, BUTTON_A)) {
             
-            setSfx(CLOSE_SFX);
+            setSfx(SELECT_1_SFX + 1);
             setSfxVolume(CLOSE_SFX, SFX_VOLUME);
 
-            updateSpriteRGBA(0x80, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x83, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x84, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x85, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x86, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x89, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x8A, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x8B, 0, 0, 0, 0, 8);
-            updateSpriteRGBA(0x8C, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(NAMING_SCREEN_CURSOR_HAND, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(131, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(132, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(133, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(134, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(137, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(138, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(139, 0, 0, 0, 0, 8);
+            updateSpriteRGBA(140, 0, 0, 0, 0, 8);
             updateSpriteRGBA(LANDSCAPE_BACKGROUND, 0, 0, 0, 0, 8);
 
             namingScreenContext.flags |= NAMING_SCREEN_GOTO_SEASON_CONFIRM;
@@ -1823,7 +1823,7 @@ void handleSeasonSelectionInput(void) {
         }
     }
     
-    setSpriteViewSpacePosition(0x80, namingScreenContext.cursor.x, namingScreenContext.cursor.y, 20.0f);
+    setSpriteViewSpacePosition(NAMING_SCREEN_CURSOR_HAND, namingScreenContext.cursor.x, namingScreenContext.cursor.y, 20.0f);
     
 }
 
@@ -1831,24 +1831,24 @@ void handleSeasonSelectionInput(void) {
 
 void moveSeasonCursorVertically(void) {
 
-    u16 temp1;
-    u16 temp2;
+    u16 currentSeason;
+    u16 newSeason;
 
-    temp1 = namingScreenContext.selectedSeason;
+    currentSeason = namingScreenContext.selectedSeason;
     
-    setSpritePaletteIndex(0x83 + temp1, 0);
+    setSpritePaletteIndex(NAMING_SCREEN_SPRITES_BASE + currentSeason, 0);
     
     if (namingScreenContext.cursor.y == 52.0f) {
         namingScreenContext.cursor.y -= 48.0f;
-        temp2 = temp1 + 2;
+        newSeason = currentSeason + 2;
     } else {
-        temp2 = temp1 - 2;
+        newSeason = currentSeason - 2;
         namingScreenContext.cursor.y += 48.0f;
     }
     
-    setSpritePaletteIndex(NAMING_SCREEN_SPRITES_BASE + temp2, temp2 + 1);
+    setSpritePaletteIndex(NAMING_SCREEN_SPRITES_BASE + newSeason, newSeason + 1);
     
-    namingScreenContext.selectedSeason = temp2;
+    namingScreenContext.selectedSeason = newSeason;
 
 }
 
@@ -1856,22 +1856,22 @@ void moveSeasonCursorVertically(void) {
 
 void moveSeasonCursorHorizontally(void) {
 
-    u16 temp1;
-    u16 temp2;
+    u16 currentSeason;
+    u16 newSeason;
 
-    temp1 = namingScreenContext.selectedSeason;
+    currentSeason = namingScreenContext.selectedSeason;
     
-    setSpritePaletteIndex(NAMING_SCREEN_SPRITES_BASE + temp1, 0);
+    setSpritePaletteIndex(NAMING_SCREEN_SPRITES_BASE + currentSeason, 0);
     
     if (namingScreenContext.cursor.x == -128.0f) {
         namingScreenContext.cursor.x += 144.0f;
-        temp2 = temp1 + 1;
+        newSeason = currentSeason + 1;
     } else {
-        temp2 = temp1 - 1;
+        newSeason = currentSeason - 1;
         namingScreenContext.cursor.x -= 144.0f;
     }
  
-    setSpritePaletteIndex(NAMING_SCREEN_SPRITES_BASE + temp2, temp2 + 1);
-    namingScreenContext.selectedSeason = temp2;
+    setSpritePaletteIndex(NAMING_SCREEN_SPRITES_BASE + newSeason, newSeason + 1);
+    namingScreenContext.selectedSeason = newSeason;
 
 }

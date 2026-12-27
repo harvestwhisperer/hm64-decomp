@@ -673,8 +673,8 @@ void loadPauseScreenItemSprites(void);
 void updatePauseScreenSelectionHighlight(void);
 void fadeOutPauseScreenSprites(void);
 void fadeInPauseScreenSprites(void);
-f32 getPauseScreenItemXCoordinate(u8, u8);
-f32 getPauseScreenItemYCoordinate(u8, u8);
+f32 getPauseScreenItemXCoordinate(u8 screenState, u8 cellIndex);
+f32 getPauseScreenItemYCoordinate(u8 screenState, u8 cellIndex);
 void resetPauseScreenSpriteColors(void);
 void swapPauseScreenItems(void);
 void loadToolboxScreenSprites(void);
@@ -689,8 +689,8 @@ void loadFreezerItemSprites(void);
 void updateFreezerSelectionHighlight(void);
 void fadeInFreezerSprites(void);
 void fadeOutFreezerSprites(void);
-f32 getFreezerItemXCoordinate(u8, u8);                          
-f32 getFreezerItemYCoordinate(u8, u8);
+f32 getFreezerItemXCoordinate(u8 screenState, u8 cellIndex);                          
+f32 getFreezerItemYCoordinate(u8 screenState, u8 cellIndex);
 void resetFreezerSpriteColors(void);           
 bool isFreezerItemSwappable(void);
 void swapFreezerItems(void);
@@ -699,8 +699,8 @@ void loadCabinetItemSprites(void);
 void updateCabinetSelectionHighlight(void);
 void fadeInCabinetSprites(void);
 void fadeOutCabinetSprites(void);
-f32 getCabinetItemXCoordinate(u8, u8);             
-f32 getCabinetItemYCoordinate(u8, u8);    
+f32 getCabinetItemXCoordinate(u8 screenState, u8 cellIndex);             
+f32 getCabinetItemYCoordinate(u8 screenState, u8 cellIndex);    
 void resetCabinetSpriteColors(void);
 bool isCabinetItemSwappable(void);
 void swapCabinetItems(void);
@@ -713,12 +713,18 @@ void fadeOutEstimateSprites(void);
 void loadKitchenPictureScreenSprites(void);
 void loadPowerNutTreeSprites(void);
 void updatePowerNutCellAnimations(void);
-u8 findPowerNutCellIndex(u8 arg0, u8 arg1);
+
+// findPowerNutCellIndex search modes
+#define POWER_NUT_FROM_CELL 0
+#define POWER_NUT_AFTER_CELL 1
+#define POWER_NUT_BEFORE_CELL 2
+
+u8 findPowerNutCellIndex(u8 cellIndex, u8 searchMode);
 inline void fadeInKitchenPictureSprites(void);
 void fadeOutKitchenPictureSprites(void);
 void loadCalendarScreenSprites(void);
 void loadCalendarStickers(void);
-void loadCalendarDateNumbers(u8, u8, u8);
+void loadCalendarDateNumbers(u8 year, u8 season, u8 dayOfMonth);
 void fadeInCalendarSprites(void);
 void fadeOutCalendarSprites(void);
 void loadRecipeBookScreenSprites(void);
@@ -728,8 +734,8 @@ void fadeOutRecipeBookSprites(void);
 void loadAlbumScreenSprites(void);
 void loadAlbumPhotos(void);
 void fadeInAlbumSprites(void);
-f32 getToolboxItemXCoordinate(u8, u8);
-f32 getToolboxItemYCoordinate(u8, u8);
+f32 getToolboxItemXCoordinate(u8 screenState, u8 cellIndex);
+f32 getToolboxItemYCoordinate(u8 screenState, u8 cellIndex);
 void loadNavigationArrows(void);
 void showDownArrow(f32 x, f32 y);
 void showUpArrow(f32 x, f32 y);
@@ -744,7 +750,7 @@ void showDialogueDownArrow(f32 x, f32 y);
 void showDialogueUpArrow(f32 x, f32 y);
 void hideDialogueDownArrow(void);
 void hideDialogueUpArrow(void);
-void setItemDescriptionVariable(u8 arg0, u8 arg1);
+void setItemDescriptionVariable(u8 type, u8 itemOrToolIndex);
 void initializeRaceBettingMessageBoxes(void);
 void fadeInRaceBettingSprites(void);
 void loadRaceResultsScreenSprites(void);
@@ -752,14 +758,14 @@ void initializeRaceResultsMessageBoxes(void);
 void fadeInRaceResultsSprites(void);
 void loadRaceGiftsScreenSprites(void);
 void fadeInRaceGiftsSprites(void);
-void handleGetDogRacePrize(u8 arg0);
-void handleGetHorseRacePrize(u8 arg0);
+void handleGetDogRacePrize(u8 prize);
+void handleGetHorseRacePrize(u8 prize);
 void loadLotteryScreenSprites(void);
 void fadeInLotterySprites(void);
-bool checkAvailableFlowerShopPrize(u8 arg0);
-void handleGetFlowerShopPrize(u8 arg0);
-bool checkAvailableBakeryPrize(u8 arg0);
-void handleGetBakeryPrize(u8 arg0);
+bool checkAvailableFlowerShopPrize(u8 prize);
+void handleGetFlowerShopPrize(u8 prize);
+bool checkAvailableBakeryPrize(u8 prize);
+void handleGetBakeryPrize(u8 prize);
 u32 checkRecipe(u16 bitIndex);
 
 
@@ -781,47 +787,46 @@ void closeOverlayScreen(void) {
     hideRightArrow();
     hideLeftArrow();
 
-    deactivateSprite(0x82);
-    deactivateSprite(0x83);
-    deactivateSprite(0x84);
-    deactivateSprite(0x85);
-    deactivateSprite(0x86);
-    deactivateSprite(0x87);
-    deactivateSprite(0x88);
-    deactivateSprite(0x81);
+    deactivateSprite(130);
+    deactivateSprite(131);
+    deactivateSprite(132);
+    deactivateSprite(133);
+    deactivateSprite(134);
+    deactivateSprite(135);
+    deactivateSprite(136);
+    deactivateSprite(129);
 
-    // cursor hand
-    resetAnimationState(0x79);
+    resetAnimationState(CURSOR_HAND);
 
     
-    deactivateSprite(0x89);
-    deactivateSprite(0x8C);
-    deactivateSprite(0x8D);
-    deactivateSprite(0x8B);
-    deactivateSprite(0x8A);
+    deactivateSprite(CLOCK);
+    deactivateSprite(MINUTE_HAND);
+    deactivateSprite(HOUR_HAND);
+    deactivateSprite(SEASON_NAME);
+    deactivateSprite(DAY_OF_WEEK);
     deactivateNumberSprites(0);
 
-    deactivateSprite(0x8E);
+    deactivateSprite(MONEY_BACKGROUND);
     deactivateNumberSprites(1);
     
-    deactivateSprite(0x86);
-    deactivateSprite(0x82);
-    deactivateSprite(0x83);
-    deactivateSprite(0x84);
-    deactivateSprite(0x85);
+    deactivateSprite(134);
+    deactivateSprite(130);
+    deactivateSprite(131);
+    deactivateSprite(132);
+    deactivateSprite(133);
 
-    deactivateSprite(0xB9);
-    deactivateSprite(0xBA);
-    deactivateSprite(0xBB);
-    deactivateSprite(0xBC);
-    deactivateSprite(0xBD);
-    deactivateSprite(0xBE);
+    deactivateSprite(185);
+    deactivateSprite(186);
+    deactivateSprite(187);
+    deactivateSprite(188);
+    deactivateSprite(189);
+    deactivateSprite(190);
 
-    deactivateSprite(0x82);
-    deactivateSprite(0x83);
-    deactivateSprite(0x84);
-    deactivateSprite(0x85);
-    deactivateSprite(0x86);
+    deactivateSprite(130);
+    deactivateSprite(131);
+    deactivateSprite(132);
+    deactivateSprite(133);
+    deactivateSprite(134);
     
     deactivateNumberSprites(0);
     deactivateNumberSprites(2);
@@ -837,22 +842,22 @@ void closeOverlayScreen(void) {
     deactivateNumberSprites(7);
     deactivateNumberSprites(8);
     deactivateNumberSprites(9);
-    deactivateNumberSprites(0xA);
-    deactivateNumberSprites(0xB);
-    deactivateNumberSprites(0xC);
-    deactivateNumberSprites(0xD);
-    deactivateNumberSprites(0xE);
+    deactivateNumberSprites(10);
+    deactivateNumberSprites(11);
+    deactivateNumberSprites(12);
+    deactivateNumberSprites(13);
+    deactivateNumberSprites(14);
 
     for (i = 0; i < 40; i++) {
-        deactivateSprite(0xA3 + i);
+        deactivateSprite(163 + i);
     }
 
     for (j = 0; j < 30; j++) {
-        deactivateSprite(0x8F + j);
+        deactivateSprite(143 + j);
     }
 
     for (k = 0; k < 10; k++) {
-        deactivateSprite(0xAD + k);
+        deactivateSprite(173 + k);
     }
 
 }
@@ -865,7 +870,7 @@ void loadClockSprites(void) {
     dmaSprite(CLOCK, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CLOCK, 0.0f, 0.0f, 256.0f);
     setBilinearFiltering(CLOCK, TRUE);
-    setSpriteColor(CLOCK, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(CLOCK, 255, 255, 255, 0);
     setSpriteBlendMode(CLOCK, SPRITE_BLEND_ALPHA_MODULATED);
 
     if (checkLifeEventBit(HAVE_CUTE_CLOCK)) {
@@ -876,39 +881,39 @@ void loadClockSprites(void) {
     }
 
     // minute hand
-    dmaSprite(0x8C, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x8C, -79.0f, 81.0f, 256.0f);
-    setSpriteRotation(0x8C, 0.0f, 0.0f, (360 - (gMinutes * 6)));
-    setBilinearFiltering(0x8C, TRUE);
-    setSpriteColor(0x8C, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x8C, SPRITE_BLEND_ALPHA_MODULATED);
-    startSpriteAnimation(0x8C, 4, 0);
+    dmaSprite(MINUTE_HAND, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(MINUTE_HAND, -79.0f, 81.0f, 256.0f);
+    setSpriteRotation(MINUTE_HAND, 0.0f, 0.0f, (360 - (gMinutes * 6)));
+    setBilinearFiltering(MINUTE_HAND, TRUE);
+    setSpriteColor(MINUTE_HAND, 255, 255, 255, 0);
+    setSpriteBlendMode(MINUTE_HAND, SPRITE_BLEND_ALPHA_MODULATED);
+    startSpriteAnimation(MINUTE_HAND, 4, 0);
     
     // hour hand
-    dmaSprite(0x8D, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x8D, -80.0f, 80.0f, 256.0f);
-    setSpriteRotation(0x8D, 0.0f, 0.0f, ((360 - (gHour * 30)) - (gMinutes * 0.5)));
-    setBilinearFiltering(0x8D, TRUE);
-    setSpriteColor(0x8D, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x8D, SPRITE_BLEND_ALPHA_MODULATED);
-    startSpriteAnimation(0x8D, 5, 0);
+    dmaSprite(HOUR_HAND, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(HOUR_HAND, -80.0f, 80.0f, 256.0f);
+    setSpriteRotation(HOUR_HAND, 0.0f, 0.0f, ((360 - (gHour * 30)) - (gMinutes * 0.5)));
+    setBilinearFiltering(HOUR_HAND, TRUE);
+    setSpriteColor(HOUR_HAND, 255, 255, 255, 0);
+    setSpriteBlendMode(HOUR_HAND, SPRITE_BLEND_ALPHA_MODULATED);
+    startSpriteAnimation(HOUR_HAND, 5, 0);
     
     // season name
-    dmaSprite(0x8B, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x8B, 0.0f, 0.0f, 256.0f);
-    setBilinearFiltering(0x8B, TRUE);
-    setSpriteColor(0x8B, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x8B, SPRITE_BLEND_ALPHA_MODULATED);
-    startSpriteAnimation(0x8B, 1, gSeason - 1);
+    dmaSprite(SEASON_NAME, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(SEASON_NAME, 0.0f, 0.0f, 256.0f);
+    setBilinearFiltering(SEASON_NAME, TRUE);
+    setSpriteColor(SEASON_NAME, 255, 255, 255, 0);
+    setSpriteBlendMode(SEASON_NAME, SPRITE_BLEND_ALPHA_MODULATED);
+    startSpriteAnimation(SEASON_NAME, 1, gSeason - 1);
     
     // day of week
-    dmaSprite(0x8A, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x8A, 0.0f, 0.0f, 256.0f);
-    setBilinearFiltering(0x8A, TRUE);
-    setSpriteColor(0x8A, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x8A, SPRITE_BLEND_ALPHA_MODULATED);
-    startSpriteAnimation(0x8A, 3, gDayOfWeek);
-    setNumberSprites(0, 0x8F, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (void*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 2, 0, 0.0f, 0.0f, 256.0f, 8);
+    dmaSprite(DAY_OF_WEEK, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(DAY_OF_WEEK, 0.0f, 0.0f, 256.0f);
+    setBilinearFiltering(DAY_OF_WEEK, TRUE);
+    setSpriteColor(DAY_OF_WEEK, 255, 255, 255, 0);
+    setSpriteBlendMode(DAY_OF_WEEK, SPRITE_BLEND_ALPHA_MODULATED);
+    startSpriteAnimation(DAY_OF_WEEK, 3, gDayOfWeek);
+    setNumberSprites(0, 143, (u32)&_timeUITextureSegmentRomStart, (u32)&_timeUITextureSegmentRomEnd, (u32)&_timeUIAssetsIndexSegmentRomStart, (u32)&_timeUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_CLOCK_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_CLOCK_PALETTE_BUFFER, (void*)OVERLAY_SCREEN_CLOCK_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_CLOCK_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 2, 0, 0.0f, 0.0f, 256.0f, 8);
     
     dmaNumberSprites(0, (u32)gDayOfMonth, 1, 3);
     setNumberSpritesRGBA(0, 255, 255, 255, 255);
@@ -916,43 +921,43 @@ void loadClockSprites(void) {
 }
 
 static inline void fadeInClock() {
-    updateSpriteAlpha(CLOCK, 0xFF, 24);
-    updateSpriteAlpha(0x8C, 0xFF, 24);
-    updateSpriteAlpha(0x8D, 0xFF, 24);
-    updateSpriteAlpha(0x8B, 0xFF, 24);
-    updateSpriteAlpha(0x8A, 0xFF, 24);
-    updateSpriteAlpha(0x8E, 0xFF, 24);
+    updateSpriteAlpha(CLOCK, 255, 24);
+    updateSpriteAlpha(MINUTE_HAND, 255, 24);
+    updateSpriteAlpha(HOUR_HAND, 255, 24);
+    updateSpriteAlpha(SEASON_NAME, 255, 24);
+    updateSpriteAlpha(DAY_OF_WEEK, 255, 24);
+    updateSpriteAlpha(MONEY_BACKGROUND, 255, 24);
 }
 
 static inline void fadeOutClock() {
     updateSpriteAlpha(CLOCK, 0, 24);
-    updateSpriteAlpha(0x8C, 0, 24);
-    updateSpriteAlpha(0x8D, 0, 24);
-    updateSpriteAlpha(0x8B, 0, 24);
-    updateSpriteAlpha(0x8A, 0, 24);
-    updateSpriteAlpha(0x8E, 0, 24);
+    updateSpriteAlpha(MINUTE_HAND, 0, 24);
+    updateSpriteAlpha(HOUR_HAND, 0, 24);
+    updateSpriteAlpha(SEASON_NAME, 0, 24);
+    updateSpriteAlpha(DAY_OF_WEEK, 0, 24);
+    updateSpriteAlpha(MONEY_BACKGROUND, 0, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", loadMoneySprites);
 
 // unused or inline
-void loadMoneySprites(f32 x, f32 y, f32 z, u16 renderingLayer, u32 arg4) {
+void loadMoneySprites(f32 x, f32 y, f32 z, u16 renderingLayer, u32 gold) {
 
     // background and "g"
-    dmaSprite(0x8E, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)GOLD_UI_TEXTURE_BUFFER, NULL, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x8E, x, y, z);
-    setBilinearFiltering(0x8E, TRUE);
-    setSpriteColor(0x8E, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x8E, renderingLayer);
-    startSpriteAnimation(0x8E, 0, 0);
+    dmaSprite(MONEY_BACKGROUND, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)GOLD_UI_TEXTURE_BUFFER, NULL, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(MONEY_BACKGROUND, x, y, z);
+    setBilinearFiltering(MONEY_BACKGROUND, TRUE);
+    setSpriteColor(MONEY_BACKGROUND, 255, 255, 255, 0);
+    setSpriteBlendMode(MONEY_BACKGROUND, renderingLayer);
+    startSpriteAnimation(MONEY_BACKGROUND, 0, 0);
 
-    setNumberSprites(1, 0x91, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, 
+    setNumberSprites(1, 145, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, 
         (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 
         0, 1, 0, 
         x, y, z + 64.0f, 
         10);
 
-    dmaNumberSprites(1, arg4, 5, 3);
+    dmaNumberSprites(1, gold, 5, 3);
     setNumberSpritesRGBA(1, 255, 255, 255, 255);
 
 }
@@ -964,35 +969,35 @@ void loadMoneySprites(f32 x, f32 y, f32 z, u16 renderingLayer, u32 arg4) {
 
 void loadTVCButtonIcons(void) {
 
-    dmaSprite(0x86, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x86, 80.0f, 32.0f, 256.0f);
-    setBilinearFiltering(0x86, TRUE);
-    setSpriteColor(0x86, 255, 255, 255, 255);
-    startSpriteAnimation(0x86, 0, 0);
+    dmaSprite(C_BUTTONS_CENTER, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(C_BUTTONS_CENTER, 80.0f, 32.0f, 256.0f);
+    setBilinearFiltering(C_BUTTONS_CENTER, TRUE);
+    setSpriteColor(C_BUTTONS_CENTER, 255, 255, 255, 255);
+    startSpriteAnimation(C_BUTTONS_CENTER, 0, 0);
     
-    dmaSprite(0x82, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 80.0f, 32.0f, 256.0f);
-    setBilinearFiltering(0x82, TRUE);
-    setSpriteColor(0x82, 255, 255, 255, 255);
-    startSpriteAnimation(0x82, 0, 1);
+    dmaSprite(C_BUTTON_1, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(C_BUTTON_1, 80.0f, 32.0f, 256.0f);
+    setBilinearFiltering(C_BUTTON_1, TRUE);
+    setSpriteColor(C_BUTTON_1, 255, 255, 255, 255);
+    startSpriteAnimation(C_BUTTON_1, 0, 1);
     
-    dmaSprite(0x83, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 80.0f, 32.0f, 256.0f);
-    setBilinearFiltering(0x83, TRUE);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    startSpriteAnimation(0x83, 0, 3);
+    dmaSprite(C_BUTTON_2, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(C_BUTTON_2, 80.0f, 32.0f, 256.0f);
+    setBilinearFiltering(C_BUTTON_2, TRUE);
+    setSpriteColor(C_BUTTON_2, 255, 255, 255, 255);
+    startSpriteAnimation(C_BUTTON_2, 0, 3);
     
-    dmaSprite(0x84, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 80.0f, 32.0f, 256.0f);
-    setBilinearFiltering(0x84, TRUE);
-    setSpriteColor(0x84, 255, 255, 255, 255);
-    startSpriteAnimation(0x84, 0, 5);
+    dmaSprite(C_BUTTON_3, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(C_BUTTON_3, 80.0f, 32.0f, 256.0f);
+    setBilinearFiltering(C_BUTTON_3, TRUE);
+    setSpriteColor(C_BUTTON_3, 255, 255, 255, 255);
+    startSpriteAnimation(C_BUTTON_3, 0, 5);
     
-    dmaSprite(0x85, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x85, 80.0f, 32.0f, 256.0f);
-    setBilinearFiltering(0x85, TRUE);
-    setSpriteColor(0x85, 255, 255, 255, 255);
-    startSpriteAnimation(0x85, 0, 7);
+    dmaSprite(C_BUTTON_4, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(C_BUTTON_4, 80.0f, 32.0f, 256.0f);
+    setBilinearFiltering(C_BUTTON_4, TRUE);
+    setSpriteColor(C_BUTTON_4, 255, 255, 255, 255);
+    startSpriteAnimation(C_BUTTON_4, 0, 7);
     
     updateTVCButtonsByChannel();
 
@@ -1003,36 +1008,36 @@ void loadTVCButtonIcons(void) {
 // update C buttons based on channel currently being watched
 void updateTVCButtonsByChannel(void) {
 
-    resetAnimationState(0x82);
-    resetAnimationState(0x83);
-    resetAnimationState(0x84);
-    resetAnimationState(0x85);
+    resetAnimationState(C_BUTTON_1);
+    resetAnimationState(C_BUTTON_2);
+    resetAnimationState(C_BUTTON_3);
+    resetAnimationState(C_BUTTON_4);
     
     switch (tvContext.channelIndex) {  
 
-        case 0:
-            startSpriteAnimation(0x82, 0, 2);
-            startSpriteAnimation(0x83, 0, 3);
-            startSpriteAnimation(0x84, 0, 5);
-            startSpriteAnimation(0x85, 0, 7);
+        case WEATHER_CHANNEL:
+            startSpriteAnimation(C_BUTTON_1, 0, 2);
+            startSpriteAnimation(C_BUTTON_2, 0, 3);
+            startSpriteAnimation(C_BUTTON_3, 0, 5);
+            startSpriteAnimation(C_BUTTON_4, 0, 7);
             break;
-        case 1:
-            startSpriteAnimation(0x82, 0, 1);
-            startSpriteAnimation(0x83, 0, 4);
-            startSpriteAnimation(0x84, 0, 5);
-            startSpriteAnimation(0x85, 0, 7);
+        case NEWS_CHANNEL:
+            startSpriteAnimation(C_BUTTON_1, 0, 1);
+            startSpriteAnimation(C_BUTTON_2, 0, 4);
+            startSpriteAnimation(C_BUTTON_3, 0, 5);
+            startSpriteAnimation(C_BUTTON_4, 0, 7);
             break;
-        case 2:
-            startSpriteAnimation(0x82, 0, 1);
-            startSpriteAnimation(0x83, 0, 3);
-            startSpriteAnimation(0x84, 0, 6);
-            startSpriteAnimation(0x85, 0, 7);
+        case EDUCATION_CHANNEL:
+            startSpriteAnimation(C_BUTTON_1, 0, 1);
+            startSpriteAnimation(C_BUTTON_2, 0, 3);
+            startSpriteAnimation(C_BUTTON_3, 0, 6);
+            startSpriteAnimation(C_BUTTON_4, 0, 7);
             break;
-        case 3:
-            startSpriteAnimation(0x82, 0, 1);
-            startSpriteAnimation(0x83, 0, 3);
-            startSpriteAnimation(0x84, 0, 5);
-            startSpriteAnimation(0x85, 0, 8);
+        case STATIC_CHANNEL:
+            startSpriteAnimation(C_BUTTON_1, 0, 1);
+            startSpriteAnimation(C_BUTTON_2, 0, 3);
+            startSpriteAnimation(C_BUTTON_3, 0, 5);
+            startSpriteAnimation(C_BUTTON_4, 0, 8);
             break;
         }
 
@@ -1044,16 +1049,16 @@ void updateTVCButtonsByChannel(void) {
 // set background plus + "g"
 static inline void setMoneySprites() {
 
-    u32 temp = gGold;
+    u32 gold = gGold;
 
-    dmaSprite(0x8E, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)GOLD_UI_TEXTURE_BUFFER, 0, (u16*)GOLD_UI_PALETTE_BUFFER, (u32*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x8E, 0, 0, 256.0f);
-    setBilinearFiltering(0x8E, TRUE);
-    setSpriteColor(0x8E, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x8E, SPRITE_BLEND_ALPHA_MODULATED);
-    startSpriteAnimation(0x8E, 0, 0);
+    dmaSprite(MONEY_BACKGROUND, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)GOLD_UI_TEXTURE_BUFFER, 0, (u16*)GOLD_UI_PALETTE_BUFFER, (u32*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(MONEY_BACKGROUND, 0, 0, 256.0f);
+    setBilinearFiltering(MONEY_BACKGROUND, TRUE);
+    setSpriteColor(MONEY_BACKGROUND, 255, 255, 255, 0);
+    setSpriteBlendMode(MONEY_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
+    startSpriteAnimation(MONEY_BACKGROUND, 0, 0);
 
-    setNumberSprites(1, 0x91, 
+    setNumberSprites(1, 145, 
         (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, 
         (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 
         0, 1, 0, 
@@ -1061,7 +1066,7 @@ static inline void setMoneySprites() {
         10
     );
     
-    dmaNumberSprites(1, temp, 5, 3);
+    dmaNumberSprites(1, gold, 5, 3);
     setNumberSpritesRGBA(1, 255, 255, 255, 255);
 
 }
@@ -1073,46 +1078,46 @@ static inline void setMoneySprites() {
 
 void loadShopIcons(void) {
     
-    u32 temp = gGold;
+    u32 gold = gGold;
 
     setMoneySprites();
     
-    setSpriteAlpha(0x8E, 0xFF);
+    setSpriteAlpha(MONEY_BACKGROUND, 255);
     
     // base/neutral player
-    dmaSprite(0x82, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, -96.0f, 64.0f, 256.0f);
-    setBilinearFiltering(0x82, TRUE);
-    setSpriteColor(0x82, 255, 255, 255, 255);
-    startSpriteAnimation(0x82, 0, 0);
+    dmaSprite(SHOP_YES_ICON, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(SHOP_YES_ICON, -96.0f, 64.0f, 256.0f);
+    setBilinearFiltering(SHOP_YES_ICON, TRUE);
+    setSpriteColor(SHOP_YES_ICON, 255, 255, 255, 255);
+    startSpriteAnimation(SHOP_YES_ICON, 0, 0);
     
     // head shaking no
-    dmaSprite(0x83, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, -56.0f, 64.0f, 256.0f);
-    setBilinearFiltering(0x83, TRUE);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    startSpriteAnimation(0x83, 1, 0);
+    dmaSprite(SHOP_NO_ICON, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(SHOP_NO_ICON, -56.0f, 64.0f, 256.0f);
+    setBilinearFiltering(SHOP_NO_ICON, TRUE);
+    setSpriteColor(SHOP_NO_ICON, 255, 255, 255, 255);
+    startSpriteAnimation(SHOP_NO_ICON, 1, 0);
     
-    dmaSprite(0x84, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setBilinearFiltering(0x84, TRUE);
-    setSpriteColor(0x84, 255, 255, 255, 255);
+    dmaSprite(SHOP_YES_NO_LABELS, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setBilinearFiltering(SHOP_YES_NO_LABELS, TRUE);
+    setSpriteColor(SHOP_YES_NO_LABELS, 255, 255, 255, 255);
     
     // quantity arrows
-    dmaSprite(0x85, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x85, -12.0f, 13.0f, 256.0f);
-    setBilinearFiltering(0x85, TRUE);
-    setSpriteColor(0x85, 255, 255, 255, 255);
+    dmaSprite(SHOP_QUANTITY_UP_ARROW, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(SHOP_QUANTITY_UP_ARROW, -12.0f, 13.0f, 256.0f);
+    setBilinearFiltering(SHOP_QUANTITY_UP_ARROW, TRUE);
+    setSpriteColor(SHOP_QUANTITY_UP_ARROW, 255, 255, 255, 255);
     
-    dmaSprite(0x86, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x86, -12.0f, 13.0f, 256.0f);
-    setBilinearFiltering(0x86, TRUE);
-    setSpriteColor(0x86, 255, 255, 255, 255);
+    dmaSprite(SHOP_QUANTITY_DOWN_ARROW, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(SHOP_QUANTITY_DOWN_ARROW, -12.0f, 13.0f, 256.0f);
+    setBilinearFiltering(SHOP_QUANTITY_DOWN_ARROW, TRUE);
+    setSpriteColor(SHOP_QUANTITY_DOWN_ARROW, 255, 255, 255, 255);
     
     // background
-    dmaSprite(0x87, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x87, -16.0f, 11.0f, 224.0f);
-    setBilinearFiltering(0x87, TRUE);
-    setSpriteColor(0x87, 255, 255, 255, 255);
+    dmaSprite(SHOP_QUANTITY_BACKGROUND, (u32)&_shopIconsTextureSegmentRomStart, (u32)&_shopIconsTextureSegmentRomEnd, (u32)&_shopIconsAssetsIndexSegmentRomStart, (u32)&_shopIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)SHOP_ICONS_TEXTURE_BUFFER, NULL, (u16*)SHOP_ICONS_PALETTE_BUFFER, (AnimationFrameMetadata*)SHOP_ICONS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)SHOP_ICONS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(SHOP_QUANTITY_BACKGROUND, -16.0f, 11.0f, 224.0f);
+    setBilinearFiltering(SHOP_QUANTITY_BACKGROUND, TRUE);
+    setSpriteColor(SHOP_QUANTITY_BACKGROUND, 255, 255, 255, 255);
 
     updateShopBuyAnimation();
     
@@ -1123,42 +1128,42 @@ void loadShopIcons(void) {
 void updateShopBuyAnimation(void) {
 
     if (!shopContext.buySelected) {
-        resetAnimationState(0x82);
-        resetAnimationState(0x83);
-        resetAnimationState(0x84);
-        setSpriteViewSpacePosition(0x84, -96.0f, 64.0f, 256.0f);
-        startSpriteAnimation(0x82, 7, 0xFE);
-        startSpriteAnimation(0x83, 1, 0);
-        startSpriteAnimation(0x84, 5, 0);
+        resetAnimationState(SHOP_YES_ICON);
+        resetAnimationState(SHOP_NO_ICON);
+        resetAnimationState(SHOP_YES_NO_LABELS);
+        setSpriteViewSpacePosition(SHOP_YES_NO_LABELS, -96.0f, 64.0f, 256.0f);
+        startSpriteAnimation(SHOP_YES_ICON, 7, SPRITE_ANIMATION_MODE_LOOP);
+        startSpriteAnimation(SHOP_NO_ICON, 1, 0);
+        startSpriteAnimation(SHOP_YES_NO_LABELS, 5, 0);
     } else {
-        resetAnimationState(0x82);
-        resetAnimationState(0x83);
-        resetAnimationState(0x84);
-        setSpriteViewSpacePosition(0x84, -56.0f, 64.0f, 256.0f);
-        startSpriteAnimation(0x82, 0, 0);
-        startSpriteAnimation(0x83, 8, 0xFE);
-        startSpriteAnimation(0x84, 6, 0);
+        resetAnimationState(SHOP_YES_ICON);
+        resetAnimationState(SHOP_NO_ICON);
+        resetAnimationState(SHOP_YES_NO_LABELS);
+        setSpriteViewSpacePosition(SHOP_YES_NO_LABELS, -56.0f, 64.0f, 256.0f);
+        startSpriteAnimation(SHOP_YES_ICON, 0, 0);
+        startSpriteAnimation(SHOP_NO_ICON, 8, SPRITE_ANIMATION_MODE_LOOP);
+        startSpriteAnimation(SHOP_YES_NO_LABELS, 6, 0);
     }
 
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", updateShopQuantityArrows);
 
-void updateShopQuantityArrows(u8 arg0) {
+void updateShopQuantityArrows(u8 maxQuantity) {
     
     // background
-    startSpriteAnimation(0x87, 9, 0xFE);
+    startSpriteAnimation(SHOP_QUANTITY_BACKGROUND, 9, SPRITE_ANIMATION_MODE_LOOP);
     
-    if (shopContext.quantity != 0 && shopContext.quantity < arg0) {
-        startSpriteAnimation(0x85, 3, 0);
+    if (shopContext.quantity != 0 && shopContext.quantity < maxQuantity) {
+        startSpriteAnimation(SHOP_QUANTITY_UP_ARROW, 3, 0);
     } else {
-        resetAnimationState(0x85);
+        resetAnimationState(SHOP_QUANTITY_UP_ARROW);
     }
     
-    if (shopContext.quantity >= 2 && arg0 >= shopContext.quantity) {
-        startSpriteAnimation(0x86, 4, 0);
+    if (shopContext.quantity >= 2 && maxQuantity >= shopContext.quantity) {
+        startSpriteAnimation(SHOP_QUANTITY_DOWN_ARROW, 4, 0);
     } else {
-        resetAnimationState(0x86);
+        resetAnimationState(SHOP_QUANTITY_DOWN_ARROW);
     }
     
 }
@@ -1182,141 +1187,141 @@ void loadDiarySelectScreen(void) {
     if (loadGameScreenContext.showControllerPakScreen == FALSE) {
         
         // select a diary
-        dmaSprite(0x82, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x82, 0, 0, 0, 0);
-        setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x82, TRUE);
-        startSpriteAnimation(0x82, 0, 0);
+        dmaSprite(SELECT_A_DIARY, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(SELECT_A_DIARY, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(SELECT_A_DIARY, 0, 0, 0, 0);
+        setSpriteBlendMode(SELECT_A_DIARY, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(SELECT_A_DIARY, TRUE);
+        startSpriteAnimation(SELECT_A_DIARY, 0, 0);
         
         // DELETE button
-        dmaSprite(0x83, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x83, 0, 0, 0, 0);
-        setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x83, TRUE);
-        startSpriteAnimation(0x83, 3, 0);
+        dmaSprite(DELETE_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DELETE_BUTTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(DELETE_BUTTON, 0, 0, 0, 0);
+        setSpriteBlendMode(DELETE_BUTTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DELETE_BUTTON, TRUE);
+        startSpriteAnimation(DELETE_BUTTON, 3, 0);
         
         // MOVE button
-        dmaSprite(0x84, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x84, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x84, 0, 0, 0, 0);
-        setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x84, TRUE);
-        startSpriteAnimation(0x84, 1, 0);
+        dmaSprite(MOVE_BUTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(MOVE_BUTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(MOVE_BUTON, 0, 0, 0, 0);
+        setSpriteBlendMode(MOVE_BUTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(MOVE_BUTON, TRUE);
+        startSpriteAnimation(MOVE_BUTON, 1, 0);
 
 #ifdef _JP
-        dmaSprite(0xAD, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAD, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0xAD, 0, 0, 0, 0);
-        setSpriteBlendMode(0xAD, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAD, TRUE);
-        startSpriteAnimation(0xAD, 6, 0);
+        dmaSprite(FARM_RANKING_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(FARM_RANKING_BUTTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(FARM_RANKING_BUTTON, 0, 0, 0, 0);
+        setSpriteBlendMode(FARM_RANKING_BUTTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(FARM_RANKING_BUTTON, TRUE);
+        startSpriteAnimation(FARM_RANKING_BUTTON, 6, 0);
 #endif
         
         // diary book 1
-        dmaSprite(0xA3, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA3, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0xA3, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA3, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA3, TRUE);
-        setSpritePaletteIndex(0xA3, 2);
-        startSpriteAnimation(0xA3, 4, 0);
+        dmaSprite(DIARY_1_ICON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_1_ICON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(DIARY_1_ICON, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_1_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_1_ICON, TRUE);
+        setSpritePaletteIndex(DIARY_1_ICON, 2);
+        startSpriteAnimation(DIARY_1_ICON, 4, 0);
         
         // diary book
-        dmaSprite(0xA4, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA4, 0.0f, -44.0f, 8.0f);
-        setSpriteColor(0xA4, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA4, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA4, TRUE);
-        setSpritePaletteIndex(0xA4, 3);
-        startSpriteAnimation(0xA4, 4, 0);
+        dmaSprite(DIARY_2_ICON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_2_ICON, 0.0f, -44.0f, 8.0f);
+        setSpriteColor(DIARY_2_ICON, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_2_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_2_ICON, TRUE);
+        setSpritePaletteIndex(DIARY_2_ICON, 3);
+        startSpriteAnimation(DIARY_2_ICON, 4, 0);
         
         // diary book
-        dmaSprite(0xA5, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA5, 0.0f, -88.0f, 8.0f);
-        setSpriteColor(0xA5, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA5, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA5, TRUE);
-        setSpritePaletteIndex(0xA5, 4);
-        startSpriteAnimation(0xA5, 4, 0);
+        dmaSprite(DIARY_3_ICON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_3_ICON, 0.0f, -88.0f, 8.0f);
+        setSpriteColor(DIARY_3_ICON, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_3_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_3_ICON, TRUE);
+        setSpritePaletteIndex(DIARY_3_ICON, 4);
+        startSpriteAnimation(DIARY_3_ICON, 4, 0);
         
         // diary book
-        dmaSprite(0xA6, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA6, 0.0f, -132.0f, 8.0f);
-        setSpriteColor(0xA6, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA6, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA6, TRUE);
-        setSpritePaletteIndex(0xA6, 5);
-        startSpriteAnimation(0xA6, 4, 0);
+        dmaSprite(DIARY_4_ICON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_4_ICON, 0.0f, -132.0f, 8.0f);
+        setSpriteColor(DIARY_4_ICON, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_4_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_4_ICON, TRUE);
+        setSpritePaletteIndex(DIARY_4_ICON, 5);
+        startSpriteAnimation(DIARY_4_ICON, 4, 0);
         
         // numbers
-        dmaSprite(0xA7, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA7, 0.0f, 0.0f, 16.0f);
-        setSpriteColor(0xA7, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA7, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA7, TRUE);
-        startSpriteAnimation(0xA7, 5, 0);
+        dmaSprite(DIARY_1_NUMBER, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_1_NUMBER, 0.0f, 0.0f, 16.0f);
+        setSpriteColor(DIARY_1_NUMBER, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_1_NUMBER, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_1_NUMBER, TRUE);
+        startSpriteAnimation(DIARY_1_NUMBER, 5, 0);
         
         // numbers
-        dmaSprite(0xA8, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA8, 0.0f, 0.0f, 16.0f);
-        setSpriteColor(0xA8, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA8, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA8, TRUE);
-        startSpriteAnimation(0xA8, 5, 2);
+        dmaSprite(DIARY_2_NUMBER, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_2_NUMBER, 0.0f, 0.0f, 16.0f);
+        setSpriteColor(DIARY_2_NUMBER, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_2_NUMBER, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_2_NUMBER, TRUE);
+        startSpriteAnimation(DIARY_2_NUMBER, 5, 2);
         
         // numbers
-        dmaSprite(0xA9, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA9, 0.0f, 0.0f, 16.0f);
-        setSpriteColor(0xA9, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA9, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA9, TRUE);
-        startSpriteAnimation(0xA9, 5, 4);
+        dmaSprite(DIARY_3_NUMBER, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_3_NUMBER, 0.0f, 0.0f, 16.0f);
+        setSpriteColor(DIARY_3_NUMBER, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_3_NUMBER, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_3_NUMBER, TRUE);
+        startSpriteAnimation(DIARY_3_NUMBER, 5, 4);
 
         // numbers
-        dmaSprite(0xAA, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAA, 0.0f, 0.0f, 16.0f);
-        setSpriteColor(0xAA, 0, 0, 0, 0);
-        setSpriteBlendMode(0xAA, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAA, TRUE);
-        startSpriteAnimation(0xAA, 5, 6);
+        dmaSprite(DIARY_4_NUMBER, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_4_NUMBER, 0.0f, 0.0f, 16.0f);
+        setSpriteColor(DIARY_4_NUMBER, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_4_NUMBER, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_4_NUMBER, TRUE);
+        startSpriteAnimation(DIARY_4_NUMBER, 5, 6);
 
         // row background
-        dmaSprite(0x85, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x85, 0.0f, 0.0f, 4.0f);
-        setSpriteColor(0x85, 0, 0, 0, 0);
-        setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x85, TRUE);
-        setSpritePaletteIndex(0x85, 1);
-        startSpriteAnimation(0x85, 2, 0);
+        dmaSprite(DIARY_1_ROW_BACKGROUND, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_1_ROW_BACKGROUND, 0.0f, 0.0f, 4.0f);
+        setSpriteColor(DIARY_1_ROW_BACKGROUND, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_1_ROW_BACKGROUND, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_1_ROW_BACKGROUND, TRUE);
+        setSpritePaletteIndex(DIARY_1_ROW_BACKGROUND, 1);
+        startSpriteAnimation(DIARY_1_ROW_BACKGROUND, 2, 0);
         
         // row background
-        dmaSprite(0x86, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x86, 0.0f, -44.0f, 4.0f);
-        setSpriteColor(0x86, 0, 0, 0, 0);
-        setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x86, TRUE);
-        setSpritePaletteIndex(0x86, 1);
-        startSpriteAnimation(0x86, 2, 0);
+        dmaSprite(DIARY_2_ROW_BACKGROUND, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_2_ROW_BACKGROUND, 0.0f, -44.0f, 4.0f);
+        setSpriteColor(DIARY_2_ROW_BACKGROUND, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_2_ROW_BACKGROUND, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_2_ROW_BACKGROUND, TRUE);
+        setSpritePaletteIndex(DIARY_2_ROW_BACKGROUND, 1);
+        startSpriteAnimation(DIARY_2_ROW_BACKGROUND, 2, 0);
         
         // row background
-        dmaSprite(0x87, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x87, 0.0f, -88.0f, 4.0f);
-        setSpriteColor(0x87, 0, 0, 0, 0);
-        setSpriteBlendMode(0x87, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x87, TRUE);
-        setSpritePaletteIndex(0x87, 1);
-        startSpriteAnimation(0x87, 2, 0);
+        dmaSprite(DIARY_3_ROW_BACKGROUND, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_3_ROW_BACKGROUND, 0.0f, -88.0f, 4.0f);
+        setSpriteColor(DIARY_3_ROW_BACKGROUND, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_3_ROW_BACKGROUND, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_3_ROW_BACKGROUND, TRUE);
+        setSpritePaletteIndex(DIARY_3_ROW_BACKGROUND, 1);
+        startSpriteAnimation(DIARY_3_ROW_BACKGROUND, 2, 0);
         
         // row background
-        dmaSprite(0x88, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x88, 0.0f, -132.0f, 4.0f);
-        setSpriteColor(0x88, 0, 0, 0, 0);
-        setSpriteBlendMode(0x88, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x88, TRUE);
-        setSpritePaletteIndex(0x88, 1);
-        startSpriteAnimation(0x88, 2, 0);
+        dmaSprite(DIARY_4_ROW_BACKGROUND, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_4_ROW_BACKGROUND, 0.0f, -132.0f, 4.0f);
+        setSpriteColor(DIARY_4_ROW_BACKGROUND, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_4_ROW_BACKGROUND, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_4_ROW_BACKGROUND, TRUE);
+        setSpritePaletteIndex(DIARY_4_ROW_BACKGROUND, 1);
+        startSpriteAnimation(DIARY_4_ROW_BACKGROUND, 2, 0);
         
         dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
         setSpriteViewSpacePosition(CURSOR_HAND, 0.0f, 0.0f, 32.0f);
@@ -1324,113 +1329,113 @@ void loadDiarySelectScreen(void) {
         setSpriteColor(CURSOR_HAND, 255, 255, 255, 255);
         setSpriteBlendMode(CURSOR_HAND, SPRITE_BLEND_ALPHA_DECAL);
         
-        dmaSprite(0xB2, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xB2, 0.0f, 0.0f, 32.0f);
-        setBilinearFiltering(0xB2, TRUE);
-        setSpriteColor(0xB2, 0xFF, 0xFF, 0xFF, 0x80);
-        setSpriteBlendMode(0xB2, SPRITE_BLEND_ALPHA_MODULATED);
+        dmaSprite(SECOND_CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(SECOND_CURSOR_HAND, 0.0f, 0.0f, 32.0f);
+        setBilinearFiltering(SECOND_CURSOR_HAND, TRUE);
+        setSpriteColor(SECOND_CURSOR_HAND, 255, 255, 255, 128);
+        setSpriteBlendMode(SECOND_CURSOR_HAND, SPRITE_BLEND_ALPHA_MODULATED);
 
-        dmaSprite(0xAC, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAC, 0.0f, 0.0f, 32.0f);
-        setBilinearFiltering(0xAC, TRUE);
-        setSpriteColor(0xAC, 255, 255, 255, 255);
-        setSpriteBlendMode(0xAC, SPRITE_BLEND_ALPHA_DECAL);
+        dmaSprite(172, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(172, 0.0f, 0.0f, 32.0f);
+        setBilinearFiltering(172, TRUE);
+        setSpriteColor(172, 255, 255, 255, 255);
+        setSpriteBlendMode(172, SPRITE_BLEND_ALPHA_DECAL);
         
         loadNavigationArrows();
         
     } else {
         
         // "data" book icon
-        dmaSprite(0x82, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x82, 0, 0, 0, 0);
-        setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x82, TRUE);
-        startSpriteAnimation(0x82, 7, 0);
+        dmaSprite(CONTROLLER_PAK_LABEL, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(CONTROLLER_PAK_LABEL, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(CONTROLLER_PAK_LABEL, 0, 0, 0, 0);
+        setSpriteBlendMode(CONTROLLER_PAK_LABEL, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(CONTROLLER_PAK_LABEL, TRUE);
+        startSpriteAnimation(CONTROLLER_PAK_LABEL, 7, 0);
         
         // DELETE button
-        dmaSprite(0x83, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x83, 0, 0, 0, 0);
-        setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x83, TRUE);
-        startSpriteAnimation(0x83, 3, 0);
+        dmaSprite(DELETE_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DELETE_BUTTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(DELETE_BUTTON, 0, 0, 0, 0);
+        setSpriteBlendMode(DELETE_BUTTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DELETE_BUTTON, TRUE);
+        startSpriteAnimation(DELETE_BUTTON, 3, 0);
         
         // MOVE button
-        dmaSprite(0x84, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x84, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x84, 0, 0, 0, 0);
-        setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x84, TRUE);
-        startSpriteAnimation(0x84, 1, 0);
+        dmaSprite(MOVE_BUTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(MOVE_BUTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(MOVE_BUTON, 0, 0, 0, 0);
+        setSpriteBlendMode(MOVE_BUTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(MOVE_BUTON, TRUE);
+        startSpriteAnimation(MOVE_BUTON, 1, 0);
 
 #ifdef _JP
-        dmaSprite(0xAD, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAD, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0xAD, 0, 0, 0, 0);
-        setSpriteBlendMode(0xAD, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAD, TRUE);
-        startSpriteAnimation(0xAD, 6, 0);
+        dmaSprite(FARM_RANKING_BUTTON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(FARM_RANKING_BUTTON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(FARM_RANKING_BUTTON, 0, 0, 0, 0);
+        setSpriteBlendMode(FARM_RANKING_BUTTON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(FARM_RANKING_BUTTON, TRUE);
+        startSpriteAnimation(FARM_RANKING_BUTTON, 6, 0);
 #endif
         
         // data book icons
 
-        dmaSprite(0xA3, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA3, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0xA3, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA3, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA3, TRUE);
-        setSpritePaletteIndex(0xA3, 2);
-        startSpriteAnimation(0xA3, 8, 0);
+        dmaSprite(DIARY_1_ICON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_1_ICON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(DIARY_1_ICON, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_1_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_1_ICON, TRUE);
+        setSpritePaletteIndex(DIARY_1_ICON, 2);
+        startSpriteAnimation(DIARY_1_ICON, 8, 0);
         
-        dmaSprite(0xA4, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA4, 0.0f, -44.0f, 8.0f);
-        setSpriteColor(0xA4, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA4, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA4, TRUE);
-        setSpritePaletteIndex(0xA4, 3);
-        startSpriteAnimation(0xA4, 8, 0);
+        dmaSprite(DIARY_2_ICON, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_2_ICON, 0.0f, -44.0f, 8.0f);
+        setSpriteColor(DIARY_2_ICON, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_2_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_2_ICON, TRUE);
+        setSpritePaletteIndex(DIARY_2_ICON, 3);
+        startSpriteAnimation(DIARY_2_ICON, 8, 0);
         
         // numbers
 
-        dmaSprite(0xA7, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA7, 0.0f, 0.0f, 16.0f);
-        setSpriteColor(0xA7, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA7, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA7, TRUE);
-        startSpriteAnimation(0xA7, 5, 0);
+        dmaSprite(DIARY_1_NUMBER, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_1_NUMBER, 0.0f, 0.0f, 16.0f);
+        setSpriteColor(DIARY_1_NUMBER, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_1_NUMBER, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_1_NUMBER, TRUE);
+        startSpriteAnimation(DIARY_1_NUMBER, 5, 0);
         
-        dmaSprite(0xA8, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xA8, 0.0f, 0.0f, 16.0f);
-        setSpriteColor(0xA8, 0, 0, 0, 0);
-        setSpriteBlendMode(0xA8, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xA8, TRUE);
-        startSpriteAnimation(0xA8, 5, 2);
+        dmaSprite(DIARY_2_NUMBER, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_2_NUMBER, 0.0f, 0.0f, 16.0f);
+        setSpriteColor(DIARY_2_NUMBER, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_2_NUMBER, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_2_NUMBER, TRUE);
+        startSpriteAnimation(DIARY_2_NUMBER, 5, 2);
         
         // extra rows for game pak
-        dmaSprite(0x85, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x85, 0.0f, 0.0f, 4.0f);
-        setSpriteColor(0x85, 0, 0, 0, 0);
-        setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x85, TRUE);
-        setSpritePaletteIndex(0x85, 1);
-        startSpriteAnimation(0x85, 2, 0);
+        dmaSprite(DIARY_1_ROW_BACKGROUND, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_1_ROW_BACKGROUND, 0.0f, 0.0f, 4.0f);
+        setSpriteColor(DIARY_1_ROW_BACKGROUND, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_1_ROW_BACKGROUND, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_1_ROW_BACKGROUND, TRUE);
+        setSpritePaletteIndex(DIARY_1_ROW_BACKGROUND, 1);
+        startSpriteAnimation(DIARY_1_ROW_BACKGROUND, 2, 0);
         
-        dmaSprite(0x86, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x86, 0.0f, -44.0f, 4.0f);
-        setSpriteColor(0x86, 0, 0, 0, 0);
-        setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x86, TRUE);
-        setSpritePaletteIndex(0x86, 1);
-        startSpriteAnimation(0x86, 2, 0);
+        dmaSprite(DIARY_2_ROW_BACKGROUND, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(DIARY_2_ROW_BACKGROUND, 0.0f, -44.0f, 4.0f);
+        setSpriteColor(DIARY_2_ROW_BACKGROUND, 0, 0, 0, 0);
+        setSpriteBlendMode(DIARY_2_ROW_BACKGROUND, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(DIARY_2_ROW_BACKGROUND, TRUE);
+        setSpritePaletteIndex(DIARY_2_ROW_BACKGROUND, 1);
+        startSpriteAnimation(DIARY_2_ROW_BACKGROUND, 2, 0);
         
         // "game will not start" message
-        dmaSprite(0xAB, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAB, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0xAB, 0, 0, 0, 0);
-        setSpriteBlendMode(0xAB, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAB, TRUE);
-        startSpriteAnimation(0xAB, 9, 0);
+        dmaSprite(CONTROLLER_PAK_NOTICE, (u32)&_loadGameScreenTextureSegmentRomStart, (u32)&_loadGameScreenTextureSegmentRomEnd, (u32)&_loadGameScreenAssetsIndexSegmentRomStart, (u32)&_loadGameScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(CONTROLLER_PAK_NOTICE, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(CONTROLLER_PAK_NOTICE, 0, 0, 0, 0);
+        setSpriteBlendMode(CONTROLLER_PAK_NOTICE, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(CONTROLLER_PAK_NOTICE, TRUE);
+        startSpriteAnimation(CONTROLLER_PAK_NOTICE, 9, 0);
         
         dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
         setSpriteViewSpacePosition(CURSOR_HAND, 0.0f, 0.0f, 32.0f);
@@ -1438,17 +1443,17 @@ void loadDiarySelectScreen(void) {
         setSpriteColor(CURSOR_HAND, 255, 255, 255, 255);
         setSpriteBlendMode(CURSOR_HAND, SPRITE_BLEND_ALPHA_DECAL);
         
-        dmaSprite(0xB2, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xB2, 0.0f, 0.0f, 32.0f);
-        setBilinearFiltering(0xB2, TRUE);
-        setSpriteColor(0xB2, 0xFF, 0xFF, 0xFF, 0x80);
-        setSpriteBlendMode(0xB2, SPRITE_BLEND_ALPHA_MODULATED);
+        dmaSprite(SECOND_CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(SECOND_CURSOR_HAND, 0.0f, 0.0f, 32.0f);
+        setBilinearFiltering(SECOND_CURSOR_HAND, TRUE);
+        setSpriteColor(SECOND_CURSOR_HAND, 255, 255, 255, 128);
+        setSpriteBlendMode(SECOND_CURSOR_HAND, SPRITE_BLEND_ALPHA_MODULATED);
 
-        dmaSprite(0xAC, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAC, 0.0f, 0.0f, 32.0f);
-        setBilinearFiltering(0xAC, TRUE);
-        setSpriteColor(0xAC, 255, 255, 255, 255);
-        setSpriteBlendMode(0xAC, SPRITE_BLEND_ALPHA_DECAL);
+        dmaSprite(172, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(172, 0.0f, 0.0f, 32.0f);
+        setBilinearFiltering(172, TRUE);
+        setSpriteColor(172, 255, 255, 255, 255);
+        setSpriteBlendMode(172, SPRITE_BLEND_ALPHA_DECAL);
         
         loadNavigationArrows();
         
@@ -1459,77 +1464,77 @@ void loadDiarySelectScreen(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeInLoadGameScreen);
 
 void fadeInLoadGameScreen(void) {
-    updateSpriteRGBA(0x80, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x82, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x83, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x84, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xA3, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xA4, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xA5, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xA6, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xA7, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xA8, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xA9, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xAA, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x85, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x86, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x87, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x88, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xAB, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xAD, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(CHECKERBOARD_BACKGROUND, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(SELECT_A_DIARY, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DELETE_BUTTON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(MOVE_BUTON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_1_ICON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_2_ICON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_3_ICON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_4_ICON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_1_NUMBER, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_2_NUMBER, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_3_NUMBER, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_4_NUMBER, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_1_ROW_BACKGROUND, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_2_ROW_BACKGROUND, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_3_ROW_BACKGROUND, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(DIARY_4_ROW_BACKGROUND, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(CONTROLLER_PAK_NOTICE, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKING_BUTTON, 255, 255, 255, 255, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", setLoadGameScreenFullAlpha);
 
 void setLoadGameScreenFullAlpha(void) {
-    setSpriteColor(0x80, 255, 255, 255, 255);
-    setSpriteColor(0x82, 255, 255, 255, 255);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    setSpriteColor(0x84, 255, 255, 255, 255);
-    setSpriteColor(0xA3, 255, 255, 255, 255);
-    setSpriteColor(0xA4, 255, 255, 255, 255);
-    setSpriteColor(0xA5, 255, 255, 255, 255);
-    setSpriteColor(0xA6, 255, 255, 255, 255);
-    setSpriteColor(0xA7, 255, 255, 255, 255);
-    setSpriteColor(0xA8, 255, 255, 255, 255);
-    setSpriteColor(0xA9, 255, 255, 255, 255);
-    setSpriteColor(0xAA, 255, 255, 255, 255);
-    setSpriteColor(0x85, 255, 255, 255, 255);
-    setSpriteColor(0x86, 255, 255, 255, 255);
-    setSpriteColor(0x87, 255, 255, 255, 255);
-    setSpriteColor(0x88, 255, 255, 255, 255);
-    setSpriteColor(0xAB, 255, 255, 255, 255);
-    setSpriteColor(0xAD, 255, 255, 255, 255);
+    setSpriteColor(CHECKERBOARD_BACKGROUND, 255, 255, 255, 255);
+    setSpriteColor(SELECT_A_DIARY, 255, 255, 255, 255);
+    setSpriteColor(DELETE_BUTTON, 255, 255, 255, 255);
+    setSpriteColor(MOVE_BUTON, 255, 255, 255, 255);
+    setSpriteColor(DIARY_1_ICON, 255, 255, 255, 255);
+    setSpriteColor(DIARY_2_ICON, 255, 255, 255, 255);
+    setSpriteColor(DIARY_3_ICON, 255, 255, 255, 255);
+    setSpriteColor(DIARY_4_ICON, 255, 255, 255, 255);
+    setSpriteColor(DIARY_1_NUMBER, 255, 255, 255, 255);
+    setSpriteColor(DIARY_2_NUMBER, 255, 255, 255, 255);
+    setSpriteColor(DIARY_3_NUMBER, 255, 255, 255, 255);
+    setSpriteColor(DIARY_4_NUMBER, 255, 255, 255, 255);
+    setSpriteColor(DIARY_1_ROW_BACKGROUND, 255, 255, 255, 255);
+    setSpriteColor(DIARY_2_ROW_BACKGROUND, 255, 255, 255, 255);
+    setSpriteColor(DIARY_3_ROW_BACKGROUND, 255, 255, 255, 255);
+    setSpriteColor(DIARY_4_ROW_BACKGROUND, 255, 255, 255, 255);
+    setSpriteColor(CONTROLLER_PAK_NOTICE, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKING_BUTTON, 255, 255, 255, 255);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeOutLoadGameScreen);
 
 void fadeOutLoadGameScreen(void) {
-    updateSpriteRGBA(0x80, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x82, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x83, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x84, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xA3, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xA4, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xA5, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xA6, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xA7, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xA8, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xA9, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xAA, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x85, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x86, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x87, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x88, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xAB, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xAD, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(CHECKERBOARD_BACKGROUND, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(SELECT_A_DIARY, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DELETE_BUTTON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(MOVE_BUTON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_1_ICON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_2_ICON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_3_ICON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_4_ICON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_1_NUMBER, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_2_NUMBER, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_3_NUMBER, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_4_NUMBER, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_1_ROW_BACKGROUND, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_2_ROW_BACKGROUND, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_3_ROW_BACKGROUND, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(DIARY_4_ROW_BACKGROUND, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(CONTROLLER_PAK_NOTICE, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKING_BUTTON, 0, 0, 0, 0, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", setDiaryCursorPosition);
 
-void setDiaryCursorPosition(u8 arg0, u8 diaryHighlighted, u8 actionColumnHighlighted) {
+void setDiaryCursorPosition(u8 cursorIndex, u8 diaryHighlighted, u8 actionColumnHighlighted) {
 
-    switch (arg0) {
+    switch (cursorIndex) {
 
         case 0:
             if (diaryHighlighted != 0xFF) {
@@ -1546,14 +1551,14 @@ void setDiaryCursorPosition(u8 arg0, u8 diaryHighlighted, u8 actionColumnHighlig
 
         case 1:
             if (diaryHighlighted != 0xFF) {
-                setSpriteViewSpacePosition(0xB2, loadGameScreenCursorHandXPositionsGameSelect[diaryHighlighted], loadGameScreenCursorHandYPositionsGameSelect[diaryHighlighted], 32.0f);
+                setSpriteViewSpacePosition(SECOND_CURSOR_HAND, loadGameScreenCursorHandXPositionsGameSelect[diaryHighlighted], loadGameScreenCursorHandYPositionsGameSelect[diaryHighlighted], 32.0f);
             }
 
             if (actionColumnHighlighted != 0xFF) {
-                setSpriteViewSpacePosition(0xB2, actionColumnHighlighted, actionColumnHighlighted, 32.0f);
+                setSpriteViewSpacePosition(SECOND_CURSOR_HAND, actionColumnHighlighted, actionColumnHighlighted, 32.0f);
             }
             
-            startSpriteAnimation(0xB2, 3, 0);
+            startSpriteAnimation(SECOND_CURSOR_HAND, 3, 0);
 
             break;
 
@@ -1563,55 +1568,55 @@ void setDiaryCursorPosition(u8 arg0, u8 diaryHighlighted, u8 actionColumnHighlig
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", updateDiaryHighlighted);
 
-void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, bool arg2) {
+void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, bool highlighted) {
 
     if (loadGameScreenContext.showControllerPakScreen == FALSE) {
 
         if (diaryHighlighted != 0xFF) {
 
-            resetAnimationState(0xA3 + diaryHighlighted);
-            resetAnimationState(0xA7 + diaryHighlighted);
+            resetAnimationState(DIARY_1_ICON + diaryHighlighted);
+            resetAnimationState(DIARY_1_NUMBER + diaryHighlighted);
 
-            if (arg2) {
+            if (highlighted) {
 
-                startSpriteAnimation(0xA3 + diaryHighlighted, 4, 1);
-                setSpritePaletteIndex(0x85 + diaryHighlighted, 0);
+                startSpriteAnimation(DIARY_1_ICON + diaryHighlighted, 4, 1);
+                setSpritePaletteIndex(DIARY_1_ROW_BACKGROUND + diaryHighlighted, 0);
 
                 switch (diaryHighlighted) {
 
                     case 0:
-                        startSpriteAnimation(0xA7, 5, 1);
+                        startSpriteAnimation(DIARY_1_NUMBER, 5, 1);
                         break;
                     case 1:
-                        startSpriteAnimation(0xA8, 5, 3);
+                        startSpriteAnimation(DIARY_2_NUMBER, 5, 3);
                         break;
                     case 2:
-                        startSpriteAnimation(0xA9, 5, 5);
+                        startSpriteAnimation(DIARY_3_NUMBER, 5, 5);
                         break;
                     case 3:
-                        startSpriteAnimation(0xAA, 5, 7);
+                        startSpriteAnimation(DIARY_4_NUMBER, 5, 7);
                         break;
                     
                 }
                 
             } else {
 
-                startSpriteAnimation(0xA3 + diaryHighlighted, 4, 0);
-                setSpritePaletteIndex(0x85 + diaryHighlighted, 1);
+                startSpriteAnimation(DIARY_1_ICON + diaryHighlighted, 4, 0);
+                setSpritePaletteIndex(DIARY_1_ROW_BACKGROUND + diaryHighlighted, 1);
 
                 switch (diaryHighlighted) {
 
                     case 0:
-                        startSpriteAnimation(0xA7, 5, 0);
+                        startSpriteAnimation(DIARY_1_NUMBER, 5, 0);
                         break;
                     case 1:
-                        startSpriteAnimation(0xA8, 5, 2);
+                        startSpriteAnimation(DIARY_2_NUMBER, 5, 2);
                         break;
                     case 2:
-                        startSpriteAnimation(0xA9, 5, 4);
+                        startSpriteAnimation(DIARY_3_NUMBER, 5, 4);
                         break;
                     case 3:
-                        startSpriteAnimation(0xAA, 5, 6);
+                        startSpriteAnimation(DIARY_4_NUMBER, 5, 6);
                         break;
                     
                 }
@@ -1630,37 +1635,37 @@ void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, boo
 
         if (diaryHighlighted != 0xFF)  {
 
-            resetAnimationState(0xA3 + diaryHighlighted);
-            resetAnimationState(0xA7 + diaryHighlighted);
+            resetAnimationState(DIARY_1_ICON + diaryHighlighted);
+            resetAnimationState(DIARY_1_NUMBER + diaryHighlighted);
 
-            if (arg2) {
+            if (highlighted) {
                 
-                startSpriteAnimation(0xA3 + diaryHighlighted, 8, 1);
-                setSpritePaletteIndex(0x85 + diaryHighlighted, 0);
+                startSpriteAnimation(DIARY_1_ICON + diaryHighlighted, 8, 1);
+                setSpritePaletteIndex(DIARY_1_ROW_BACKGROUND + diaryHighlighted, 0);
 
                 switch (diaryHighlighted) {
 
                     case 0:
-                        startSpriteAnimation(0xA7, 5, 1);
+                        startSpriteAnimation(DIARY_1_NUMBER, 5, 1);
                         break;
                     case 1:
-                        startSpriteAnimation(0xA8, 5, 3);
+                        startSpriteAnimation(DIARY_2_NUMBER, 5, 3);
                         break;
                     
                 }
                 
             } else {
 
-                startSpriteAnimation(0xA3 + diaryHighlighted, 8, 0);
-                setSpritePaletteIndex(0x85 + diaryHighlighted, 1);
+                startSpriteAnimation(DIARY_1_ICON + diaryHighlighted, 8, 0);
+                setSpritePaletteIndex(DIARY_1_ROW_BACKGROUND + diaryHighlighted, 1);
 
                 switch (diaryHighlighted) {
 
                     case 0:
-                        startSpriteAnimation(0xA7, 5, 0);
+                        startSpriteAnimation(DIARY_1_NUMBER, 5, 0);
                         break;
                     case 1:
-                        startSpriteAnimation(0xA8, 5, 2);
+                        startSpriteAnimation(DIARY_2_NUMBER, 5, 2);
                         break;
                     
                 }
@@ -1679,23 +1684,23 @@ void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, boo
     
     if (actionColumnHighlighted != 0xFF) {
 
-        if (arg2) {
+        if (highlighted) {
 
             switch (actionColumnHighlighted) {
                 
                 case 0:
-                    resetAnimationState(0x83);
-                    startSpriteAnimation(0x83, 3, 1);
+                    resetAnimationState(DELETE_BUTTON);
+                    startSpriteAnimation(DELETE_BUTTON, 3, 1);
                     break;
 
                 case 1:
-                    resetAnimationState(0x84);
-                    startSpriteAnimation(0x84, 1, 1);
+                    resetAnimationState(MOVE_BUTON);
+                    startSpriteAnimation(MOVE_BUTON, 1, 1);
                     break;
 
                 case 2:
-                    resetAnimationState(0xAD);
-                    startSpriteAnimation(0xAD, 6, 1);
+                    resetAnimationState(FARM_RANKING_BUTTON);
+                    startSpriteAnimation(FARM_RANKING_BUTTON, 6, 1);
                     break;
 
             }
@@ -1705,18 +1710,18 @@ void updateDiaryHighlighted(u8 diaryHighlighted, u8 actionColumnHighlighted, boo
             switch (actionColumnHighlighted) {
                 
                 case 0:
-                    resetAnimationState(0x83);
-                    startSpriteAnimation(0x83, 3, 0);
+                    resetAnimationState(DELETE_BUTTON);
+                    startSpriteAnimation(DELETE_BUTTON, 3, 0);
                     break;
 
                 case 1:
-                    resetAnimationState(0x84);
-                    startSpriteAnimation(0x84, 1, 0);
+                    resetAnimationState(MOVE_BUTON);
+                    startSpriteAnimation(MOVE_BUTON, 1, 0);
                     break;
 
                 case 2:
-                    resetAnimationState(0xAD);
-                    startSpriteAnimation(0xAD, 6, 0);
+                    resetAnimationState(FARM_RANKING_BUTTON);
+                    startSpriteAnimation(FARM_RANKING_BUTTON, 6, 0);
                     break;
 
             }
@@ -1735,22 +1740,22 @@ void animateDiarySelected(u8 diaryHighlighted, u8 actionColumnHighlighted) {
 
         if (diaryHighlighted != 0xFF) {
 
-            resetAnimationState(0xA3 + diaryHighlighted);
-            startSpriteAnimation(0xA3 + diaryHighlighted, 4, 0xFF);
+            resetAnimationState(DIARY_1_ICON + diaryHighlighted);
+            startSpriteAnimation(DIARY_1_ICON + diaryHighlighted, 4, SPRITE_ANIMATION_MODE_ONCE);
             
             switch (diaryHighlighted) {
 
                 case 0:
-                    resetAnimationState(0xA7);
+                    resetAnimationState(DIARY_1_NUMBER);
                     break; 
                 case 1:
-                    resetAnimationState(0xA8);
+                    resetAnimationState(DIARY_2_NUMBER);
                     break;
                 case 2:
-                    resetAnimationState(0xA9);
+                    resetAnimationState(DIARY_3_NUMBER);
                     break;
                 case 3:
-                    resetAnimationState(0xAA);
+                    resetAnimationState(DIARY_4_NUMBER);
                     break;
                 
             }
@@ -1761,16 +1766,16 @@ void animateDiarySelected(u8 diaryHighlighted, u8 actionColumnHighlighted) {
 
         if (diaryHighlighted != 0xFF) {
 
-            resetAnimationState(0xA3 + diaryHighlighted);
-            startSpriteAnimation(0xA3 + diaryHighlighted, 8, 0xFF);
+            resetAnimationState(DIARY_1_ICON + diaryHighlighted);
+            startSpriteAnimation(DIARY_1_ICON + diaryHighlighted, 8, SPRITE_ANIMATION_MODE_ONCE);
             
             switch (diaryHighlighted) {
 
                 case 0:
-                    resetAnimationState(0xA7);
+                    resetAnimationState(DIARY_1_NUMBER);
                     break; 
                 case 1:
-                    resetAnimationState(0xA8);
+                    resetAnimationState(DIARY_2_NUMBER);
                     break;
 
             }
@@ -1783,16 +1788,16 @@ void animateDiarySelected(u8 diaryHighlighted, u8 actionColumnHighlighted) {
         
         switch (actionColumnHighlighted) {
             case 0:
-                resetAnimationState(0x83);
-                startSpriteAnimation(0x83, 3, 2);
+                resetAnimationState(DELETE_BUTTON);
+                startSpriteAnimation(DELETE_BUTTON, 3, 2);
                 break;
             case 1:
-                resetAnimationState(0x84);
-                startSpriteAnimation(0x84, 1, 2);
+                resetAnimationState(MOVE_BUTON);
+                startSpriteAnimation(MOVE_BUTON, 1, 2);
                 break;    
             case 2:
-                resetAnimationState(0xAD);
-                startSpriteAnimation(0xAD, 6, 2);
+                resetAnimationState(FARM_RANKING_BUTTON);
+                startSpriteAnimation(FARM_RANKING_BUTTON, 6, 2);
                 break; 
         }
         
@@ -1808,102 +1813,102 @@ void animateDiarySelected(u8 diaryHighlighted, u8 actionColumnHighlighted) {
 void loadFarmRankingsListScreen(void) {
     
     // cloud text backdrop
-    dmaSprite(0x80, (u32)&_namingScreenBackgroundTextureSegmentRomStart, (u32)&_namingScreenBackgroundTextureSegmentRomEnd, (u32)&_namingScreenBackgroundAssetsIndexSegmentRomStart, (u32)&_namingScreenBackgroundAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_BACKGROUND_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_BACKGROUND_PALETTE_BUFFER, (u32*)OVERLAY_SCREEN_BACKGROUND_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_BACKGROUND_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x80, 0.0f, 0.0f, 0.0f);
-    setSpriteScale(0x80, 2.0f, 2.0f, 1.0f);
-    setBilinearFiltering(0x80, TRUE);
-    setSpriteColor(0x80, 0, 0, 0, 0);
-    startSpriteAnimation(0x80, 0, 0);
+    dmaSprite(FARM_RANKINGS_BACKGROUND, (u32)&_namingScreenBackgroundTextureSegmentRomStart, (u32)&_namingScreenBackgroundTextureSegmentRomEnd, (u32)&_namingScreenBackgroundAssetsIndexSegmentRomStart, (u32)&_namingScreenBackgroundAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_BACKGROUND_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_BACKGROUND_PALETTE_BUFFER, (u32*)OVERLAY_SCREEN_BACKGROUND_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_BACKGROUND_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKINGS_BACKGROUND, 0.0f, 0.0f, 0.0f);
+    setSpriteScale(FARM_RANKINGS_BACKGROUND, 2.0f, 2.0f, 1.0f);
+    setBilinearFiltering(FARM_RANKINGS_BACKGROUND, TRUE);
+    setSpriteColor(FARM_RANKINGS_BACKGROUND, 0, 0, 0, 0);
+    startSpriteAnimation(FARM_RANKINGS_BACKGROUND, 0, 0);
     
     // "Farm ranking" and background
-    dmaSprite(0x82, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0, 0, 0, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 0, 0);
+    dmaSprite(FARM_RANKINGS_TITLE, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKINGS_TITLE, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(FARM_RANKINGS_TITLE, 0, 0, 0, 0);
+    setSpriteBlendMode(FARM_RANKINGS_TITLE, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(FARM_RANKINGS_TITLE, TRUE);
+    startSpriteAnimation(FARM_RANKINGS_TITLE, 0, 0);
     
     // slots
-    dmaSprite(0x83, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 0.0f, 40.0f, 8.0f);
-    setSpriteColor(0x83, 0, 0, 0, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 1, 0);
+    dmaSprite(FARM_RANKINGS_SLOT_1, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKINGS_SLOT_1, 0.0f, 40.0f, 8.0f);
+    setSpriteColor(FARM_RANKINGS_SLOT_1, 0, 0, 0, 0);
+    setSpriteBlendMode(FARM_RANKINGS_SLOT_1, SPRITE_BLEND_ALPHA_DECAL);
+    setBilinearFiltering(FARM_RANKINGS_SLOT_1, TRUE);
+    startSpriteAnimation(FARM_RANKINGS_SLOT_1, 1, 0);
     
-    dmaSprite(0x84, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 0.0f, 8.0f, 8.0f);
-    setSpriteColor(0x84, 0, 0, 0, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 1, 1);
+    dmaSprite(FARM_RANKINGS_SLOT_2, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKINGS_SLOT_2, 0.0f, 8.0f, 8.0f);
+    setSpriteColor(FARM_RANKINGS_SLOT_2, 0, 0, 0, 0);
+    setSpriteBlendMode(FARM_RANKINGS_SLOT_2, SPRITE_BLEND_ALPHA_DECAL);
+    setBilinearFiltering(FARM_RANKINGS_SLOT_2, TRUE);
+    startSpriteAnimation(FARM_RANKINGS_SLOT_2, 1, 1);
     
-    dmaSprite(0x85, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x85, 0.0f, -24.0f, 8.0f);
-    setSpriteColor(0x85, 0, 0, 0, 0);
-    setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(0x85, TRUE);
-    startSpriteAnimation(0x85, 1, 2);
+    dmaSprite(FARM_RANKINGS_SLOT_3, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKINGS_SLOT_3, 0.0f, -24.0f, 8.0f);
+    setSpriteColor(FARM_RANKINGS_SLOT_3, 0, 0, 0, 0);
+    setSpriteBlendMode(FARM_RANKINGS_SLOT_3, SPRITE_BLEND_ALPHA_DECAL);
+    setBilinearFiltering(FARM_RANKINGS_SLOT_3, TRUE);
+    startSpriteAnimation(FARM_RANKINGS_SLOT_3, 1, 2);
     
-    dmaSprite(0x86, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x86, 0.0f, -56.0f, 8.0f);
-    setSpriteColor(0x86, 0, 0, 0, 0);
-    setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(0x86, TRUE);
-    startSpriteAnimation(0x86, 1, 3);
+    dmaSprite(FARM_RANKINGS_SLOT_4, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKINGS_SLOT_4, 0.0f, -56.0f, 8.0f);
+    setSpriteColor(FARM_RANKINGS_SLOT_4, 0, 0, 0, 0);
+    setSpriteBlendMode(FARM_RANKINGS_SLOT_4, SPRITE_BLEND_ALPHA_DECAL);
+    setBilinearFiltering(FARM_RANKINGS_SLOT_4, TRUE);
+    startSpriteAnimation(FARM_RANKINGS_SLOT_4, 1, 3);
     
-    dmaSprite(0x87, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x87, 0.0f, -88.0f, 8.0f);
-    setSpriteColor(0x87, 0, 0, 0, 0);
-    setSpriteBlendMode(0x87, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(0x87, TRUE);
-    startSpriteAnimation(0x87, 1, 4);
+    dmaSprite(FARM_RANKINGS_SLOT_5, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKINGS_SLOT_5, 0.0f, -88.0f, 8.0f);
+    setSpriteColor(FARM_RANKINGS_SLOT_5, 0, 0, 0, 0);
+    setSpriteBlendMode(FARM_RANKINGS_SLOT_5, SPRITE_BLEND_ALPHA_DECAL);
+    setBilinearFiltering(FARM_RANKINGS_SLOT_5, TRUE);
+    startSpriteAnimation(FARM_RANKINGS_SLOT_5, 1, 4);
 
     // if slot has active game, load sprite
 
-    if (gFarmRankingData.flags[0] & 1) {
-        dmaSprite(0xAE, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAE, -4.0f, 40.0f, 16.0f);
-        setSpriteColor(0xAE, 0, 0, 0, 0);
-        setSpriteBlendMode(0xAE, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAE, TRUE);
-        startSpriteAnimation(0xAE, 7, gFarmRankingData.seasons[0] - 1);
+    if (gFarmRankingData.flags[0] & RANKING_FLAG_ACTIVE) {
+        dmaSprite(GAME_1_SEASON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(GAME_1_SEASON, -4.0f, 40.0f, 16.0f);
+        setSpriteColor(GAME_1_SEASON, 0, 0, 0, 0);
+        setSpriteBlendMode(GAME_1_SEASON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(GAME_1_SEASON, TRUE);
+        startSpriteAnimation(GAME_1_SEASON, 7, gFarmRankingData.seasons[0] - 1);
     }
     
-    if (gFarmRankingData.flags[1] & 1) {
-        dmaSprite(0xAF, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAF, -4.0f, 8.0f, 16.0f);
-        setSpriteColor(0xAF, 0, 0, 0, 0);
-        setSpriteBlendMode(0xAF, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAF, TRUE);
-        startSpriteAnimation(0xAF, 7, gFarmRankingData.seasons[1] - 1);
+    if (gFarmRankingData.flags[1] & RANKING_FLAG_ACTIVE) {
+        dmaSprite(GAME_2_SEASON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(GAME_2_SEASON, -4.0f, 8.0f, 16.0f);
+        setSpriteColor(GAME_2_SEASON, 0, 0, 0, 0);
+        setSpriteBlendMode(GAME_2_SEASON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(GAME_2_SEASON, TRUE);
+        startSpriteAnimation(GAME_2_SEASON, 7, gFarmRankingData.seasons[1] - 1);
     }
     
-    if (gFarmRankingData.flags[2] & 1) {
-        dmaSprite(0xB0, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xB0, -4.0f, -24.0f, 16.0f);
-        setSpriteColor(0xB0, 0, 0, 0, 0);
-        setSpriteBlendMode(0xB0, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xB0, TRUE);
-        startSpriteAnimation(0xB0, 7, gFarmRankingData.seasons[2] - 1);
+    if (gFarmRankingData.flags[2] & RANKING_FLAG_ACTIVE) {
+        dmaSprite(GAME_3_SEASON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(GAME_3_SEASON, -4.0f, -24.0f, 16.0f);
+        setSpriteColor(GAME_3_SEASON, 0, 0, 0, 0);
+        setSpriteBlendMode(GAME_3_SEASON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(GAME_3_SEASON, TRUE);
+        startSpriteAnimation(GAME_3_SEASON, 7, gFarmRankingData.seasons[2] - 1);
     }
     
-    if (gFarmRankingData.flags[3] & 1) {
-        dmaSprite(0xB1, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xB1, -4.0f, -56.0f, 16.0f);
-        setSpriteColor(0xB1, 0, 0, 0, 0);
-        setSpriteBlendMode(0xB1, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xB1, TRUE);
-        startSpriteAnimation(0xB1, 7, gFarmRankingData.seasons[3] - 1);
+    if (gFarmRankingData.flags[3] & RANKING_FLAG_ACTIVE) {
+        dmaSprite(GAME_4_SEASON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(GAME_4_SEASON, -4.0f, -56.0f, 16.0f);
+        setSpriteColor(GAME_4_SEASON, 0, 0, 0, 0);
+        setSpriteBlendMode(GAME_4_SEASON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(GAME_4_SEASON, TRUE);
+        startSpriteAnimation(GAME_4_SEASON, 7, gFarmRankingData.seasons[3] - 1);
     }
     
-    if (gFarmRankingData.flags[4] & 1) {
-        dmaSprite(0xB2, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xB2, -4.0f, -88.0f, 16.0f);
-        setSpriteColor(0xB2, 0, 0, 0, 0);
-        setSpriteBlendMode(0xB2, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xB2, TRUE);
-        startSpriteAnimation(0xB2, 7, gFarmRankingData.seasons[4] - 1);
+    if (gFarmRankingData.flags[4] & RANKING_FLAG_ACTIVE) {
+        dmaSprite(GAME_5_SEASON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(GAME_5_SEASON, -4.0f, -88.0f, 16.0f);
+        setSpriteColor(GAME_5_SEASON, 0, 0, 0, 0);
+        setSpriteBlendMode(GAME_5_SEASON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(GAME_5_SEASON, TRUE);
+        startSpriteAnimation(GAME_5_SEASON, 7, gFarmRankingData.seasons[4] - 1);
     }
     
     dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
@@ -1917,128 +1922,128 @@ void loadFarmRankingsListScreen(void) {
 // INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", loadIndividualRankingScreen);
 
 // individual ranking screen
-void loadIndividualRankingScreen(u8 arg0) {
+void loadIndividualRankingScreen(u8 slot) {
 
     // slot
-    dmaSprite(0x82, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 80.0f, 8.0f);
-    setSpriteColor(0x82, 255, 255, 255, 255);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 1, arg0);
+    dmaSprite(FARM_RANKING_SLOT, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(FARM_RANKING_SLOT, 0.0f, 80.0f, 8.0f);
+    setSpriteColor(FARM_RANKING_SLOT, 255, 255, 255, 255);
+    setSpriteBlendMode(FARM_RANKING_SLOT, SPRITE_BLEND_ALPHA_DECAL);
+    setBilinearFiltering(FARM_RANKING_SLOT, TRUE);
+    startSpriteAnimation(FARM_RANKING_SLOT, 1, slot);
     
     // "Farm ranking" and background
-    dmaSprite(0x81, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x81, 0.0f, -16.0f, 8.0f);
-    setSpriteColor(0x81, 255, 255, 255, 255);
-    setSpriteBlendMode(0x81, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x81, TRUE);
-    startSpriteAnimation(0x81, 0, 0);
+    dmaSprite(129, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(129, 0.0f, -16.0f, 8.0f);
+    setSpriteColor(129, 255, 255, 255, 255);
+    setSpriteBlendMode(129, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(129, TRUE);
+    startSpriteAnimation(129, 0, 0);
     
     // player icon
-    dmaSprite(0x83, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 2, 0);
+    dmaSprite(PLAYER_ICON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(PLAYER_ICON, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(PLAYER_ICON, 255, 255, 255, 255);
+    setSpriteBlendMode(PLAYER_ICON, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(PLAYER_ICON, TRUE);
+    startSpriteAnimation(PLAYER_ICON, 2, 0);
 
-    if (gFarmRankingData.flags[arg0] & RANKING_FLAG_MARRIED) {
+    if (gFarmRankingData.flags[slot] & RANKING_FLAG_MARRIED) {
         
-        dmaSprite(0x84, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x84, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x84, 255, 255, 255, 255);
-        setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x84, TRUE);
+        dmaSprite(WIFE_ICON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(WIFE_ICON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(WIFE_ICON, 255, 255, 255, 255);
+        setSpriteBlendMode(WIFE_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(WIFE_ICON, TRUE);
         // get frame based on wife
-        startSpriteAnimation(0x84, 3, gFarmRankingData.wife[arg0]);
+        startSpriteAnimation(WIFE_ICON, 3, gFarmRankingData.wife[slot]);
         
-        dmaSprite(0xAE, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAE, 0.0f, 32.0f, 8.0f);
-        setSpriteColor(0xAE, 255, 255, 255, 255);
-        setSpriteBlendMode(0xAE, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAE, TRUE);
+        dmaSprite(WIFE_AFFECTION_LEVEL, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(WIFE_AFFECTION_LEVEL, 0.0f, 32.0f, 8.0f);
+        setSpriteColor(WIFE_AFFECTION_LEVEL, 255, 255, 255, 255);
+        setSpriteBlendMode(WIFE_AFFECTION_LEVEL, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(WIFE_AFFECTION_LEVEL, TRUE);
         
-        if (gFarmRankingData.wifeAffection[arg0] == 0xFF) {
-            startSpriteAnimation(0xAE, 6, 0xFE);
+        if (gFarmRankingData.wifeAffection[slot] == 0xFF) {
+            startSpriteAnimation(WIFE_AFFECTION_LEVEL, 6, SPRITE_ANIMATION_MODE_LOOP);
         } else {
-            startSpriteAnimation(0xAE, 5, (gFarmRankingData.wifeAffection[arg0] * 9) / 255);
+            startSpriteAnimation(WIFE_AFFECTION_LEVEL, 5, (gFarmRankingData.wifeAffection[slot] * 9) / 255);
         }
         
     }
 
-    if (gFarmRankingData.flags[arg0] & RANKING_FLAG_HAVE_BABY) {
+    if (gFarmRankingData.flags[slot] & RANKING_FLAG_HAVE_BABY) {
         
         // baby icon
-        dmaSprite(0x85, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x85, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x85, 255, 255, 255, 255);
-        setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x85, TRUE);
-        startSpriteAnimation(0x85, 3, 5);
+        dmaSprite(BABY_ICON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(BABY_ICON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(BABY_ICON, 255, 255, 255, 255);
+        setSpriteBlendMode(BABY_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(BABY_ICON, TRUE);
+        startSpriteAnimation(BABY_ICON, 3, 5);
         
         // heart
-        dmaSprite(0xAF, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xAF, 0.0f, 16.0f, 8.0f);
-        setSpriteColor(0xAF, 255, 255, 255, 255);
-        setSpriteBlendMode(0xAF, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xAF, TRUE);
+        dmaSprite(BABY_AFFECTION_LEVEL, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(BABY_AFFECTION_LEVEL, 0.0f, 16.0f, 8.0f);
+        setSpriteColor(BABY_AFFECTION_LEVEL, 255, 255, 255, 255);
+        setSpriteBlendMode(BABY_AFFECTION_LEVEL, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(BABY_AFFECTION_LEVEL, TRUE);
 
-        if (gFarmRankingData.babyAffection[arg0] == 0xFF) {
-            startSpriteAnimation(0xAF, 6, 0xFE);
+        if (gFarmRankingData.babyAffection[slot] == 0xFF) {
+            startSpriteAnimation(BABY_AFFECTION_LEVEL, 6, SPRITE_ANIMATION_MODE_LOOP);
         } else {
-            startSpriteAnimation(0xAF, 5, (gFarmRankingData.babyAffection[arg0] * 9) / 255);
+            startSpriteAnimation(BABY_AFFECTION_LEVEL, 5, (gFarmRankingData.babyAffection[slot] * 9) / 255);
         }
     
     }
 
-    if (gFarmRankingData.flags[arg0] & RANKING_FLAG_HAVE_HORSE) {
+    if (gFarmRankingData.flags[slot] & RANKING_FLAG_HAVE_HORSE) {
         
         // horse icon
-        dmaSprite(0x86, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x86, 0.0f, 0.0f, 8.0f);
-        setSpriteColor(0x86, 255, 255, 255, 255);
-        setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0x86, TRUE);
-        startSpriteAnimation(0x86, 3, 6);
+        dmaSprite(HORSE_ICON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(HORSE_ICON, 0.0f, 0.0f, 8.0f);
+        setSpriteColor(HORSE_ICON, 255, 255, 255, 255);
+        setSpriteBlendMode(HORSE_ICON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(HORSE_ICON, TRUE);
+        startSpriteAnimation(HORSE_ICON, 3, 6);
         
         // heart
-        dmaSprite(0xB1, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xB1, 0.0f, -16.0f, 8.0f);
-        setSpriteColor(0xB1, 255, 255, 255, 255);
-        setSpriteBlendMode(0xB1, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xB1, TRUE);
+        dmaSprite(HORSE_AFFECTION_LEVEL, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(HORSE_AFFECTION_LEVEL, 0.0f, -16.0f, 8.0f);
+        setSpriteColor(HORSE_AFFECTION_LEVEL, 255, 255, 255, 255);
+        setSpriteBlendMode(HORSE_AFFECTION_LEVEL, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(HORSE_AFFECTION_LEVEL, TRUE);
         
         // hearts
-        if (gFarmRankingData.horseAffection[arg0] == 0xFF) {
+        if (gFarmRankingData.horseAffection[slot] == 0xFF) {
             // "MAX" heart
-            startSpriteAnimation(0xB1, 6, 0xFE);
+            startSpriteAnimation(HORSE_AFFECTION_LEVEL, 6, SPRITE_ANIMATION_MODE_LOOP);
         } else {
             // get number of hearts
-            startSpriteAnimation(0xB1, 5, (gFarmRankingData.horseAffection[arg0] * 9) / 255);
+            startSpriteAnimation(HORSE_AFFECTION_LEVEL, 5, (gFarmRankingData.horseAffection[slot] * 9) / 255);
         }
         
     }
     
-    dmaSprite(0xB0, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0xB0, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0xB0, 255, 255, 255, 255);
-    setSpriteBlendMode(0xB0, SPRITE_BLEND_ALPHA_DECAL);
-    setBilinearFiltering(0xB0, TRUE);
+    dmaSprite(DOG_AFFECTION_LEVEL, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(DOG_AFFECTION_LEVEL, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(DOG_AFFECTION_LEVEL, 255, 255, 255, 255);
+    setSpriteBlendMode(DOG_AFFECTION_LEVEL, SPRITE_BLEND_ALPHA_DECAL);
+    setBilinearFiltering(DOG_AFFECTION_LEVEL, TRUE);
     
-    if (gFarmRankingData.dogAffection[arg0] == 0xFF) {
-        startSpriteAnimation(0xB0, 6, 0xFE);
+    if (gFarmRankingData.dogAffection[slot] == 0xFF) {
+        startSpriteAnimation(DOG_AFFECTION_LEVEL, 6, SPRITE_ANIMATION_MODE_LOOP);
     } else {
-        startSpriteAnimation(0xB0, 5, (gFarmRankingData.dogAffection[arg0] * 9) / 255);
+        startSpriteAnimation(DOG_AFFECTION_LEVEL, 5, (gFarmRankingData.dogAffection[slot] * 9) / 255);
     }
 
-    if (gFarmRankingData.flags[arg0] & 1) {
-        dmaSprite(0xB2, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0xB2, -4.0f, 80.0f, 16.0f);
-        setSpriteColor(0xB2, 255, 255, 255, 255);
-        setSpriteBlendMode(0xB2, SPRITE_BLEND_ALPHA_DECAL);
-        setBilinearFiltering(0xB2, TRUE);
-        startSpriteAnimation(0xB2, 7, gFarmRankingData.seasons[arg0] - 1);
+    if (gFarmRankingData.flags[slot] & RANKING_FLAG_ACTIVE) {
+        dmaSprite(FARM_RANKING_SEASON, (u32)&_rankingsTextureSegmentRomStart, (u32)&_rankingsTextureSegmentRomEnd, (u32)&_rankingsAssetsIndexSegmentRomStart, (u32)&_rankingsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(FARM_RANKING_SEASON, -4.0f, 80.0f, 16.0f);
+        setSpriteColor(FARM_RANKING_SEASON, 255, 255, 255, 255);
+        setSpriteBlendMode(FARM_RANKING_SEASON, SPRITE_BLEND_ALPHA_DECAL);
+        setBilinearFiltering(FARM_RANKING_SEASON, TRUE);
+        startSpriteAnimation(FARM_RANKING_SEASON, 7, gFarmRankingData.seasons[slot] - 1);
     }
     
 }
@@ -2046,60 +2051,60 @@ void loadIndividualRankingScreen(u8 arg0) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeInFarmRankingScreen);
 
 void fadeInFarmRankingScreen(void) {
-    updateSpriteRGBA(0x80, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x82, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x83, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x84, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x85, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x86, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0x87, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xAE, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xAF, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xB0, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xB1, 255, 255, 255, 255, 24);
-    updateSpriteRGBA(0xB2, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKINGS_BACKGROUND, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKINGS_TITLE, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_1, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_2, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_3, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_4, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_5, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(GAME_1_SEASON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(GAME_2_SEASON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(GAME_3_SEASON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(GAME_4_SEASON, 255, 255, 255, 255, 24);
+    updateSpriteRGBA(GAME_5_SEASON, 255, 255, 255, 255, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeOutFarmRankingScreen);
 
 void fadeOutFarmRankingScreen(void) {
-    updateSpriteRGBA(0x80, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x82, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x83, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x84, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x85, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x86, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0x87, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xAE, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xAF, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xB0, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xB1, 0, 0, 0, 0, 24);
-    updateSpriteRGBA(0xB2, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKINGS_BACKGROUND, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKINGS_TITLE, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_1, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_2, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_3, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_4, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(FARM_RANKINGS_SLOT_5, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(GAME_1_SEASON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(GAME_2_SEASON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(GAME_3_SEASON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(GAME_4_SEASON, 0, 0, 0, 0, 24);
+    updateSpriteRGBA(GAME_5_SEASON, 0, 0, 0, 0, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", setFarmRankingScreenFullAlpha);
 
 void setFarmRankingScreenFullAlpha(void) {
-    setSpriteColor(0x80, 255, 255, 255, 255);
-    setSpriteColor(0x82, 255, 255, 255, 255);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    setSpriteColor(0x84, 255, 255, 255, 255);
-    setSpriteColor(0x85, 255, 255, 255, 255);
-    setSpriteColor(0x86, 255, 255, 255, 255);
-    setSpriteColor(0x87, 255, 255, 255, 255);
-    setSpriteColor(0xAE, 255, 255, 255, 255);
-    setSpriteColor(0xAF, 255, 255, 255, 255);
-    setSpriteColor(0xB0, 255, 255, 255, 255);
-    setSpriteColor(0xB1, 255, 255, 255, 255);
-    setSpriteColor(0xB2, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKINGS_BACKGROUND, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKINGS_TITLE, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKINGS_SLOT_1, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKINGS_SLOT_2, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKINGS_SLOT_3, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKINGS_SLOT_4, 255, 255, 255, 255);
+    setSpriteColor(FARM_RANKINGS_SLOT_5, 255, 255, 255, 255);
+    setSpriteColor(GAME_1_SEASON, 255, 255, 255, 255);
+    setSpriteColor(GAME_2_SEASON, 255, 255, 255, 255);
+    setSpriteColor(GAME_3_SEASON, 255, 255, 255, 255);
+    setSpriteColor(GAME_4_SEASON, 255, 255, 255, 255);
+    setSpriteColor(GAME_5_SEASON, 255, 255, 255, 255);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", setFarmRankingCursorPosition);
 
-void setFarmRankingCursorPosition(u8 arg0) {
+void setFarmRankingCursorPosition(u8 slot) {
 
-    if (arg0 != 0xFF) {
-        setSpriteViewSpacePosition(CURSOR_HAND, farmRankingsCursorHandXPositions[arg0], farmRankingsCursorHandYPositions[arg0], 32.0f);
+    if (slot != 0xFF) {
+        setSpriteViewSpacePosition(CURSOR_HAND, farmRankingsCursorHandXPositions[slot], farmRankingsCursorHandYPositions[slot], 32.0f);
     }
 
     startSpriteAnimation(CURSOR_HAND, 3, 0);
@@ -2108,13 +2113,13 @@ void setFarmRankingCursorPosition(u8 arg0) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", setFarmRankingItemPalette);
 
-void setFarmRankingItemPalette(u8 arg0, u8 arg1) {
+void setFarmRankingItemPalette(u8 slot, u8 arg1) {
 
-    if (arg0 != 0xFF) {
+    if (slot != 0xFF) {
         if (arg1) {
-            setSpritePaletteIndex(0x83 + arg0, 1);
+            setSpritePaletteIndex(FARM_RANKINGS_SLOT_1 + slot, 1);
         } else {
-            setSpritePaletteIndex(0x83 + arg0, 15);
+            setSpritePaletteIndex(FARM_RANKINGS_SLOT_1 + slot, 15);
         }
     }
 
@@ -2127,8 +2132,8 @@ static inline void initializeOverlayScreenTable(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
 
 }
 
@@ -2167,11 +2172,11 @@ void loadKitchenPictureCallback(void) {
     setSpriteColor(CHECKERBOARD_BACKGROUND, 255, 255, 255, 255);
     startSpriteAnimation(CHECKERBOARD_BACKGROUND, 0, 0);
 
-    overlayScreenTable.cellIndex = findPowerNutCellIndex(0, 0);
+    overlayScreenTable.cellIndex = findPowerNutCellIndex(0, POWER_NUT_FROM_CELL);
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
     
     setMainLoopCallbackFunctionIndex(KITCHEN_PICTURE);
 
@@ -2210,10 +2215,10 @@ void loadCalendarScreenCallback(void) {
 
     initializeOverlayScreenTable();
 
-    overlayScreenTable.unk_8 = 0;
-    overlayScreenTable.unk_9 = 0;
-    overlayScreenTable.unk_A = 0;
-    overlayScreenTable.unk_B = 0;
+    overlayScreenTable.cursorColumn = 0;
+    overlayScreenTable.cursorRow = 0;
+    overlayScreenTable.calendarColumn = 0;
+    overlayScreenTable.calendarRow = 0;
 
     setMainLoopCallbackFunctionIndex(CALENDAR);
 
@@ -2233,10 +2238,10 @@ void loadRecipeBookScreenCallback(void) {
 
     initializeOverlayScreenTable();
 
-    overlayScreenTable.unk_8 = 0;
-    overlayScreenTable.unk_9 = 0;
-    overlayScreenTable.unk_A = 0;
-    overlayScreenTable.unk_B = 0;
+    overlayScreenTable.cursorColumn = 0;
+    overlayScreenTable.cursorRow = 0;
+    overlayScreenTable.calendarColumn = 0;
+    overlayScreenTable.calendarRow = 0;
 
     setMainLoopCallbackFunctionIndex(RECIPE_BOOK);
 
@@ -2259,12 +2264,12 @@ void loadAlbumScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
-    overlayScreenTable.unk_8 = 0;
-    overlayScreenTable.unk_9 = 0;
-    overlayScreenTable.unk_A = 0;
-    overlayScreenTable.unk_B = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
+    overlayScreenTable.cursorColumn = 0;
+    overlayScreenTable.cursorRow = 0;
+    overlayScreenTable.calendarColumn = 0;
+    overlayScreenTable.calendarRow = 0;
     
     setMainLoopCallbackFunctionIndex(ALBUM);
     
@@ -2296,8 +2301,8 @@ void initializePauseScreenBackground(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
     
     setMainLoopCallbackFunctionIndex(PAUSE_SCREEN);
     
@@ -2314,63 +2319,63 @@ void loadPauseScreenSprites(void) {
     setMoneySprites();
 
     // tool/item slots
-    dmaSprite(0x83, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 0, 0);
+    dmaSprite(INVENTORY_TOP_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_TOP_SLOTS, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_TOP_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_TOP_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_TOP_SLOTS, 0, 0);
 
     // tool/item slots
-    dmaSprite(0x84, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 0.0f, -80.0f, 8.0f);
-    setSpriteColor(0x84, 0x80, 0x80, 0x80, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 0, 0);
+    dmaSprite(INVENTORY_BOTTOM_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_BOTTOM_SLOTS, 0.0f, -80.0f, 8.0f);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 128, 128, 128, 0);
+    setSpriteBlendMode(INVENTORY_BOTTOM_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_BOTTOM_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_BOTTOM_SLOTS, 0, 0);
     
     // key item slots
-    dmaSprite(0x85, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x85, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x85, 0x80, 0x80, 0x80, 0);
-    setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x85, TRUE);
-    startSpriteAnimation(0x85, 1, 0);
+    dmaSprite(INVENTORY_KEY_ITEM_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_KEY_ITEM_SLOTS, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(INVENTORY_KEY_ITEM_SLOTS, 128, 128, 128, 0);
+    setSpriteBlendMode(INVENTORY_KEY_ITEM_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_KEY_ITEM_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_KEY_ITEM_SLOTS, 1, 0);
     
     // tool and belongings labels
     dmaSprite(TOOL_AND_BELONGINGS_LABELS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(TOOL_AND_BELONGINGS_LABELS, 0.0f, 0.0f, 16.0f);
-    setSpriteColor(TOOL_AND_BELONGINGS_LABELS, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(TOOL_AND_BELONGINGS_LABELS, 255, 255, 255, 0);
     setSpriteBlendMode(TOOL_AND_BELONGINGS_LABELS, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(TOOL_AND_BELONGINGS_LABELS, TRUE);
     startSpriteAnimation(TOOL_AND_BELONGINGS_LABELS, 5, 0);
     
     // highlighted square borders
-    dmaSprite(0x87, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x87, -28.0f, 80.0f, 8.0f);
-    setSpriteColor(0x87, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x87, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x87, TRUE);
-    startSpriteAnimation(0x87, 2, 0);
-    setSpritePaletteIndex(0x87, 3);
+    dmaSprite(INVENTORY_CURRENT_ITEM_BORDER_1, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_CURRENT_ITEM_BORDER_1, -28.0f, 80.0f, 8.0f);
+    setSpriteColor(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_CURRENT_ITEM_BORDER_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_CURRENT_ITEM_BORDER_1, TRUE);
+    startSpriteAnimation(INVENTORY_CURRENT_ITEM_BORDER_1, 2, 0);
+    setSpritePaletteIndex(INVENTORY_CURRENT_ITEM_BORDER_1, 3);
     
-    dmaSprite(0x88, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x88, 20.0f, 80.0f, 8.0f);
-    setSpriteColor(0x88, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x88, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x88, TRUE);
-    startSpriteAnimation(0x88, 2, 0);
-    setSpritePaletteIndex(0x88, 2);
+    dmaSprite(INVENTORY_CURRENT_ITEM_BORDER_2, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_CURRENT_ITEM_BORDER_2, 20.0f, 80.0f, 8.0f);
+    setSpriteColor(INVENTORY_CURRENT_ITEM_BORDER_2, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_CURRENT_ITEM_BORDER_2, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_CURRENT_ITEM_BORDER_2, TRUE);
+    startSpriteAnimation(INVENTORY_CURRENT_ITEM_BORDER_2, 2, 0);
+    setSpritePaletteIndex(INVENTORY_CURRENT_ITEM_BORDER_2, 2);
     
     dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setBilinearFiltering(CURSOR_HAND, TRUE);
     setSpriteColor(CURSOR_HAND, 255, 255, 255, 255);
     
     // selected tool/item
-    dmaSprite(0x82, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 24.0f);
-    setBilinearFiltering(0x82, TRUE);
-    setSpriteColor(0x82, 255, 255, 255, 255);
+    dmaSprite(INVENTORY_SELECTION_HIGHLIGHT, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, 0.0f, 0.0f, 24.0f);
+    setBilinearFiltering(INVENTORY_SELECTION_HIGHLIGHT, TRUE);
+    setSpriteColor(INVENTORY_SELECTION_HIGHLIGHT, 255, 255, 255, 255);
     
     loadNavigationArrows();
     loadPauseScreenItemSprites();
@@ -2396,7 +2401,7 @@ void loadPauseScreenItemSprites(void) {
             
             setSpriteViewSpacePosition(TOOL_SPRITES_BASE + i, pauseScreenToolXPositions[i % 4], pauseScreenToolYPositions[i / 4], 256.0f);
 
-            setSpriteColor(TOOL_SPRITES_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+            setSpriteColor(TOOL_SPRITES_BASE + i, 255, 255, 255, 0);
             setSpriteBlendMode(TOOL_SPRITES_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(TOOL_SPRITES_BASE + i, TRUE);
             startSpriteAnimation(TOOL_SPRITES_BASE + i, getAnimationOffsetFromScript(toolsAnimationScripts, toolAnimationIndices[gPlayer.toolSlots[i]] + getToolLevelForAnimation(gPlayer.toolSlots[i])), 0);
@@ -2409,7 +2414,7 @@ void loadPauseScreenItemSprites(void) {
 
         dmaSprite(TOOL_SPRITES_BASE + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
         setSpriteViewSpacePosition(TOOL_SPRITES_BASE + i, pauseScreenCurrentToolXPosition, pauseScreenCurrentToolYPosition, 256.0f);
-        setSpriteColor(TOOL_SPRITES_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+        setSpriteColor(TOOL_SPRITES_BASE + i, 255, 255, 255, 0);
         setSpriteBlendMode(TOOL_SPRITES_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
         setBilinearFiltering(TOOL_SPRITES_BASE + i, TRUE);
         
@@ -2429,7 +2434,7 @@ void loadPauseScreenItemSprites(void) {
             
             setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, pauseScreenBelongingsXPosition[i % 4], pauseScreenBelongingsYPosition[i / 4], 256.0f);
 
-            setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+            setSpriteColor(HOLDABLE_ITEMS_BASE + i, 255, 255, 255, 0);
             setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(HOLDABLE_ITEMS_BASE + i, TRUE);
             startSpriteAnimation(HOLDABLE_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(gPlayer.belongingsSlots[i])), 0);
@@ -2441,7 +2446,7 @@ void loadPauseScreenItemSprites(void) {
     if (gPlayer.heldItem) {
         dmaSprite(HOLDABLE_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
         setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, pauseScreenHeldItemXPosition, pauseScreenHeldItemYPosition, 256.0f);
-        setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+        setSpriteColor(HOLDABLE_ITEMS_BASE + i, 255, 255, 255, 0);
         setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
         setBilinearFiltering(HOLDABLE_ITEMS_BASE + i, TRUE);
         startSpriteAnimation(HOLDABLE_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(gPlayer.heldItem)), 0);
@@ -2457,7 +2462,7 @@ void loadPauseScreenItemSprites(void) {
             
             dmaSprite(KEY_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_KEY_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_KEY_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             setSpriteViewSpacePosition(KEY_ITEMS_BASE + i, pauseScreenKeyItemsXPosition[i % 2], pauseScreenKeyItemsYPosition[i / 2], 256.0f);
-            setSpriteColor(KEY_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+            setSpriteColor(KEY_ITEMS_BASE + i, 255, 255, 255, 0);
             setSpriteBlendMode(KEY_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(KEY_ITEMS_BASE + i, TRUE);
 
@@ -2473,29 +2478,29 @@ void loadPauseScreenItemSprites(void) {
 
 void updatePauseScreenSelectionHighlight(void) {
 
-    if (overlayScreenTable.unk_5 == 7) {
+    if (overlayScreenTable.selectedScreenState == KEY_ITEMS) {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
             
-            if (overlayScreenTable.unk_4 == overlayScreenTable.pageNumber) {
+            if (overlayScreenTable.selectedPageNumber == overlayScreenTable.pageNumber) {
                 // show item/tool selected
-                setSpriteViewSpacePosition(0x82, getPauseScreenItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getPauseScreenItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-                startSpriteAnimation(0x82, 6, 0xFE);
+                setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, getPauseScreenItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), getPauseScreenItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+                startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
             } else {
-                resetAnimationState(0x82);
+                resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
             }
             
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } else {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
-            setSpriteViewSpacePosition(0x82, getPauseScreenItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getPauseScreenItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-            startSpriteAnimation(0x82, 6, 0xFE);
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
+            setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, getPauseScreenItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), getPauseScreenItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+            startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } 
@@ -2510,29 +2515,29 @@ void fadeInPauseScreenSprites(void) {
     
     fadeInClock();
 
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
-    updateSpriteAlpha(0x85, 0xFF, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 255, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 255, 24);
+    updateSpriteAlpha(INVENTORY_KEY_ITEM_SLOTS, 255, 24);
 
-    updateSpriteAlpha(TOOL_AND_BELONGINGS_LABELS, 0xFF, 24);
-    updateSpriteAlpha(0x87, 0xFF, 24);
-    updateSpriteAlpha(0x88, 0xFF, 24);
+    updateSpriteAlpha(TOOL_AND_BELONGINGS_LABELS, 255, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 255, 24);
 
     for (i = 0; i < 9; i++) {
         if (gPlayer.toolSlots[i]) {
-            updateSpriteAlpha(TOOL_SPRITES_BASE + i, 0xFF, 24);
+            updateSpriteAlpha(TOOL_SPRITES_BASE + i, 255, 24);
         }
     }
 
     for (i = 0; i < 9; i++) {
         if (gPlayer.belongingsSlots[i]) {
-            updateSpriteAlpha(HOLDABLE_ITEMS_BASE + i, 0xFF, 24);
+            updateSpriteAlpha(HOLDABLE_ITEMS_BASE + i, 255, 24);
         }
     }
 
     for (i = 0; i < 9; i++) {
         if (gPlayer.keyItemSlots[i]) {
-            updateSpriteAlpha(KEY_ITEMS_BASE + i, 0xFF, 24);
+            updateSpriteAlpha(KEY_ITEMS_BASE + i, 255, 24);
         }
     }
     
@@ -2546,14 +2551,14 @@ void fadeOutPauseScreenSprites(void) {
     
     fadeOutClock();
 
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_KEY_ITEM_SLOTS, 0, 24);
 
     updateSpriteAlpha(TOOL_AND_BELONGINGS_LABELS, 0, 24);
 
-    updateSpriteAlpha(0x87, 0, 24);
-    updateSpriteAlpha(0x88, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 0, 24);
     
     for (i = 0; i < 9; i++) {
         if (gPlayer.toolSlots[i]) {
@@ -2586,50 +2591,50 @@ void pauseScreenCallback(void) {
     bool itemType;
 
     u8 tempItem;
-    u32 temp2;
+    u32 currentCellIndex;
 
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadPauseScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
 
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             if (checkSpriteRGBAUpdateFinished(TOOL_AND_BELONGINGS_LABELS)) {
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = TOOL_SLOTS;
             }
             break;
 
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(TOOL_AND_BELONGINGS_LABELS)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;    
 
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = overlayScreenTable.unk_7;
+                overlayScreenTable.screenState = overlayScreenTable.returnScreenState;
             }
             break;
 
-        case 5:
+        case TOOL_SLOTS:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
             
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex == 8) {
+                    if (overlayScreenTable.cellIndex == CURRENT_ITEM_CELL) {
                         
-                        overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
+                        overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
                         playSfx(MOVE_CURSOR_SFX);
                         
                     } else {
@@ -2639,9 +2644,9 @@ void pauseScreenCallback(void) {
                         if (overlayScreenTable.cellIndex < 4) {
                             overlayScreenTable.cellIndex += 4;
                             playSfx(MOVE_CURSOR_SFX);
-                        } else if (overlayScreenTable.unk_3 == 0xFF) {
+                        } else if (overlayScreenTable.selectedCellIndex == NO_CELL_SELECTED) {
                             overlayScreenTable.cellIndex -= 4;
-                            overlayScreenTable.screenState = 6;
+                            overlayScreenTable.screenState = BELONGINGS;
                             playSfx(MOVE_CURSOR_SFX);
                         }
                     
@@ -2653,11 +2658,11 @@ void pauseScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         overlayScreenTable.previousCellIndex = overlayScreenTable.cellIndex;
                         
@@ -2673,11 +2678,11 @@ void pauseScreenCallback(void) {
                 }
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         overlayScreenTable.previousCellIndex = overlayScreenTable.cellIndex;
                         
@@ -2686,7 +2691,7 @@ void pauseScreenCallback(void) {
                             overlayScreenTable.cellIndex++;
                             playSfx(MOVE_CURSOR_SFX);
                             
-                        } else if (overlayScreenTable.unk_3 == 0xFF) {
+                        } else if (overlayScreenTable.selectedCellIndex == NO_CELL_SELECTED) {
                             
                             if (overlayScreenTable.cellIndex == 3) {
                                 overlayScreenTable.cellIndex = 0;
@@ -2696,7 +2701,7 @@ void pauseScreenCallback(void) {
                                 overlayScreenTable.cellIndex = 2;
                             }
                         
-                            overlayScreenTable.screenState = 7;
+                            overlayScreenTable.screenState = KEY_ITEMS;
                             playSfx(MOVE_CURSOR_SFX);
                         
                         }
@@ -2708,11 +2713,11 @@ void pauseScreenCallback(void) {
                 
             }
             
-            if ((checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST))) {
+            if ((checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST))) {
 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                     
                         overlayScreenTable.previousCellIndex = overlayScreenTable.cellIndex;
                         
@@ -2742,14 +2747,14 @@ void pauseScreenCallback(void) {
             
             break;
 
-        case 6:
+        case BELONGINGS:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex == 8) {
-                        overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
+                    if (overlayScreenTable.cellIndex == CURRENT_ITEM_CELL) {
+                        overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
                         playSfx(MOVE_CURSOR_SFX);
                     } else if (overlayScreenTable.cellIndex < 4) {
                         overlayScreenTable.cellIndex += 4;
@@ -2762,20 +2767,20 @@ void pauseScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                     
                         if (overlayScreenTable.cellIndex >= 4) {
                             
                             overlayScreenTable.cellIndex -= 4;
                             playSfx(MOVE_CURSOR_SFX);
                         
-                        } else if (overlayScreenTable.unk_3 == 0xFF) {
+                        } else if (overlayScreenTable.selectedCellIndex == NO_CELL_SELECTED) {
                             overlayScreenTable.cellIndex += 4;
-                            overlayScreenTable.screenState = 5;
+                            overlayScreenTable.screenState = TOOL_SLOTS;
                             playSfx(MOVE_CURSOR_SFX);
                         }
                         
@@ -2787,18 +2792,18 @@ void pauseScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if (overlayScreenTable.cellIndex != 3 && overlayScreenTable.cellIndex != 7) {
                             
                             overlayScreenTable.cellIndex++;
                             playSfx(MOVE_CURSOR_SFX);
                             
-                        } else if (overlayScreenTable.unk_3 == 0xFF) {
+                        } else if (overlayScreenTable.selectedCellIndex == NO_CELL_SELECTED) {
                             
                             if (overlayScreenTable.cellIndex == 3) {
                                 overlayScreenTable.cellIndex = 4;
@@ -2807,7 +2812,7 @@ void pauseScreenCallback(void) {
                                 overlayScreenTable.cellIndex = 6;
                             }
                             
-                            overlayScreenTable.screenState = 7;
+                            overlayScreenTable.screenState = KEY_ITEMS;
                             playSfx(MOVE_CURSOR_SFX);
                             
                         }
@@ -2820,11 +2825,11 @@ void pauseScreenCallback(void) {
                 
             }
             
-            if ((checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST))) {
+            if ((checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST))) {
 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if (overlayScreenTable.cellIndex && overlayScreenTable.cellIndex != 4) {
                             overlayScreenTable.cellIndex--;
@@ -2853,9 +2858,9 @@ void pauseScreenCallback(void) {
             
             break;
 
-        case 7:
+        case KEY_ITEMS:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                 
@@ -2876,7 +2881,7 @@ void pauseScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
@@ -2896,7 +2901,7 @@ void pauseScreenCallback(void) {
                 }
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                 
@@ -2910,18 +2915,18 @@ void pauseScreenCallback(void) {
                 }
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
 
                 if (!set) {
 
-                    temp2 = overlayScreenTable.cellIndex;
+                    currentCellIndex = overlayScreenTable.cellIndex;
 
-                    if (temp2 & 1) {
+                    if (currentCellIndex & 1) {
                         
                         overlayScreenTable.cellIndex--;
                         playSfx(MOVE_CURSOR_SFX);
                         
-                    } else if (overlayScreenTable.unk_3 == 0xFF) {
+                    } else if (overlayScreenTable.selectedCellIndex == NO_CELL_SELECTED) {
                         
                         if (overlayScreenTable.cellIndex < 4) {
                             
@@ -2931,15 +2936,15 @@ void pauseScreenCallback(void) {
                                 overlayScreenTable.cellIndex = 7;
                             }
                             
-                            overlayScreenTable.screenState = 5;
+                            overlayScreenTable.screenState = TOOL_SLOTS;
                                 
                         } else {
                             if (overlayScreenTable.cellIndex == 4) {
                                 overlayScreenTable.cellIndex = 3;
-                                overlayScreenTable.screenState = 6;
+                                overlayScreenTable.screenState = BELONGINGS;
                             }  else {
                                 overlayScreenTable.cellIndex = 7;
-                                overlayScreenTable.screenState = 6;
+                                overlayScreenTable.screenState = BELONGINGS;
                             }
                         }
                         
@@ -2967,33 +2972,33 @@ void pauseScreenCallback(void) {
             
             break;
         
-        case 8:
+        case PAUSE_SCREEN_FADE_OUT_TO_MAP:
             if (checkSpriteRGBAUpdateFinished(TOOL_AND_BELONGINGS_LABELS)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 9;
+                overlayScreenTable.screenState = PAUSE_SCREEN_LOAD_MAP;
             }
             break;
         
         // load village map (cut from NA release)
-        case 9:
-            deactivateSprite(0x80);
+        case PAUSE_SCREEN_LOAD_MAP:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             setMainLoopCallbackFunctionIndex(PAUSE_SCREEN_MAP_LOAD);
             break;
         
     }
 
-    if (4 < overlayScreenTable.screenState && overlayScreenTable.screenState < 8) {
+    if (OVERLAY_STATE_WAIT_FOR_MESSAGE < overlayScreenTable.screenState && overlayScreenTable.screenState < PAUSE_SCREEN_FADE_OUT_TO_MAP) {
 
         if (checkButtonPressed(CONTROLLER_1, BUTTON_B)) {
             
             if (!set) {
                 
-                if (overlayScreenTable.unk_3 != 0xFF) {
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
                     
-                    overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                    overlayScreenTable.unk_3 = 0xFF;
-                    overlayScreenTable.screenState = overlayScreenTable.unk_5;
-                    overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                    overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                    overlayScreenTable.screenState = overlayScreenTable.selectedScreenState;
+                    overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
                     updatePauseScreenSelectionHighlight();
                     
                 } else {
@@ -3001,8 +3006,8 @@ void pauseScreenCallback(void) {
                     resetAnimationState(CURSOR_HAND);
                     hideDownArrow();
                     hideUpArrow();
-                    deactivateSprite(0x82);
-                    overlayScreenTable.screenState = 2;
+                    deactivateSprite(INVENTORY_SELECTION_HIGHLIGHT);
+                    overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
                 }
                 
                 playSfx(CLOSE_SFX);
@@ -3018,11 +3023,11 @@ void pauseScreenCallback(void) {
             if (!set) {
                 set = TRUE;
                 fadeOutPauseScreenSprites();
-                resetAnimationState(0x79);
+                resetAnimationState(CURSOR_HAND);
                 hideDownArrow();
                 hideUpArrow();
-                deactivateSprite(0x82);
-                overlayScreenTable.screenState = 8;
+                deactivateSprite(INVENTORY_SELECTION_HIGHLIGHT);
+                overlayScreenTable.screenState = PAUSE_SCREEN_FADE_OUT_TO_MAP;
                 playSfx(SELECT_1_SFX);
             }
             
@@ -3033,24 +3038,24 @@ void pauseScreenCallback(void) {
             
             if (!set) {
                 
-                if (overlayScreenTable.unk_3 != 0xFF) {
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
                 
                     tempItem = 0xFF;
                     
-                    if (overlayScreenTable.screenState == 6) {
+                    if (overlayScreenTable.screenState == BELONGINGS) {
                         if (gPlayer.belongingsSlots[overlayScreenTable.cellIndex]) {
                             tempItem = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
                         }
                     }
                     
-                    if ((tempItem == 0xFF) || (getItemFlags(tempItem) & 2)) {
+                    if ((tempItem == 0xFF) || (getItemFlags(tempItem) & ITEM_RUCKSACK_STORABLE)) {
                         
                         swapPauseScreenItems();
                         
-                        overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                        overlayScreenTable.unk_3 = 0xFF;
-                        overlayScreenTable.screenState = overlayScreenTable.unk_5;
-                        overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                        overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                        overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                        overlayScreenTable.screenState = overlayScreenTable.selectedScreenState;
+                        overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
     
                         loadPauseScreenItemSprites();
                         updatePauseScreenSelectionHighlight();
@@ -3061,20 +3066,20 @@ void pauseScreenCallback(void) {
                     
                     tempItem = 0xFF;
 
-                    if (overlayScreenTable.screenState == 6) {
+                    if (overlayScreenTable.screenState == BELONGINGS) {
                         if (gPlayer.belongingsSlots[overlayScreenTable.cellIndex]) {
                             tempItem = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
                         }
                     }
                     
-                    if ((tempItem == 0xFF) || (getItemFlags(tempItem) & 2)) {
+                    if ((tempItem == 0xFF) || (getItemFlags(tempItem) & ITEM_RUCKSACK_STORABLE)) {
 
-                        overlayScreenTable.unk_3 = overlayScreenTable.cellIndex;
-                        overlayScreenTable.unk_4 = overlayScreenTable.pageNumber;
-                        overlayScreenTable.unk_5 = overlayScreenTable.screenState; 
+                        overlayScreenTable.selectedCellIndex = overlayScreenTable.cellIndex;
+                        overlayScreenTable.selectedPageNumber = overlayScreenTable.pageNumber;
+                        overlayScreenTable.selectedScreenState = overlayScreenTable.screenState; 
                         
-                        if (4 < overlayScreenTable.screenState && overlayScreenTable.screenState < 7) {
-                            overlayScreenTable.cellIndex = 8;
+                        if (OVERLAY_STATE_WAIT_FOR_MESSAGE < overlayScreenTable.screenState && overlayScreenTable.screenState < KEY_ITEMS) {
+                            overlayScreenTable.cellIndex = CURRENT_ITEM_CELL;
                         }
                         
                         updatePauseScreenSelectionHighlight();
@@ -3098,17 +3103,17 @@ void pauseScreenCallback(void) {
                 
                 switch (overlayScreenTable.screenState) {
 
-                    case 5:
+                    case TOOL_SLOTS:
                         tempItem = gPlayer.toolSlots[overlayScreenTable.cellIndex];
-                        itemType = 0;
+                        itemType = ITEM_DESCRIPTION_TOOL;
                         break;
-                    case 6:
+                    case BELONGINGS:
                         tempItem = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
-                        itemType = 1;
+                        itemType = ITEM_DESCRIPTION_HELD_ITEM;
                         break;
-                    case 7:
+                    case KEY_ITEMS:
                         tempItem = gPlayer.keyItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
-                        itemType = 2;
+                        itemType = ITEM_DESCRIPTION_KEY_ITEM;
                         break;
                     
                 }
@@ -3117,8 +3122,8 @@ void pauseScreenCallback(void) {
                     
                     setItemDescriptionVariable(itemType, tempItem);
 
-                    overlayScreenTable.unk_7 = overlayScreenTable.screenState;
-                    overlayScreenTable.screenState = 4;
+                    overlayScreenTable.returnScreenState = overlayScreenTable.screenState;
+                    overlayScreenTable.screenState = OVERLAY_STATE_WAIT_FOR_MESSAGE;
                     
                 }
 
@@ -3126,7 +3131,7 @@ void pauseScreenCallback(void) {
             
         }
         
-        if (4 < overlayScreenTable.screenState && overlayScreenTable.screenState < 8) {
+        if (OVERLAY_STATE_WAIT_FOR_MESSAGE < overlayScreenTable.screenState && overlayScreenTable.screenState < PAUSE_SCREEN_FADE_OUT_TO_MAP) {
             setSpriteViewSpacePosition(CURSOR_HAND, (getPauseScreenItemXCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 16.0f), getPauseScreenItemYCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 8.0f, 256.0f);
             resetPauseScreenSpriteColors();
         }
@@ -3137,33 +3142,33 @@ void pauseScreenCallback(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getPauseScreenItemXCoordinate);
 
-f32 getPauseScreenItemXCoordinate(u8 arg0, u8 arg1) {
+f32 getPauseScreenItemXCoordinate(u8 screenState, u8 cellIndex) {
 
     f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
 
-        case 5:
+        case TOOL_SLOTS:
 
-            if (arg1 < 8) {
-                res = pauseScreenToolXPositions[arg1 % 4];
+            if (cellIndex < 8) {
+                res = pauseScreenToolXPositions[cellIndex % 4];
             } else {
                 res = pauseScreenCurrentToolXPosition;
             }
             break;
         
-        case 6:
+        case BELONGINGS:
 
-            if (arg1 < 8) {
-                res = pauseScreenBelongingsXPosition[arg1 % 4];
+            if (cellIndex < 8) {
+                res = pauseScreenBelongingsXPosition[cellIndex % 4];
             } else {
                 res = pauseScreenHeldItemXPosition;
             }
             
             break;
 
-        case 7:
-            res = pauseScreenKeyItemsXPosition[arg1 % 2];
+        case KEY_ITEMS:
+            res = pauseScreenKeyItemsXPosition[cellIndex % 2];
             break;
         
     }
@@ -3174,33 +3179,33 @@ f32 getPauseScreenItemXCoordinate(u8 arg0, u8 arg1) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getPauseScreenItemYCoordinate);
 
-f32 getPauseScreenItemYCoordinate(u8 arg0, u8 arg1) {
+f32 getPauseScreenItemYCoordinate(u8 screenState, u8 cellIndex) {
 
     f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
 
-        case 5:
+        case TOOL_SLOTS:
             
-            if (arg1 < 8) {
-                res = pauseScreenToolYPositions[arg1 / 4];
+            if (cellIndex < 8) {
+                res = pauseScreenToolYPositions[cellIndex / 4];
             } else {
                 res = pauseScreenCurrentToolYPosition;
             }
             break;
         
-        case 6:
+        case BELONGINGS:
 
-            if (arg1 < 8) {
-                res = pauseScreenBelongingsYPosition[arg1 / 4];
+            if (cellIndex < 8) {
+                res = pauseScreenBelongingsYPosition[cellIndex / 4];
             } else {
                 res = pauseScreenHeldItemYPosition;
             }
             
             break;
 
-        case 7:
-            res = pauseScreenKeyItemsYPosition[(arg1 / 2) & LEFT_ARROW];
+        case KEY_ITEMS:
+            res = pauseScreenKeyItemsYPosition[(cellIndex / 2) & 0x7F];
             break;
         
     }
@@ -3215,20 +3220,20 @@ void resetPauseScreenSpriteColors(void) {
 
     u8 i;
     
-    setSpriteColor(0x83, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x84, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x85, 0x80, 0x80, 0x80, 0xFF);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_KEY_ITEM_SLOTS, 128, 128, 128, 255);
 
     switch (overlayScreenTable.screenState) {
 
-        case 5:
-            setSpriteColor(0x83, 255, 255, 255, 255);
+        case TOOL_SLOTS:
+            setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 255);
             break;
-        case 6:
-            setSpriteColor(0x84, 255, 255, 255, 255);
+        case BELONGINGS:
+            setSpriteColor(INVENTORY_BOTTOM_SLOTS, 255, 255, 255, 255);
             break;
-        case 7:
-            setSpriteColor(0x85, 255, 255, 255, 255);
+        case KEY_ITEMS:
+            setSpriteColor(INVENTORY_KEY_ITEM_SLOTS, 255, 255, 255, 255);
             break;
     }
 
@@ -3256,26 +3261,26 @@ void resetPauseScreenSpriteColors(void) {
 
 void swapPauseScreenItems(void) {
     
-    u8 temp;
+    u8 swappedItem;
 
     switch (overlayScreenTable.screenState) {          
         
         case TOOL_SLOTS:
-            temp = gPlayer.toolSlots[overlayScreenTable.unk_3];
-            gPlayer.toolSlots[overlayScreenTable.unk_3] = gPlayer.toolSlots[overlayScreenTable.cellIndex];
-            gPlayer.toolSlots[overlayScreenTable.cellIndex] = temp;
+            swappedItem = gPlayer.toolSlots[overlayScreenTable.selectedCellIndex];
+            gPlayer.toolSlots[overlayScreenTable.selectedCellIndex] = gPlayer.toolSlots[overlayScreenTable.cellIndex];
+            gPlayer.toolSlots[overlayScreenTable.cellIndex] = swappedItem;
             break;
         
         case BELONGINGS:
-            temp = gPlayer.belongingsSlots[overlayScreenTable.unk_3];
-            gPlayer.belongingsSlots[overlayScreenTable.unk_3] = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
-            gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = temp;
+            swappedItem = gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex];
+            gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex] = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
+            gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = swappedItem;
             break;
         
         case KEY_ITEMS:
-            temp = gPlayer.keyItemSlots[overlayScreenTable.unk_4* 8 + overlayScreenTable.unk_3];
-            gPlayer.keyItemSlots[overlayScreenTable.unk_4*8 + overlayScreenTable.unk_3] = gPlayer.keyItemSlots[overlayScreenTable.pageNumber*8 + overlayScreenTable.cellIndex];
-            gPlayer.keyItemSlots[overlayScreenTable.pageNumber*8 + overlayScreenTable.cellIndex] = temp;
+            swappedItem = gPlayer.keyItemSlots[overlayScreenTable.selectedPageNumber* 8 + overlayScreenTable.selectedCellIndex];
+            gPlayer.keyItemSlots[overlayScreenTable.selectedPageNumber*8 + overlayScreenTable.selectedCellIndex] = gPlayer.keyItemSlots[overlayScreenTable.pageNumber*8 + overlayScreenTable.cellIndex];
+            gPlayer.keyItemSlots[overlayScreenTable.pageNumber*8 + overlayScreenTable.cellIndex] = swappedItem;
             break;
 
         }
@@ -3305,9 +3310,9 @@ void loadToolboxScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.unk_4 = 0;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.selectedPageNumber = 0;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
         
     setMainLoopCallbackFunctionIndex(TOOLBOX);
     
@@ -3324,46 +3329,46 @@ void loadToolboxScreenSprites(void) {
     
     // tool and item slots
 
-    dmaSprite(0x83, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 42.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 0, 0);
+    dmaSprite(INVENTORY_TOP_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_TOP_SLOTS, 42.0f, 0.0f, 8.0f);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_TOP_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_TOP_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_TOP_SLOTS, 0, 0);
 
-    dmaSprite(0x84, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 42.0f, -80.0f, 8.0f);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 0, 0);
+    dmaSprite(INVENTORY_BOTTOM_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_BOTTOM_SLOTS, 42.0f, -80.0f, 8.0f);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_BOTTOM_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_BOTTOM_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_BOTTOM_SLOTS, 0, 0);
     
     // toolbox and rucksack labels
     dmaSprite(TOOL_AND_RUCKSACK_LABELS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(TOOL_AND_RUCKSACK_LABELS, 0.0f, 0.0f, 16.0f);
-    setSpriteColor(TOOL_AND_RUCKSACK_LABELS, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(TOOL_AND_RUCKSACK_LABELS, 255, 255, 255, 0);
     setSpriteBlendMode(TOOL_AND_RUCKSACK_LABELS, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(TOOL_AND_RUCKSACK_LABELS, TRUE);
     startSpriteAnimation(TOOL_AND_RUCKSACK_LABELS, 5, 1);
 
     // selected square
-    dmaSprite(0x87, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x87, 0.0f, 80.0f, 8.0f);
-    setSpriteColor(0x87, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x87, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x87, TRUE);
-    startSpriteAnimation(0x87, 2, 0);
-    setSpritePaletteIndex(0x87, 3);
+    dmaSprite(INVENTORY_CURRENT_ITEM_BORDER_1, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_CURRENT_ITEM_BORDER_1, 0.0f, 80.0f, 8.0f);
+    setSpriteColor(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_CURRENT_ITEM_BORDER_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_CURRENT_ITEM_BORDER_1, TRUE);
+    startSpriteAnimation(INVENTORY_CURRENT_ITEM_BORDER_1, 2, 0);
+    setSpritePaletteIndex(INVENTORY_CURRENT_ITEM_BORDER_1, 3);
     
     dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CURSOR_HAND, getToolboxItemXCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 16.0f, getToolboxItemYCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 8.0f, 32.0f);
     setBilinearFiltering(CURSOR_HAND, TRUE);
     setSpriteColor(CURSOR_HAND, 255, 255, 255, 255);
     
-    dmaSprite(0x82, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 24.0f);
-    setBilinearFiltering(0x82, TRUE);
-    setSpriteColor(0x82, 255, 255, 255, 255);
+    dmaSprite(INVENTORY_SELECTION_HIGHLIGHT, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, 0.0f, 0.0f, 24.0f);
+    setBilinearFiltering(INVENTORY_SELECTION_HIGHLIGHT, TRUE);
+    setSpriteColor(INVENTORY_SELECTION_HIGHLIGHT, 255, 255, 255, 255);
     
     // up and down arrows
     loadNavigationArrows();
@@ -3393,7 +3398,7 @@ void loadToolboxToolSprites(void) {
             
             setSpriteViewSpacePosition(TOOL_SPRITES_BASE + i, toolboxToolSlotsXPosition[i % 4], toolboxToolSlotsYPosition[i / 4], 256.0f);
 
-            setSpriteColor(TOOL_SPRITES_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+            setSpriteColor(TOOL_SPRITES_BASE + i, 255, 255, 255, 0);
             setSpriteBlendMode(TOOL_SPRITES_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(TOOL_SPRITES_BASE + i, TRUE);
             
@@ -3404,21 +3409,21 @@ void loadToolboxToolSprites(void) {
     }
 
     for (i = 0; i < 9; i++) {
-        resetAnimationState(0xAC + i);
+        resetAnimationState(TOOLBOX_PLAYER_TOOLS_BASE + i);
     }
 
     for (i = 0; i < 8; i++) {
 
         if (gPlayer.toolSlots[i]) {
              
-            dmaSprite(0xAC + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+            dmaSprite(TOOLBOX_PLAYER_TOOLS_BASE + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            setSpriteViewSpacePosition(0xAC + i, toolboxPlayerToolSlotsXPosition[i % 4], toolboxPlayerToolSlotsYPosition[i / 4], 256.0f);
+            setSpriteViewSpacePosition(TOOLBOX_PLAYER_TOOLS_BASE + i, toolboxPlayerToolSlotsXPosition[i % 4], toolboxPlayerToolSlotsYPosition[i / 4], 256.0f);
 
-            setSpriteColor(0xAC + i, 0xFF, 0xFF, 0xFF, 0);
-            setSpriteBlendMode(0xAC + i, SPRITE_BLEND_ALPHA_MODULATED);
-            setBilinearFiltering(0xAC + i, TRUE);
-            startSpriteAnimation(0xAC + i, getAnimationOffsetFromScript(toolsAnimationScripts, toolAnimationIndices[gPlayer.toolSlots[i]] + getToolLevelForAnimation(gPlayer.toolSlots[i])), 0);
+            setSpriteColor(TOOLBOX_PLAYER_TOOLS_BASE + i, 255, 255, 255, 0);
+            setSpriteBlendMode(TOOLBOX_PLAYER_TOOLS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
+            setBilinearFiltering(TOOLBOX_PLAYER_TOOLS_BASE + i, TRUE);
+            startSpriteAnimation(TOOLBOX_PLAYER_TOOLS_BASE + i, getAnimationOffsetFromScript(toolsAnimationScripts, toolAnimationIndices[gPlayer.toolSlots[i]] + getToolLevelForAnimation(gPlayer.toolSlots[i])), 0);
         
         }
         
@@ -3426,13 +3431,13 @@ void loadToolboxToolSprites(void) {
 
     if (gPlayer.currentTool) {
 
-        dmaSprite(0xAC + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-        setSpriteViewSpacePosition(0xAC + i, toolboxCurrentToolXPosition, toolboxCurrentToolYPosition, 256.0f);
-        setSpriteColor(0xAC + i, 0xFF, 0xFF, 0xFF, 0);
-        setSpriteBlendMode(0xAC + i, SPRITE_BLEND_ALPHA_MODULATED);
-        setBilinearFiltering(0xAC + i, TRUE);
+        dmaSprite(TOOLBOX_PLAYER_TOOLS_BASE + i, (u32)&_toolsTextureSegmentRomStart, (u32)&_toolsTextureSegmentRomEnd, (u32)&_toolsAssetsIndexSegmentRomStart, (u32)&_toolsAssetsIndexSegmentRomEnd, (u32) &_toolsSpritesheetIndexSegmentRomStart, (u32)&_toolsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+        setSpriteViewSpacePosition(TOOLBOX_PLAYER_TOOLS_BASE + i, toolboxCurrentToolXPosition, toolboxCurrentToolYPosition, 256.0f);
+        setSpriteColor(TOOLBOX_PLAYER_TOOLS_BASE + i, 255, 255, 255, 0);
+        setSpriteBlendMode(TOOLBOX_PLAYER_TOOLS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
+        setBilinearFiltering(TOOLBOX_PLAYER_TOOLS_BASE + i, TRUE);
 
-        startSpriteAnimation(0xAC + i, getAnimationOffsetFromScript(toolsAnimationScripts, toolAnimationIndices[gPlayer.currentTool] + getToolLevelForAnimation(gPlayer.currentTool)), 0);
+        startSpriteAnimation(TOOLBOX_PLAYER_TOOLS_BASE + i, getAnimationOffsetFromScript(toolsAnimationScripts, toolAnimationIndices[gPlayer.currentTool] + getToolLevelForAnimation(gPlayer.currentTool)), 0);
 
     }
 
@@ -3444,34 +3449,34 @@ void updateToolboxSelectionHighlight(void) {
 
     f32 x;
     
-    if (overlayScreenTable.unk_5 == 5) {
+    if (overlayScreenTable.selectedScreenState == TOOLBOX_TOOL_SLOTS) {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
             
-            if (overlayScreenTable.unk_4 == overlayScreenTable.pageNumber) {
+            if (overlayScreenTable.selectedPageNumber == overlayScreenTable.pageNumber) {
                 
-                x = getToolboxItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3);
-                setSpriteViewSpacePosition(0x82, x, getToolboxItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-                startSpriteAnimation(0x82, 6, 0xFE);
+                x = getToolboxItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex);
+                setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, x, getToolboxItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+                startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
             
             } else {
-                resetAnimationState(0x82);
+                resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
             }
             
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } else {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
             
-            x = getToolboxItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3);
-            setSpriteViewSpacePosition(0x82, x, getToolboxItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-            startSpriteAnimation(0x82, 6, 0xFE);
+            x = getToolboxItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex);
+            setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, x, getToolboxItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+            startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
             
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } 
@@ -3486,23 +3491,23 @@ void fadeInToolboxSprites(void) {
 
     fadeInClock();
 
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 255, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 255, 24);
 
-    updateSpriteAlpha(TOOL_AND_RUCKSACK_LABELS, 0xFF, 24);
+    updateSpriteAlpha(TOOL_AND_RUCKSACK_LABELS, 255, 24);
 
-    updateSpriteAlpha(0x87, 0xFF, 24);
-    updateSpriteAlpha(0x88, 0xFF, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 255, 24);
 
     for (i = 0; i < 9; i++) {
         if (gToolboxSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            updateSpriteAlpha(TOOL_SPRITES_BASE + i, 0xFF, 24);
+            updateSpriteAlpha(TOOL_SPRITES_BASE + i, 255, 24);
         }
     }
 
     for (i = 0; i < 9; i++) {
         if (gPlayer.toolSlots[i]) {
-            updateSpriteAlpha(0xAC + i, 0xFF, 24);
+            updateSpriteAlpha(TOOLBOX_PLAYER_TOOLS_BASE + i, 255, 24);
         }
     }
     
@@ -3516,14 +3521,14 @@ void fadeOutToolboxSprites(void) {
 
     fadeOutClock();
 
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_KEY_ITEM_SLOTS, 0, 24);
 
     updateSpriteAlpha(TOOL_AND_RUCKSACK_LABELS, 0, 24);
 
-    updateSpriteAlpha(0x87, 0, 24);
-    updateSpriteAlpha(0x88, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 0, 24);
 
     for (i = 0; i < 9; i++) {
         if (gToolboxSlots[(overlayScreenTable.pageNumber * 8) + i]) {
@@ -3533,7 +3538,7 @@ void fadeOutToolboxSprites(void) {
 
     for (i = 0; i < 9; i++) {
         if (gPlayer.toolSlots[i]) {
-            updateSpriteAlpha(0xAC + i, 0, 24);
+            updateSpriteAlpha(TOOLBOX_PLAYER_TOOLS_BASE + i, 0, 24);
         }
     }
 
@@ -3552,40 +3557,40 @@ void toolboxScreenCallback(void) {
     
     switch (overlayScreenTable.screenState) {
         
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadToolboxScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
         
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             if (checkSpriteRGBAUpdateFinished(TOOL_AND_RUCKSACK_LABELS)) {
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 6;
+                overlayScreenTable.screenState = TOOLBOX_PLAYER_TOOL_SLOTS;
             }
             break;
         
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(TOOL_AND_RUCKSACK_LABELS)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             resumeGameplay();
             exitOverlayScreen();
             break;
         
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = overlayScreenTable.unk_7;
+                overlayScreenTable.screenState = overlayScreenTable.returnScreenState;
             }
             break;
 
-        case 5:
+        case TOOLBOX_TOOL_SLOTS:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
@@ -3602,7 +3607,7 @@ void toolboxScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
@@ -3612,7 +3617,7 @@ void toolboxScreenCallback(void) {
                         overlayScreenTable.cellIndex -= 4;
                     } else {
                         overlayScreenTable.cellIndex += 4;
-                        overlayScreenTable.screenState = 6;
+                        overlayScreenTable.screenState = TOOLBOX_PLAYER_TOOL_SLOTS;
                     }
                 
                     playSfx(MOVE_CURSOR_SFX);
@@ -3622,7 +3627,7 @@ void toolboxScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
@@ -3656,11 +3661,11 @@ void toolboxScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
 
                 if (!set) {
 
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
 
                        overlayScreenTable.previousCellIndex = overlayScreenTable.cellIndex;
                         
@@ -3706,19 +3711,19 @@ void toolboxScreenCallback(void) {
     
             break;
 
-        case 6:
+        case TOOLBOX_PLAYER_TOOL_SLOTS:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex == 8) {
+                    if (overlayScreenTable.cellIndex == CURRENT_ITEM_CELL) {
                         overlayScreenTable.cellIndex = 1;
                     } else if (overlayScreenTable.cellIndex < 4) {
                         overlayScreenTable.cellIndex += 4;
                     } else {
                         overlayScreenTable.cellIndex -= 4;
-                        overlayScreenTable.screenState = 5;
+                        overlayScreenTable.screenState = TOOLBOX_TOOL_SLOTS;
                     }
                     
                     playSfx(MOVE_CURSOR_SFX);
@@ -3728,16 +3733,16 @@ void toolboxScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if (overlayScreenTable.cellIndex >= 4) {
                             overlayScreenTable.cellIndex -= 4;
                         } else {
-                            overlayScreenTable.cellIndex = 8;
+                            overlayScreenTable.cellIndex = CURRENT_ITEM_CELL;
                         }
                         
                         playSfx(MOVE_CURSOR_SFX);
@@ -3749,11 +3754,11 @@ void toolboxScreenCallback(void) {
                 
             }
     
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                     
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if ((overlayScreenTable.cellIndex != 3) && (overlayScreenTable.cellIndex != 7)) {
                             overlayScreenTable.cellIndex++;
@@ -3767,11 +3772,11 @@ void toolboxScreenCallback(void) {
                 }
             }
     
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
     
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if (overlayScreenTable.cellIndex && overlayScreenTable.cellIndex != 4) {
                             overlayScreenTable.cellIndex--;
@@ -3807,12 +3812,12 @@ void toolboxScreenCallback(void) {
         
             if (!set) {
                 
-                if (overlayScreenTable.unk_3 != 0xFF) {
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
                     
-                    overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                    overlayScreenTable.unk_3 = 0xFF;
-                    overlayScreenTable.screenState = overlayScreenTable.unk_5;
-                    overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                    overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                    overlayScreenTable.screenState = overlayScreenTable.selectedScreenState;
+                    overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
 
                     loadToolboxToolSprites();
                     updateToolboxSelectionHighlight();
@@ -3822,8 +3827,8 @@ void toolboxScreenCallback(void) {
                     resetAnimationState(CURSOR_HAND);
                     hideLeftArrow();
                     hideRightArrow();
-                    deactivateSprite(0x82);
-                    overlayScreenTable.screenState = 2;
+                    deactivateSprite(INVENTORY_SELECTION_HIGHLIGHT);
+                    overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
                 }
     
                 playSfx(CLOSE_SFX);
@@ -3836,21 +3841,21 @@ void toolboxScreenCallback(void) {
             
             if (!set) {
                 
-                if (overlayScreenTable.unk_3 != 0xFF) {
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
                     
                     swapToolboxTools();
                     
-                    overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                    overlayScreenTable.unk_3 = 0xFF;
-                    overlayScreenTable.screenState =overlayScreenTable.unk_5;
-                    overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                    overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                    overlayScreenTable.screenState =overlayScreenTable.selectedScreenState;
+                    overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
 
                     loadToolboxToolSprites();
                     
                 } else {
-                    overlayScreenTable.unk_3 = overlayScreenTable.cellIndex;
-                    overlayScreenTable.unk_5 = overlayScreenTable.screenState;
-                    overlayScreenTable.unk_4 = overlayScreenTable.pageNumber;
+                    overlayScreenTable.selectedCellIndex = overlayScreenTable.cellIndex;
+                    overlayScreenTable.selectedScreenState = overlayScreenTable.screenState;
+                    overlayScreenTable.selectedPageNumber = overlayScreenTable.pageNumber;
                 }
                 
                 updateToolboxSelectionHighlight();
@@ -3868,8 +3873,8 @@ void toolboxScreenCallback(void) {
 
                 tempTool = 0;
                 
-                if (overlayScreenTable.screenState != 5) {
-                    if (overlayScreenTable.screenState == 6) {
+                if (overlayScreenTable.screenState != TOOLBOX_TOOL_SLOTS) {
+                    if (overlayScreenTable.screenState == TOOLBOX_PLAYER_TOOL_SLOTS) {
                         tempTool = gPlayer.toolSlots[overlayScreenTable.cellIndex];
                     }
                 } else {
@@ -3878,10 +3883,10 @@ void toolboxScreenCallback(void) {
                 
                 if (tempTool) {
                     
-                    setItemDescriptionVariable(0, tempTool);
+                    setItemDescriptionVariable(ITEM_DESCRIPTION_TOOL, tempTool);
                     
-                    overlayScreenTable.unk_7 = overlayScreenTable.screenState;
-                    overlayScreenTable.screenState = 4;
+                    overlayScreenTable.returnScreenState = overlayScreenTable.screenState;
+                    overlayScreenTable.screenState = OVERLAY_STATE_WAIT_FOR_MESSAGE;
                     
                 }
                 
@@ -3900,20 +3905,20 @@ void toolboxScreenCallback(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getToolboxItemXCoordinate);
 
-f32 getToolboxItemXCoordinate(u8 arg0, u8 arg1) {
+f32 getToolboxItemXCoordinate(u8 screenState, u8 cellIndex) {
 
     f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
 
-        case 5:
-            res = toolboxToolSlotsXPosition[arg1 % 4];
+        case TOOLBOX_TOOL_SLOTS:
+            res = toolboxToolSlotsXPosition[cellIndex % 4];
             break;
         
-        case 6:
+        case TOOLBOX_PLAYER_TOOL_SLOTS:
 
-            if (arg1 < 8) {
-                res = toolboxPlayerToolSlotsXPosition[arg1 % 4];
+            if (cellIndex < 8) {
+                res = toolboxPlayerToolSlotsXPosition[cellIndex % 4];
             } else {
                 res = toolboxCurrentToolXPosition;
             }
@@ -3928,20 +3933,20 @@ f32 getToolboxItemXCoordinate(u8 arg0, u8 arg1) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getToolboxItemYCoordinate);
 
-f32 getToolboxItemYCoordinate(u8 arg0, u8 arg1) {
+f32 getToolboxItemYCoordinate(u8 screenState, u8 cellIndex) {
 
     f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
 
-        case 5:
-            res = toolboxToolSlotsYPosition[arg1 / 4];
+        case TOOLBOX_TOOL_SLOTS:
+            res = toolboxToolSlotsYPosition[cellIndex / 4];
             break;
         
-        case 6:
+        case TOOLBOX_PLAYER_TOOL_SLOTS:
 
-            if (arg1 < 8) {
-                res = toolboxPlayerToolSlotsYPosition[arg1 / 4];
+            if (cellIndex < 8) {
+                res = toolboxPlayerToolSlotsYPosition[cellIndex / 4];
             } else {
                 res = toolboxCurrentToolYPosition;
             }
@@ -3960,10 +3965,10 @@ void resetToolboxSpriteColors(void) {
 
     u8 i;
 
-    setSpriteColor(0x83, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x84, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    setSpriteColor(0x84, 255, 255, 255, 255);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 255);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 255, 255, 255, 255);
     
     for (i = 0; i < 9; i++) {
 
@@ -3976,7 +3981,7 @@ void resetToolboxSpriteColors(void) {
     for (i = 0; i < 9; i++) {
 
         if (gPlayer.toolSlots[i]) {
-            setSpriteColor(0xAC + i, 255, 255, 255, 255);
+            setSpriteColor(TOOLBOX_PLAYER_TOOLS_BASE + i, 255, 255, 255, 255);
         }
         
     }
@@ -3989,40 +3994,40 @@ void resetToolboxSpriteColors(void) {
 // swap tools
 void swapToolboxTools(void) {
 
-    u8 temp;
+    u8 swappedTool;
     
     switch (overlayScreenTable.screenState) {
 
-        case 5:
+        case TOOLBOX_TOOL_SLOTS:
             
-            temp = gToolboxSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
+            swappedTool = gToolboxSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
             
-            if (overlayScreenTable.unk_5 == overlayScreenTable.screenState) {
+            if (overlayScreenTable.selectedScreenState == overlayScreenTable.screenState) {
                 
                 gToolboxSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = 
-                    gToolboxSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3];
+                    gToolboxSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex];
                 
-                gToolboxSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3] = temp;
+                gToolboxSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex] = swappedTool;
                 
             } else {
-                gToolboxSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = gPlayer.toolSlots[overlayScreenTable.unk_3];
-                gPlayer.toolSlots[overlayScreenTable.unk_3] = temp;
+                gToolboxSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = gPlayer.toolSlots[overlayScreenTable.selectedCellIndex];
+                gPlayer.toolSlots[overlayScreenTable.selectedCellIndex] = swappedTool;
             }
 
             break;
 
-        case 6:
+        case TOOLBOX_PLAYER_TOOL_SLOTS:
 
-            temp = gPlayer.toolSlots[overlayScreenTable.cellIndex];
+            swappedTool = gPlayer.toolSlots[overlayScreenTable.cellIndex];
             
-            if (overlayScreenTable.unk_5 == overlayScreenTable.screenState) {
+            if (overlayScreenTable.selectedScreenState == overlayScreenTable.screenState) {
                 
-                gPlayer.toolSlots[overlayScreenTable.cellIndex] = gPlayer.toolSlots[overlayScreenTable.unk_3];
-                gPlayer.toolSlots[overlayScreenTable.unk_3] = temp;
+                gPlayer.toolSlots[overlayScreenTable.cellIndex] = gPlayer.toolSlots[overlayScreenTable.selectedCellIndex];
+                gPlayer.toolSlots[overlayScreenTable.selectedCellIndex] = swappedTool;
                 
             } else {
-                gPlayer.toolSlots[overlayScreenTable.cellIndex] = gToolboxSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3];
-                gToolboxSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3] = temp;
+                gPlayer.toolSlots[overlayScreenTable.cellIndex] = gToolboxSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex];
+                gToolboxSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex] = swappedTool;
             }
             
             break;
@@ -4053,9 +4058,9 @@ void loadFreezerScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.unk_4 = 0;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.selectedPageNumber = 0;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
     
     setMainLoopCallbackFunctionIndex(FREEZER);
     
@@ -4069,45 +4074,45 @@ void loadFreezerScreenSprites(void) {
     
     setMoneySprites();
 
-    dmaSprite(0x83, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(INVENTORY_TOP_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
 
-    setSpriteViewSpacePosition(0x83, 42.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 0, 0);
+    setSpriteViewSpacePosition(INVENTORY_TOP_SLOTS, 42.0f, 0.0f, 8.0f);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_TOP_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_TOP_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_TOP_SLOTS, 0, 0);
 
-    dmaSprite(0x84, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x84, 42.0f, -80.0f, 8.0f);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 0, 0);
+    dmaSprite(INVENTORY_BOTTOM_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
+    setSpriteViewSpacePosition(INVENTORY_BOTTOM_SLOTS, 42.0f, -80.0f, 8.0f);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_BOTTOM_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_BOTTOM_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_BOTTOM_SLOTS, 0, 0);
     
     dmaSprite(FREEZER_AND_RUCKSACK_LABELS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
     setSpriteViewSpacePosition(FREEZER_AND_RUCKSACK_LABELS, 0.0f, 0.0f, 16.0f);
-    setSpriteColor(FREEZER_AND_RUCKSACK_LABELS, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(FREEZER_AND_RUCKSACK_LABELS, 255, 255, 255, 0);
     setSpriteBlendMode(FREEZER_AND_RUCKSACK_LABELS, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(FREEZER_AND_RUCKSACK_LABELS, TRUE);
     startSpriteAnimation(FREEZER_AND_RUCKSACK_LABELS, 5, 2);
     
-    dmaSprite(0x87, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x87, 0.0f, 80.0f, 8.0f);
-    setSpriteColor(0x87, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x87, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x87, TRUE);
-    startSpriteAnimation(0x87, 2, 0);
-    setSpritePaletteIndex(0x87, 2);
+    dmaSprite(INVENTORY_CURRENT_ITEM_BORDER_1, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
+    setSpriteViewSpacePosition(INVENTORY_CURRENT_ITEM_BORDER_1, 0.0f, 80.0f, 8.0f);
+    setSpriteColor(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_CURRENT_ITEM_BORDER_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_CURRENT_ITEM_BORDER_1, TRUE);
+    startSpriteAnimation(INVENTORY_CURRENT_ITEM_BORDER_1, 2, 0);
+    setSpritePaletteIndex(INVENTORY_CURRENT_ITEM_BORDER_1, 2);
     
     dmaSprite(CURSOR_HAND, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8* )DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16* )(u16*)DIALOGUE_ICON_PALETTE_BUFFER, (u16* )(AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u8* )DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
     setSpriteViewSpacePosition(CURSOR_HAND, getFreezerItemXCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 16.0f, getFreezerItemYCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 8.0f, 32.0f);
     setBilinearFiltering(CURSOR_HAND, TRUE);
     setSpriteColor(CURSOR_HAND, 255, 255, 255, 255);
     
-    dmaSprite(0x82, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd,  (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 24.0f);
-    setBilinearFiltering(0x82, TRUE);
-    setSpriteColor(0x82, 255, 255, 255, 255);
+    dmaSprite(INVENTORY_SELECTION_HIGHLIGHT, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd,  (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
+    setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, 0.0f, 0.0f, 24.0f);
+    setBilinearFiltering(INVENTORY_SELECTION_HIGHLIGHT, TRUE);
+    setSpriteColor(INVENTORY_SELECTION_HIGHLIGHT, 255, 255, 255, 255);
     
     loadNavigationArrows();
     loadFreezerItemSprites();
@@ -4122,21 +4127,21 @@ void loadFreezerItemSprites(void) {
     u8 i;
     
     for (i = 0; i < 9; i++) {
-        resetAnimationState(0xA3 + i);
+        resetAnimationState(STORED_ITEMS_BASE + i);
     }
 
     for (i = 0; i < 8; i++) {
 
         if (freezerItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
 
-            dmaSprite(0xA3 + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+            dmaSprite(STORED_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            setSpriteViewSpacePosition(0xA3 + i, freezerSlotsXCoordinates[i % 4], freezerSlotsYCoordinates[i / 4], 256.0f);
+            setSpriteViewSpacePosition(STORED_ITEMS_BASE + i, freezerSlotsXCoordinates[i % 4], freezerSlotsYCoordinates[i / 4], 256.0f);
 
-            setSpriteColor(0xA3 + i, 0xFF, 0xFF, 0xFF, 0);
-            setSpriteBlendMode(0xA3 + i, SPRITE_BLEND_ALPHA_MODULATED);
-            setBilinearFiltering(0xA3 + i, TRUE);
-            startSpriteAnimation(0xA3 + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(freezerItemSlots[(overlayScreenTable.pageNumber * 8) + i])), 0);
+            setSpriteColor(STORED_ITEMS_BASE + i, 255, 255, 255, 0);
+            setSpriteBlendMode(STORED_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
+            setBilinearFiltering(STORED_ITEMS_BASE + i, TRUE);
+            startSpriteAnimation(STORED_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(freezerItemSlots[(overlayScreenTable.pageNumber * 8) + i])), 0);
         
         }
         
@@ -4152,7 +4157,7 @@ void loadFreezerItemSprites(void) {
             
             dmaSprite(HOLDABLE_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, freezerBelongingsSlotsXCoordinates[i % 4], freezerBelongingsSlotsYCoordinates[i / 4], 256.0f);
-            setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+            setSpriteColor(HOLDABLE_ITEMS_BASE + i, 255, 255, 255, 0);
             setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(HOLDABLE_ITEMS_BASE + i, TRUE);
             startSpriteAnimation(HOLDABLE_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(gPlayer.belongingsSlots[i])), 0);
@@ -4164,7 +4169,7 @@ void loadFreezerItemSprites(void) {
     if (gPlayer.heldItem) {
         dmaSprite(HOLDABLE_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
         setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, freezerHeldItemXCoordinate, freezerHeldItemYCoordinate, 256.0f);
-        setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+        setSpriteColor(HOLDABLE_ITEMS_BASE + i, 255, 255, 255, 0);
         setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
         setBilinearFiltering(HOLDABLE_ITEMS_BASE + i, TRUE);
         startSpriteAnimation(HOLDABLE_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(gPlayer.heldItem)), 0);
@@ -4176,28 +4181,28 @@ void loadFreezerItemSprites(void) {
 
 void updateFreezerSelectionHighlight(void) {
 
-    if (overlayScreenTable.unk_5 == 5) {
+    if (overlayScreenTable.selectedScreenState == FREEZER_SLOTS) {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
             
-            if (overlayScreenTable.unk_4 == overlayScreenTable.pageNumber) {
-                setSpriteViewSpacePosition(0x82, getFreezerItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getFreezerItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-                startSpriteAnimation(0x82, 6, 0xFE);
+            if (overlayScreenTable.selectedPageNumber == overlayScreenTable.pageNumber) {
+                setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, getFreezerItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), getFreezerItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+                startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
             } else {
-                resetAnimationState(0x82);
+                resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
             }
             
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } else {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
-            setSpriteViewSpacePosition(0x82, getFreezerItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getFreezerItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-            startSpriteAnimation(0x82, 6, 0xFE);
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
+            setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, getFreezerItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), getFreezerItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+            startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } 
@@ -4212,23 +4217,23 @@ void fadeInFreezerSprites(void) {
     
     fadeInClock();
     
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 255, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 255, 24);
     
-    updateSpriteAlpha(FREEZER_AND_RUCKSACK_LABELS, 0xFF, 24);
+    updateSpriteAlpha(FREEZER_AND_RUCKSACK_LABELS, 255, 24);
     
-    updateSpriteAlpha(0x87, 0xFF, 24);
-    updateSpriteAlpha(0x88, 0xFF, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 255, 24);
     
     for (i = 0; i < 9; i++) {
         if (freezerItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            updateSpriteAlpha(0xA3 + i, 0xFF, 24);
+            updateSpriteAlpha(STORED_ITEMS_BASE + i, 255, 24);
         }
     }
 
     for (i = 0; i < 9; i++) {
         if (gPlayer.belongingsSlots[i]) {
-            updateSpriteAlpha(HOLDABLE_ITEMS_BASE + i, 0xFF, 24);
+            updateSpriteAlpha(HOLDABLE_ITEMS_BASE + i, 255, 24);
         }
     }
     
@@ -4241,16 +4246,16 @@ void fadeOutFreezerSprites(void) {
     u8 i;
 
     fadeOutClock();
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_KEY_ITEM_SLOTS, 0, 24);
     updateSpriteAlpha(FREEZER_AND_RUCKSACK_LABELS, 0, 24);
-    updateSpriteAlpha(0x87, 0, 24);
-    updateSpriteAlpha(0x88, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 0, 24);
 
     for (i = 0; i < 9; i++) {
         if (freezerItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            updateSpriteAlpha(0xA3 + i, 0, 24);
+            updateSpriteAlpha(STORED_ITEMS_BASE + i, 0, 24);
         }
     }
 
@@ -4272,45 +4277,45 @@ void freezerScreenCallback(void) {
 
     bool set = FALSE;
 
-    u8 temp;
+    u8 itemIndex;
     u8 type;
     
     switch (overlayScreenTable.screenState) {
         
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadFreezerScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
         
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             if (checkSpriteRGBAUpdateFinished(FREEZER_AND_RUCKSACK_LABELS)) {
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = FREEZER_SLOTS;
             }
             break;
         
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(FREEZER_AND_RUCKSACK_LABELS)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             resumeGameplay();
             exitOverlayScreen();
             break;
         
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = overlayScreenTable.unk_7;
+                overlayScreenTable.screenState = overlayScreenTable.returnScreenState;
             }
             break;
 
-        case 5:
+        case FREEZER_SLOTS:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
@@ -4320,7 +4325,7 @@ void freezerScreenCallback(void) {
                         overlayScreenTable.cellIndex += 4;
                     } else {
                         overlayScreenTable.cellIndex -= 4;
-                        overlayScreenTable.screenState = 6;
+                        overlayScreenTable.screenState = FREEZER_BELONGINGS;
                     }
 
                     playSfx(MOVE_CURSOR_SFX);
@@ -4330,7 +4335,7 @@ void freezerScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
@@ -4339,8 +4344,8 @@ void freezerScreenCallback(void) {
                     if (overlayScreenTable.cellIndex >= 4) {
                         overlayScreenTable.cellIndex -= 4;
                     } else {
-                        overlayScreenTable.cellIndex = 8;
-                        overlayScreenTable.screenState = 6;
+                        overlayScreenTable.cellIndex = CURRENT_ITEM_CELL;
+                        overlayScreenTable.screenState = FREEZER_BELONGINGS;
                     }
                 
                     playSfx(MOVE_CURSOR_SFX);
@@ -4350,7 +4355,7 @@ void freezerScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
@@ -4384,11 +4389,11 @@ void freezerScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
 
                 if (!set) {
 
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
 
                        overlayScreenTable.previousCellIndex = overlayScreenTable.cellIndex;
                         
@@ -4435,15 +4440,15 @@ void freezerScreenCallback(void) {
     
             break;
 
-        case 6:
+        case FREEZER_BELONGINGS:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex == 8) {
+                    if (overlayScreenTable.cellIndex == CURRENT_ITEM_CELL) {
                         overlayScreenTable.cellIndex = 1;
-                        overlayScreenTable.screenState = 5;
+                        overlayScreenTable.screenState = FREEZER_SLOTS;
                     } else if (overlayScreenTable.cellIndex < 4) {
                         overlayScreenTable.cellIndex += 4;
                     }
@@ -4455,17 +4460,17 @@ void freezerScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if (overlayScreenTable.cellIndex >= 4) {
                             overlayScreenTable.cellIndex -= 4;
                         } else {
                             overlayScreenTable.cellIndex += 4;
-                            overlayScreenTable.screenState = 5;
+                            overlayScreenTable.screenState = FREEZER_SLOTS;
                         }
                         
                         playSfx(MOVE_CURSOR_SFX);
@@ -4476,11 +4481,11 @@ void freezerScreenCallback(void) {
                 
             }
     
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                     
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if ((overlayScreenTable.cellIndex != 3) && (overlayScreenTable.cellIndex != 7)) {
                             overlayScreenTable.cellIndex++;
@@ -4494,11 +4499,11 @@ void freezerScreenCallback(void) {
                 }
             }
     
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
     
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
                         
                         if (overlayScreenTable.cellIndex && overlayScreenTable.cellIndex != 4) {
                             overlayScreenTable.cellIndex--;
@@ -4534,11 +4539,11 @@ void freezerScreenCallback(void) {
         
             if (!set) {
                 
-                if (overlayScreenTable.unk_3 != 0xFF) {
-                    overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                    overlayScreenTable.unk_3 = 0xFF;
-                    overlayScreenTable.screenState = overlayScreenTable.unk_5;
-                    overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
+                    overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                    overlayScreenTable.screenState = overlayScreenTable.selectedScreenState;
+                    overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
                     loadFreezerItemSprites();
                     updateFreezerSelectionHighlight();
                 } else {
@@ -4546,8 +4551,8 @@ void freezerScreenCallback(void) {
                     resetAnimationState(CURSOR_HAND);
                     hideLeftArrow();
                     hideRightArrow();
-                    deactivateSprite(0x82);
-                    overlayScreenTable.screenState = 2;
+                    deactivateSprite(INVENTORY_SELECTION_HIGHLIGHT);
+                    overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
                 }
     
                 playSfx(CLOSE_SFX);
@@ -4561,14 +4566,14 @@ void freezerScreenCallback(void) {
             
             if (!set) {
 
-                if (overlayScreenTable.unk_3 != 0xFF) {
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
                     
                     if (isFreezerItemSwappable()) {
                         swapFreezerItems();
-                        overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                        overlayScreenTable.unk_3 = 0xFF;
-                        overlayScreenTable.screenState = overlayScreenTable.unk_5;
-                        overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                        overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                        overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                        overlayScreenTable.screenState = overlayScreenTable.selectedScreenState;
+                        overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
                         loadFreezerItemSprites();
                         updateFreezerSelectionHighlight();
                         playSfx(SELECT_1_SFX);
@@ -4579,9 +4584,9 @@ void freezerScreenCallback(void) {
                 } else {
 
                     if (isFreezerItemSwappable()) {
-                        overlayScreenTable.unk_3 = overlayScreenTable.cellIndex;
-                        overlayScreenTable.unk_5 = overlayScreenTable.screenState;
-                        overlayScreenTable.unk_4 = overlayScreenTable.pageNumber;
+                        overlayScreenTable.selectedCellIndex = overlayScreenTable.cellIndex;
+                        overlayScreenTable.selectedScreenState = overlayScreenTable.screenState;
+                        overlayScreenTable.selectedPageNumber = overlayScreenTable.pageNumber;
                         updateFreezerSelectionHighlight();
                         playSfx(SELECT_1_SFX);
                     } else {
@@ -4600,25 +4605,25 @@ void freezerScreenCallback(void) {
             
             if (!set) {
 
-                temp = 0;
-                type = 1;
+                itemIndex = 0;
+                type = ITEM_DESCRIPTION_HELD_ITEM;
                 
                 switch (overlayScreenTable.screenState) {
 
-                    case 6:
-                        temp = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
+                    case FREEZER_BELONGINGS:
+                        itemIndex = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
                         break;
                     
-                    case 5:
-                        temp = freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
+                    case FREEZER_SLOTS:
+                        itemIndex = freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
                         break;
                     
                 }
 
-                if (temp) {
-                    setItemDescriptionVariable(type, temp);
-                    overlayScreenTable.unk_7 = overlayScreenTable.screenState;
-                    overlayScreenTable.screenState = 4;
+                if (itemIndex) {
+                    setItemDescriptionVariable(type, itemIndex);
+                    overlayScreenTable.returnScreenState = overlayScreenTable.screenState;
+                    overlayScreenTable.screenState = OVERLAY_STATE_WAIT_FOR_MESSAGE;
                 }
                  
             }
@@ -4636,20 +4641,20 @@ void freezerScreenCallback(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getFreezerItemXCoordinate);
 
-inline f32 getFreezerItemXCoordinate(u8 arg0, u8 arg1) {
+inline f32 getFreezerItemXCoordinate(u8 screenState, u8 cellIndex) {
 
     f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
         
-        case 5:
-            res = freezerSlotsXCoordinates[arg1 % 4];
+        case FREEZER_SLOTS:
+            res = freezerSlotsXCoordinates[cellIndex % 4];
             break;
         
-        case 6:
+        case FREEZER_BELONGINGS:
             
-            if (arg1 < 8) {
-                res = freezerBelongingsSlotsXCoordinates[arg1 % 4];
+            if (cellIndex < 8) {
+                res = freezerBelongingsSlotsXCoordinates[cellIndex % 4];
             } else {
                 res = freezerHeldItemXCoordinate;
             }
@@ -4664,20 +4669,20 @@ inline f32 getFreezerItemXCoordinate(u8 arg0, u8 arg1) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getFreezerItemYCoordinate);
 
-inline f32 getFreezerItemYCoordinate(u8 arg0, u8 arg1) {
+inline f32 getFreezerItemYCoordinate(u8 screenState, u8 cellIndex) {
 
     f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
 
-        case 5:
-            res = freezerSlotsYCoordinates[arg1 / 4];
+        case FREEZER_SLOTS:
+            res = freezerSlotsYCoordinates[cellIndex / 4];
             break;
         
-        case 6:
+        case FREEZER_BELONGINGS:
 
-            if (arg1 < 8) {
-                res = freezerBelongingsSlotsYCoordinates[arg1 / 4];
+            if (cellIndex < 8) {
+                res = freezerBelongingsSlotsYCoordinates[cellIndex / 4];
             } else {
                 res = freezerHeldItemYCoordinate;
             }
@@ -4696,15 +4701,15 @@ void resetFreezerSpriteColors(void) {
 
     u8 i;
 
-    setSpriteColor(0x83, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x84, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    setSpriteColor(0x84, 255, 255, 255, 255);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 255);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 255, 255, 255, 255);
 
     for (i = 0; i < 9; i++) {
 
         if (freezerItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            setSpriteColor(0xA3 + i, 255, 255, 255, 255);
+            setSpriteColor(STORED_ITEMS_BASE + i, 255, 255, 255, 255);
         }
         
     }
@@ -4724,24 +4729,24 @@ void resetFreezerSpriteColors(void) {
 bool isFreezerItemSwappable(void) {
     
     bool result = FALSE;
-    u8 temp;
+    u8 itemIndex;
     
     switch (overlayScreenTable.screenState) {
 
-        case 5:
-            temp = freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
+        case FREEZER_SLOTS:
+            itemIndex = freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
             break;
-        case 6:
-            temp = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
+        case FREEZER_BELONGINGS:
+            itemIndex = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
             break;
         
     }
 
-    if (getItemFlags(temp) & 0x200) {
+    if (getItemFlags(itemIndex) & ITEM_FREEZER_STORABLE) {
         result = TRUE;
     }
 
-    if (temp == 0) {
+    if (itemIndex == 0) {
         result = TRUE;
     }
 
@@ -4753,34 +4758,34 @@ bool isFreezerItemSwappable(void) {
 
 void swapFreezerItems(void) {
 
-    u8 temp;
+    u8 swappedItem;
 
     switch (overlayScreenTable.screenState) {
 
-        case 5:
+        case FREEZER_SLOTS:
 
-            temp = freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
+            swappedItem = freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
             
-            if (overlayScreenTable.unk_5 == overlayScreenTable.screenState) {
-                freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = freezerItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3];
-                freezerItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3] = temp;
+            if (overlayScreenTable.selectedScreenState == overlayScreenTable.screenState) {
+                freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = freezerItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex];
+                freezerItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex] = swappedItem;
             } else {
-                freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.unk_3];
-                gPlayer.belongingsSlots[overlayScreenTable.unk_3] = temp;
+                freezerItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex];
+                gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex] = swappedItem;
             }
 
             break;
 
-        case 6:
+        case FREEZER_BELONGINGS:
 
-            temp = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
+            swappedItem = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
             
-            if (overlayScreenTable.unk_5 == overlayScreenTable.screenState) {
-                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.unk_3];
-                gPlayer.belongingsSlots[overlayScreenTable.unk_3] = temp;
+            if (overlayScreenTable.selectedScreenState == overlayScreenTable.screenState) {
+                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex];
+                gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex] = swappedItem;
             } else {
-                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = freezerItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3];
-                freezerItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3] = temp;
+                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = freezerItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex];
+                freezerItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex] = swappedItem;
             }
 
         break;
@@ -4811,9 +4816,9 @@ void loadCabinetScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.unk_4 = 0;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.selectedPageNumber = 0;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
     
     setMainLoopCallbackFunctionIndex(CABINET);
     
@@ -4827,46 +4832,46 @@ void loadCabinetScreenSprites(void) {
 
     setMoneySprites();
     
-    dmaSprite(0x83, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 42.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 0, 0);
+    dmaSprite(INVENTORY_TOP_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_TOP_SLOTS, 42.0f, 0.0f, 8.0f);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_TOP_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_TOP_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_TOP_SLOTS, 0, 0);
     
-    dmaSprite(0x84, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 42.0f, -80.0f, 8.0f);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 0, 0);
+    dmaSprite(INVENTORY_BOTTOM_SLOTS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_BOTTOM_SLOTS, 42.0f, -80.0f, 8.0f);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_BOTTOM_SLOTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_BOTTOM_SLOTS, TRUE);
+    startSpriteAnimation(INVENTORY_BOTTOM_SLOTS, 0, 0);
 
     dmaSprite(CABINET_AND_RUCKSACK_LABELS, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CABINET_AND_RUCKSACK_LABELS, 0.0f, 0.0f, 16.0f);
-    setSpriteColor(CABINET_AND_RUCKSACK_LABELS, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(CABINET_AND_RUCKSACK_LABELS, 255, 255, 255, 0);
     setSpriteBlendMode(CABINET_AND_RUCKSACK_LABELS, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(CABINET_AND_RUCKSACK_LABELS, TRUE);
     startSpriteAnimation(CABINET_AND_RUCKSACK_LABELS, 5, 3);
     
-    dmaSprite(0x87, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x87, 0.0f, 80.0f, 8.0f);
-    setSpriteColor(0x87, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x87, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x87, TRUE);
-    startSpriteAnimation(0x87, 2, 0);
-    setSpritePaletteIndex(0x87, 2);
+    dmaSprite(INVENTORY_CURRENT_ITEM_BORDER_1, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(INVENTORY_CURRENT_ITEM_BORDER_1, 0.0f, 80.0f, 8.0f);
+    setSpriteColor(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 255, 255, 0);
+    setSpriteBlendMode(INVENTORY_CURRENT_ITEM_BORDER_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(INVENTORY_CURRENT_ITEM_BORDER_1, TRUE);
+    startSpriteAnimation(INVENTORY_CURRENT_ITEM_BORDER_1, 2, 0);
+    setSpritePaletteIndex(INVENTORY_CURRENT_ITEM_BORDER_1, 2);
     
     dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CURSOR_HAND, getFreezerItemXCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 16.0f, getFreezerItemYCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 8.0f, 32.0f);
     setBilinearFiltering(CURSOR_HAND, TRUE);
     setSpriteColor(CURSOR_HAND, 255, 255, 255, 255);
     
-    dmaSprite(0x82, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, 
+    dmaSprite(INVENTORY_SELECTION_HIGHLIGHT, (u32)&_inventoryScreenTextureSegmentRomStart, (u32)&_inventoryScreenTextureSegmentRomEnd, 
               (u32)&_inventoryScreenAssetsIndexSegmentRomStart, (u32)&_inventoryScreenAssetsIndexSegmentRomEnd, 
               NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 24.0f);
-    setBilinearFiltering(0x82, TRUE);
-    setSpriteColor(0x82, 255, 255, 255, 255);
+    setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, 0.0f, 0.0f, 24.0f);
+    setBilinearFiltering(INVENTORY_SELECTION_HIGHLIGHT, TRUE);
+    setSpriteColor(INVENTORY_SELECTION_HIGHLIGHT, 255, 255, 255, 255);
     
     loadNavigationArrows();
     loadCabinetItemSprites();
@@ -4882,21 +4887,21 @@ void loadCabinetItemSprites(void) {
     u8 i;
     
     for (i = 0; i < 9; i++) {
-        resetAnimationState(0xA3 + i);
+        resetAnimationState(STORED_ITEMS_BASE + i);
     }
 
     for (i = 0; i < 8; i++) {
 
         if (cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
 
-            dmaSprite(0xA3 + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+            dmaSprite(STORED_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_1_BASE, (((i * 2) + i) << 9) + OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_PALETTE, (u16*)OVERLAY_SCREEN_TOOL_SPRITES_ANIM_METADATA, (u8*)OVERLAY_SCREEN_TOOL_SPRITES_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_TOOL_SPRITES_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
             
-            setSpriteViewSpacePosition(0xA3 + i, cabinetSlotsXCoordinates[i % 4], cabinetSlotsYCoordinates[i / 4], 256.0f);
+            setSpriteViewSpacePosition(STORED_ITEMS_BASE + i, cabinetSlotsXCoordinates[i % 4], cabinetSlotsYCoordinates[i / 4], 256.0f);
 
-            setSpriteColor(0xA3 + i, 0xFF, 0xFF, 0xFF, 0);
-            setSpriteBlendMode(0xA3 + i, SPRITE_BLEND_ALPHA_MODULATED);
-            setBilinearFiltering(0xA3 + i, TRUE);
-            startSpriteAnimation(0xA3 + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + i])), 0);
+            setSpriteColor(STORED_ITEMS_BASE + i, 255, 255, 255, 0);
+            setSpriteBlendMode(STORED_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
+            setBilinearFiltering(STORED_ITEMS_BASE + i, TRUE);
+            startSpriteAnimation(STORED_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + i])), 0);
         
         }
         
@@ -4914,7 +4919,7 @@ void loadCabinetItemSprites(void) {
             
             setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, cabinetBelongingsSlotsXCoordinates[i % 4], cabinetBelongingsSlotsYCoordinates[i / 4], 256.0f);
 
-            setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+            setSpriteColor(HOLDABLE_ITEMS_BASE + i, 255, 255, 255, 0);
             setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(HOLDABLE_ITEMS_BASE + i, TRUE);
             startSpriteAnimation(HOLDABLE_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(gPlayer.belongingsSlots[i])), 0);
@@ -4926,7 +4931,7 @@ void loadCabinetItemSprites(void) {
     if (gPlayer.heldItem) {
         dmaSprite(HOLDABLE_ITEMS_BASE + i, (u32)&_holdableItemsTextureSegmentRomStart, (u32)&_holdableItemsTextureSegmentRomEnd, (u32)&_holdableItemsAssetsIndexSegmentRomStart, (u32)&_holdableItemsAssetsIndexSegmentRomEnd, (u32) &_holdableItemsSpritesheetIndexSegmentRomStart, (u32)&_holdableItemsSpritesheetIndexSegmentRomEnd, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_1_BASE, (i * (OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_SIZE * 2)) + OVERLAY_SCREEN_HOLDABLE_ITEMS_TEXTURE_2_BASE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_PALETTE, (u16*)OVERLAY_SCREEN_ITEMS_GRID_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ITEMS_GRID_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ITEMS_GRID_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
         setSpriteViewSpacePosition(HOLDABLE_ITEMS_BASE + i, cabinetHeldItemXCoordinate, cabinetHeldItemYCoordinate, 256.0f);
-        setSpriteColor(HOLDABLE_ITEMS_BASE + i, 0xFF, 0xFF, 0xFF, 0);
+        setSpriteColor(HOLDABLE_ITEMS_BASE + i, 255, 255, 255, 0);
         setSpriteBlendMode(HOLDABLE_ITEMS_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
         setBilinearFiltering(HOLDABLE_ITEMS_BASE + i, TRUE);
         startSpriteAnimation(HOLDABLE_ITEMS_BASE + i, getAnimationOffsetFromScript(heldItemsAnimationScripts, getItemAnimationIndex(gPlayer.heldItem)), 0);
@@ -4938,28 +4943,28 @@ void loadCabinetItemSprites(void) {
 
 void updateCabinetSelectionHighlight(void) {
 
-    if (overlayScreenTable.unk_5 == 5) {
+    if (overlayScreenTable.selectedScreenState == CABINET_SLOTS) {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
             
-            if (overlayScreenTable.unk_4 == overlayScreenTable.pageNumber) {
-                setSpriteViewSpacePosition(0x82, getCabinetItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getCabinetItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-                startSpriteAnimation(0x82, 6, 0xFE);
+            if (overlayScreenTable.selectedPageNumber == overlayScreenTable.pageNumber) {
+                setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, getCabinetItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), getCabinetItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+                startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
             } else {
-                resetAnimationState(0x82);
+                resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
             }
             
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } else {
 
-        if (overlayScreenTable.unk_3 != 0xFF) {
-            setSpriteViewSpacePosition(0x82, getCabinetItemXCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), getCabinetItemYCoordinate(overlayScreenTable.unk_5, overlayScreenTable.unk_3), 16.0f);
-            startSpriteAnimation(0x82, 6, 0xFE);
+        if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
+            setSpriteViewSpacePosition(INVENTORY_SELECTION_HIGHLIGHT, getCabinetItemXCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), getCabinetItemYCoordinate(overlayScreenTable.selectedScreenState, overlayScreenTable.selectedCellIndex), 16.0f);
+            startSpriteAnimation(INVENTORY_SELECTION_HIGHLIGHT, 6, SPRITE_ANIMATION_MODE_LOOP);
         } else {
-            resetAnimationState(0x82);
+            resetAnimationState(INVENTORY_SELECTION_HIGHLIGHT);
         }
         
     } 
@@ -4974,23 +4979,23 @@ void fadeInCabinetSprites(void) {
 
     fadeInClock();
 
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 255, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 255, 24);
 
-    updateSpriteAlpha(CABINET_AND_RUCKSACK_LABELS, 0xFF, 24);
+    updateSpriteAlpha(CABINET_AND_RUCKSACK_LABELS, 255, 24);
     
-    updateSpriteAlpha(0x87, 0xFF, 24);
-    updateSpriteAlpha(0x88, 0xFF, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 255, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 255, 24);
 
     for (i = 0; i < 9; i++) {
         if (cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            updateSpriteAlpha(0xA3 + i, 0xFF, 24);
+            updateSpriteAlpha(STORED_ITEMS_BASE + i, 255, 24);
         }
     }
 
     for (i = 0; i < 9; i++) {
         if (gPlayer.belongingsSlots[i]) {
-            updateSpriteAlpha(HOLDABLE_ITEMS_BASE + i, 0xFF, 24);
+            updateSpriteAlpha(HOLDABLE_ITEMS_BASE + i, 255, 24);
         }
     }
 
@@ -5004,17 +5009,17 @@ void fadeOutCabinetSprites(void) {
 
     fadeOutClock();
 
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
+    updateSpriteAlpha(INVENTORY_TOP_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_BOTTOM_SLOTS, 0, 24);
+    updateSpriteAlpha(INVENTORY_KEY_ITEM_SLOTS, 0, 24);
     updateSpriteAlpha(CABINET_AND_RUCKSACK_LABELS, 0, 24);
-    updateSpriteAlpha(0x87, 0, 24);
-    updateSpriteAlpha(0x88, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_1, 0, 24);
+    updateSpriteAlpha(INVENTORY_CURRENT_ITEM_BORDER_2, 0, 24);
 
     for (i = 0; i < 9; i++) {
 
         if (cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            updateSpriteAlpha(0xA3 + i, 0, 24);
+            updateSpriteAlpha(STORED_ITEMS_BASE + i, 0, 24);
         }
         
     }
@@ -5039,45 +5044,45 @@ void cabinetScreenCallback(void) {
 
     bool set = FALSE;
     
-    u8 temp;
+    u8 itemIndex;
     u8 type;
 
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadCabinetScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
             
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             if (checkSpriteRGBAUpdateFinished(CABINET_AND_RUCKSACK_LABELS)) {
-                startSpriteAnimation(0x79, 3, 0);
-                overlayScreenTable.screenState = 5;
+                startSpriteAnimation(CURSOR_HAND, 3, 0);
+                overlayScreenTable.screenState = CABINET_SLOTS;
             }
             break;
             
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(CABINET_AND_RUCKSACK_LABELS)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
             
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             resumeGameplay();
             exitOverlayScreen();
             break;
             
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = overlayScreenTable.unk_7;
+                overlayScreenTable.screenState = overlayScreenTable.returnScreenState;
             }
             break;
     
-        case 5:
+        case CABINET_SLOTS:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                     
                 if (!set) {
                     
@@ -5087,7 +5092,7 @@ void cabinetScreenCallback(void) {
                         overlayScreenTable.cellIndex += 4;
                     } else {
                         overlayScreenTable.cellIndex -= 4;
-                        overlayScreenTable.screenState = 101;
+                        overlayScreenTable.screenState = CABINET_BELONGINGS;
                     }
 
                     playSfx(MOVE_CURSOR_SFX);
@@ -5097,7 +5102,7 @@ void cabinetScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
@@ -5106,8 +5111,8 @@ void cabinetScreenCallback(void) {
                     if (overlayScreenTable.cellIndex >= 4) {
                         overlayScreenTable.cellIndex -= 4;
                     } else {
-                        overlayScreenTable.cellIndex = 8;
-                        overlayScreenTable.screenState = 101;
+                        overlayScreenTable.cellIndex = CURRENT_ITEM_CELL;
+                        overlayScreenTable.screenState = CABINET_BELONGINGS;
                     }
                 
                     playSfx(MOVE_CURSOR_SFX);
@@ -5117,7 +5122,7 @@ void cabinetScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
@@ -5151,11 +5156,11 @@ void cabinetScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
 
                 if (!set) {
 
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
 
                        overlayScreenTable.previousCellIndex = overlayScreenTable.cellIndex;
                         
@@ -5201,15 +5206,15 @@ void cabinetScreenCallback(void) {
     
             break;
 
-        case 101:
+        case CABINET_BELONGINGS:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                     
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex == 8) {
+                    if (overlayScreenTable.cellIndex == CURRENT_ITEM_CELL) {
                         overlayScreenTable.cellIndex = 1;
-                        overlayScreenTable.screenState = 5;
+                        overlayScreenTable.screenState = CABINET_SLOTS;
                         playSfx(MOVE_CURSOR_SFX);
                     } else if (overlayScreenTable.cellIndex < 4) {
                         overlayScreenTable.cellIndex += 4;
@@ -5222,18 +5227,18 @@ void cabinetScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
             
                 if (!set) {
                     
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
 
                         if (overlayScreenTable.cellIndex >= 4) {
                             overlayScreenTable.cellIndex -= 4;
                         } else {
                             overlayScreenTable.cellIndex += 4;
-                            overlayScreenTable.screenState = 5;
+                            overlayScreenTable.screenState = CABINET_SLOTS;
                         }
                         
                         playSfx(MOVE_CURSOR_SFX);
@@ -5245,11 +5250,11 @@ void cabinetScreenCallback(void) {
                 
             }
 
-              if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+              if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
 
                         if (overlayScreenTable.cellIndex != 3 && overlayScreenTable.cellIndex != 7) {
                             overlayScreenTable.cellIndex++;
@@ -5264,11 +5269,11 @@ void cabinetScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
 
                 if (!set) {
 
-                    if (overlayScreenTable.cellIndex != 8) {
+                    if (overlayScreenTable.cellIndex != CURRENT_ITEM_CELL) {
 
                         if (overlayScreenTable.cellIndex != 0 && overlayScreenTable.cellIndex != 4) {
                             overlayScreenTable.cellIndex--;
@@ -5304,22 +5309,22 @@ void cabinetScreenCallback(void) {
             
             if (!set) {
 
-                if (overlayScreenTable.unk_3 != 0xFF) {
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
 
-                    overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                    overlayScreenTable.unk_3 = 0xFF;
-                    overlayScreenTable.screenState = overlayScreenTable.unk_5;
-                    overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                    overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                    overlayScreenTable.screenState = overlayScreenTable.selectedScreenState;
+                    overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
                     loadCabinetItemSprites();
                     updateCabinetSelectionHighlight();
                     
                 } else {
                     fadeOutCabinetSprites();
-                    resetAnimationState(0x79);
+                    resetAnimationState(CURSOR_HAND);
                     hideLeftArrow();
                     hideRightArrow();
-                    deactivateSprite(0x82);
-                    overlayScreenTable.screenState = 2;
+                    deactivateSprite(INVENTORY_SELECTION_HIGHLIGHT);
+                    overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
                 }
 
                 playSfx(CLOSE_SFX);
@@ -5333,16 +5338,16 @@ void cabinetScreenCallback(void) {
             
             if (!set) {
 
-                if (overlayScreenTable.unk_3 != 0xFF) {
+                if (overlayScreenTable.selectedCellIndex != NO_CELL_SELECTED) {
 
                     if (isCabinetItemSwappable()) {
                         
                         swapCabinetItems();
                         
-                        overlayScreenTable.cellIndex = overlayScreenTable.unk_3;
-                        overlayScreenTable.unk_3 = 0xFF;
-                        overlayScreenTable.screenState = overlayScreenTable.unk_5;
-                        overlayScreenTable.pageNumber = overlayScreenTable.unk_4;
+                        overlayScreenTable.cellIndex = overlayScreenTable.selectedCellIndex;
+                        overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+                        overlayScreenTable.screenState = overlayScreenTable.selectedScreenState;
+                        overlayScreenTable.pageNumber = overlayScreenTable.selectedPageNumber;
                         
                         loadCabinetItemSprites();
                         updateCabinetSelectionHighlight();
@@ -5354,9 +5359,9 @@ void cabinetScreenCallback(void) {
                     }
                     
                 } else if (isCabinetItemSwappable()) {
-                    overlayScreenTable.unk_3 = overlayScreenTable.cellIndex;
-                    overlayScreenTable.unk_5 = overlayScreenTable.screenState;
-                    overlayScreenTable.unk_4 = overlayScreenTable.pageNumber;
+                    overlayScreenTable.selectedCellIndex = overlayScreenTable.cellIndex;
+                    overlayScreenTable.selectedScreenState = overlayScreenTable.screenState;
+                    overlayScreenTable.selectedPageNumber = overlayScreenTable.pageNumber;
                     updateCabinetSelectionHighlight();
                     playSfx(SELECT_1_SFX);
                 } else {
@@ -5373,23 +5378,23 @@ void cabinetScreenCallback(void) {
 
             if (!set) {
 
-                temp = 0;
-                type = 1;
+                itemIndex = 0;
+                type = ITEM_DESCRIPTION_HELD_ITEM;
 
-                if (overlayScreenTable.screenState != 5) {
+                if (overlayScreenTable.screenState != CABINET_SLOTS) {
 
-                    if (overlayScreenTable.screenState == 101) {
-                        temp = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
+                    if (overlayScreenTable.screenState == CABINET_BELONGINGS) {
+                        itemIndex = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
                     }
                     
                 } else {
-                    temp = cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
+                    itemIndex = cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
                 }
 
-                if (temp) {
-                    setItemDescriptionVariable(type, temp);
-                    overlayScreenTable.unk_7 = overlayScreenTable.screenState;
-                    overlayScreenTable.screenState = 4;
+                if (itemIndex) {
+                    setItemDescriptionVariable(type, itemIndex);
+                    overlayScreenTable.returnScreenState = overlayScreenTable.screenState;
+                    overlayScreenTable.screenState = OVERLAY_STATE_WAIT_FOR_MESSAGE;
                 }
                 
             }
@@ -5399,7 +5404,7 @@ void cabinetScreenCallback(void) {
     }
     
     if (4 < overlayScreenTable.screenState && overlayScreenTable.screenState < 102) {
-        setSpriteViewSpacePosition(0x79, getCabinetItemXCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 16.0f, getCabinetItemYCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 8.0f, 256.0f);
+        setSpriteViewSpacePosition(CURSOR_HAND, getCabinetItemXCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 16.0f, getCabinetItemYCoordinate(overlayScreenTable.screenState, overlayScreenTable.cellIndex) - 8.0f, 256.0f);
         resetCabinetSpriteColors();
     }
     
@@ -5407,22 +5412,22 @@ void cabinetScreenCallback(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getCabinetItemXCoordinate);
 
-f32 getCabinetItemXCoordinate(u8 arg0, u8 arg1) {
+f32 getCabinetItemXCoordinate(u8 screenState, u8 cellIndex) {
 
    f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
 
-        case 5:
+        case CABINET_SLOTS:
 
-            res = cabinetSlotsXCoordinates[arg1 % 4];
+            res = cabinetSlotsXCoordinates[cellIndex % 4];
             
             break;
         
-        case 101:
+        case CABINET_BELONGINGS:
 
-            if (arg1 < 8) {
-                res = cabinetBelongingsSlotsXCoordinates[arg1 % 4];
+            if (cellIndex < 8) {
+                res = cabinetBelongingsSlotsXCoordinates[cellIndex % 4];
             } else {
                 res = cabinetHeldItemXCoordinate;
             }
@@ -5437,20 +5442,20 @@ f32 getCabinetItemXCoordinate(u8 arg0, u8 arg1) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", getCabinetItemYCoordinate);
 
-f32 getCabinetItemYCoordinate(u8 arg0, u8 arg1) {
+f32 getCabinetItemYCoordinate(u8 screenState, u8 cellIndex) {
 
    f32 res;
     
-    switch (arg0) {
+    switch (screenState) {
 
-        case 5:
-            res = cabinetSlotsYCoordinates[arg1 / 4];
+        case CABINET_SLOTS:
+            res = cabinetSlotsYCoordinates[cellIndex / 4];
             break;
         
-        case 101:
+        case CABINET_BELONGINGS:
 
-            if (arg1 < 8) {
-                res = cabinetBelongingsSlotsYCoordinates[arg1 / 4];
+            if (cellIndex < 8) {
+                res = cabinetBelongingsSlotsYCoordinates[cellIndex / 4];
             } else {
                 res = cabinetHeldItemYCoordinate;
             }
@@ -5469,15 +5474,15 @@ void resetCabinetSpriteColors(void) {
 
     u8 i;
 
-    setSpriteColor(0x83, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x84, 0x80, 0x80, 0x80, 0xFF);
-    setSpriteColor(0x83, 255, 255, 255, 255);
-    setSpriteColor(0x84, 255, 255, 255, 255);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 128, 128, 128, 255);
+    setSpriteColor(INVENTORY_TOP_SLOTS, 255, 255, 255, 255);
+    setSpriteColor(INVENTORY_BOTTOM_SLOTS, 255, 255, 255, 255);
 
     for (i = 0; i < 9; i++) {
 
         if (cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + i]) {
-            setSpriteColor(0xA3 + i, 255, 255, 255, 255);
+            setSpriteColor(STORED_ITEMS_BASE + i, 255, 255, 255, 255);
         }
         
     }
@@ -5497,24 +5502,24 @@ void resetCabinetSpriteColors(void) {
 bool isCabinetItemSwappable(void) {
 
     bool result = FALSE;
-    u8 temp;
+    u8 itemIndex;
     
     switch (overlayScreenTable.screenState) {
 
-        case 5:
-            temp = cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
+        case CABINET_SLOTS:
+            itemIndex = cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
             break;
-        case 101:
-            temp = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
+        case CABINET_BELONGINGS:
+            itemIndex = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
             break;
         
     }
 
-    if (getItemFlags(temp) & 0x1000) {
+    if (getItemFlags(itemIndex) & ITEM_CABINET_STORABLE) {
         result = TRUE;
     }
 
-    if (temp == 0) {
+    if (itemIndex == 0) {
         result = TRUE;
     }
 
@@ -5526,40 +5531,40 @@ bool isCabinetItemSwappable(void) {
 
 void swapCabinetItems(void) {
 
-    u8 temp;
+    u8 swappedItem;
     
     switch (overlayScreenTable.screenState) {
 
-        case 5:
+        case CABINET_SLOTS:
             
-            temp = cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
+            swappedItem = cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex];
             
-            if (overlayScreenTable.unk_5 == overlayScreenTable.screenState) {
+            if (overlayScreenTable.selectedScreenState == overlayScreenTable.screenState) {
                 
                 cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = 
-                    cabinetItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3];
+                    cabinetItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex];
                 
-                cabinetItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3] = temp;
+                cabinetItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex] = swappedItem;
                 
             } else {
-                cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.unk_3];
-                gPlayer.belongingsSlots[overlayScreenTable.unk_3] = temp;
+                cabinetItemSlots[(overlayScreenTable.pageNumber * 8) + overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex];
+                gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex] = swappedItem;
             }
 
             break;
 
-        case 101:
+        case CABINET_BELONGINGS:
 
-            temp = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
+            swappedItem = gPlayer.belongingsSlots[overlayScreenTable.cellIndex];
             
-            if (overlayScreenTable.unk_5 == overlayScreenTable.screenState) {
+            if (overlayScreenTable.selectedScreenState == overlayScreenTable.screenState) {
                 
-                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.unk_3];
-                gPlayer.belongingsSlots[overlayScreenTable.unk_3] = temp;
+                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex];
+                gPlayer.belongingsSlots[overlayScreenTable.selectedCellIndex] = swappedItem;
                 
             } else {
-                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = cabinetItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3];
-                cabinetItemSlots[(overlayScreenTable.unk_4 * 8) + overlayScreenTable.unk_3] = temp;
+                gPlayer.belongingsSlots[overlayScreenTable.cellIndex] = cabinetItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex];
+                cabinetItemSlots[(overlayScreenTable.selectedPageNumber * 8) + overlayScreenTable.selectedCellIndex] = swappedItem;
             }
             
             break;
@@ -5582,22 +5587,22 @@ u8 getToolLevelForAnimation(u8 tool) {
     level = 0;
     
     switch (tool) {
-        case 29:
+        case EMPTY_BOTTLE:
             level = gPlayer.bottleContents;
             break;
-        case 1:
+        case SICKLE:
             level = gPlayer.toolLevels[0];
             break;
-        case 2:
+        case HOE:
             level = gPlayer.toolLevels[1];
             break;
-        case 3:
+        case AX:
             level = gPlayer.toolLevels[2];
             break;
-        case 4:
+        case HAMMER:
             level = gPlayer.toolLevels[3];
             break;
-        case 5:
+        case WATERING_CAN:
             level = gPlayer.toolLevels[4];
             break;
         }
@@ -5620,57 +5625,57 @@ void loadHouseExtensionsScreenSprites(void) {
     // extensions list
     dmaSprite(HOUSE_EXTENSIONS_LIST, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(HOUSE_EXTENSIONS_LIST, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(HOUSE_EXTENSIONS_LIST, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(HOUSE_EXTENSIONS_LIST, 255, 255, 255, 0);
     setSpriteBlendMode(HOUSE_EXTENSIONS_LIST, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(HOUSE_EXTENSIONS_LIST, TRUE);
     startSpriteAnimation(HOUSE_EXTENSIONS_LIST, 0, 0);
 
     // price labels
-    dmaSprite(0x83, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 1, 0);
+    dmaSprite(HOUSE_EXTENSION_1_PRICE_LABEL, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(HOUSE_EXTENSION_1_PRICE_LABEL, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(HOUSE_EXTENSION_1_PRICE_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(HOUSE_EXTENSION_1_PRICE_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(HOUSE_EXTENSION_1_PRICE_LABEL, TRUE);
+    startSpriteAnimation(HOUSE_EXTENSION_1_PRICE_LABEL, 1, 0);
     
-    dmaSprite(0x84, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 0.0f, -16.0f, 8.0f);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 1, 0);
+    dmaSprite(HOUSE_EXTENSION_2_PRICE_LABEL, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(HOUSE_EXTENSION_2_PRICE_LABEL, 0.0f, -16.0f, 8.0f);
+    setSpriteColor(HOUSE_EXTENSION_2_PRICE_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(HOUSE_EXTENSION_2_PRICE_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(HOUSE_EXTENSION_2_PRICE_LABEL, TRUE);
+    startSpriteAnimation(HOUSE_EXTENSION_2_PRICE_LABEL, 1, 0);
     
-    dmaSprite(0x85, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x85, 0.0f, -32.0f, 8.0f);
-    setSpriteColor(0x85, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x85, TRUE);
-    startSpriteAnimation(0x85, 1, 0);
+    dmaSprite(HOUSE_EXTENSION_3_PRICE_LABEL, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(HOUSE_EXTENSION_3_PRICE_LABEL, 0.0f, -32.0f, 8.0f);
+    setSpriteColor(HOUSE_EXTENSION_3_PRICE_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(HOUSE_EXTENSION_3_PRICE_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(HOUSE_EXTENSION_3_PRICE_LABEL, TRUE);
+    startSpriteAnimation(HOUSE_EXTENSION_3_PRICE_LABEL, 1, 0);
     
-    dmaSprite(0x86, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x86, 0.0f, -48.0f, 8.0f);
-    setSpriteColor(0x86, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x86, TRUE);
-    startSpriteAnimation(0x86, 1, 0);
+    dmaSprite(HOUSE_EXTENSION_4_PRICE_LABEL, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(HOUSE_EXTENSION_4_PRICE_LABEL, 0.0f, -48.0f, 8.0f);
+    setSpriteColor(HOUSE_EXTENSION_4_PRICE_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(HOUSE_EXTENSION_4_PRICE_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(HOUSE_EXTENSION_4_PRICE_LABEL, TRUE);
+    startSpriteAnimation(HOUSE_EXTENSION_4_PRICE_LABEL, 1, 0);
     
-    dmaSprite(0x87, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x87, 0.0f, -64.0f, 8.0f);
-    setSpriteColor(0x87, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x87, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x87, TRUE);
-    startSpriteAnimation(0x87, 1, 0);
+    dmaSprite(HOUSE_EXTENSION_5_PRICE_LABEL, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(HOUSE_EXTENSION_5_PRICE_LABEL, 0.0f, -64.0f, 8.0f);
+    setSpriteColor(HOUSE_EXTENSION_5_PRICE_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(HOUSE_EXTENSION_5_PRICE_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(HOUSE_EXTENSION_5_PRICE_LABEL, TRUE);
+    startSpriteAnimation(HOUSE_EXTENSION_5_PRICE_LABEL, 1, 0);
     
-    dmaSprite(0x88, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x88, 0.0f, -80.0f, 8.0f);
-    setSpriteColor(0x88, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x88, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x88, TRUE);
-    startSpriteAnimation(0x88, 1, 0);
+    dmaSprite(HOUSE_EXTENSION_6_PRICE_LABEL, (u32)&_houseExtensionSelectionTextureSegmentRomStart, (u32)&_houseExtensionSelectionTextureSegmentRomEnd, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomStart, (u32)&_houseExtensionSelectionAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(HOUSE_EXTENSION_6_PRICE_LABEL, 0.0f, -80.0f, 8.0f);
+    setSpriteColor(HOUSE_EXTENSION_6_PRICE_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(HOUSE_EXTENSION_6_PRICE_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(HOUSE_EXTENSION_6_PRICE_LABEL, TRUE);
+    startSpriteAnimation(HOUSE_EXTENSION_6_PRICE_LABEL, 1, 0);
         
     dmaSprite(HOUSE_EXTENSIONS_BACKGROUND, (u32)&_photoSmallTextureSegmentRomStart, (u32)&_photoSmallTextureSegmentRomEnd, (u32)&_photoSmallAssetsIndexSegmentRomStart, (u32)&_photoSmallAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
     setSpriteViewSpacePosition(HOUSE_EXTENSIONS_BACKGROUND, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(HOUSE_EXTENSIONS_BACKGROUND, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(HOUSE_EXTENSIONS_BACKGROUND, 255, 255, 255, 0);
     setSpriteBlendMode(HOUSE_EXTENSIONS_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(HOUSE_EXTENSIONS_BACKGROUND, TRUE);
     startSpriteAnimation(HOUSE_EXTENSIONS_BACKGROUND, 0, 0);
@@ -5689,16 +5694,16 @@ void fadeInHouseExtensionsSelectionSprites(void) {
     
     fadeInClock();
 
-    updateSpriteAlpha(HOUSE_EXTENSIONS_BACKGROUND, 0xFF, 24);
-    updateSpriteAlpha(HOUSE_EXTENSIONS_LIST, 0xFF, 24);
+    updateSpriteAlpha(HOUSE_EXTENSIONS_BACKGROUND, 255, 24);
+    updateSpriteAlpha(HOUSE_EXTENSIONS_LIST, 255, 24);
 
     // price labels
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
-    updateSpriteAlpha(0x85, 0xFF, 24);
-    updateSpriteAlpha(0x86, 0xFF, 24);
-    updateSpriteAlpha(0x87, 0xFF, 24);
-    updateSpriteAlpha(0x88, 0xFF, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_1_PRICE_LABEL, 255, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_2_PRICE_LABEL, 255, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_3_PRICE_LABEL, 255, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_4_PRICE_LABEL, 255, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_5_PRICE_LABEL, 255, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_6_PRICE_LABEL, 255, 24);
 
 }
 
@@ -5712,12 +5717,12 @@ void fadeOutHouseExtensionsSprites(void) {
     updateSpriteAlpha(HOUSE_EXTENSIONS_LIST, 0, 24);
     
     // price labels
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
-    updateSpriteAlpha(0x86, 0, 24);
-    updateSpriteAlpha(0x87, 0, 24);
-    updateSpriteAlpha(0x88, 0, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_1_PRICE_LABEL, 0, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_2_PRICE_LABEL, 0, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_3_PRICE_LABEL, 0, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_4_PRICE_LABEL, 0, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_5_PRICE_LABEL, 0, 24);
+    updateSpriteAlpha(HOUSE_EXTENSION_6_PRICE_LABEL, 0, 24);
 
     deactivateNumberSprites(0);
     deactivateNumberSprites(1);
@@ -5731,59 +5736,59 @@ void houseExtensionsSelectionScreenCallback(void) {
     u16 extensionLifeEventBits[6] = { HAVE_KITCHEN, HAVE_BATHROOM, HAVE_STAIRS, HAVE_GREENHOUSE, HAVE_LOG_TERRACE, HAVE_BABY_BED };
 
     bool set;
-    u8 temp;
+    u8 selectedMenuRow;
 
     set = FALSE;
     
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadHouseExtensionsScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             if (checkSpriteRGBAUpdateFinished(CLOCK)) {
                 setSpriteViewSpacePosition(CURSOR_HAND, houseExtensionCursorHandXPositions[overlayScreenTable.cellIndex], houseExtensionCursorHandYPositions[overlayScreenTable.cellIndex], 32.0f);
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 7;
+                overlayScreenTable.screenState = HOUSE_EXTENSIONS_SELECT;
             }
             break;
         
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(CLOCK)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
 
-        case 4:
+        case HOUSE_EXTENSIONS_CONFIRM_DIALOGUE:
             
             if (checkAllDialoguesCompleted()) {
                 
-                temp = getSelectedMenuRow(0);
-                overlayScreenTable.pageNumber = temp;
+                selectedMenuRow = getSelectedMenuRow(0);
+                overlayScreenTable.pageNumber = selectedMenuRow;
                 
                 switch (overlayScreenTable.pageNumber) {                      
                     case 0:                                 
-                        initializeMessageBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 131, 0);
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, LEVEL_INTERACTIONS_TEXT_INDEX, 131, 0);
                         break;
                     case 1:                                 
-                        initializeMessageBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 132, 0);
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, LEVEL_INTERACTIONS_TEXT_INDEX, 132, 0);
                     }
                 
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = HOUSE_EXTENSIONS_CONFIRM_RESULT;
             
             }
             
             break;
 
-        case 5:
+        case HOUSE_EXTENSIONS_CONFIRM_RESULT:
 
             if (checkAnyMessageBoxTextFinished()) {
                 
@@ -5793,16 +5798,16 @@ void houseExtensionsSelectionScreenCallback(void) {
                         fadeOutClock();
                         updateSpriteAlpha(HOUSE_EXTENSIONS_BACKGROUND, 0, 24);
                         updateSpriteAlpha(HOUSE_EXTENSIONS_LIST, 0, 24);
-                        updateSpriteAlpha(0x83, 0, 24);
-                        updateSpriteAlpha(0x84, 0, 24);
-                        updateSpriteAlpha(0x85, 0, 24);
-                        updateSpriteAlpha(0x86, 0, 24);
-                        updateSpriteAlpha(0x87, 0, 24);
-                        updateSpriteAlpha(0x88, 0, 24);
+                        updateSpriteAlpha(HOUSE_EXTENSION_1_PRICE_LABEL, 0, 24);
+                        updateSpriteAlpha(HOUSE_EXTENSION_2_PRICE_LABEL, 0, 24);
+                        updateSpriteAlpha(HOUSE_EXTENSION_3_PRICE_LABEL, 0, 24);
+                        updateSpriteAlpha(HOUSE_EXTENSION_4_PRICE_LABEL, 0, 24);
+                        updateSpriteAlpha(HOUSE_EXTENSION_5_PRICE_LABEL, 0, 24);
+                        updateSpriteAlpha(HOUSE_EXTENSION_6_PRICE_LABEL, 0, 24);
                         deactivateNumberSprites(0);
                         deactivateNumberSprites(1);
                         resetAnimationState(CURSOR_HAND);
-                        overlayScreenTable.screenState = 2;
+                        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
                         gHouseExtensionSelection = overlayScreenTable.cellIndex;
                         setDailyEventBit(HOUSE_EXTENSION_SELECTED);
                         break;
@@ -5810,7 +5815,7 @@ void houseExtensionsSelectionScreenCallback(void) {
                     case 1:
                         setSpriteViewSpacePosition(CURSOR_HAND, houseExtensionCursorHandXPositions[overlayScreenTable.cellIndex], houseExtensionCursorHandYPositions[overlayScreenTable.cellIndex], 32.0f);
                         startSpriteAnimation(CURSOR_HAND, 3, 0);
-                        overlayScreenTable.screenState = 7;
+                        overlayScreenTable.screenState = HOUSE_EXTENSIONS_SELECT;
                         break;
                     
                 }
@@ -5819,17 +5824,17 @@ void houseExtensionsSelectionScreenCallback(void) {
 
             break;
 
-        case 6:
+        case HOUSE_EXTENSIONS_ALREADY_BUILT:
             if (checkAnyMessageBoxTextFinished()) {
                 setSpriteViewSpacePosition(CURSOR_HAND, houseExtensionCursorHandXPositions[overlayScreenTable.cellIndex], houseExtensionCursorHandYPositions[overlayScreenTable.cellIndex], 32.0f);
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 7;
+                overlayScreenTable.screenState = HOUSE_EXTENSIONS_SELECT;
             }
             break;
 
-        case 7:
+        case HOUSE_EXTENSIONS_SELECT:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
@@ -5844,7 +5849,7 @@ void houseExtensionsSelectionScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     if (overlayScreenTable.cellIndex != 0) {
@@ -5861,16 +5866,16 @@ void houseExtensionsSelectionScreenCallback(void) {
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A) && !set) {
                 
                 resetAnimationState(CURSOR_HAND);
-                setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
-                setMessageBoxSpriteIndices(0, 0, 0, 0);
-                setMessageBoxInterpolationWithFlags(0, -4, 0);
+                setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
+                setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
+                setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
                 
                 if (checkLifeEventBit(extensionLifeEventBits[overlayScreenTable.cellIndex])) {
-                    initializeMessageBox(0, LEVEL_INTERACTIONS_TEXT_INDEX, 109, 0);
-                    overlayScreenTable.screenState = 6;
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, LEVEL_INTERACTIONS_TEXT_INDEX, 109, 0);
+                    overlayScreenTable.screenState = HOUSE_EXTENSIONS_ALREADY_BUILT;
                 } else {
-                    initializeDialogueSession(0, DIALOGUE_SHOP, 33, 0x40);
-                    overlayScreenTable.screenState = 4;
+                    initializeDialogueSession(0, DIALOGUE_SHOP, 33, DIALOGUE_KEEP_MESSAGE_BOX_OPEN);
+                    overlayScreenTable.screenState = HOUSE_EXTENSIONS_CONFIRM_DIALOGUE;
                 }
                 
                 playSfx(SELECT_1_SFX);
@@ -5884,20 +5889,20 @@ void houseExtensionsSelectionScreenCallback(void) {
         
     }
 
-    if (overlayScreenTable.screenState >= 7 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+    if (overlayScreenTable.screenState >= HOUSE_EXTENSIONS_SELECT && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
         fadeOutClock();
         updateSpriteAlpha(HOUSE_EXTENSIONS_BACKGROUND, 0, 24);
         updateSpriteAlpha(HOUSE_EXTENSIONS_LIST, 0, 24);
-        updateSpriteAlpha(0x83, 0, 24);
-        updateSpriteAlpha(0x84, 0, 24);
-        updateSpriteAlpha(0x85, 0, 24);
-        updateSpriteAlpha(0x86, 0, 24);
-        updateSpriteAlpha(0x87, 0, 24);
-        updateSpriteAlpha(0x88, 0, 24);
+        updateSpriteAlpha(HOUSE_EXTENSION_1_PRICE_LABEL, 0, 24);
+        updateSpriteAlpha(HOUSE_EXTENSION_2_PRICE_LABEL, 0, 24);
+        updateSpriteAlpha(HOUSE_EXTENSION_3_PRICE_LABEL, 0, 24);
+        updateSpriteAlpha(HOUSE_EXTENSION_4_PRICE_LABEL, 0, 24);
+        updateSpriteAlpha(HOUSE_EXTENSION_5_PRICE_LABEL, 0, 24);
+        updateSpriteAlpha(HOUSE_EXTENSION_6_PRICE_LABEL, 0, 24);
         deactivateNumberSprites(0);
         deactivateNumberSprites(1);
         resetAnimationState(CURSOR_HAND);
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -5917,16 +5922,16 @@ void loadEstimateScreenSprites(void) {
     setMoneySprites();
 
     // labels
-    dmaSprite(0x82, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 0, 0);
+    dmaSprite(ESTIMATE_LABELS, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(ESTIMATE_LABELS, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(ESTIMATE_LABELS, 255, 255, 255, 0);
+    setSpriteBlendMode(ESTIMATE_LABELS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(ESTIMATE_LABELS, TRUE);
+    startSpriteAnimation(ESTIMATE_LABELS, 0, 0);
 
     dmaSprite(ESTIMATE_BACKGROUND, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
     setSpriteViewSpacePosition(ESTIMATE_BACKGROUND, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(ESTIMATE_BACKGROUND, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(ESTIMATE_BACKGROUND, 255, 255, 255, 0);
     setSpriteBlendMode(ESTIMATE_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(ESTIMATE_BACKGROUND, TRUE);
     startSpriteAnimation(ESTIMATE_BACKGROUND, 0, 0);
@@ -5934,60 +5939,60 @@ void loadEstimateScreenSprites(void) {
     temp = getDogBestRacePlacement();
     
     if (temp != 0xFF) {
-        dmaSprite(0x83, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x83, 32.0f, 36.0f, 16.0f);
-        setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-        setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-        setBilinearFiltering(0x83, TRUE);
-        startSpriteAnimation(0x83, temp + 1, 0);
+        dmaSprite(ESTIMATE_DOG_RACE_PLACEMENT, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(ESTIMATE_DOG_RACE_PLACEMENT, 32.0f, 36.0f, 16.0f);
+        setSpriteColor(ESTIMATE_DOG_RACE_PLACEMENT, 255, 255, 255, 0);
+        setSpriteBlendMode(ESTIMATE_DOG_RACE_PLACEMENT, SPRITE_BLEND_ALPHA_MODULATED);
+        setBilinearFiltering(ESTIMATE_DOG_RACE_PLACEMENT, TRUE);
+        startSpriteAnimation(ESTIMATE_DOG_RACE_PLACEMENT, temp + 1, 0);
     }
 
     temp = getHorseBestRacePlacement();
     
     if (temp != 0xFF) {
-        dmaSprite(0x84, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x84, 32.0f, 20.0f, 8.0f);
-        setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-        setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-        setBilinearFiltering(0x84, TRUE);
-        startSpriteAnimation(0x84, temp + 1, 0);
+        dmaSprite(ESTIMATE_HORSE_RACE_PLACEMENT, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(ESTIMATE_HORSE_RACE_PLACEMENT, 32.0f, 20.0f, 8.0f);
+        setSpriteColor(ESTIMATE_HORSE_RACE_PLACEMENT, 255, 255, 255, 0);
+        setSpriteBlendMode(ESTIMATE_HORSE_RACE_PLACEMENT, SPRITE_BLEND_ALPHA_MODULATED);
+        setBilinearFiltering(ESTIMATE_HORSE_RACE_PLACEMENT, TRUE);
+        startSpriteAnimation(ESTIMATE_HORSE_RACE_PLACEMENT, temp + 1, 0);
     }
 
-    temp = getBestCowMilkType();
+    temp = getBestCowFestivalPlacement();
     
     if (temp != 0xFF) {
-        dmaSprite(0x85, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-        setSpriteViewSpacePosition(0x85, -24.0f, 4.0f, 8.0f);
-        setSpriteColor(0x85, 0xFF, 0xFF, 0xFF, 0);
-        setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-        setBilinearFiltering(0x85, TRUE);
-        startSpriteAnimation(0x85, temp + 1, 0);
+        dmaSprite(ESTIMATE_COW_MILK_TYPE, (u32)&_estimateScreenTextureSegmentRomStart, (u32)&_estimateScreenTextureSegmentRomEnd, (u32)&_estimateScreenAssetsIndexSegmentRomStart, (u32)&_estimateScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+        setSpriteViewSpacePosition(ESTIMATE_COW_MILK_TYPE, -24.0f, 4.0f, 8.0f);
+        setSpriteColor(ESTIMATE_COW_MILK_TYPE, 255, 255, 255, 0);
+        setSpriteBlendMode(ESTIMATE_COW_MILK_TYPE, SPRITE_BLEND_ALPHA_MODULATED);
+        setBilinearFiltering(ESTIMATE_COW_MILK_TYPE, TRUE);
+        startSpriteAnimation(ESTIMATE_COW_MILK_TYPE, temp + 1, 0);
     }
     
-    setNumberSprites(2, 0x9A, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -60.0f, 4.0f, 256.0f, 8);
+    setNumberSprites(2, 154, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -60.0f, 4.0f, 256.0f, 8);
     dmaNumberSprites(2, getTotalCowsCount(), 1, 3);
     setNumberSpritesRGBA(2, 255, 255, 255, 255);
     
-    setNumberSprites(3, 0x9B, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -60.0f, -12.0f, 256.0f, 8);
+    setNumberSprites(3, 155, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -60.0f, -12.0f, 256.0f, 8);
     dmaNumberSprites(3, getTotalSheepCount(), 1, 3);
     setNumberSpritesRGBA(3, 255, 255, 255, 255);
     
-    setNumberSprites(4, 0x9C, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -60.0f, -28.0f, 256.0f, 8);
+    setNumberSprites(4, 156, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -60.0f, -28.0f, 256.0f, 8);
     dmaNumberSprites(4, getTotalChickenCount(), 1, 3);
     setNumberSpritesRGBA(4, 255, 255, 255, 255);
     
-    setNumberSprites(5, 0x9D, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -16.0f, -44.0f, 256.0f, 8);
+    setNumberSprites(5, 157, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -16.0f, -44.0f, 256.0f, 8);
     dmaNumberSprites(5, gLumber, 3, 3);
     setNumberSpritesRGBA(5, 255, 255, 255, 255);
     
-    setNumberSprites(6, 0xA0, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -16.0f, -60.0f, 256.0f, 8);
+    setNumberSprites(6, 160, (u32)&_bulletNumeralTextureSegmentRomStart, (u32)&_bulletNumeralTextureSegmentRomEnd, (u32)&_bulletNumeralAssetsIndexSegmentRomStart, (u32)&_bulletNumeralAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_ESIMATE_SCREEN_NUMBERS_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -16.0f, -60.0f, 256.0f, 8);
     dmaNumberSprites(6, fodderQuantity, 3, 3);
     setNumberSpritesRGBA(6, 255, 255, 255, 255);
     
-    setMessageBoxViewSpacePosition(0, 44.0f, 20.0f, 352.0f);
-    setMessageBoxSpriteIndices(0, 0xFF, 0xFF, 0xFF);
-    setMessageBoxInterpolationWithFlags(0, -4, 2);
-    initializeMessageBox(0, TEXT_1_TEXT_INDEX, 5, 0x8000);
+    setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 44.0f, 20.0f, 352.0f);
+    setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE, MESSAGE_BOX_NO_SPRITE);
+    setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_INSTANT);
+    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, TEXT_1_TEXT_INDEX, 5, MESSAGE_BOX_MODE_NO_AUTO_RESET);
     
     fadeInEstimateSprites();
     
@@ -6000,11 +6005,11 @@ void fadeInEstimateSprites(void) {
 
     fadeInClock();
 
-    updateSpriteAlpha(ESTIMATE_BACKGROUND, 0xFF, 24);
-    updateSpriteAlpha(0x82, 0xFF, 24);
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
-    updateSpriteAlpha(0x85, 0xFF, 24);
+    updateSpriteAlpha(ESTIMATE_BACKGROUND, 255, 24);
+    updateSpriteAlpha(ESTIMATE_LABELS, 255, 24);
+    updateSpriteAlpha(ESTIMATE_DOG_RACE_PLACEMENT, 255, 24);
+    updateSpriteAlpha(ESTIMATE_HORSE_RACE_PLACEMENT, 255, 24);
+    updateSpriteAlpha(ESTIMATE_COW_MILK_TYPE, 255, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeOutEstimateSprites);
@@ -6014,15 +6019,15 @@ void fadeOutEstimateSprites(void) {
     fadeOutClock();
 
     updateSpriteAlpha(ESTIMATE_BACKGROUND, 0, 24);
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
+    updateSpriteAlpha(ESTIMATE_LABELS, 0, 24);
+    updateSpriteAlpha(ESTIMATE_DOG_RACE_PLACEMENT, 0, 24);
+    updateSpriteAlpha(ESTIMATE_HORSE_RACE_PLACEMENT, 0, 24);
     
-    updateSpriteAlpha(0x85, 0, 24);
+    updateSpriteAlpha(ESTIMATE_COW_MILK_TYPE, 0, 24);
     
-    messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags &= ~0x8000;
+    messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags &= ~MESSAGE_BOX_MODE_NO_AUTO_RESET;
     
-    resetMessageBoxAnimation(0);
+    resetMessageBoxAnimation(MAIN_MESSAGE_BOX_INDEX);
     deactivateNumberSprites(0);
     deactivateNumberSprites(1);
     deactivateNumberSprites(2);
@@ -6037,36 +6042,36 @@ void fadeOutEstimateSprites(void) {
 
 void estimateScreenCallback(void) {
 
-    u8 temp = 0;
+    u8 set = 0;
 
     switch (overlayScreenTable.screenState) {
-        case 4:
+        case OVERLAY_STATE_DISPLAYED:
             break;
-        case 0:
+        case OVERLAY_STATE_LOAD:
              loadEstimateScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             if (checkSpriteRGBAUpdateFinished(CLOCK)) {
-                overlayScreenTable.screenState = 4;
+                overlayScreenTable.screenState = OVERLAY_STATE_DISPLAYED;
             }
             break;
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(CLOCK)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
     }
     
-    if ((overlayScreenTable.screenState >= 4) && (checkButtonPressed(CONTROLLER_1, BUTTON_B)) && (temp == 0)) {
+    if ((overlayScreenTable.screenState >= OVERLAY_STATE_DISPLAYED) && (checkButtonPressed(CONTROLLER_1, BUTTON_B)) && (set == 0)) {
         fadeOutEstimateSprites();
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -6081,12 +6086,12 @@ void loadKitchenPictureScreenSprites(void) {
     
     loadClockSprites();
     
-    dmaSprite(0x82, (u32)&_powerNutTreeDrawingTextureSegmentRomStart, (u32)&_powerNutTreeDrawingTextureSegmentRomEnd, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomStart, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomEnd,  0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 0, 0);
+    dmaSprite(POWER_NUT_TREE, (u32)&_powerNutTreeDrawingTextureSegmentRomStart, (u32)&_powerNutTreeDrawingTextureSegmentRomEnd, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomStart, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomEnd,  0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(POWER_NUT_TREE, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(POWER_NUT_TREE, 255, 255, 255, 0);
+    setSpriteBlendMode(POWER_NUT_TREE, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(POWER_NUT_TREE, TRUE);
+    startSpriteAnimation(POWER_NUT_TREE, 0, 0);
     
     dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setBilinearFiltering(CURSOR_HAND, TRUE);
@@ -6107,13 +6112,13 @@ void loadPowerNutTreeSprites(void) {
 
         if (acquiredPowerNutBits & powerNutBits[i]) {
 
-            dmaSprite(0xA3 + i, (u32)&_powerNutTreeDrawingTextureSegmentRomStart, (u32)&_powerNutTreeDrawingTextureSegmentRomEnd, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomStart, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+            dmaSprite(POWER_NUT_SPRITES_BASE + i, (u32)&_powerNutTreeDrawingTextureSegmentRomStart, (u32)&_powerNutTreeDrawingTextureSegmentRomEnd, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomStart, (u32)&_powerNutTreeDrawingAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
             
-            setSpriteViewSpacePosition(0xA3 + i, kitchenPicturePowerNutsXCoordinates[i], kitchenPicturePowerNutsYCoordinates[i], 8.0f);
-            setSpriteColor(0xA3 + i, 0xFF, 0xFF, 0xFF, 0);
-            setSpriteBlendMode(0xA3 + i, SPRITE_BLEND_ALPHA_MODULATED);
-            setBilinearFiltering(0xA3 + i, TRUE);
-            startSpriteAnimation(0xA3 + i, 1, 0);
+            setSpriteViewSpacePosition(POWER_NUT_SPRITES_BASE + i, kitchenPicturePowerNutsXCoordinates[i], kitchenPicturePowerNutsYCoordinates[i], 8.0f);
+            setSpriteColor(POWER_NUT_SPRITES_BASE + i, 255, 255, 255, 0);
+            setSpriteBlendMode(POWER_NUT_SPRITES_BASE + i, SPRITE_BLEND_ALPHA_MODULATED);
+            setBilinearFiltering(POWER_NUT_SPRITES_BASE + i, TRUE);
+            startSpriteAnimation(POWER_NUT_SPRITES_BASE + i, 1, 0);
             
         }
         
@@ -6125,87 +6130,87 @@ void loadPowerNutTreeSprites(void) {
 
 void updatePowerNutCellAnimations(void) {
     
-    resetAnimationState(0xA3);
-    resetAnimationState(0xA4);
-    resetAnimationState(0xA5);
-    resetAnimationState(0xA6);
-    resetAnimationState(0xA7);
-    resetAnimationState(0xA8);
-    resetAnimationState(0xA9);
-    resetAnimationState(0xAA);
-    resetAnimationState(0xAB);
-    resetAnimationState(0xAC);
+    resetAnimationState(POWER_NUT_SPRITES_BASE);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 1);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 2);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 3);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 4);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 5);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 6);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 7);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 8);
+    resetAnimationState(POWER_NUT_SPRITES_BASE + 9);
     
-    startSpriteAnimation(overlayScreenTable.cellIndex + 0xA3, 2, 0xFE);
-    startSpriteAnimation(0xA3, 1, 0);
-    startSpriteAnimation(0xA4, 1, 0);
-    startSpriteAnimation(0xA5, 1, 0);
-    startSpriteAnimation(0xA6, 1, 0);
-    startSpriteAnimation(0xA7, 1, 0);
-    startSpriteAnimation(0xA8, 1, 0);
-    startSpriteAnimation(0xA9, 1, 0);
-    startSpriteAnimation(0xAA, 1, 0);
-    startSpriteAnimation(0xAB, 1, 0);
-    startSpriteAnimation(0xAC, 1, 0);
+    startSpriteAnimation(overlayScreenTable.cellIndex + POWER_NUT_SPRITES_BASE, 2, SPRITE_ANIMATION_MODE_LOOP);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 1, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 2, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 3, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 4, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 5, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 6, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 7, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 8, 1, 0);
+    startSpriteAnimation(POWER_NUT_SPRITES_BASE + 9, 1, 0);
     
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", findPowerNutCellIndex);
 
-u8 findPowerNutCellIndex(u8 cellIndex, u8 arg1) {
+u8 findPowerNutCellIndex(u8 cellIndex, u8 searchMode) {
 
     u8 result = 0xFF;
     
-    s8 temp;
+    s8 index;
     
-    switch (arg1) {
+    switch (searchMode) {
 
-        case 0:
+        case POWER_NUT_FROM_CELL:
 
-            temp = cellIndex;
+            index = cellIndex;
 
-            while (temp < 10 && result == 0xFF) {
+            while (index < 10 && result == 0xFF) {
 
-                if (acquiredPowerNutBits & powerNutBits[temp]) {
-                    result = temp;
+                if (acquiredPowerNutBits & powerNutBits[index]) {
+                    result = index;
                 }
 
-                temp++;
+                index++;
                 
             }
             
             break;
         
-        case 1:
+        case POWER_NUT_AFTER_CELL:
 
-            temp = cellIndex;
+            index = cellIndex;
 
-            temp++;
+            index++;
 
-            while (temp < 10 && result == 0xFF) {
+            while (index < 10 && result == 0xFF) {
 
-                if (acquiredPowerNutBits & powerNutBits[temp]) {
-                    result = temp;
+                if (acquiredPowerNutBits & powerNutBits[index]) {
+                    result = index;
                 }
 
-                temp++;
+                index++;
                 
             }
             
             break;
 
-        case 2:
+        case POWER_NUT_BEFORE_CELL:
 
-            temp = cellIndex;
-            temp--;
+            index = cellIndex;
+            index--;
 
-            while (temp >= 0 && result == 0xFF) {
+            while (index >= 0 && result == 0xFF) {
 
-                if (acquiredPowerNutBits & powerNutBits[temp]) {
-                    result = temp;
+                if (acquiredPowerNutBits & powerNutBits[index]) {
+                    result = index;
                 }
                 
-                temp--;
+                index--;
             
             }
                 
@@ -6224,18 +6229,18 @@ inline void fadeInKitchenPictureSprites(void) {
     
     fadeInClock();
 
-    updateSpriteAlpha(0x82, 0xFF, 24);
+    updateSpriteAlpha(POWER_NUT_TREE, 255, 24);
 
-    updateSpriteAlpha(0xA3, 0xFF, 24);
-    updateSpriteAlpha(0xA4, 0xFF, 24);
-    updateSpriteAlpha(0xA5, 0xFF, 24);
-    updateSpriteAlpha(0xA6, 0xFF, 24);
-    updateSpriteAlpha(0xA7, 0xFF, 24);
-    updateSpriteAlpha(0xA8, 0xFF, 24);
-    updateSpriteAlpha(0xA9, 0xFF, 24);
-    updateSpriteAlpha(0xAA, 0xFF, 24);
-    updateSpriteAlpha(0xAB, 0xFF, 24);
-    updateSpriteAlpha(0xAC, 0xFF, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 1, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 2, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 3, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 4, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 5, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 6, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 7, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 8, 255, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 9, 255, 24);
 
 }
 
@@ -6245,17 +6250,17 @@ void fadeOutKitchenPictureSprites(void) {
 
     fadeOutClock();
 
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0xA3, 0, 24);
-    updateSpriteAlpha(0xA4, 0, 24);
-    updateSpriteAlpha(0xA5, 0, 24);
-    updateSpriteAlpha(0xA6, 0, 24);
-    updateSpriteAlpha(0xA7, 0, 24);
-    updateSpriteAlpha(0xA8, 0, 24);
-    updateSpriteAlpha(0xA9, 0, 24);
-    updateSpriteAlpha(0xAA, 0, 24);
-    updateSpriteAlpha(0xAB, 0, 24);
-    updateSpriteAlpha(0xAC, 0, 24);
+    updateSpriteAlpha(POWER_NUT_TREE, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 1, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 2, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 3, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 4, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 5, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 6, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 7, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 8, 0, 24);
+    updateSpriteAlpha(POWER_NUT_SPRITES_BASE + 9, 0, 24);
 
     deactivateNumberSprites(0);
     deactivateNumberSprites(1);
@@ -6267,16 +6272,16 @@ void fadeOutKitchenPictureSprites(void) {
 void kitchenPictureScreenCallback(void) {
 
     bool set = FALSE;
-    u8 temp;
+    u8 newCellIndex;
 
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadKitchenPictureScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
 
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             if (checkSpriteRGBAUpdateFinished(CLOCK)) {
                 
                 if (overlayScreenTable.cellIndex != 0xFF) {
@@ -6285,45 +6290,45 @@ void kitchenPictureScreenCallback(void) {
                     updatePowerNutCellAnimations();
                 } 
                 
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = OVERLAY_STATE_SELECT;
                 
             }
             
             break;
         
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(CLOCK)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
 
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
 
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = OVERLAY_STATE_SELECT;
             }
             break;
 
 
-        case 5:
+        case OVERLAY_STATE_SELECT:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
                 
                 if (!set) {
                     
                     if (overlayScreenTable.cellIndex != 0xFF) {
                         
-                        temp = findPowerNutCellIndex(overlayScreenTable.cellIndex, 2);
+                        newCellIndex = findPowerNutCellIndex(overlayScreenTable.cellIndex, POWER_NUT_BEFORE_CELL);
                         
-                        if (temp != 0xFF) {
-                            overlayScreenTable.cellIndex = temp;
-                            setSpriteViewSpacePosition(CURSOR_HAND, kitchenPicturePowerNutsXCoordinates[temp] - 8.0f, kitchenPicturePowerNutsYCoordinates[temp] - 8.0f, 32.0f);
+                        if (newCellIndex != 0xFF) {
+                            overlayScreenTable.cellIndex = newCellIndex;
+                            setSpriteViewSpacePosition(CURSOR_HAND, kitchenPicturePowerNutsXCoordinates[newCellIndex] - 8.0f, kitchenPicturePowerNutsYCoordinates[newCellIndex] - 8.0f, 32.0f);
                             updatePowerNutCellAnimations();
                             playSfx(MOVE_CURSOR_SFX);
                         }
@@ -6336,18 +6341,18 @@ void kitchenPictureScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
                     if (overlayScreenTable.cellIndex != 0xFF) {
 
-                        temp = findPowerNutCellIndex(overlayScreenTable.cellIndex, 1);
+                        newCellIndex = findPowerNutCellIndex(overlayScreenTable.cellIndex, POWER_NUT_AFTER_CELL);
 
-                        if (temp != 0xFF) {
+                        if (newCellIndex != 0xFF) {
                             
-                            overlayScreenTable.cellIndex = temp;
-                            setSpriteViewSpacePosition(CURSOR_HAND, kitchenPicturePowerNutsXCoordinates[temp] - 8.0f, kitchenPicturePowerNutsYCoordinates[temp] - 8.0f, 32.0f);
+                            overlayScreenTable.cellIndex = newCellIndex;
+                            setSpriteViewSpacePosition(CURSOR_HAND, kitchenPicturePowerNutsXCoordinates[newCellIndex] - 8.0f, kitchenPicturePowerNutsYCoordinates[newCellIndex] - 8.0f, 32.0f);
                             updatePowerNutCellAnimations();
                             playSfx(MOVE_CURSOR_SFX);
                             
@@ -6366,15 +6371,15 @@ void kitchenPictureScreenCallback(void) {
 
                 if (!set) {
                     
-                    if (findPowerNutCellIndex(overlayScreenTable.cellIndex, 0) != 0xFF) {
+                    if (findPowerNutCellIndex(overlayScreenTable.cellIndex, POWER_NUT_FROM_CELL) != 0xFF) {
                         
-                        setMessageBoxViewSpacePosition(0, 0.0f, -64.0f, 352.0f);
-                        setMessageBoxSpriteIndices(0, 1, 0, 0);
-                        setMessageBoxInterpolationWithFlags(0, -4, 2);
-                        initializeMessageBox(0, DIARY_TEXT_INDEX, overlayScreenTable.cellIndex + 0x23, 0);
+                        setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0.0f, -64.0f, 352.0f);
+                        setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
+                        setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_INSTANT);
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, DIARY_TEXT_INDEX, overlayScreenTable.cellIndex + 35, 0);
                         
                         controllers[CONTROLLER_1].buttonPressed = 0;
-                        overlayScreenTable.screenState = 4;
+                        overlayScreenTable.screenState = OVERLAY_STATE_WAIT_FOR_MESSAGE;
                         
                         playSfx(SELECT_1_SFX);
                         
@@ -6390,10 +6395,10 @@ void kitchenPictureScreenCallback(void) {
             
     }
 
-    if (overlayScreenTable.screenState >= 5 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+    if (overlayScreenTable.screenState >= OVERLAY_STATE_SELECT && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
         resetAnimationState(CURSOR_HAND);
         fadeOutKitchenPictureSprites();
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -6411,7 +6416,7 @@ void loadCalendarScreenSprites(void) {
     // main calendar components
     dmaSprite(CALENDAR_BACKGROUND, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setSpriteViewSpacePosition(CALENDAR_BACKGROUND, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(CALENDAR_BACKGROUND, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(CALENDAR_BACKGROUND, 255, 255, 255, 0);
     setSpriteBlendMode(CALENDAR_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(CALENDAR_BACKGROUND, TRUE);
     startSpriteAnimation(CALENDAR_BACKGROUND, 0, 0);
@@ -6431,7 +6436,7 @@ void loadCalendarScreenSprites(void) {
 void loadCalendarStickers(void) {
 
     u8 i, j, k;
-    u8 temp;
+    u8 stickerIndex;
     
     calendarStickers[0] = 0;
     calendarStickers[1] = 1;
@@ -6446,30 +6451,30 @@ void loadCalendarStickers(void) {
         calendarStickers[8] = 8;
         calendarStickers[9] = 9;
     } else {
-        calendarStickers[5] = 0xFF;
-        calendarStickers[6] = 0xFF;
-        calendarStickers[7] = 0xFF;
-        calendarStickers[8] = 0xFF;
-        calendarStickers[9] = 0xFF;
+        calendarStickers[5] = CALENDAR_NO_STICKER;
+        calendarStickers[6] = CALENDAR_NO_STICKER;
+        calendarStickers[7] = CALENDAR_NO_STICKER;
+        calendarStickers[8] = CALENDAR_NO_STICKER;
+        calendarStickers[9] = CALENDAR_NO_STICKER;
     }
 
     for (i = 0; i < 5; i++) {
         
         for (j = 0; j < 7; j++) {
 
-            temp = calendarStickerGrid[i][j];
+            stickerIndex = calendarStickerGrid[i][j];
 
-            if (temp != 0xFF) {
+            if (stickerIndex != CALENDAR_NO_STICKER) {
 
-                calendarStickers[temp] = 0xFF;
+                calendarStickers[stickerIndex] = CALENDAR_NO_STICKER;
                 
-                dmaSprite(CALENDAR_STICKERS_BASE + temp, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-                setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + temp, calendarStickersXCoordinates[0], calendarStickersYCoordinates[0], 8.0f);
-                setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + temp, (j << 5) - 122, -(i * 24) + 0x1A, 4.0f);
-                setSpriteColor(CALENDAR_STICKERS_BASE + temp, 0xFF, 0xFF, 0xFF, 0);
-                setSpriteBlendMode(CALENDAR_STICKERS_BASE + temp, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(CALENDAR_STICKERS_BASE + temp, TRUE);
-                startSpriteAnimation(CALENDAR_STICKERS_BASE + temp, 1, temp);
+                dmaSprite(CALENDAR_STICKERS_BASE + stickerIndex, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+                setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + stickerIndex, calendarStickersXCoordinates[0], calendarStickersYCoordinates[0], 8.0f);
+                setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + stickerIndex, (j << 5) - 122, -(i * 24) + 26, 4.0f);
+                setSpriteColor(CALENDAR_STICKERS_BASE + stickerIndex, 255, 255, 255, 0);
+                setSpriteBlendMode(CALENDAR_STICKERS_BASE + stickerIndex, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(CALENDAR_STICKERS_BASE + stickerIndex, TRUE);
+                startSpriteAnimation(CALENDAR_STICKERS_BASE + stickerIndex, 1, stickerIndex);
                 
             }
             
@@ -6480,11 +6485,11 @@ void loadCalendarStickers(void) {
     
     for (k = 0; k < 10; k++) {
 
-        if (calendarStickers[k] != 0xFF) {
+        if (calendarStickers[k] != CALENDAR_NO_STICKER) {
 
             dmaSprite(CALENDAR_STICKERS_BASE + k, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
             setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + k, calendarStickersXCoordinates[k], calendarStickersYCoordinates[k], 8.0f);
-            setSpriteColor(CALENDAR_STICKERS_BASE + k, 0xFF, 0xFF, 0xFF, 0);
+            setSpriteColor(CALENDAR_STICKERS_BASE + k, 255, 255, 255, 0);
             setSpriteBlendMode(CALENDAR_STICKERS_BASE + k, SPRITE_BLEND_ALPHA_MODULATED);
             setBilinearFiltering(CALENDAR_STICKERS_BASE + k, TRUE);
             startSpriteAnimation(CALENDAR_STICKERS_BASE + k, 1, k);
@@ -6506,13 +6511,13 @@ void loadCalendarDateNumbers(u8 year, u8 season, u8 dayOfMonth) {
     u8 skipCount;
     bool isSaturdayStart;
     
-    dmaSprite(0x83, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(CALENDAR_SEASON_NAME, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 255, 255, 255, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 4, season - 1);
+    setSpriteViewSpacePosition(CALENDAR_SEASON_NAME, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(CALENDAR_SEASON_NAME, 255, 255, 255, 0);
+    setSpriteBlendMode(CALENDAR_SEASON_NAME, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(CALENDAR_SEASON_NAME, TRUE);
+    startSpriteAnimation(CALENDAR_SEASON_NAME, 4, season - 1);
 
     skipCount = 0;
     dayIndex = 0;
@@ -6526,32 +6531,32 @@ void loadCalendarDateNumbers(u8 year, u8 season, u8 dayOfMonth) {
 
             if (skipCount == startingWeekday && dayIndex < 30) {
                 
-                dmaSprite(0x8F + dayIndex, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+                dmaSprite(CALENDAR_DATE_NUMBERS_BASE + dayIndex, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
 
-                setSpriteViewSpacePosition(0x8F + dayIndex, (f32)(col * 32), (f32)(-row * 24), 16.0f);
-                setSpriteColor(0x8F + dayIndex, 255, 255, 255, 0);
-                setSpriteBlendMode(0x8F + dayIndex, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x8F + dayIndex, TRUE);
+                setSpriteViewSpacePosition(CALENDAR_DATE_NUMBERS_BASE + dayIndex, (f32)(col * 32), (f32)(-row * 24), 16.0f);
+                setSpriteColor(CALENDAR_DATE_NUMBERS_BASE + dayIndex, 255, 255, 255, 0);
+                setSpriteBlendMode(CALENDAR_DATE_NUMBERS_BASE + dayIndex, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(CALENDAR_DATE_NUMBERS_BASE + dayIndex, TRUE);
 
                 if (isSaturdayStart) {
                     if (dayIndex == 22) {
-                        startSpriteAnimation(0x8F + dayIndex, 2, 30);
+                        startSpriteAnimation(CALENDAR_DATE_NUMBERS_BASE + dayIndex, 2, 30);
                     } else {
-                        startSpriteAnimation(0x8F + dayIndex, 2, dayIndex);
+                        startSpriteAnimation(CALENDAR_DATE_NUMBERS_BASE + dayIndex, 2, dayIndex);
                     }
                 } else {
-                    startSpriteAnimation(0x8F + dayIndex, 2, dayIndex);
+                    startSpriteAnimation(CALENDAR_DATE_NUMBERS_BASE + dayIndex, 2, dayIndex);
                 }
 
                 if (dayIndex == dayOfMonth - 1 || (isSaturdayStart && dayIndex == 22 && dayOfMonth == 30)) {
 
-                    dmaSprite(0xB7, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+                    dmaSprite(CALENDAR_CURRENT_DAY_MARKER, (u32)&_calendarTextureSegmentRomStart, (u32)&_calendarTextureSegmentRomEnd, (u32)&_calendarAssetsIndexSegmentRomStart, (u32)&_calendarAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
                     
-                    setSpriteViewSpacePosition(0xB7, (f32)(col * 32), (f32)(-row * 24), 32.0f);
-                    setSpriteColor(0xB7, 255, 255, 255, 0);
-                    setSpriteBlendMode(0xB7, SPRITE_BLEND_ALPHA_MODULATED);
-                    setBilinearFiltering(0xB7, TRUE);
-                    startSpriteAnimation(0xB7, 3, 0);
+                    setSpriteViewSpacePosition(CALENDAR_CURRENT_DAY_MARKER, (f32)(col * 32), (f32)(-row * 24), 32.0f);
+                    setSpriteColor(CALENDAR_CURRENT_DAY_MARKER, 255, 255, 255, 0);
+                    setSpriteBlendMode(CALENDAR_CURRENT_DAY_MARKER, SPRITE_BLEND_ALPHA_MODULATED);
+                    setBilinearFiltering(CALENDAR_CURRENT_DAY_MARKER, TRUE);
+                    startSpriteAnimation(CALENDAR_CURRENT_DAY_MARKER, 3, 0);
                 }
 
                 dayIndex++;
@@ -6574,24 +6579,24 @@ void fadeInCalendarSprites(void) {
 
     fadeInClock();
 
-    updateSpriteAlpha(CALENDAR_BACKGROUND, 0xFF, 24);
-    updateSpriteAlpha(0x83, 0xFF, 24);
+    updateSpriteAlpha(CALENDAR_BACKGROUND, 255, 24);
+    updateSpriteAlpha(CALENDAR_SEASON_NAME, 255, 24);
     
-    updateSpriteAlpha(0xB7, 0xFF, 24);
+    updateSpriteAlpha(CALENDAR_CURRENT_DAY_MARKER, 255, 24);
     
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 1, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 2, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 3, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 4, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 5, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 6, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 7, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 8, 0xFF, 24);
-    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 9, 0xFF, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 1, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 2, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 3, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 4, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 5, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 6, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 7, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 8, 255, 24);
+    updateSpriteAlpha(CALENDAR_STICKERS_BASE + 9, 255, 24);
     
     for (i = 0; i < 30; i++) {
-        updateSpriteAlpha(0x8F + i, 0xFF, 24);
+        updateSpriteAlpha(CALENDAR_DATE_NUMBERS_BASE + i, 255, 24);
     }
     
 }
@@ -6605,10 +6610,10 @@ void fadeOutCalendarSprites(void) {
     
     fadeOutClock();
 
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0x83, 0, 24);
+    updateSpriteAlpha(CALENDAR_BACKGROUND, 0, 24);
+    updateSpriteAlpha(CALENDAR_SEASON_NAME, 0, 24);
 
-    updateSpriteAlpha(0xB7, 0, 24);
+    updateSpriteAlpha(CALENDAR_CURRENT_DAY_MARKER, 0, 24);
 
     setSpriteBlendMode(CALENDAR_STICKERS_BASE, SPRITE_BLEND_ALPHA_MODULATED);
     setSpriteBlendMode(CALENDAR_STICKERS_BASE + 1, SPRITE_BLEND_ALPHA_MODULATED);
@@ -6633,7 +6638,7 @@ void fadeOutCalendarSprites(void) {
     updateSpriteAlpha(CALENDAR_STICKERS_BASE + 9, 0, 24);
     
     for (i = 0; i < 30; i++) {
-        updateSpriteAlpha(0x8F + i, 0, 24);
+        updateSpriteAlpha(CALENDAR_DATE_NUMBERS_BASE + i, 0, 24);
     }
     
     deactivateNumberSprites(0);
@@ -6646,16 +6651,16 @@ void fadeOutCalendarSprites(void) {
 void calendarScreenCallback(void) {
 
     bool set = FALSE;
-    u8 temp;
+    u8 stickerIndex;
 
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadCalendarScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
         
-        case 1:
+        case OVERLAY_STATE_FADE_IN:
             
             if (checkSpriteRGBAUpdateFinished(CALENDAR_BACKGROUND)) {
 
@@ -6670,11 +6675,11 @@ void calendarScreenCallback(void) {
                 setSpriteBlendMode(CALENDAR_STICKERS_BASE + 8, SPRITE_BLEND_ALPHA_DECAL);
                 setSpriteBlendMode(CALENDAR_STICKERS_BASE + 9, SPRITE_BLEND_ALPHA_DECAL);
 
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = CALENDAR_PICK_STICKER;
                 
                 setSpriteViewSpacePosition(CURSOR_HAND, 
-                    (f32)((overlayScreenTable.unk_8 * 18) + 100), 
-                    (f32)(-(overlayScreenTable.unk_9 * 24) + 22), 
+                    (f32)((overlayScreenTable.cursorColumn * 18) + 100), 
+                    (f32)(-(overlayScreenTable.cursorRow * 24) + 22), 
                     32.0f);
                 
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
@@ -6683,38 +6688,38 @@ void calendarScreenCallback(void) {
             
             break;
         
-        case 2:
+        case OVERLAY_STATE_FADE_OUT:
             if (checkSpriteRGBAUpdateFinished(CALENDAR_BACKGROUND)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
 
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = CALENDAR_PICK_STICKER;
             }
             break;
 
-        case 5:
+        case CALENDAR_PICK_STICKER:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
                 
                 if (!set) {
 
-                    if (overlayScreenTable.unk_8) {
+                    if (overlayScreenTable.cursorColumn) {
                         
-                        overlayScreenTable.unk_8--;
+                        overlayScreenTable.cursorColumn--;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND, 
-                            (f32) ((overlayScreenTable.unk_8 * 18) + 100), 
-                            (f32) (-(overlayScreenTable.unk_9 * 24) + 22), 
+                            (f32) ((overlayScreenTable.cursorColumn * 18) + 100), 
+                            (f32) (-(overlayScreenTable.cursorRow * 24) + 22), 
                             32.0f);
                         
                         playSfx(MOVE_CURSOR_SFX);
@@ -6727,17 +6732,17 @@ void calendarScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_8 != 1) {
+                    if (overlayScreenTable.cursorColumn != 1) {
                         
-                        overlayScreenTable.unk_8++;
+                        overlayScreenTable.cursorColumn++;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND,
-                           (f32)((overlayScreenTable.unk_8 * 18) + 100), 
-                           (f32) (-(overlayScreenTable.unk_9 * 24) + 22), 
+                           (f32)((overlayScreenTable.cursorColumn * 18) + 100), 
+                           (f32) (-(overlayScreenTable.cursorRow * 24) + 22), 
                            32.0f);
                     
                         playSfx(MOVE_CURSOR_SFX);
@@ -6750,17 +6755,17 @@ void calendarScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_9) {
+                    if (overlayScreenTable.cursorRow) {
                         
-                        overlayScreenTable.unk_9--;
+                        overlayScreenTable.cursorRow--;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND,
-                           (f32)((overlayScreenTable.unk_8 * 18) + 100), 
-                           (f32) (-(overlayScreenTable.unk_9 * 24) + 22), 
+                           (f32)((overlayScreenTable.cursorColumn * 18) + 100), 
+                           (f32) (-(overlayScreenTable.cursorRow * 24) + 22), 
                            32.0f);
                     
                         playSfx(MOVE_CURSOR_SFX);
@@ -6773,17 +6778,17 @@ void calendarScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_9 != 4) {
+                    if (overlayScreenTable.cursorRow != 4) {
                         
-                        overlayScreenTable.unk_9++;
+                        overlayScreenTable.cursorRow++;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND,
-                           (f32)((overlayScreenTable.unk_8 * 18) + 100), 
-                           (f32) (-(overlayScreenTable.unk_9 * 24) + 22), 
+                           (f32)((overlayScreenTable.cursorColumn * 18) + 100), 
+                           (f32) (-(overlayScreenTable.cursorRow * 24) + 22), 
                            32.0f);
                     
                         playSfx(MOVE_CURSOR_SFX);
@@ -6800,22 +6805,22 @@ void calendarScreenCallback(void) {
                 
                 if (!set) {
 
-                    overlayScreenTable.cellIndex = overlayScreenTable.unk_8 + (overlayScreenTable.unk_9 * 2);
+                    overlayScreenTable.cellIndex = overlayScreenTable.cursorColumn + (overlayScreenTable.cursorRow * 2);
                     
-                    if (calendarStickers[overlayScreenTable.cellIndex] != 0xFF) {
+                    if (calendarStickers[overlayScreenTable.cellIndex] != CALENDAR_NO_STICKER) {
                         
-                        overlayScreenTable.screenState = 6;
+                        overlayScreenTable.screenState = CALENDAR_PLACE_STICKER;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND, 
-                            (f32)((overlayScreenTable.unk_A * 32) - 136), 
-                            (f32)(-(overlayScreenTable.unk_B * 24) + 16), 32.0f);
+                            (f32)((overlayScreenTable.calendarColumn * 32) - 136), 
+                            (f32)(-(overlayScreenTable.calendarRow * 24) + 16), 32.0f);
                         
                         setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 
-                            (f32)((overlayScreenTable.unk_A * 32) - 122), 
-                            (f32)(-(overlayScreenTable.unk_B * 24) + 26), 
+                            (f32)((overlayScreenTable.calendarColumn * 32) - 122), 
+                            (f32)(-(overlayScreenTable.calendarRow * 24) + 26), 
                             32.0f);
                         
-                        setSpriteColor(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 0xFF, 0xFF, 0xFF, 0x80);
+                        setSpriteColor(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 255, 255, 255, 128);
                         setSpriteBlendMode(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, SPRITE_BLEND_ALPHA_DECAL);
                         playSfx(SELECT_1_SFX);
                     
@@ -6829,24 +6834,24 @@ void calendarScreenCallback(void) {
             
             break;
 
-        case 6:
+        case CALENDAR_PLACE_STICKER:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
                 
                 if (!set) {
 
-                    if (overlayScreenTable.unk_A) {
+                    if (overlayScreenTable.calendarColumn) {
                         
-                        overlayScreenTable.unk_A--;
+                        overlayScreenTable.calendarColumn--;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND, 
-                            (f32) ((overlayScreenTable.unk_A * 32) - 136), 
-                            (f32) (-(overlayScreenTable.unk_B * 24) + 16), 
+                            (f32) ((overlayScreenTable.calendarColumn * 32) - 136), 
+                            (f32) (-(overlayScreenTable.calendarRow * 24) + 16), 
                             32.0f);
 
                         setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 
-                            (f32)((overlayScreenTable.unk_A * 32) - 122), 
-                            (f32)(-(overlayScreenTable.unk_B * 24) + 26), 
+                            (f32)((overlayScreenTable.calendarColumn * 32) - 122), 
+                            (f32)(-(overlayScreenTable.calendarRow * 24) + 26), 
                             32.0f);
                     
                         
@@ -6860,22 +6865,22 @@ void calendarScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
 
-                    if (overlayScreenTable.unk_A != 6) {
+                    if (overlayScreenTable.calendarColumn != 6) {
                         
-                        overlayScreenTable.unk_A++;
+                        overlayScreenTable.calendarColumn++;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND, 
-                            (f32) ((overlayScreenTable.unk_A * 32) - 136), 
-                            (f32) (-(overlayScreenTable.unk_B * 24) + 16), 
+                            (f32) ((overlayScreenTable.calendarColumn * 32) - 136), 
+                            (f32) (-(overlayScreenTable.calendarRow * 24) + 16), 
                             32.0f);
 
                         setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 
-                            (f32)((overlayScreenTable.unk_A * 32) - 122), 
-                            (f32)(-(overlayScreenTable.unk_B * 24) + 26), 
+                            (f32)((overlayScreenTable.calendarColumn * 32) - 122), 
+                            (f32)(-(overlayScreenTable.calendarRow * 24) + 26), 
                             32.0f);
                     
                         
@@ -6889,22 +6894,22 @@ void calendarScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
 
-                    if (overlayScreenTable.unk_B) {
+                    if (overlayScreenTable.calendarRow) {
                         
-                        overlayScreenTable.unk_B--;
+                        overlayScreenTable.calendarRow--;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND, 
-                            (f32) ((overlayScreenTable.unk_A * 32) - 136), 
-                            (f32) (-(overlayScreenTable.unk_B * 24) + 16), 
+                            (f32) ((overlayScreenTable.calendarColumn * 32) - 136), 
+                            (f32) (-(overlayScreenTable.calendarRow * 24) + 16), 
                             32.0f);
 
                         setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 
-                            (f32)((overlayScreenTable.unk_A * 32) - 122), 
-                            (f32)(-(overlayScreenTable.unk_B * 24) + 26), 
+                            (f32)((overlayScreenTable.calendarColumn * 32) - 122), 
+                            (f32)(-(overlayScreenTable.calendarRow * 24) + 26), 
                             32.0f);
                     
                         
@@ -6918,22 +6923,22 @@ void calendarScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
 
-                    if (overlayScreenTable.unk_B != 4) {
+                    if (overlayScreenTable.calendarRow != 4) {
                         
-                        overlayScreenTable.unk_B++;
+                        overlayScreenTable.calendarRow++;
                         
                         setSpriteViewSpacePosition(CURSOR_HAND, 
-                            (f32) ((overlayScreenTable.unk_A * 32) - 136), 
-                            (f32) (-(overlayScreenTable.unk_B * 24) + 16), 
+                            (f32) ((overlayScreenTable.calendarColumn * 32) - 136), 
+                            (f32) (-(overlayScreenTable.calendarRow * 24) + 16), 
                             32.0f);
 
                         setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 
-                            (f32)((overlayScreenTable.unk_A * 32) - 122), 
-                            (f32)(-(overlayScreenTable.unk_B * 24) + 26), 
+                            (f32)((overlayScreenTable.calendarColumn * 32) - 122), 
+                            (f32)(-(overlayScreenTable.calendarRow * 24) + 26), 
                             32.0f);
                     
                         
@@ -6951,26 +6956,26 @@ void calendarScreenCallback(void) {
             
                 if (!set) {
 
-                    temp = calendarStickerGrid[overlayScreenTable.unk_B][overlayScreenTable.unk_A];
+                    stickerIndex = calendarStickerGrid[overlayScreenTable.calendarRow][overlayScreenTable.calendarColumn];
                     
-                    if (temp == 0xFF) {
+                    if (stickerIndex == CALENDAR_NO_STICKER) {
                         
                         setSpriteViewSpacePosition(CURSOR_HAND, 
-                            (f32)((overlayScreenTable.unk_8 * 18) + 100), 
-                            (f32)(-(overlayScreenTable.unk_9 * 24) + 22), 
+                            (f32)((overlayScreenTable.cursorColumn * 18) + 100), 
+                            (f32)(-(overlayScreenTable.cursorRow * 24) + 22), 
                             32.0f);
                         
                         setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 
-                           (f32)((overlayScreenTable.unk_A * 32) - 122), 
-                           (f32)(-(overlayScreenTable.unk_B * 24) + 26), 
+                           (f32)((overlayScreenTable.calendarColumn * 32) - 122), 
+                           (f32)(-(overlayScreenTable.calendarRow * 24) + 26), 
                            4.0f);
                         
-                        setSpriteColor(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 0xFF, 0xFF, 0xFF, temp);
+                        setSpriteColor(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 255, 255, 255, stickerIndex);
                         
-                        calendarStickerGrid[overlayScreenTable.unk_B][overlayScreenTable.unk_A] = overlayScreenTable.cellIndex;
-                        calendarStickers[overlayScreenTable.cellIndex] = 0xFF;
+                        calendarStickerGrid[overlayScreenTable.calendarRow][overlayScreenTable.calendarColumn] = overlayScreenTable.cellIndex;
+                        calendarStickers[overlayScreenTable.cellIndex] = CALENDAR_NO_STICKER;
                         
-                        overlayScreenTable.screenState = 5;
+                        overlayScreenTable.screenState = CALENDAR_PICK_STICKER;
                         playSfx(SELECT_1_SFX);
                         
                     }
@@ -6986,14 +6991,14 @@ void calendarScreenCallback(void) {
                 if (!set) {
 
                     setSpriteViewSpacePosition(CURSOR_HAND, 
-                        (f32)((overlayScreenTable.unk_8 * 18) + 100), 
-                        (f32)(-(overlayScreenTable.unk_9 * 24) + 22), 
+                        (f32)((overlayScreenTable.cursorColumn * 18) + 100), 
+                        (f32)(-(overlayScreenTable.cursorRow * 24) + 22), 
                         32.0f);
                     
                     setSpriteViewSpacePosition(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, calendarStickersXCoordinates[overlayScreenTable.cellIndex], calendarStickersYCoordinates[overlayScreenTable.cellIndex], 8.0f);
                     setSpriteColor(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, 255, 255, 255, 255);
                     setSpriteBlendMode(CALENDAR_STICKERS_BASE + overlayScreenTable.cellIndex, SPRITE_BLEND_ALPHA_DECAL);
-                    overlayScreenTable.screenState = 5;
+                    overlayScreenTable.screenState = CALENDAR_PICK_STICKER;
         
                     playSfx(CLOSE_SFX);
             
@@ -7007,10 +7012,10 @@ void calendarScreenCallback(void) {
         
     }
 
-    if (overlayScreenTable.screenState >= 5 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+    if (overlayScreenTable.screenState >= CALENDAR_PICK_STICKER && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
         resetAnimationState(CURSOR_HAND);
         fadeOutCalendarSprites();
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -7025,18 +7030,18 @@ void loadRecipeBookScreenSprites(void) {
     
     dmaSprite(RECIPES_BACKGROUNDS, (u32)&_bookTextureSegmentRomStart, (u32)&_bookTextureSegmentRomEnd, (u32)&_bookAssetsIndexSegmentRomStart, (u32)&_bookAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
     setSpriteViewSpacePosition(RECIPES_BACKGROUNDS, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(RECIPES_BACKGROUNDS, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(RECIPES_BACKGROUNDS, 255, 255, 255, 0);
     setSpriteBlendMode(RECIPES_BACKGROUNDS, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(RECIPES_BACKGROUNDS, TRUE);
     startSpriteAnimation(RECIPES_BACKGROUNDS, 0, 0);
     
     // "Recipe" label
-    dmaSprite(0x82, (u32)&_bookScreenLabelsTextureSegmentRomStart, (u32)&_bookScreenLabelsTextureSegmentRomEnd, (u32)&_bookScreenLabelsAssetsIndexSegmentRomStart, (u32)&_bookScreenLabelsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 1, 0);
+    dmaSprite(RECIPE_BOOK_LABEL, (u32)&_bookScreenLabelsTextureSegmentRomStart, (u32)&_bookScreenLabelsTextureSegmentRomEnd, (u32)&_bookScreenLabelsAssetsIndexSegmentRomStart, (u32)&_bookScreenLabelsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RECIPE_BOOK_LABEL, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RECIPE_BOOK_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(RECIPE_BOOK_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RECIPE_BOOK_LABEL, TRUE);
+    startSpriteAnimation(RECIPE_BOOK_LABEL, 1, 0);
     
     dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setBilinearFiltering(CURSOR_HAND, TRUE);
@@ -7048,22 +7053,22 @@ void loadRecipeBookScreenSprites(void) {
     loadDialogueArrowSprites();
     loadRecipeBookLabels();
     
-    setSpriteColor(RECIPE_LABELS_BASE, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 1, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 2, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 3, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 4, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 5, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 6, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 7, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 8, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 9, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 10, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 11, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 12, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 13, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 14, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(RECIPE_LABELS_BASE + 15, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(RECIPE_LABELS_BASE, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 1, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 2, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 3, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 4, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 5, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 6, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 7, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 8, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 9, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 10, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 11, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 12, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 13, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 14, 255, 255, 255, 0);
+    setSpriteColor(RECIPE_LABELS_BASE + 15, 255, 255, 255, 0);
     
     fadeInRecipeBookSprites();
 
@@ -7111,25 +7116,25 @@ void fadeInRecipeBookSprites(void) {
 
     fadeInClock();
 
-    updateSpriteAlpha(RECIPES_BACKGROUNDS, 0xFF, 24);
-    updateSpriteAlpha(0x82, 0xFF, 24);
+    updateSpriteAlpha(RECIPES_BACKGROUNDS, 255, 24);
+    updateSpriteAlpha(RECIPE_BOOK_LABEL, 255, 24);
 
-    updateSpriteAlpha(RECIPE_LABELS_BASE, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 1, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 2, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 3, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 4, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 5, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 6, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 7, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 8, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 9, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 10, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 11, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 12, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 13, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 14, 0xFF, 24);
-    updateSpriteAlpha(RECIPE_LABELS_BASE + 15, 0xFF, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 1, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 2, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 3, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 4, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 5, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 6, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 7, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 8, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 9, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 10, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 11, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 12, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 13, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 14, 255, 24);
+    updateSpriteAlpha(RECIPE_LABELS_BASE + 15, 255, 24);
 
 }
 
@@ -7141,7 +7146,7 @@ void fadeOutRecipeBookSprites(void) {
     fadeOutClock();
 
     updateSpriteAlpha(RECIPES_BACKGROUNDS, 0, 24);
-    updateSpriteAlpha(0x82, 0, 24);
+    updateSpriteAlpha(RECIPE_BOOK_LABEL, 0, 24);
 
     updateSpriteAlpha(RECIPE_LABELS_BASE, 0, 24);
     updateSpriteAlpha(RECIPE_LABELS_BASE + 1, 0, 24);
@@ -7173,40 +7178,40 @@ void recipeBookScreenCallback(void) {
     
     switch (overlayScreenTable.screenState) {
         
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadRecipeBookScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
         
-        case 1:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
-                setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8 * 128) - 128), (f32)(56 - (overlayScreenTable.unk_9 * 16)), 32.0f);
+        case OVERLAY_STATE_FADE_IN:
+            if (checkSpriteRGBAUpdateFinished(RECIPE_BOOK_LABEL)) {
+                setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn * 128) - 128), (f32)(56 - (overlayScreenTable.cursorRow * 16)), 32.0f);
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = OVERLAY_STATE_SELECT;
             }
             break;
         
-        case 2:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+        case OVERLAY_STATE_FADE_OUT:
+            if (checkSpriteRGBAUpdateFinished(RECIPE_BOOK_LABEL)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
         
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             
             if (!(messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags & (MESSAGE_BOX_SCROLLING_DOWN | MESSAGE_BOX_SCROLLING_UP))) {
                 
-                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+                if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                     
                     if (!set) {
-                        if (scrollMessageBoxDown(0)) {
+                        if (scrollMessageBoxDown(MAIN_MESSAGE_BOX_INDEX)) {
                             playSfx(MOVE_CURSOR_SFX);
                         }
                         set = TRUE;
@@ -7214,11 +7219,11 @@ void recipeBookScreenCallback(void) {
                 
                 }
                 
-                if ((checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST))) {
+                if ((checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH))) {
                     
                     if (!set) {
                         
-                        if (scrollMessageBoxUp(0)) {
+                        if (scrollMessageBoxUp(MAIN_MESSAGE_BOX_INDEX)) {
                             playSfx(MOVE_CURSOR_SFX);
                         }
                         
@@ -7227,12 +7232,12 @@ void recipeBookScreenCallback(void) {
                     }
                 }
                 
-                if (checkMoreLinesToPrint(0)) {
+                if (checkMoreLinesToPrint(MAIN_MESSAGE_BOX_INDEX)) {
                     showDialogueDownArrow(0, -40.0f);
                 } else {
                     hideDialogueDownArrow();
                 }
-                if (checkMessageBoxScrolled(0)) {
+                if (checkMessageBoxScrolled(MAIN_MESSAGE_BOX_INDEX)) {
                     showDialogueUpArrow(0, 40.0f);
                 } else {
                     hideDialogueUpArrow();
@@ -7242,20 +7247,20 @@ void recipeBookScreenCallback(void) {
 
                     if (!set) {
 
-                        messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags &= ~0x8000;
+                        messageBoxes[MAIN_MESSAGE_BOX_INDEX].flags &= ~MESSAGE_BOX_MODE_NO_AUTO_RESET;
                         
-                        resetMessageBoxAnimation(0);
+                        resetMessageBoxAnimation(MAIN_MESSAGE_BOX_INDEX);
                         
                         set = TRUE;
                         
                         hideDialogueDownArrow();
                         hideDialogueUpArrow();
-                        setMessageBoxScrollSpeed(0, 1);
-                        overlayScreenTable.screenState = 5;
+                        setMessageBoxScrollSpeed(MAIN_MESSAGE_BOX_INDEX, 1);
+                        overlayScreenTable.screenState = OVERLAY_STATE_SELECT;
                         
                         playSfx(SELECT_1_SFX);
                         
-                        setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8 * 128) - 128), (f32)(56 - (overlayScreenTable.unk_9 * 16)), 32.0f);
+                        setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn * 128) - 128), (f32)(56 - (overlayScreenTable.cursorRow * 16)), 32.0f);
                         startSpriteAnimation(CURSOR_HAND, 3, 0);
                         
                     }
@@ -7266,59 +7271,59 @@ void recipeBookScreenCallback(void) {
             
             break;
 
-        case 5:
+        case OVERLAY_STATE_SELECT:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
                 
                 if (!set) {
-                    if (overlayScreenTable.unk_8) {
-                        overlayScreenTable.unk_8--;
+                    if (overlayScreenTable.cursorColumn) {
+                        overlayScreenTable.cursorColumn--;
                         playSfx(MOVE_CURSOR_SFX);
                     } else if (overlayScreenTable.pageNumber) {
                         overlayScreenTable.pageNumber--;
                         loadRecipeBookLabels();
-                        overlayScreenTable.unk_8 = 1;
+                        overlayScreenTable.cursorColumn = 1;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                     
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8* 128) - 128), (f32)(56 - (overlayScreenTable.unk_9 * 16)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn* 128) - 128), (f32)(56 - (overlayScreenTable.cursorRow * 16)), 32.0f);
                     set = TRUE;
                 
                 }
             
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_8 != 1) {
-                        overlayScreenTable.unk_8++;
+                    if (overlayScreenTable.cursorColumn != 1) {
+                        overlayScreenTable.cursorColumn++;
                         playSfx(MOVE_CURSOR_SFX);
                     } else if (overlayScreenTable.pageNumber != 2) {
                         overlayScreenTable.pageNumber++;
                         loadRecipeBookLabels();
-                        overlayScreenTable.unk_8 = 0;
+                        overlayScreenTable.cursorColumn = 0;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                 
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8* 128) - 128), (f32)(56 - (overlayScreenTable.unk_9 * 16)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn* 128) - 128), (f32)(56 - (overlayScreenTable.cursorRow * 16)), 32.0f);
                     set = TRUE;
                 
                 }
             }
             
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_9) {
-                        overlayScreenTable.unk_9--;
+                    if (overlayScreenTable.cursorRow) {
+                        overlayScreenTable.cursorRow--;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                 
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8* 128) - 128), (f32)(56 - (overlayScreenTable.unk_9 * 16)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn* 128) - 128), (f32)(56 - (overlayScreenTable.cursorRow * 16)), 32.0f);
                     set = TRUE;
                
                 }
@@ -7326,16 +7331,16 @@ void recipeBookScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_9 != 7) {
-                        overlayScreenTable.unk_9++;
+                    if (overlayScreenTable.cursorRow != 7) {
+                        overlayScreenTable.cursorRow++;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                     
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8* 128) - 128), (f32)(56 - (overlayScreenTable.unk_9 * 16)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn* 128) - 128), (f32)(56 - (overlayScreenTable.cursorRow * 16)), 32.0f);
                     set = TRUE;
                     
                 }
@@ -7358,23 +7363,23 @@ void recipeBookScreenCallback(void) {
 
                 if (!set) {
                     
-                    if (checkRecipe((overlayScreenTable.unk_8 * 8) + overlayScreenTable.unk_9 + (overlayScreenTable.pageNumber * 16))) {
+                    if (checkRecipe((overlayScreenTable.cursorColumn * 8) + overlayScreenTable.cursorRow + (overlayScreenTable.pageNumber * 16))) {
                         
                         hideRightArrow();
                         hideLeftArrow();
                         
-                        resetAnimationState(0x79);
+                        resetAnimationState(CURSOR_HAND);
                         
                         setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0.0f, 0.0f, 352.0f);
                         setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
                         setMessageBoxLineAndRowSizes(MAIN_MESSAGE_BOX_INDEX, 16, 3);
-                        setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, 1, 3);
-                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, 3, overlayScreenTable.unk_9 + (overlayScreenTable.unk_8 * 8) + (overlayScreenTable.pageNumber * 16), 0x8000);
+                        setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, 1, TEXT_RENDER_MODE_MANUAL_SCROLL);
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, RECIPES_JAPANESE_TEXT_INDEX, overlayScreenTable.cursorRow + (overlayScreenTable.cursorColumn * 8) + (overlayScreenTable.pageNumber * 16), MESSAGE_BOX_MODE_NO_AUTO_RESET);
                         setMessageBoxScrollSpeed(MAIN_MESSAGE_BOX_INDEX, 4);
                         
                         controllers[CONTROLLER_1].buttonPressed = 0;
                         
-                        overlayScreenTable.screenState = 4;
+                        overlayScreenTable.screenState = OVERLAY_STATE_WAIT_FOR_MESSAGE;
                         playSfx(SELECT_1_SFX);
                         
                     } else {
@@ -7393,12 +7398,12 @@ void recipeBookScreenCallback(void) {
     
     }
 
-    if (overlayScreenTable.screenState >= 5 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+    if (overlayScreenTable.screenState >= OVERLAY_STATE_SELECT && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
         hideRightArrow();
         hideLeftArrow();
         resetAnimationState(CURSOR_HAND);
         fadeOutRecipeBookSprites();
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -7413,19 +7418,19 @@ void loadAlbumScreenSprites(void) {
     
     dmaSprite(ALBUM_BACKGROUND, (u32)&_bookTextureSegmentRomStart, (u32)&_bookTextureSegmentRomEnd, (u32)&_bookAssetsIndexSegmentRomStart, (u32)&_bookAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
     setSpriteViewSpacePosition(ALBUM_BACKGROUND, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(ALBUM_BACKGROUND, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(ALBUM_BACKGROUND, 255, 255, 255, 0);
     setSpriteBlendMode(ALBUM_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
     setBilinearFiltering(ALBUM_BACKGROUND, TRUE);
     setSpritePaletteIndex(ALBUM_BACKGROUND, 1);
     startSpriteAnimation(ALBUM_BACKGROUND, 0, 0);
     
     // "Album" label
-    dmaSprite(0x82, (u32)&_bookScreenLabelsTextureSegmentRomStart, (u32)&_bookScreenLabelsTextureSegmentRomEnd, (u32)&_bookScreenLabelsAssetsIndexSegmentRomStart, (u32)&_bookScreenLabelsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 3, 0);
+    dmaSprite(ALBUM_LABEL, (u32)&_bookScreenLabelsTextureSegmentRomStart, (u32)&_bookScreenLabelsTextureSegmentRomEnd, (u32)&_bookScreenLabelsAssetsIndexSegmentRomStart, (u32)&_bookScreenLabelsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(ALBUM_LABEL, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(ALBUM_LABEL, 255, 255, 255, 0);
+    setSpriteBlendMode(ALBUM_LABEL, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(ALBUM_LABEL, TRUE);
+    startSpriteAnimation(ALBUM_LABEL, 3, 0);
     
     dmaSprite(CURSOR_HAND, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setBilinearFiltering(CURSOR_HAND, TRUE);
@@ -7435,10 +7440,10 @@ void loadAlbumScreenSprites(void) {
     loadNavigationArrows();
     loadAlbumPhotos();
     
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(0x85, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteColor(0x86, 0xFF, 0xFF, 0xFF, 0);
+    setSpriteColor(ALBUM_PHOTO_1, 255, 255, 255, 0);
+    setSpriteColor(ALBUM_PHOTO_2, 255, 255, 255, 0);
+    setSpriteColor(ALBUM_PHOTO_3, 255, 255, 255, 0);
+    setSpriteColor(ALBUM_PHOTO_4, 255, 255, 255, 0);
     
     fadeInAlbumSprites();
     
@@ -7448,49 +7453,49 @@ void loadAlbumScreenSprites(void) {
 
 void loadAlbumPhotos(void) {
 
-    resetAnimationState(0x83);
-    resetAnimationState(0x84);
-    resetAnimationState(0x85);
-    resetAnimationState(0x86);
+    resetAnimationState(ALBUM_PHOTO_1);
+    resetAnimationState(ALBUM_PHOTO_2);
+    resetAnimationState(ALBUM_PHOTO_3);
+    resetAnimationState(ALBUM_PHOTO_4);
 
     switch (overlayScreenTable.pageNumber) {
 
         case 0:
 
             if (albumBits & PHOTO_GRANDPA) {
-                dmaSprite(0x83, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x83, -64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x83, 255, 255, 255, 255);
-                setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x83, TRUE);
-                startSpriteAnimation(0x83, 0, 0);
+                dmaSprite(ALBUM_PHOTO_1, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_1, -64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_1, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_1, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_1, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_1, 0, 0);
             }
             
             if (albumBits & PHOTO_SOWING_FESTIVAL) {
-                dmaSprite(0x84, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x84, -64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x84, 255, 255, 255, 255);
-                setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x84, TRUE);
-                startSpriteAnimation(0x84, 1, 0);
+                dmaSprite(ALBUM_PHOTO_2, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_2, -64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_2, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_2, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_2, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_2, 1, 0);
             }
             
             if (albumBits & PHOTO_HORSE_RACE) {
-                dmaSprite(0x85, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x85, 64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x85, 255, 255, 255, 255);
-                setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x85, TRUE);
-                startSpriteAnimation(0x85, 2, 0);
+                dmaSprite(ALBUM_PHOTO_3, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_3, 64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_3, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_3, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_3, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_3, 2, 0);
             }
             
             if (albumBits & PHOTO_COW_FESTIVAL) {
-                dmaSprite(0x86, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x86, 64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x86, 255, 255, 255, 255);
-                setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x86, TRUE);
-                startSpriteAnimation(0x86, 3, 0);
+                dmaSprite(ALBUM_PHOTO_4, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_4, 64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_4, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_4, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_4, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_4, 3, 0);
             }
             
             break;
@@ -7498,55 +7503,55 @@ void loadAlbumPhotos(void) {
         case 1:
 
             if (albumBits & PHOTO_SEA_FESTIVAL) {
-                dmaSprite(0x83, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x83, -64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x83, 255, 255, 255, 255);
-                setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x83, TRUE);
-                startSpriteAnimation(0x83, 4, 0);
+                dmaSprite(ALBUM_PHOTO_1, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_1, -64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_1, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_1, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_1, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_1, 4, 0);
             }
             
             if (albumBits & PHOTO_HOT_SPRINGS) {
-                dmaSprite(0x84, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x84, -64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x84, 255, 255, 255, 255);
-                setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x84, TRUE);
-                startSpriteAnimation(0x84, 5, 0);
+                dmaSprite(ALBUM_PHOTO_2, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_2, -64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_2, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_2, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_2, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_2, 5, 0);
             }
             
             if (albumBits & PHOTO_DOG_RACE) {
-                dmaSprite(0x85, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x85, 64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x85, 255, 255, 255, 255);
-                setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x85, TRUE);
-                startSpriteAnimation(0x85, 6, 0);
+                dmaSprite(ALBUM_PHOTO_3, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_3, 64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_3, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_3, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_3, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_3, 6, 0);
             }
             
             if (albumBits & PHOTO_WEDDING) {
                 
-                dmaSprite(0x86, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x86, 64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x86, 255, 255, 255, 255);
-                setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x86, TRUE);
+                dmaSprite(ALBUM_PHOTO_4, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_4, 64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_4, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_4, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_4, TRUE);
                 
                 switch (gWife) {                        
                     case MARIA:                                 
-                        startSpriteAnimation(0x86, 8, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_4, 8, 0);
                         break;
                     case POPURI:                                 
-                        startSpriteAnimation(0x86, 9, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_4, 9, 0);
                         break;
                     case ELLI:                                 
-                        startSpriteAnimation(0x86, 7, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_4, 7, 0);
                         break;
                     case ANN:                                 
-                        startSpriteAnimation(0x86, 11, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_4, 11, 0);
                         break;
                     case KAREN:                                 
-                        startSpriteAnimation(0x86, 10, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_4, 10, 0);
                         break;
                     }
                 
@@ -7558,58 +7563,58 @@ void loadAlbumPhotos(void) {
 
             if (albumBits & PHOTO_BIRTH) {
                 
-                dmaSprite(0x83, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x83, -64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x83, 255, 255, 255, 255);
-                setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x83, TRUE);
+                dmaSprite(ALBUM_PHOTO_1, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_1, -64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_1, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_1, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_1, TRUE);
 
                 switch (gWife) {           
                     
                     case MARIA:                                 
-                        startSpriteAnimation(0x83, 13, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_1, 13, 0);
                         break;
                     case POPURI:                                 
-                        startSpriteAnimation(0x83, 14, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_1, 14, 0);
                         break;
                     case ELLI:                                 
-                        startSpriteAnimation(0x83, 12, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_1, 12, 0);
                         break;
                     case ANN:                                 
-                        startSpriteAnimation(0x83, 16, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_1, 16, 0);
                         break;
                     case KAREN:                                 
-                        startSpriteAnimation(0x83, 15, 0);
+                        startSpriteAnimation(ALBUM_PHOTO_1, 15, 0);
                         break;
                     }
                 
             }
             
             if (albumBits & PHOTO_MARIA_FIREFLIES) {
-                dmaSprite(0x84, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x84, -64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x84, 255, 255, 255, 255);
-                setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x84, TRUE);
-                startSpriteAnimation(0x84, 17, 0);
+                dmaSprite(ALBUM_PHOTO_2, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_2, -64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_2, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_2, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_2, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_2, 17, 0);
             }
             
             if (albumBits & PHOTO_POPURI_BLUE_MIST) {
-                dmaSprite(0x85, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x85, 64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x85, 255, 255, 255, 255);
-                setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x85, TRUE);
-                startSpriteAnimation(0x85, 0x12, 0);
+                dmaSprite(ALBUM_PHOTO_3, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_3, 64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_3, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_3, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_3, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_3, 18, 0);
             }
             
             if (albumBits & PHOTO_ELLI_ESSENCE_OF_MOONDROP) {
-                dmaSprite(0x86, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x86, 64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x86, 255, 255, 255, 255);
-                setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x86, TRUE);
-                startSpriteAnimation(0x86, 0x13, 0);
+                dmaSprite(ALBUM_PHOTO_4, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_4, 64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_4, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_4, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_4, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_4, 19, 0);
             }
             
             break;
@@ -7617,39 +7622,39 @@ void loadAlbumPhotos(void) {
         case 3:
 
             if (albumBits & PHOTO_ANN_RABBIT) {
-                dmaSprite(0x83, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x83, -64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x83, 255, 255, 255, 255);
-                setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x83, TRUE);
-                startSpriteAnimation(0x83, 20, 0);
+                dmaSprite(ALBUM_PHOTO_1, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_1_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_1, -64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_1, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_1, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_1, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_1, 20, 0);
             }
             
             if (albumBits & PHOTO_KAREN_KEIFU_FAIRIES) {
-                dmaSprite(0x84, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x84, -64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x84, 255, 255, 255, 255);
-                setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x84, TRUE);
-                startSpriteAnimation(0x84, 21, 0);
+                dmaSprite(ALBUM_PHOTO_2, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_2_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_2, -64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_2, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_2, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_2, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_2, 21, 0);
             }
             
             if (albumBits & PHOTO_HOME_EXTENSIONS) {
-                dmaSprite(0x85, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x85, 64.0f, 40.0f, 8.0f);
-                setSpriteColor(0x85, 255, 255, 255, 255);
-                setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x85, TRUE);
-                startSpriteAnimation(0x85, 22, 0);
+                dmaSprite(ALBUM_PHOTO_3, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_3_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_3, 64.0f, 40.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_3, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_3, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_3, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_3, 22, 0);
             }
             
             if (albumBits & PHOTO_PARTY) {
-                dmaSprite(0x86, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
-                setSpriteViewSpacePosition(0x86, 64.0f, -30.0f, 8.0f);
-                setSpriteColor(0x86, 255, 255, 255, 255);
-                setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_MODULATED);
-                setBilinearFiltering(0x86, TRUE);
-                startSpriteAnimation(0x86, 23, 0);
+                dmaSprite(ALBUM_PHOTO_4, (u32)&_albumPhotosTextureSegmentRomStart, (u32)&_albumPhotosTextureSegmentRomEnd, (u32)&_albumPhotosAssetsIndexSegmentRomStart, (u32)&_albumPhotosAssetsIndexSegmentRomEnd, (u32)&_albumPhotosSpritesheetIndexSegmentRomStart, (u32)&_albumPhotosSpritesheetIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_1, (u8*)OVERLAY_SCREEN_ALBUM_PHOTO_SLOT_4_TEXTURE_2, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_PALETTE, (u16*)OVERLAY_SCREEN_ALBUM_PHOTOS_ANIM_METADATA, (u8*)OVERLAY_SCREEN_ALBUM_PHOTOS_SPRITESHEET_INDEX, (u32*)OVERLAY_SCREEN_ALBUM_PHOTOS_TEXTURE_TO_PALETTE_LOOKUP, 1, 0);
+                setSpriteViewSpacePosition(ALBUM_PHOTO_4, 64.0f, -30.0f, 8.0f);
+                setSpriteColor(ALBUM_PHOTO_4, 255, 255, 255, 255);
+                setSpriteBlendMode(ALBUM_PHOTO_4, SPRITE_BLEND_ALPHA_MODULATED);
+                setBilinearFiltering(ALBUM_PHOTO_4, TRUE);
+                startSpriteAnimation(ALBUM_PHOTO_4, 23, 0);
             }
             
             break;
@@ -7664,13 +7669,13 @@ void fadeInAlbumSprites(void) {
 
     fadeInClock();
 
-    updateSpriteAlpha(ALBUM_BACKGROUND, 0xFF, 24);
+    updateSpriteAlpha(ALBUM_BACKGROUND, 255, 24);
     
-    updateSpriteAlpha(0x82, 0xFF, 24);
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
-    updateSpriteAlpha(0x85, 0xFF, 24);
-    updateSpriteAlpha(0x86, 0xFF, 24);
+    updateSpriteAlpha(ALBUM_LABEL, 255, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_1, 255, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_2, 255, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_3, 255, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_4, 255, 24);
 
 }
 
@@ -7681,11 +7686,11 @@ void fadeOutAlbumSprites(void) {
     fadeOutClock();
 
     updateSpriteAlpha(ALBUM_BACKGROUND, 0, 24);
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
-    updateSpriteAlpha(0x86, 0, 24);
+    updateSpriteAlpha(ALBUM_LABEL, 0, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_1, 0, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_2, 0, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_3, 0, 24);
+    updateSpriteAlpha(ALBUM_PHOTO_4, 0, 24);
 
     deactivateNumberSprites(0);
     deactivateNumberSprites(1);
@@ -7697,62 +7702,62 @@ void fadeOutAlbumSprites(void) {
 void albumScreenCallback(void) {
 
     bool set;
-    u8 albumPhotoTextIndices[16] = { 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x2D, 0x2E };
+    u8 albumPhotoTextIndices[16] = { 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 45, 46 };
     
     set = FALSE;
     
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadAlbumScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
         
-        case 1:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
-                setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8 * 128) - 120), (f32)(40 - (overlayScreenTable.unk_9 * 80)), 32.0f);
+        case OVERLAY_STATE_FADE_IN:
+            if (checkSpriteRGBAUpdateFinished(ALBUM_LABEL)) {
+                setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn * 128) - 120), (f32)(40 - (overlayScreenTable.cursorRow * 80)), 32.0f);
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = OVERLAY_STATE_SELECT;
             }
             break;
         
-        case 2:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+        case OVERLAY_STATE_FADE_OUT:
+            if (checkSpriteRGBAUpdateFinished(ALBUM_LABEL)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
         
-        case 4:
+        case OVERLAY_STATE_WAIT_FOR_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = OVERLAY_STATE_SELECT;
             }
             break;
 
-        case 5:
+        case OVERLAY_STATE_SELECT:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_WEST)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_8) {
-                        overlayScreenTable.unk_8--;
+                    if (overlayScreenTable.cursorColumn) {
+                        overlayScreenTable.cursorColumn--;
                         playSfx(MOVE_CURSOR_SFX);
                     } else if (overlayScreenTable.pageNumber) {
                         overlayScreenTable.pageNumber--;
                         loadAlbumPhotos();
-                        overlayScreenTable.unk_8 = 1;
+                        overlayScreenTable.cursorColumn = 1;
                         playSfx(MOVE_CURSOR_SFX);
                     
                     }
                     
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8 * 128) - 120), (f32)(40 - (overlayScreenTable.unk_9 * 80)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn * 128) - 120), (f32)(40 - (overlayScreenTable.cursorRow * 80)), 32.0f);
 
                     set = TRUE;
                     
@@ -7760,21 +7765,21 @@ void albumScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_EAST)) {
                 
                 if (!set) {
                 
-                    if (overlayScreenTable.unk_8 != 1) {
-                        overlayScreenTable.unk_8++;
+                    if (overlayScreenTable.cursorColumn != 1) {
+                        overlayScreenTable.cursorColumn++;
                         playSfx(MOVE_CURSOR_SFX);
                     } else if (overlayScreenTable.pageNumber != 3) {
                         overlayScreenTable.pageNumber++;
                         loadAlbumPhotos();
-                        overlayScreenTable.unk_8 = 0;
+                        overlayScreenTable.cursorColumn = 0;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                     
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8 * 128) - 120), (f32)(40 - (overlayScreenTable.unk_9 * 80)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn * 128) - 120), (f32)(40 - (overlayScreenTable.cursorRow * 80)), 32.0f);
 
                     set = TRUE;
                     
@@ -7782,16 +7787,16 @@ void albumScreenCallback(void) {
             
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
-                    if (overlayScreenTable.unk_9) {
-                        overlayScreenTable.unk_9--;
+                    if (overlayScreenTable.cursorRow) {
+                        overlayScreenTable.cursorRow--;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                     
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8 * 128) - 120), (f32)(40 - (overlayScreenTable.unk_9 * 80)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn * 128) - 120), (f32)(40 - (overlayScreenTable.cursorRow * 80)), 32.0f);
 
                     set = TRUE;
                 
@@ -7799,16 +7804,16 @@ void albumScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                 
-                    if (overlayScreenTable.unk_9 != 1) {
-                        overlayScreenTable.unk_9++;
+                    if (overlayScreenTable.cursorRow != 1) {
+                        overlayScreenTable.cursorRow++;
                         playSfx(MOVE_CURSOR_SFX);
                     }
                     
-                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.unk_8 * 128) - 120), (f32)(40 - (overlayScreenTable.unk_9 * 80)), 32.0f);
+                    setSpriteViewSpacePosition(CURSOR_HAND, (f32)((overlayScreenTable.cursorColumn * 128) - 120), (f32)(40 - (overlayScreenTable.cursorRow * 80)), 32.0f);
 
                     set = TRUE;
                 
@@ -7816,23 +7821,23 @@ void albumScreenCallback(void) {
             
             }
 
-            if ((checkButtonPressed(0, BUTTON_A))) {
+            if ((checkButtonPressed(CONTROLLER_1, BUTTON_A))) {
 
                 if (!set) {
 
                     // TODO: probably can refactor this
-                    if (albumBits & (1 << ((overlayScreenTable.unk_8 * 2) + overlayScreenTable.unk_9 + (overlayScreenTable.pageNumber * 4)))) {
+                    if (albumBits & (1 << ((overlayScreenTable.cursorColumn * 2) + overlayScreenTable.cursorRow + (overlayScreenTable.pageNumber * 4)))) {
                         
-                        setMessageBoxViewSpacePosition(0, 0.0f, -64.0f, 352.0f);
-                        setMessageBoxSpriteIndices(0, 1, 0, 0);
-                        setMessageBoxLineAndRowSizes(0, 0x10, 3);
-                        setMessageBoxInterpolationWithFlags(0, -4, 2);
+                        setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0.0f, -64.0f, 352.0f);
+                        setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
+                        setMessageBoxLineAndRowSizes(MAIN_MESSAGE_BOX_INDEX, 16, 3);
+                        setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_INSTANT);
     
                         // TODO: probably can refactor this
-                        initializeMessageBox(0, DIARY_TEXT_INDEX, albumPhotoTextIndices[overlayScreenTable.pageNumber * 4 + ((overlayScreenTable.unk_8 * 2) + overlayScreenTable.unk_9)], 0);
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, DIARY_TEXT_INDEX, albumPhotoTextIndices[overlayScreenTable.pageNumber * 4 + ((overlayScreenTable.cursorColumn * 2) + overlayScreenTable.cursorRow)], 0);
                         
                         controllers[CONTROLLER_1].buttonPressed = 0;
-                        overlayScreenTable.screenState = 4;
+                        overlayScreenTable.screenState = OVERLAY_STATE_WAIT_FOR_MESSAGE;
                         
                         playSfx(SELECT_1_SFX);
                         
@@ -7860,20 +7865,20 @@ void albumScreenCallback(void) {
     
     }
     
-    if (overlayScreenTable.screenState >= 5 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+    if (overlayScreenTable.screenState >= OVERLAY_STATE_SELECT && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
         hideRightArrow();
         hideLeftArrow();
         resetAnimationState(CURSOR_HAND);
         fadeOutClock();
         updateSpriteAlpha(ALBUM_BACKGROUND, 0, 24);
-        updateSpriteAlpha(0x82, 0, 24);
-        updateSpriteAlpha(0x83, 0, 24);
-        updateSpriteAlpha(0x84, 0, 24);
-        updateSpriteAlpha(0x85, 0, 24);
-        updateSpriteAlpha(0x86, 0, 24);
+        updateSpriteAlpha(ALBUM_LABEL, 0, 24);
+        updateSpriteAlpha(ALBUM_PHOTO_1, 0, 24);
+        updateSpriteAlpha(ALBUM_PHOTO_2, 0, 24);
+        updateSpriteAlpha(ALBUM_PHOTO_3, 0, 24);
+        updateSpriteAlpha(ALBUM_PHOTO_4, 0, 24);
         deactivateNumberSprites(0);
         deactivateNumberSprites(1);
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -7891,9 +7896,9 @@ void addRecipe(u16 bitIndex) {
     recipesBits[temp >> 5] |= 1 << (temp & 0x1F);
 }
 
-//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", toggleRecipe);
+//INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", removeRecipe);
 
-void toggleRecipe(u16 bitIndex) {
+void removeRecipe(u16 bitIndex) {
     u32 temp = bitIndex;
     recipesBits[temp >> 5] &= ~(1 << (temp & 0x1F));
 }
@@ -7953,28 +7958,28 @@ void loadNavigationArrows(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", showDownArrow);
 
 void showDownArrow(f32 x, f32 y) {
-    startSpriteAnimation(DOWN_ARROW, 11, 0xFE);
+    startSpriteAnimation(DOWN_ARROW, 11, SPRITE_ANIMATION_MODE_LOOP);
     setSpriteViewSpacePosition(DOWN_ARROW, x, y, 32.0f);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", showUpArrow);
 
 void showUpArrow(f32 x, f32 y) {
-    startSpriteAnimation(UP_ARROW, 10, 0xFE);
+    startSpriteAnimation(UP_ARROW, 10, SPRITE_ANIMATION_MODE_LOOP);
     setSpriteViewSpacePosition(UP_ARROW, x, y, 32.0f);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", showLeftArrow);
 
 void showLeftArrow(f32 x, f32 y) {
-    startSpriteAnimation(LEFT_ARROW, 1, 0xFE);
+    startSpriteAnimation(LEFT_ARROW, 1, SPRITE_ANIMATION_MODE_LOOP);
     setSpriteViewSpacePosition(LEFT_ARROW, x, y, 32.0f);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", showRightArrow);
 
 void showRightArrow(f32 x, f32 y) {
-    startSpriteAnimation(RIGHT_ARROW, 12, 0xFE);
+    startSpriteAnimation(RIGHT_ARROW, 12, SPRITE_ANIMATION_MODE_LOOP);
     setSpriteViewSpacePosition(RIGHT_ARROW, x, y, 32.0f);
 }
 
@@ -8009,50 +8014,50 @@ void hideRightArrow(void) {
 
 void loadDialogueArrowSprites(void) {
     
-    dmaSprite(0x7A, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x7A, 0.0f, 0.0f, 0.0f);
-    setSpriteScale(0x7A, 1.0f, 1.0f, 1.0f);
-    setSpriteRotation(0x7A, 0.0f, 0.0f, 0.0f);
-    setBilinearFiltering(0x7A, TRUE);
-    setSpriteColor(0x7A, 255, 255, 255, 255);
-    setSpriteAnchorAlignment(0x7A, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
-    setSpriteBlendMode(0x7A, SPRITE_BLEND_ALPHA_DECAL);
+    dmaSprite(UP_ARROW_1, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(UP_ARROW_1, 0.0f, 0.0f, 0.0f);
+    setSpriteScale(UP_ARROW_1, 1.0f, 1.0f, 1.0f);
+    setSpriteRotation(UP_ARROW_1, 0.0f, 0.0f, 0.0f);
+    setBilinearFiltering(UP_ARROW_1, TRUE);
+    setSpriteColor(UP_ARROW_1, 255, 255, 255, 255);
+    setSpriteAnchorAlignment(UP_ARROW_1, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
+    setSpriteBlendMode(UP_ARROW_1, SPRITE_BLEND_ALPHA_DECAL);
 
-    dmaSprite(0x7B, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x7B, 0.0f, 0.0f, 0.0f);
-    setSpriteScale(0x7B, 1.0f, 1.0f, 1.0f);
-    setSpriteRotation(0x7B, 0.0f, 0.0f, 0.0f);
-    setBilinearFiltering(0x7B, TRUE);
-    setSpriteColor(0x7B, 255, 255, 255, 255);
-    setSpriteAnchorAlignment(0x7B, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
-    setSpriteBlendMode(0x7B, SPRITE_BLEND_ALPHA_DECAL);
+    dmaSprite(DOWN_ARROW_1, (u32)&_dialogueButtonIconsTextureSegmentRomStart, (u32)&_dialogueButtonIconsTextureSegmentRomEnd, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomStart, (u32)&_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(DOWN_ARROW_1, 0.0f, 0.0f, 0.0f);
+    setSpriteScale(DOWN_ARROW_1, 1.0f, 1.0f, 1.0f);
+    setSpriteRotation(DOWN_ARROW_1, 0.0f, 0.0f, 0.0f);
+    setBilinearFiltering(DOWN_ARROW_1, TRUE);
+    setSpriteColor(DOWN_ARROW_1, 255, 255, 255, 255);
+    setSpriteAnchorAlignment(DOWN_ARROW_1, SPRITE_ANCHOR_CENTER, SPRITE_ANCHOR_CENTER);;
+    setSpriteBlendMode(DOWN_ARROW_1, SPRITE_BLEND_ALPHA_DECAL);
     
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", showDialogueDownArrow);
 
 void showDialogueDownArrow(f32 x, f32 y) {
-    startSpriteAnimation(0x7B, 11, 0xFE);
-    setSpriteViewSpacePosition(0x7B, x, y, 32.0f);
+    startSpriteAnimation(DOWN_ARROW_1, 11, SPRITE_ANIMATION_MODE_LOOP);
+    setSpriteViewSpacePosition(DOWN_ARROW_1, x, y, 32.0f);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", showDialogueUpArrow);
 
 void showDialogueUpArrow(f32 x, f32 y) {
-    startSpriteAnimation(0x7A, 10, 0xFE);
-    setSpriteViewSpacePosition(0x7A, x, y, 32.0f);
+    startSpriteAnimation(UP_ARROW_1, 10, SPRITE_ANIMATION_MODE_LOOP);
+    setSpriteViewSpacePosition(UP_ARROW_1, x, y, 32.0f);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", hideDialogueDownArrow);
 
 void hideDialogueDownArrow(void) {
-    resetAnimationState(0x7B);
+    resetAnimationState(DOWN_ARROW_1);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", hideDialogueUpArrow);
 
 void hideDialogueUpArrow(void) {
-    resetAnimationState(0x7A);
+    resetAnimationState(UP_ARROW_1);
 }
 
 /* end of shared arrow functions */
@@ -8065,85 +8070,82 @@ void hideDialogueUpArrow(void) {
 void setItemDescriptionVariable(u8 type, u8 itemOrToolIndex) {
 
     u16 textIndex;
-    u32 idx;
-    u16* ptr;
+    u32 index;
+    u16* textIndices;
     
     switch (type) {
-        // tool type
-        case 0:
-            idx = itemOrToolIndex;
-            ptr = D_80116F4C;
+        case ITEM_DESCRIPTION_TOOL:
+            index = itemOrToolIndex;
+            textIndices = D_80116F4C;
             break;
-        // belongings
-        case 1:
-            idx = itemOrToolIndex;
-            ptr = D_80116F88;
+        case ITEM_DESCRIPTION_HELD_ITEM:
+            index = itemOrToolIndex;
+            textIndices = D_80116F88;
             break;
-        // key item
-        case 2:
-            idx = itemOrToolIndex;
-            ptr = D_80117148;
+        case ITEM_DESCRIPTION_KEY_ITEM:
+            index = itemOrToolIndex;
+            textIndices = D_80117148;
             break;
         // FIXME: seems fake
         default:
             goto skip;
     }
 
-    textIndex = ptr[idx];
+    textIndex = textIndices[index];
 
 skip:
     switch (textIndex) {
 
         case 18:
-            convertNumberToGameVariableString(17, strawberrySeedsQuantity, 0);
+            convertNumberToGameVariableString(17, strawberrySeedsQuantity, INLINE_TEXT);
             break;
 
         case 51:
-            convertNumberToGameVariableString(17, wateringCanUses, 0);
+            convertNumberToGameVariableString(17, wateringCanUses, INLINE_TEXT);
             break;        
 
         case 52:
-            convertNumberToGameVariableString(17, turnipSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, turnipSeedsQuantity, INLINE_TEXT);
             break;
  
         case 53:
-            convertNumberToGameVariableString(17, cabbageSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, cabbageSeedsQuantity, INLINE_TEXT);
             break;
         
         case 54:
-            convertNumberToGameVariableString(17, potatoSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, potatoSeedsQuantity, INLINE_TEXT);
             break;
         
         case 55:
-            convertNumberToGameVariableString(17, tomatoSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, tomatoSeedsQuantity, INLINE_TEXT);
             break;
         
         case 56:
-            convertNumberToGameVariableString(17, cornSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, cornSeedsQuantity, INLINE_TEXT);
             break;
         
         case 57:
-            convertNumberToGameVariableString(17, eggplantSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, eggplantSeedsQuantity, INLINE_TEXT);
             break;
         
         case 58:
-            convertNumberToGameVariableString(17, moondropSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, moondropSeedsQuantity, INLINE_TEXT);
             break;
         
         case 59:
-            convertNumberToGameVariableString(17, pinkCatMintSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, pinkCatMintSeedsQuantity, INLINE_TEXT);
             break;
 
         case 60:
-            convertNumberToGameVariableString(17, blueMistSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, blueMistSeedsQuantity, INLINE_TEXT);
             break;
         
         case 61:
-            convertNumberToGameVariableString(17, grassSeedsQuantity, 0);
+            convertNumberToGameVariableString(17, grassSeedsQuantity, INLINE_TEXT);
             break;
 
         case 62:
-            convertNumberToGameVariableString(17, chickenFeedQuantity, 0);
+            convertNumberToGameVariableString(17, chickenFeedQuantity, INLINE_TEXT);
             break;
 
         case 66:
@@ -8152,15 +8154,15 @@ skip:
 
     }
 
-    convertNumberToGameVariableString(0x1F, medalBalance, 0);
-    convertNumberToGameVariableString(0x30, flowerShopPoints, 0);
-    convertNumberToGameVariableString(0x31, bakeryCardPoints, 0);
+    convertNumberToGameVariableString(31, medalBalance, INLINE_TEXT);
+    convertNumberToGameVariableString(48, flowerShopPoints, INLINE_TEXT);
+    convertNumberToGameVariableString(49, bakeryCardPoints, INLINE_TEXT);
     
-    setMessageBoxViewSpacePosition(0, 0, -64.0f, 352);
-    setMessageBoxSpriteIndices(0, 1, 0, 0);
-    setMessageBoxLineAndRowSizes(0, 0x10, 3);
-    setMessageBoxInterpolationWithFlags(0, -4, 2);
-    initializeMessageBox(0, DIARY_TEXT_INDEX, textIndex, 0);
+    setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 0, -64.0f, 352);
+    setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 1, 0, 0);
+    setMessageBoxLineAndRowSizes(MAIN_MESSAGE_BOX_INDEX, 16, 3);
+    setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_INSTANT);
+    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, DIARY_TEXT_INDEX, textIndex, 0);
     
     controllers[CONTROLLER_1].buttonPressed = 0;
     
@@ -8175,18 +8177,18 @@ skip:
 // seems like load village map (cut from NA release) 
 void loadPauseScreenMapScreenCallback(void) {
     
-    dmaSprite(0x82, (u32)&_villageMapScreenTextureSegmentRomStart, (u32)&_villageMapScreenTextureSegmentRomEnd, (u32)&_villageMapScreenAssetsIndexSegmentRomStart, (u32)&_villageMapScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 0.0f);
-    setSpriteScale(0x82, 1.0f, 1.0f, 1.0f);
-    setBilinearFiltering(0x82, TRUE);
-    setSpriteColor(0x82, 0, 0, 0, 0);
-    startSpriteAnimation(0x82, 0, 0);
+    dmaSprite(VILLAGE_MAP, (u32)&_villageMapScreenTextureSegmentRomStart, (u32)&_villageMapScreenTextureSegmentRomEnd, (u32)&_villageMapScreenAssetsIndexSegmentRomStart, (u32)&_villageMapScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(VILLAGE_MAP, 0.0f, 0.0f, 0.0f);
+    setSpriteScale(VILLAGE_MAP, 1.0f, 1.0f, 1.0f);
+    setBilinearFiltering(VILLAGE_MAP, TRUE);
+    setSpriteColor(VILLAGE_MAP, 0, 0, 0, 0);
+    startSpriteAnimation(VILLAGE_MAP, 0, 0);
     
-    dmaSprite(0xA3, (u32)&_villageMapScreenTextureSegmentRomStart, (u32)&_villageMapScreenTextureSegmentRomEnd, (u32)&_villageMapScreenAssetsIndexSegmentRomStart, (u32)&_villageMapScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteScale(0xA3, 1.0f, 1.0f, 1.0f);
-    setBilinearFiltering(0xA3, TRUE);
-    setSpriteColor(0xA3, 0, 0, 0, 0);
-    startSpriteAnimation(0xA3, 1, 0xFE);
+    dmaSprite(VILLAGE_MAP_LOCATION_MARKER, (u32)&_villageMapScreenTextureSegmentRomStart, (u32)&_villageMapScreenTextureSegmentRomEnd, (u32)&_villageMapScreenAssetsIndexSegmentRomStart, (u32)&_villageMapScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_PAUSE_SCREEN_MAP_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteScale(VILLAGE_MAP_LOCATION_MARKER, 1.0f, 1.0f, 1.0f);
+    setBilinearFiltering(VILLAGE_MAP_LOCATION_MARKER, TRUE);
+    setSpriteColor(VILLAGE_MAP_LOCATION_MARKER, 0, 0, 0, 0);
+    startSpriteAnimation(VILLAGE_MAP_LOCATION_MARKER, 1, SPRITE_ANIMATION_MODE_LOOP);
     
     switch (gBaseMapIndex) {
         
@@ -8195,33 +8197,33 @@ void loadPauseScreenMapScreenCallback(void) {
         case RANCH_BARN:
         case RANCH_STORE:
         case RANCH_HOUSE:
-            setSpriteViewSpacePosition(0xA3, 0.0f, -72.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 0.0f, -72.0f, 8.0f);
             break;
 
         case BEACH:
-            setSpriteViewSpacePosition(0xA3, 56.0f, -96.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 56.0f, -96.0f, 8.0f);
             break;
 
         case MOUNTAIN_1:
-            setSpriteViewSpacePosition(0xA3, 88.0f, 12.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 88.0f, 12.0f, 8.0f);
             break;
 
         case MOUNTAIN_2:
         case CARPENTER_HUT:
-            setSpriteViewSpacePosition(0xA3, 32.0f, 20.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 32.0f, 20.0f, 8.0f);
             break;
         
         case TOP_OF_MOUNTAIN_1:
-            setSpriteViewSpacePosition(0xA3, 104.0f, 48.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 104.0f, 48.0f, 8.0f);
             break;
 
         case MOON_MOUNTAIN:
         case DUMPLING_HOUSE:
-            setSpriteViewSpacePosition(0xA3, 104.0f, 84.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 104.0f, 84.0f, 8.0f);
             break;
 
         case POND:
-            setSpriteViewSpacePosition(0xA3, -16.0f, 36.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, -16.0f, 36.0f, 8.0f);
             break;
 
         case ELLI_ROOM:
@@ -8234,7 +8236,7 @@ void loadPauseScreenMapScreenCallback(void) {
         case RICK_STORE:
         case TAVERN:
         case EMPTY_MAP_2:
-            setSpriteViewSpacePosition(0xA3, -20.0f, -24.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, -20.0f, -24.0f, 8.0f);
             break;
 
         case VILLAGE_2:
@@ -8244,22 +8246,22 @@ void loadPauseScreenMapScreenCallback(void) {
         case MAYOR_HOUSE:
         case POTION_SHOP_BEDROOM:
         case POTION_SHOP:
-            setSpriteViewSpacePosition(0xA3, -44.0f, -56.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, -44.0f, -56.0f, 8.0f);
             break;
 
         case SQUARE:
-            setSpriteViewSpacePosition(0xA3, -72.0f, -16.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, -72.0f, -16.0f, 8.0f);
             break;
 
         case RACE_TRACK:
-            setSpriteViewSpacePosition(0xA3, -124.0f, -24.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, -124.0f, -24.0f, 8.0f);
             break;
         
         case HARVEST_SPRITE_CAVE:
         case CAVE:
         case MINE:
         case MINE_2:
-            setSpriteViewSpacePosition(0xA3, 56.0f, 32.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 56.0f, 32.0f, 8.0f);
             break;
                 
         case KAREN_ROOM:
@@ -8267,11 +8269,11 @@ void loadPauseScreenMapScreenCallback(void) {
         case VINEYARD_HOUSE:
         case VINEYARD_CELLAR:
         case VINEYARD_CELLAR_BASEMENT:
-            setSpriteViewSpacePosition(0xA3, 16.0f, -4.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 16.0f, -4.0f, 8.0f);
             break;
 
         case ROAD:
-            setSpriteViewSpacePosition(0xA3, 24.0f, -44.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 24.0f, -44.0f, 8.0f);
             break;
         
         case FARM:
@@ -8281,7 +8283,7 @@ void loadPauseScreenMapScreenCallback(void) {
         case COOP:
         case KITCHEN:
         case BATHROOM:
-            setSpriteViewSpacePosition(0xA3, 64.0f, -56.0f, 8.0f);
+            setSpriteViewSpacePosition(VILLAGE_MAP_LOCATION_MARKER, 64.0f, -56.0f, 8.0f);
             break;
         
     }
@@ -8289,12 +8291,12 @@ void loadPauseScreenMapScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
-    overlayScreenTable.unk_8 = 0;
-    overlayScreenTable.unk_9 = 0;
-    overlayScreenTable.unk_A = 0;
-    overlayScreenTable.unk_B = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = VILLAGE_MAP_START;
+    overlayScreenTable.cursorColumn = 0;
+    overlayScreenTable.cursorRow = 0;
+    overlayScreenTable.calendarColumn = 0;
+    overlayScreenTable.calendarRow = 0;
     
     setMainLoopCallbackFunctionIndex(PAUSE_SCREEN_MAP);
 
@@ -8304,39 +8306,39 @@ void loadPauseScreenMapScreenCallback(void) {
 
 void pauseScreenMapCallback(void) {    
 
-    u8 temp = 0;
+    u8 set = 0;
 
     switch (overlayScreenTable.screenState) {
         
-        case 0:
-            updateSpriteRGBA(0x82, 255, 255, 255, 255, 24);
-            updateSpriteRGBA(0xA3, 255, 255, 255, 255, 24);
-            overlayScreenTable.screenState = 1;
+        case VILLAGE_MAP_START:
+            updateSpriteRGBA(VILLAGE_MAP, 255, 255, 255, 255, 24);
+            updateSpriteRGBA(VILLAGE_MAP_LOCATION_MARKER, 255, 255, 255, 255, 24);
+            overlayScreenTable.screenState = VILLAGE_MAP_FADE_IN;
             break;
             
-        case 1:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
-                overlayScreenTable.screenState = 2;
+        case VILLAGE_MAP_FADE_IN:
+            if (checkSpriteRGBAUpdateFinished(VILLAGE_MAP)) {
+                overlayScreenTable.screenState = VILLAGE_MAP_DISPLAYED;
             }
             break;
             
-        case 2:
-            if ((checkButtonPressed(CONTROLLER_1, BUTTON_B)) && (temp == 0)) {
-                updateSpriteRGBA(0x82, 0, 0, 0, 0, 24);
-                updateSpriteRGBA(0xA3, 0, 0, 0, 0, 24);
-                overlayScreenTable.screenState = 3;
+        case VILLAGE_MAP_DISPLAYED:
+            if ((checkButtonPressed(CONTROLLER_1, BUTTON_B)) && (set == 0)) {
+                updateSpriteRGBA(VILLAGE_MAP, 0, 0, 0, 0, 24);
+                updateSpriteRGBA(VILLAGE_MAP_LOCATION_MARKER, 0, 0, 0, 0, 24);
+                overlayScreenTable.screenState = VILLAGE_MAP_FADE_OUT;
                 playSfx(CLOSE_SFX);
             }
             break;
             
-        case 3:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+        case VILLAGE_MAP_FADE_OUT:
+            if (checkSpriteRGBAUpdateFinished(VILLAGE_MAP)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 4;
+                overlayScreenTable.screenState = VILLAGE_MAP_EXIT;
             }
             break;
             
-        case 4:
+        case VILLAGE_MAP_EXIT:
             initializePauseScreenBackground();
             break;
 
@@ -8371,8 +8373,8 @@ void loadRaceBettingScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
     
     gRacingContext.playerBets[gRacingContext.currentRaceIndex][0] = 0;
     gRacingContext.playerBets[gRacingContext.currentRaceIndex][1] = 0;
@@ -8393,164 +8395,164 @@ void loadRaceBettingScreenSprites(void) {
 
     setMoneySprites();
     
-    dmaSprite(0x81, (u32)&_photoSmallTextureSegmentRomStart, (u32)&_photoSmallTextureSegmentRomEnd, (u32)&_photoSmallAssetsIndexSegmentRomStart, (u32)&_photoSmallAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x81, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x81, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x81, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x81, TRUE);
-    startSpriteAnimation(0x81, 0, 0);
+    dmaSprite(RACE_BETTING_BACKGROUND, (u32)&_photoSmallTextureSegmentRomStart, (u32)&_photoSmallTextureSegmentRomEnd, (u32)&_photoSmallAssetsIndexSegmentRomStart, (u32)&_photoSmallAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_BACKGROUND, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_BACKGROUND, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_BACKGROUND, TRUE);
+    startSpriteAnimation(RACE_BETTING_BACKGROUND, 0, 0);
 
-    dmaSprite(0x82, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
+    dmaSprite(RACE_BETTING_TITLE, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_TITLE, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_TITLE, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_TITLE, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_TITLE, TRUE);
 
     // check horse or dog race
     if (checkDailyEventBit(HORSE_RACE)) {
-        startSpriteAnimation(0x82, 0, 0);
+        startSpriteAnimation(RACE_BETTING_TITLE, 0, 0);
     } else {
-        startSpriteAnimation(0x82, 0, 1);
+        startSpriteAnimation(RACE_BETTING_TITLE, 0, 1);
     }
     
-    dmaSprite(0x83, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    dmaSprite(RACE_BETTING_RACER_LIST, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
 
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 1, 0);
+    setSpriteViewSpacePosition(RACE_BETTING_RACER_LIST, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_RACER_LIST, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_RACER_LIST, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_RACER_LIST, TRUE);
+    startSpriteAnimation(RACE_BETTING_RACER_LIST, 1, 0);
 
-    dmaSprite(0x84, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 2, 0);
+    dmaSprite(RACE_BETTING_MEDAL_BALANCE_1, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_MEDAL_BALANCE_1, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_MEDAL_BALANCE_1, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_MEDAL_BALANCE_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_MEDAL_BALANCE_1, TRUE);
+    startSpriteAnimation(RACE_BETTING_MEDAL_BALANCE_1, 2, 0);
     
-    dmaSprite(0xB9, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0xB9, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0xB9, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0xB9, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0xB9, TRUE);
-    startSpriteAnimation(0xB9, 1, 1);
+    dmaSprite(RACE_BETTING_ROW_1, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_ROW_1, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_ROW_1, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_ROW_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_ROW_1, TRUE);
+    startSpriteAnimation(RACE_BETTING_ROW_1, 1, 1);
 
-    dmaSprite(0xBA, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0xBA, 0.0f, -16.0f, 8.0f);
-    setSpriteColor(0xBA, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0xBA, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0xBA, TRUE);
-    startSpriteAnimation(0xBA, 1, 1);
+    dmaSprite(RACE_BETTING_ROW_2, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_ROW_2, 0.0f, -16.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_ROW_2, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_ROW_2, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_ROW_2, TRUE);
+    startSpriteAnimation(RACE_BETTING_ROW_2, 1, 1);
     
-    dmaSprite(0xBB, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0xBB, 0.0f, -32.0f, 8.0f);
-    setSpriteColor(0xBB, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0xBB, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0xBB, TRUE);
-    startSpriteAnimation(0xBB, 1, 1);
+    dmaSprite(RACE_BETTING_ROW_3, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_ROW_3, 0.0f, -32.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_ROW_3, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_ROW_3, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_ROW_3, TRUE);
+    startSpriteAnimation(RACE_BETTING_ROW_3, 1, 1);
     
-    dmaSprite(0xBC, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0xBC, 0.0f, -48.0f, 8.0f);
-    setSpriteColor(0xBC, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0xBC, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0xBC, TRUE);
-    startSpriteAnimation(0xBC, 1, 1);
+    dmaSprite(RACE_BETTING_ROW_4, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_ROW_4, 0.0f, -48.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_ROW_4, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_ROW_4, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_ROW_4, TRUE);
+    startSpriteAnimation(RACE_BETTING_ROW_4, 1, 1);
     
-    dmaSprite(0xBD, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0xBD, 0.0f, -64.0f, 8.0f);
-    setSpriteColor(0xBD, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0xBD, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0xBD, TRUE);
-    startSpriteAnimation(0xBD, 1, 1);
+    dmaSprite(RACE_BETTING_ROW_5, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_ROW_5, 0.0f, -64.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_ROW_5, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_ROW_5, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_ROW_5, TRUE);
+    startSpriteAnimation(RACE_BETTING_ROW_5, 1, 1);
     
-    dmaSprite(0xBE, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0xBE, 0.0f, -80.0f, 8.0f);
-    setSpriteColor(0xBE, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0xBE, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0xBE, TRUE);
-    startSpriteAnimation(0xBE, 1, 1);
+    dmaSprite(RACE_BETTING_ROW_6, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_ROW_6, 0.0f, -80.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_ROW_6, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_ROW_6, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_ROW_6, TRUE);
+    startSpriteAnimation(RACE_BETTING_ROW_6, 1, 1);
     
-    dmaSprite(0x85, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x85, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x85, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x85, TRUE);
-    startSpriteAnimation(0x85, 2, 1);
+    dmaSprite(RACE_BETTING_MEDAL_BALANCE_2, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_MEDAL_BALANCE_2, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_BETTING_MEDAL_BALANCE_2, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_MEDAL_BALANCE_2, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_MEDAL_BALANCE_2, TRUE);
+    startSpriteAnimation(RACE_BETTING_MEDAL_BALANCE_2, 2, 1);
 
-    dmaSprite(0x86, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x86, 0.0f, 0.0f, 32.0f);
-    setSpriteColor(0x86, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x86, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x86, TRUE);
-    startSpriteAnimation(0x86, 2, 0);
+    dmaSprite(RACE_BETTING_OK_BUTTON, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(RACE_BETTING_OK_BUTTON, 0.0f, 0.0f, 32.0f);
+    setSpriteColor(RACE_BETTING_OK_BUTTON, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_BETTING_OK_BUTTON, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_BETTING_OK_BUTTON, TRUE);
+    startSpriteAnimation(RACE_BETTING_OK_BUTTON, 2, 0);
 
     dmaSprite(CURSOR_HAND, &_dialogueButtonIconsTextureSegmentRomStart, &_dialogueButtonIconsTextureSegmentRomEnd, &_dialogueButtonIconsAssetsIndexSegmentRomStart, &_dialogueButtonIconsAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)DIALOGUE_ICON_TEXTURE_BUFFER, NULL, (u16*)DIALOGUE_ICON_PALETTE_BUFFER, (AnimationFrameMetadata*)DIALOGUE_ICON_ANIMATION_FRAME_METADATA_BUFFER, (u32*)DIALOGUE_ICON_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
     setBilinearFiltering(CURSOR_HAND, TRUE);
     setSpriteColor(CURSOR_HAND, 255, 255, 255, 255);
     
-    setNumberSprites(2, 0x97, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -98.0f, -153.0f, 256.0f, 10);
+    setNumberSprites(2, 151, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -98.0f, -153.0f, 256.0f, 10);
     dmaNumberSprites(2, medalBalance, 3, 3);
     setNumberSpritesRGBA(2, 255, 255, 255, 255);
 
-    setNumberSprites(3, 0x9B, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -48.0f, 256.0f, 10);
+    setNumberSprites(3, 155, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -48.0f, 256.0f, 10);
     
     dmaNumberSprites(3, gRacingContext.playerBets[gRacingContext.currentRaceIndex][0], 1, 3);
     setNumberSpritesRGBA(3, 255, 255, 255, 255);
 
-    setNumberSprites(4, 0x9D, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -64.0f, 256.0f, 10);
+    setNumberSprites(4, 157, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -64.0f, 256.0f, 10);
     
     dmaNumberSprites(4, gRacingContext.playerBets[gRacingContext.currentRaceIndex][1], 1, 3);
     setNumberSpritesRGBA(4, 255, 255, 255, 255);
     
-    setNumberSprites(5, 0x9F, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -80.0f, 256.0f, 10);
+    setNumberSprites(5, 159, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -80.0f, 256.0f, 10);
     
     dmaNumberSprites(5, gRacingContext.playerBets[gRacingContext.currentRaceIndex][2], 1, 3);
     setNumberSpritesRGBA(5, 255, 255, 255, 255);
     
-    setNumberSprites(6, 0xA1, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -96.0f, 256.0f, 10);
+    setNumberSprites(6, 161, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -96.0f, 256.0f, 10);
     
     dmaNumberSprites(6, gRacingContext.playerBets[gRacingContext.currentRaceIndex][3], 1, 3);
     setNumberSpritesRGBA(6, 255, 255, 255, 255);
     
-    setNumberSprites(7, 0xA3, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -112.0f, 256.0f, 10);
+    setNumberSprites(7, 163, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -112.0f, 256.0f, 10);
     
     dmaNumberSprites(7, gRacingContext.playerBets[gRacingContext.currentRaceIndex][4], 1, 3);
     setNumberSpritesRGBA(7, 255, 255, 255, 255);
     
-    setNumberSprites(8, 0xA5, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -128.0f, 256.0f, 10);
+    setNumberSprites(8, 165, &_moneyTextureSegmentRomStart, &_moneyTextureSegmentRomEnd, &_moneyAssetsIndexSegmentRomStart, &_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -128.0f, 256.0f, 10);
     
     dmaNumberSprites(8, gRacingContext.playerBets[gRacingContext.currentRaceIndex][5], 1, 3);
     setNumberSpritesRGBA(8, 255, 255, 255, 255);
 
-    setNumberSprites(9, 0xA7, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 34.0f, 256.0f, 8);
+    setNumberSprites(9, 167, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 34.0f, 256.0f, 8);
     
     dmaNumberSprites(9, gRacingContext.displayOdds[0], 2, 3);
     setNumberSpritesRGBA(9, 255, 255, 255, 255);
     
-    setNumberSprites(0xA, 0xAA, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 18.0f, 256.0f, 8);
+    setNumberSprites(10, 170, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 18.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xA, gRacingContext.displayOdds[1], 2, 3);
-    setNumberSpritesRGBA(0xA, 255, 255, 255, 255);
+    dmaNumberSprites(10, gRacingContext.displayOdds[1], 2, 3);
+    setNumberSpritesRGBA(10, 255, 255, 255, 255);
     
-    setNumberSprites(0xB, 0xAD, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 2.0f, 256.0f, 8);
+    setNumberSprites(11, 173, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, 2.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xB, gRacingContext.displayOdds[2], 2, 3);
-    setNumberSpritesRGBA(0xB, 255, 255, 255, 255);
+    dmaNumberSprites(11, gRacingContext.displayOdds[2], 2, 3);
+    setNumberSpritesRGBA(11, 255, 255, 255, 255);
     
-    setNumberSprites(0xC, 0xB0, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -14.0f, 256.0f, 8);
+    setNumberSprites(12, 176, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -14.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xC, gRacingContext.displayOdds[3], 2, 3);
-    setNumberSpritesRGBA(0xC, 255, 255, 255, 255);
+    dmaNumberSprites(12, gRacingContext.displayOdds[3], 2, 3);
+    setNumberSpritesRGBA(12, 255, 255, 255, 255);
     
-    setNumberSprites(13, 0xB3, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -30.0f, 256.0f, 8);
+    setNumberSprites(13, 179, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -30.0f, 256.0f, 8);
     
     dmaNumberSprites(13, gRacingContext.displayOdds[4], 2, 3);
     setNumberSpritesRGBA(13, 255, 255, 255, 255);
     
-    setNumberSprites(0xE, 0xB6, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -46.0f, 256.0f, 8);
+    setNumberSprites(14, 182, &_raceBettingUITextureSegmentRomStart, &_raceBettingUITextureSegmentRomEnd, &_raceBettingUIAssetsIndexSegmentRomStart, &_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 14.0f, -46.0f, 256.0f, 8);
     
-    dmaNumberSprites(0xE, gRacingContext.displayOdds[5], 2, 3);
-    setNumberSpritesRGBA(0xE, 255, 255, 255, 255);
+    dmaNumberSprites(14, gRacingContext.displayOdds[5], 2, 3);
+    setNumberSpritesRGBA(14, 255, 255, 255, 255);
     
     initializeRaceBettingMessageBoxes();
     fadeInRaceBettingSprites();
@@ -8561,20 +8563,20 @@ void loadRaceBettingScreenSprites(void) {
 
 void initializeRaceBettingMessageBoxes(void) {
     
-    setGameVariableString(0x2A, gRacingContext.racerNames[0], 6);
-    setGameVariableString(0x2B, gRacingContext.racerNames[1], 6);
-    setGameVariableString(0x2C, gRacingContext.racerNames[2], 6);
-    setGameVariableString(0x2D, gRacingContext.racerNames[3], 6);
-    setGameVariableString(0x2E, gRacingContext.racerNames[4], 6);
-    setGameVariableString(0x2F, gRacingContext.racerNames[5], 6);
+    setGameVariableString(42, gRacingContext.racerNames[0], 6);
+    setGameVariableString(43, gRacingContext.racerNames[1], 6);
+    setGameVariableString(44, gRacingContext.racerNames[2], 6);
+    setGameVariableString(45, gRacingContext.racerNames[3], 6);
+    setGameVariableString(46, gRacingContext.racerNames[4], 6);
+    setGameVariableString(47, gRacingContext.racerNames[5], 6);
     
     initializeEmptyMessageBox(0, (u8*)MESSAGE_BOX_1_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(0, -22.0f, 24.0f, 0);
-    setMessageBoxLineAndRowSizes(0, 0xA, 2);
+    setMessageBoxLineAndRowSizes(0, 10, 2);
     setMessageBoxSpacing(0, 0, 2);
     setMessageBoxFont(0, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(0, -4, 2);
-    setMessageBoxSpriteIndices(0, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(0, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(0, BUTTON_A);
     setMessageBoxScrollSpeed(0, 1);
     initializeMessageBox(0, TEXT_1_TEXT_INDEX, 18, MESSAGE_BOX_MODE_NO_INPUT);
@@ -8582,11 +8584,11 @@ void initializeRaceBettingMessageBoxes(void) {
     
     initializeEmptyMessageBox(1, (u8*)MESSAGE_BOX_2_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(1, -22.0f, 8.0f, 0);
-    setMessageBoxLineAndRowSizes(1, 0xA, 2);
+    setMessageBoxLineAndRowSizes(1, 10, 2);
     setMessageBoxSpacing(1, 0, 2);
     setMessageBoxFont(1, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(1, -4, 2);
-    setMessageBoxSpriteIndices(1, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(1, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(1, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(1, BUTTON_A);
     setMessageBoxScrollSpeed(1, 1);
     initializeMessageBox(1, TEXT_1_TEXT_INDEX, 19, MESSAGE_BOX_MODE_NO_INPUT);
@@ -8594,11 +8596,11 @@ void initializeRaceBettingMessageBoxes(void) {
     
     initializeEmptyMessageBox(2, (u8*)MESSAGE_BOX_3_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(2, -22.0f, -8.0f, 0);
-    setMessageBoxLineAndRowSizes(2, 0xA, 2);
+    setMessageBoxLineAndRowSizes(2, 10, 2);
     setMessageBoxSpacing(2, 0, 2);
     setMessageBoxFont(2, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(2, -4, 2);
-    setMessageBoxSpriteIndices(2, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(2, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(2, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(2, BUTTON_A);
     setMessageBoxScrollSpeed(2, 1);
     initializeMessageBox(2, TEXT_1_TEXT_INDEX, 20, MESSAGE_BOX_MODE_NO_INPUT);
@@ -8606,11 +8608,11 @@ void initializeRaceBettingMessageBoxes(void) {
     
     initializeEmptyMessageBox(3, (u8*)MESSAGE_BOX_4_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(3, -22.0f, -24.0f, 0);
-    setMessageBoxLineAndRowSizes(3, 0xA, 2);
+    setMessageBoxLineAndRowSizes(3, 10, 2);
     setMessageBoxSpacing(3, 0, 2);
     setMessageBoxFont(3, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(3, -4, 2);
-    setMessageBoxSpriteIndices(3, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(3, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(3, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(3, BUTTON_A);
     setMessageBoxScrollSpeed(3, 1);
     initializeMessageBox(3, TEXT_1_TEXT_INDEX, 21, MESSAGE_BOX_MODE_NO_INPUT);
@@ -8618,11 +8620,11 @@ void initializeRaceBettingMessageBoxes(void) {
     
     initializeEmptyMessageBox(4, (u8*)MESSAGE_BOX_5_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(4, -22.0f, -40.0f, 0);
-    setMessageBoxLineAndRowSizes(4, 0xA, 2);
+    setMessageBoxLineAndRowSizes(4, 10, 2);
     setMessageBoxSpacing(4, 0, 2);
     setMessageBoxFont(4, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(4, -4, 2);
-    setMessageBoxSpriteIndices(4, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(4, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(4, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(4, BUTTON_A);
     setMessageBoxScrollSpeed(4, 1);
     initializeMessageBox(4, TEXT_1_TEXT_INDEX, 22, MESSAGE_BOX_MODE_NO_INPUT);
@@ -8630,11 +8632,11 @@ void initializeRaceBettingMessageBoxes(void) {
     
     initializeEmptyMessageBox(5, (u8*)MESSAGE_BOX_6_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(5, -22.0f, -56.0f, 0);
-    setMessageBoxLineAndRowSizes(5, 0xA, 2);
+    setMessageBoxLineAndRowSizes(5, 10, 2);
     setMessageBoxSpacing(5, 0, 2);
     setMessageBoxFont(5, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(5, -4, 2);
-    setMessageBoxSpriteIndices(5, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(5, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(5, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(5, BUTTON_A);
     setMessageBoxScrollSpeed(5, 1);
     initializeMessageBox(5, TEXT_1_TEXT_INDEX, 23, MESSAGE_BOX_MODE_NO_INPUT);
@@ -8645,38 +8647,38 @@ void initializeRaceBettingMessageBoxes(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeInRaceBettingElements);
 
 void fadeInRaceBettingSprites(void) {
-    updateSpriteAlpha(0x8E, 0xFF, 24);
-    updateSpriteAlpha(0x81, 0xFF, 24);
-    updateSpriteAlpha(0x82, 0xFF, 24);
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
-    updateSpriteAlpha(0x85, 0xFF, 24);
-    updateSpriteAlpha(0x86, 0xFF, 24);
-    updateSpriteAlpha(0xB9, 0xFF, 24);
-    updateSpriteAlpha(0xBA, 0xFF, 24);
-    updateSpriteAlpha(0xBB, 0xFF, 24);
-    updateSpriteAlpha(0xBC, 0xFF, 24);
-    updateSpriteAlpha(0xBD, 0xFF, 24);
-    updateSpriteAlpha(0xBE, 0xFF, 24);
+    updateSpriteAlpha(MONEY_BACKGROUND, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_BACKGROUND, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_TITLE, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_RACER_LIST, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_MEDAL_BALANCE_1, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_MEDAL_BALANCE_2, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_OK_BUTTON, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_1, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_2, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_3, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_4, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_5, 255, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_6, 255, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeOutRaceBettingElements);
 
 void fadeOutRaceBettingSprites(void) {
 
-    updateSpriteAlpha(0x8E, 0, 24);
-    updateSpriteAlpha(0x81, 0, 24);
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
-    updateSpriteAlpha(0x86, 0, 24);
-    updateSpriteAlpha(0xB9, 0, 24);
-    updateSpriteAlpha(0xBA, 0, 24);
-    updateSpriteAlpha(0xBB, 0, 24);
-    updateSpriteAlpha(0xBC, 0, 24);
-    updateSpriteAlpha(0xBD, 0, 24);
-    updateSpriteAlpha(0xBE, 0, 24);
+    updateSpriteAlpha(MONEY_BACKGROUND, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_BACKGROUND, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_TITLE, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_RACER_LIST, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_MEDAL_BALANCE_1, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_MEDAL_BALANCE_2, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_OK_BUTTON, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_1, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_2, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_3, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_4, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_5, 0, 24);
+    updateSpriteAlpha(RACE_BETTING_ROW_6, 0, 24);
 
     deactivateMessageBox(0);
     deactivateMessageBox(1);
@@ -8694,11 +8696,11 @@ void fadeOutRaceBettingSprites(void) {
     deactivateNumberSprites(7);
     deactivateNumberSprites(8);
     deactivateNumberSprites(9);
-    deactivateNumberSprites(0xA);
-    deactivateNumberSprites(0xB);
-    deactivateNumberSprites(0xC);
-    deactivateNumberSprites(0xD);
-    deactivateNumberSprites(0xE);
+    deactivateNumberSprites(10);
+    deactivateNumberSprites(11);
+    deactivateNumberSprites(12);
+    deactivateNumberSprites(13);
+    deactivateNumberSprites(14);
 
     initializeMainMessageBoxes();
 
@@ -8713,36 +8715,36 @@ void raceBettingScreenCallback(void) {
     
     switch (overlayScreenTable.screenState) {
         
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadRaceBettingScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
         
-        case 1:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+        case OVERLAY_STATE_FADE_IN:
+            if (checkSpriteRGBAUpdateFinished(RACE_BETTING_TITLE)) {
                 setSpriteViewSpacePosition(CURSOR_HAND, -112.0f, (-(overlayScreenTable.cellIndex * 16) + 24), 32.0f);
                 startSpriteAnimation(CURSOR_HAND, 3, 0);
-                overlayScreenTable.screenState = 4;
+                overlayScreenTable.screenState = RACE_BETTING_PICK_RACER;
             }
             
             break;
         
-        case 2:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+        case OVERLAY_STATE_FADE_OUT:
+            if (checkSpriteRGBAUpdateFinished(RACE_BETTING_TITLE)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
         
-        case 4:
+        case RACE_BETTING_PICK_RACER:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST) && !set) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH) && !set) {
                 
                 if (overlayScreenTable.cellIndex) {
                     overlayScreenTable.cellIndex--;
@@ -8750,7 +8752,7 @@ void raceBettingScreenCallback(void) {
                     setSpriteViewSpacePosition(CURSOR_HAND, -112.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 24), 32.0f);
                 } else {
                     overlayScreenTable.cellIndex = 0xFF;
-                    overlayScreenTable.screenState = 6;
+                    overlayScreenTable.screenState = RACE_BETTING_OK;
                     playSfx(MOVE_CURSOR_SFX);
                     setSpriteViewSpacePosition(CURSOR_HAND, 96.0f, -96.0f, 32.0f);
                 }
@@ -8760,7 +8762,7 @@ void raceBettingScreenCallback(void) {
                 
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST) && !set) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH) && !set) {
                 
                     if ((overlayScreenTable.cellIndex) != 5) {
                         overlayScreenTable.cellIndex++;
@@ -8768,7 +8770,7 @@ void raceBettingScreenCallback(void) {
                         setSpriteViewSpacePosition(CURSOR_HAND, -112.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 24), 32.0f);
                     } else {
                         overlayScreenTable.cellIndex = 0xFF;
-                        overlayScreenTable.screenState = 6;
+                        overlayScreenTable.screenState = RACE_BETTING_OK;
                         playSfx(MOVE_CURSOR_SFX);
                         setSpriteViewSpacePosition(CURSOR_HAND, 96.0f, -96.0f, 32.0f);
                     }
@@ -8778,7 +8780,7 @@ void raceBettingScreenCallback(void) {
             }
             
             if (checkButtonPressed(CONTROLLER_1, BUTTON_A) && !set) {
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = RACE_BETTING_CHANGE_BET;
                 setSpriteViewSpacePosition(CURSOR_HAND, 32.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 24), 32.0f);
                 set = TRUE;
                 playSfx(SELECT_1_SFX);
@@ -8786,23 +8788,23 @@ void raceBettingScreenCallback(void) {
             
             if ((checkButtonPressed(CONTROLLER_1, BUTTON_START)) && !set) {
                 overlayScreenTable.cellIndex = 0xFF;
-                overlayScreenTable.screenState = 6;
+                overlayScreenTable.screenState = RACE_BETTING_OK;
                 playSfx(MOVE_CURSOR_SFX);
                 setSpriteViewSpacePosition(CURSOR_HAND, 96.0f, -96.0f, 32.0f);
             }
             
             break;
 
-        case 5:
+        case RACE_BETTING_CHANGE_BET:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     
-                    if (adjustValue(raceBettingGold, 50, gGold) == 50) {
+                    if (adjustValue(raceBettingGold, RACE_BET_COST, gGold) == RACE_BET_COST) {
                         
                         if (gRacingContext.playerBets[gRacingContext.currentRaceIndex][overlayScreenTable.cellIndex]) {
-                            raceBettingGold += adjustValue(raceBettingGold, 50, gGold);
+                            raceBettingGold += adjustValue(raceBettingGold, RACE_BET_COST, gGold);
                             gRacingContext.playerBets[gRacingContext.currentRaceIndex][overlayScreenTable.cellIndex]--;
                             playSfx(MOVE_CURSOR_SFX);
                         }
@@ -8818,14 +8820,14 @@ void raceBettingScreenCallback(void) {
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
 
                 if (!set) {
 
-                    if (adjustValue(raceBettingGold, -50, gGold) == -50) {
+                    if (adjustValue(raceBettingGold, -RACE_BET_COST, gGold) == -RACE_BET_COST) {
 
-                        if (gRacingContext.playerBets[gRacingContext.currentRaceIndex][overlayScreenTable.cellIndex] != 99) {
-                            raceBettingGold += adjustValue(raceBettingGold, -50, gGold);
+                        if (gRacingContext.playerBets[gRacingContext.currentRaceIndex][overlayScreenTable.cellIndex] != MAX_RACE_BET) {
+                            raceBettingGold += adjustValue(raceBettingGold, -RACE_BET_COST, gGold);
                             gRacingContext.playerBets[gRacingContext.currentRaceIndex][overlayScreenTable.cellIndex]++;
                             playSfx(MOVE_CURSOR_SFX);
                         }
@@ -8842,7 +8844,7 @@ void raceBettingScreenCallback(void) {
             if ((checkButtonPressed(CONTROLLER_1, BUTTON_B | BUTTON_A))) {
 
                 if (!set) {
-                    overlayScreenTable.screenState = 4;
+                    overlayScreenTable.screenState = RACE_BETTING_PICK_RACER;
                     setSpriteViewSpacePosition(CURSOR_HAND, -112.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 24), 32.0f);
                     set = TRUE;
                     playSfx(CLOSE_SFX);
@@ -8855,28 +8857,28 @@ void raceBettingScreenCallback(void) {
                 
             break;
 
-        case 6:
+        case RACE_BETTING_OK:
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     overlayScreenTable.cellIndex = 5;
                     playSfx(MOVE_CURSOR_SFX);
                     setSpriteViewSpacePosition(CURSOR_HAND, -112.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 24), 32.0f);
                     set = TRUE;
-                    overlayScreenTable.screenState = 4;
+                    overlayScreenTable.screenState = RACE_BETTING_PICK_RACER;
                 }
                 
             }
 
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 
                 if (!set) {
                     overlayScreenTable.cellIndex = 0;
                     playSfx(MOVE_CURSOR_SFX);
                     setSpriteViewSpacePosition(CURSOR_HAND, -112.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 24), 32.0f);
                     set = TRUE;
-                    overlayScreenTable.screenState = 4;
+                    overlayScreenTable.screenState = RACE_BETTING_PICK_RACER;
                 }
                 
             }
@@ -8907,7 +8909,7 @@ void raceBettingScreenCallback(void) {
                     set = TRUE;
                     
                     fadeOutRaceBettingSprites();
-                    overlayScreenTable.screenState = 2;
+                    overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
                     
                     playSfx(SELECT_1_SFX);
                     
@@ -8918,10 +8920,10 @@ void raceBettingScreenCallback(void) {
         
         }
     
-    if (overlayScreenTable.screenState >= 4 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+    if (overlayScreenTable.screenState >= RACE_BETTING_PICK_RACER && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
         resetAnimationState(CURSOR_HAND);
         fadeOutRaceBettingSprites();
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -9198,14 +9200,14 @@ void updateDogRaceContext(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", func_800CC11C);
 
 // unused or inline
-bool func_800CC11C(u8 arg0, u8 arg1, u8 arg2) {
+bool func_800CC11C(u8 raceIndex, u8 racerCount, u8 odds) {
 
     bool result = FALSE;
     u8 i;
     
-    for (i = 0; i < arg1; i++) {
+    for (i = 0; i < racerCount; i++) {
 
-        if (gRacingContext.racerOdds[arg0][i] == arg2) {
+        if (gRacingContext.racerOdds[raceIndex][i] == odds) {
             result = TRUE;
         }
         
@@ -9223,10 +9225,10 @@ void initializeRaceContext(void) {
     
     u8 i;
     
-    u8 temp;
-    u8 temp2;
-    u8 temp3;
-    u8 temp4;
+    u8 racerNameIndex;
+    u8 odds;
+    u8 rivalRaceIndex;
+    u8 remainingOdds;
 
     for (i = 0; i < 19; i++) {
         racerPicked[i] = 0;
@@ -9240,27 +9242,27 @@ void initializeRaceContext(void) {
 
     i = 0;
 
-    temp4 = getRandomNumberInRange(40, 100);
+    remainingOdds = getRandomNumberInRange(40, 100);
     
     for (i = 0; i < 6; ) {
 
-        temp = getRandomNumberInRange(1, 18); 
+        racerNameIndex = getRandomNumberInRange(1, 18); 
 
-        if (racerPicked[temp] == 0) {
+        if (racerPicked[racerNameIndex] == 0) {
 
-            gRacingContext.racerNameIndices[0][i] = temp;
+            gRacingContext.racerNameIndices[0][i] = racerNameIndex;
 
-            temp2 = getRandomNumberInRange(1, temp4 / 2);
+            odds = getRandomNumberInRange(1, remainingOdds / 2);
 
-            temp4 -= temp2;
+            remainingOdds -= odds;
 
-            gRacingContext.racerOdds[0][i] = temp2;
+            gRacingContext.racerOdds[0][i] = odds;
 
-            if (temp4 < 2) {
-                temp4 = 2;
+            if (remainingOdds < 2) {
+                remainingOdds = 2;
             }
 
-            racerPicked[temp] = 0xFF;
+            racerPicked[racerNameIndex] = 0xFF;
 
             i++;
             
@@ -9270,27 +9272,27 @@ void initializeRaceContext(void) {
 
     i = 0;
 
-    temp4 = getRandomNumberInRange(40, 100);
+    remainingOdds = getRandomNumberInRange(40, 100);
     
     for (i = 0; i < 6; ) {
 
-        temp = getRandomNumberInRange(1, 18);
+        racerNameIndex = getRandomNumberInRange(1, 18);
 
-        if (racerPicked[temp] == 0) {
+        if (racerPicked[racerNameIndex] == 0) {
 
-            gRacingContext.racerNameIndices[1][i] = temp;
+            gRacingContext.racerNameIndices[1][i] = racerNameIndex;
 
-            temp2 = getRandomNumberInRange(1, temp4 / 2);
+            odds = getRandomNumberInRange(1, remainingOdds / 2);
 
-            temp4 -= temp2;
+            remainingOdds -= odds;
 
-            gRacingContext.racerOdds[1][i] = temp2;
+            gRacingContext.racerOdds[1][i] = odds;
 
-            if (temp4 < 2) {
-                temp4 = 2;
+            if (remainingOdds < 2) {
+                remainingOdds = 2;
             }
 
-            racerPicked[temp] = 0xFF;
+            racerPicked[racerNameIndex] = 0xFF;
 
             i++;
             
@@ -9300,27 +9302,27 @@ void initializeRaceContext(void) {
 
     i = 0;
 
-    temp4 = getRandomNumberInRange(40, 100);
+    remainingOdds = getRandomNumberInRange(40, 100);
     
     for (i = 0; i < 6; ) {
 
-        temp = getRandomNumberInRange(1, 18);
+        racerNameIndex = getRandomNumberInRange(1, 18);
         
-        if (racerPicked[temp] == 0) {
+        if (racerPicked[racerNameIndex] == 0) {
 
-            gRacingContext.racerNameIndices[2][i] = temp;
+            gRacingContext.racerNameIndices[2][i] = racerNameIndex;
 
-            temp2 = getRandomNumberInRange(1, temp4 / 2);
+            odds = getRandomNumberInRange(1, remainingOdds / 2);
 
-            temp4 -= temp2;
+            remainingOdds -= odds;
 
-            gRacingContext.racerOdds[2][i] = temp2;
+            gRacingContext.racerOdds[2][i] = odds;
 
-            if (temp4 < 2) {
-                temp4 = 2;
+            if (remainingOdds < 2) {
+                remainingOdds = 2;
             }
 
-            racerPicked[temp] = 0xFF;
+            racerPicked[racerNameIndex] = 0xFF;
 
             i++;
             
@@ -9329,15 +9331,15 @@ void initializeRaceContext(void) {
     }
 
     if (checkLifeEventBit(ENTERED_HORSE_RACE)) {
-        temp3 = getRandomNumberInRange(0, 2);
-        gRacingContext.racerNameIndices[temp3][3] = 0;
-        gRacingContext.rivalEntryRaceIndex = temp3;
+        rivalRaceIndex = getRandomNumberInRange(0, 2);
+        gRacingContext.racerNameIndices[rivalRaceIndex][3] = 0;
+        gRacingContext.rivalEntryRaceIndex = rivalRaceIndex;
     }
 
     if (checkLifeEventBit(ENTERED_DOG_RACE)) {
-        temp3 = getRandomNumberInRange(0, 2);
-        gRacingContext.racerNameIndices[temp3][1] = 0;
-        gRacingContext.rivalEntryRaceIndex = temp3;
+        rivalRaceIndex = getRandomNumberInRange(0, 2);
+        gRacingContext.racerNameIndices[rivalRaceIndex][1] = 0;
+        gRacingContext.rivalEntryRaceIndex = rivalRaceIndex;
     }
     
     gRacingContext.playerBets[0][0] = 0;
@@ -9389,8 +9391,8 @@ void loadRaceResultsScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = OVERLAY_STATE_LOAD;
     
     setMainLoopCallbackFunctionIndex(HORSE_RACE_RESULTS);
     
@@ -9407,69 +9409,69 @@ void loadRaceResultsScreenCallback(void) {
 
 void loadRaceResultsScreenSprites(void) {
 
-    dmaSprite(0x81, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u8*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x81, 0.0f, -16.0f, 8.0f);
-    setSpriteColor(0x81, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x81, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x81, TRUE);
-    startSpriteAnimation(0x81, 0, 0);
+    dmaSprite(RACE_RESULTS_BACKGROUND, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u8*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, 0);
+    setSpriteViewSpacePosition(RACE_RESULTS_BACKGROUND, 0.0f, -16.0f, 8.0f);
+    setSpriteColor(RACE_RESULTS_BACKGROUND, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_RESULTS_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_RESULTS_BACKGROUND, TRUE);
+    startSpriteAnimation(RACE_RESULTS_BACKGROUND, 0, 0);
     
-    dmaSprite(0x82, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 3, gRacingContext.currentRaceIndex);
+    dmaSprite(RACE_RESULTS_TITLE, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
+    setSpriteViewSpacePosition(RACE_RESULTS_TITLE, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_RESULTS_TITLE, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_RESULTS_TITLE, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_RESULTS_TITLE, TRUE);
+    startSpriteAnimation(RACE_RESULTS_TITLE, 3, gRacingContext.currentRaceIndex);
     
-    dmaSprite(0x83, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 4, 0);
+    dmaSprite(RACE_RESULTS_LABELS, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
+    setSpriteViewSpacePosition(RACE_RESULTS_LABELS, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_RESULTS_LABELS, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_RESULTS_LABELS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_RESULTS_LABELS, TRUE);
+    startSpriteAnimation(RACE_RESULTS_LABELS, 4, 0);
     
-    dmaSprite(0x84, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x84, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 4, 1);
+    dmaSprite(RACE_RESULTS_MEDALS_ROW_1, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
+    setSpriteViewSpacePosition(RACE_RESULTS_MEDALS_ROW_1, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(RACE_RESULTS_MEDALS_ROW_1, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_RESULTS_MEDALS_ROW_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_RESULTS_MEDALS_ROW_1, TRUE);
+    startSpriteAnimation(RACE_RESULTS_MEDALS_ROW_1, 4, 1);
     
-    dmaSprite(0x85, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
-    setSpriteViewSpacePosition(0x85, 0.0f, -16.0f, 8.0f);
-    setSpriteColor(0x85, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x85, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x85, TRUE);
-    startSpriteAnimation(0x85, 4, 1);
+    dmaSprite(RACE_RESULTS_MEDALS_ROW_2, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, 0, 0, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, 0);
+    setSpriteViewSpacePosition(RACE_RESULTS_MEDALS_ROW_2, 0.0f, -16.0f, 8.0f);
+    setSpriteColor(RACE_RESULTS_MEDALS_ROW_2, 255, 255, 255, 0);
+    setSpriteBlendMode(RACE_RESULTS_MEDALS_ROW_2, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(RACE_RESULTS_MEDALS_ROW_2, TRUE);
+    startSpriteAnimation(RACE_RESULTS_MEDALS_ROW_2, 4, 1);
     
-    setNumberSprites(2, 0x97, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -153.0f, 256.0f, 10);
+    setNumberSprites(2, 151, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -153.0f, 256.0f, 10);
     
 // this is a US bug fix: update medal balance BEFORE displaying
 #ifndef _JP
     medalBalance += adjustValue(medalBalance, 
           gRacingContext.displayOdds[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 
-          9999);
+          MAX_MEDALS);
 #endif
     
     dmaNumberSprites(2, medalBalance, 3, 3);
     setNumberSpritesRGBA(2, 255, 255, 255, 255);
     
-    setNumberSprites(3, 0x9B, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -137.0f, 256.0f, 10);
+    setNumberSprites(3, 155, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -48.0f, -137.0f, 256.0f, 10);
     dmaNumberSprites(3, gRacingContext.displayOdds[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 3, 3);
     setNumberSpritesRGBA(3, 255, 255, 255, 255);
     
-    setNumberSprites(8, 0xA5, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -24.0f, -112.0f, 256.0f, 10);
+    setNumberSprites(8, 165, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -24.0f, -112.0f, 256.0f, 10);
     dmaNumberSprites(8, gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 1, 3);
     setNumberSpritesRGBA(8, 255, 255, 255, 255);
     
-    setNumberSprites(9, 0xA7, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 40.0f, -28.0f, 256.0f, 8);
+    setNumberSprites(9, 167, (u32)&_raceBettingUITextureSegmentRomStart, (u32)&_raceBettingUITextureSegmentRomEnd, (u32)&_raceBettingUIAssetsIndexSegmentRomStart, (u32)&_raceBettingUIAssetsIndexSegmentRomEnd, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 6, 0, 40.0f, -28.0f, 256.0f, 8);
     dmaNumberSprites(9, gRacingContext.displayOdds[gRacingContext.finishOrder[0]], 2, 3);
     setNumberSpritesRGBA(9, 255, 255, 255, 255);
     
     initializeRaceResultsMessageBoxes();
     fadeInRaceResultsSprites();
     
-    if (gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]] && !(checkHaveKeyItem(0xD))) {
+    if (gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]] && !(checkHaveKeyItem(MEDAL_BAG))) {
         acquireKeyItem(MEDAL_BAG);
     }
 
@@ -9477,7 +9479,7 @@ void loadRaceResultsScreenSprites(void) {
 #ifdef _JP
     medalBalance += adjustValue(medalBalance, 
           gRacingContext.displayOdds[gRacingContext.finishOrder[0]] * gRacingContext.playerBets[gRacingContext.currentRaceIndex][gRacingContext.finishOrder[0]], 
-          9999);
+          MAX_MEDALS);
 #endif
 
 }
@@ -9486,20 +9488,20 @@ void loadRaceResultsScreenSprites(void) {
 
 void initializeRaceResultsMessageBoxes(void) {
 
-    setGameVariableString(0x2A, gRacingContext.racerNames[gRacingContext.finishOrder[0]], 6);
-    setGameVariableString(0x2B, gRacingContext.racerNames[gRacingContext.finishOrder[1]], 6);
-    setGameVariableString(0x2C, gRacingContext.racerNames[gRacingContext.finishOrder[2]], 6);
-    setGameVariableString(0x2D, gRacingContext.racerNames[gRacingContext.finishOrder[3]], 6);
-    setGameVariableString(0x2E, gRacingContext.racerNames[gRacingContext.finishOrder[4]], 6);
-    setGameVariableString(0x2F, gRacingContext.racerNames[gRacingContext.finishOrder[5]], 6);
+    setGameVariableString(42, gRacingContext.racerNames[gRacingContext.finishOrder[0]], 6);
+    setGameVariableString(43, gRacingContext.racerNames[gRacingContext.finishOrder[1]], 6);
+    setGameVariableString(44, gRacingContext.racerNames[gRacingContext.finishOrder[2]], 6);
+    setGameVariableString(45, gRacingContext.racerNames[gRacingContext.finishOrder[3]], 6);
+    setGameVariableString(46, gRacingContext.racerNames[gRacingContext.finishOrder[4]], 6);
+    setGameVariableString(47, gRacingContext.racerNames[gRacingContext.finishOrder[5]], 6);
     
     initializeEmptyMessageBox(0, (u8*)MESSAGE_BOX_1_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(0, -32.0f, 32.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(0, 0xA, 2);
+    setMessageBoxLineAndRowSizes(0, 10, 2);
     setMessageBoxSpacing(0, 0, 2);
     setMessageBoxFont(0, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(0, -4, 2);
-    setMessageBoxSpriteIndices(0, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(0, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(0, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(0, BUTTON_A);
     setMessageBoxScrollSpeed(0, 1);
     initializeMessageBox(0, TEXT_1_TEXT_INDEX, 18, MESSAGE_BOX_MODE_NO_INPUT);
@@ -9507,11 +9509,11 @@ void initializeRaceResultsMessageBoxes(void) {
     
     initializeEmptyMessageBox(1, (u8*)MESSAGE_BOX_2_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(1, -32.0f, 16.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(1, 0xA, 2);
+    setMessageBoxLineAndRowSizes(1, 10, 2);
     setMessageBoxSpacing(1, 0, 2);
     setMessageBoxFont(1, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(1, -4, 2);
-    setMessageBoxSpriteIndices(1, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(1, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(1, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(1, BUTTON_A);
     setMessageBoxScrollSpeed(1, 1);
     initializeMessageBox(1, TEXT_1_TEXT_INDEX, 19, MESSAGE_BOX_MODE_NO_INPUT);
@@ -9519,11 +9521,11 @@ void initializeRaceResultsMessageBoxes(void) {
     
     initializeEmptyMessageBox(2, (u8*)MESSAGE_BOX_3_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(2, -32.0f, 0.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(2, 0xA, 2);
+    setMessageBoxLineAndRowSizes(2, 10, 2);
     setMessageBoxSpacing(2, 0, 2);
     setMessageBoxFont(2, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(2, -4, 2);
-    setMessageBoxSpriteIndices(2, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(2, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(2, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(2, BUTTON_A);
     setMessageBoxScrollSpeed(2, 1);
     initializeMessageBox(2, TEXT_1_TEXT_INDEX, 20, MESSAGE_BOX_MODE_NO_INPUT);
@@ -9531,11 +9533,11 @@ void initializeRaceResultsMessageBoxes(void) {
     
     initializeEmptyMessageBox(3, (u8*)MESSAGE_BOX_4_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(3, 96.0f, 32.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(3, 0xA, 2);
+    setMessageBoxLineAndRowSizes(3, 10, 2);
     setMessageBoxSpacing(3, 0, 2);
     setMessageBoxFont(3, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(3, -4, 2);
-    setMessageBoxSpriteIndices(3, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(3, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(3, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(3, BUTTON_A);
     setMessageBoxScrollSpeed(3, 1);
     initializeMessageBox(3, TEXT_1_TEXT_INDEX, 21, MESSAGE_BOX_MODE_NO_INPUT);
@@ -9543,11 +9545,11 @@ void initializeRaceResultsMessageBoxes(void) {
     
     initializeEmptyMessageBox(4, (u8*)MESSAGE_BOX_5_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(4, 96.0f, 16.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(4, 0xA, 2);
+    setMessageBoxLineAndRowSizes(4, 10, 2);
     setMessageBoxSpacing(4, 0, 2);
     setMessageBoxFont(4, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(4, -4, 2);
-    setMessageBoxSpriteIndices(4, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(4, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(4, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(4, BUTTON_A);
     setMessageBoxScrollSpeed(4, 1);
     initializeMessageBox(4, TEXT_1_TEXT_INDEX, 22, MESSAGE_BOX_MODE_NO_INPUT);
@@ -9555,11 +9557,11 @@ void initializeRaceResultsMessageBoxes(void) {
     
     initializeEmptyMessageBox(5, (u8*)MESSAGE_BOX_6_TEXT_BUFFER);
     setMessageBoxViewSpacePosition(5, 96.0f, 0.0f, 0.0f);
-    setMessageBoxLineAndRowSizes(5, 0xA, 2);
+    setMessageBoxLineAndRowSizes(5, 10, 2);
     setMessageBoxSpacing(5, 0, 2);
     setMessageBoxFont(5, 14, 14, (u8*)FONT_TEXTURE_BUFFER, (u16*)FONT_PALETTE_1_BUFFER);
-    setMessageBoxInterpolationWithFlags(5, -4, 2);
-    setMessageBoxSpriteIndices(5, 0xFF, 0, 0);
+    setMessageBoxInterpolationWithFlags(5, -4, TEXT_RENDER_MODE_INSTANT);
+    setMessageBoxSpriteIndices(5, MESSAGE_BOX_NO_SPRITE, 0, 0);
     setMessageBoxButtonMask(5, BUTTON_A);
     setMessageBoxScrollSpeed(5, 1);
     initializeMessageBox(5, TEXT_1_TEXT_INDEX, 23, MESSAGE_BOX_MODE_NO_INPUT);
@@ -9570,22 +9572,22 @@ void initializeRaceResultsMessageBoxes(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeInRaceResultsElements);
 
 void fadeInRaceResultsSprites(void) {
-    updateSpriteAlpha(0x81, 0xFF, 24);
-    updateSpriteAlpha(0x82, 0xFF, 24);
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
-    updateSpriteAlpha(0x85, 0xFF, 24);
+    updateSpriteAlpha(RACE_RESULTS_BACKGROUND, 255, 24);
+    updateSpriteAlpha(RACE_RESULTS_TITLE, 255, 24);
+    updateSpriteAlpha(RACE_RESULTS_LABELS, 255, 24);
+    updateSpriteAlpha(RACE_RESULTS_MEDALS_ROW_1, 255, 24);
+    updateSpriteAlpha(RACE_RESULTS_MEDALS_ROW_2, 255, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeOutRaceResultsElements);
 
 void fadeOutRaceResultsSprites(void) {
 
-    updateSpriteAlpha(0x81, 0, 24);
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
-    updateSpriteAlpha(0x85, 0, 24);
+    updateSpriteAlpha(RACE_RESULTS_BACKGROUND, 0, 24);
+    updateSpriteAlpha(RACE_RESULTS_TITLE, 0, 24);
+    updateSpriteAlpha(RACE_RESULTS_LABELS, 0, 24);
+    updateSpriteAlpha(RACE_RESULTS_MEDALS_ROW_1, 0, 24);
+    updateSpriteAlpha(RACE_RESULTS_MEDALS_ROW_2, 0, 24);
 
     deactivateMessageBox(0);
     deactivateMessageBox(1);
@@ -9607,33 +9609,33 @@ void fadeOutRaceResultsSprites(void) {
 
 void raceResultsScreenCallback(void) {
     
-    u16 temp = 0;
+    u16 set = 0;
 
     switch (overlayScreenTable.screenState) {
         
-        case 4:
+        case OVERLAY_STATE_DISPLAYED:
             break;
         
-        case 0:
+        case OVERLAY_STATE_LOAD:
             loadRaceResultsScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_IN;
             break;
         
-        case 1:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
-                overlayScreenTable.screenState = 4;
+        case OVERLAY_STATE_FADE_IN:
+            if (checkSpriteRGBAUpdateFinished(RACE_RESULTS_TITLE)) {
+                overlayScreenTable.screenState = OVERLAY_STATE_DISPLAYED;
             }
             break;
         
-        case 2:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+        case OVERLAY_STATE_FADE_OUT:
+            if (checkSpriteRGBAUpdateFinished(RACE_RESULTS_TITLE)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 3;
+                overlayScreenTable.screenState = OVERLAY_STATE_EXIT;
             }
             break;
         
-        case 3:
-            deactivateSprite(0x80);
+        case OVERLAY_STATE_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             setDailyEventBit(RACE_COMPLETED);
@@ -9643,13 +9645,13 @@ void raceResultsScreenCallback(void) {
             break;
         }
     
-        if (overlayScreenTable.screenState >= 4 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && temp == 0) {
+        if (overlayScreenTable.screenState >= OVERLAY_STATE_DISPLAYED && checkButtonPressed(CONTROLLER_1, BUTTON_B) && set == 0) {
             
-            updateSpriteAlpha(0x81, 0, 24);
-            updateSpriteAlpha(0x82, 0, 24);
-            updateSpriteAlpha(0x83, 0, 24);
-            updateSpriteAlpha(0x84, 0, 24);
-            updateSpriteAlpha(0x85, 0, 24);
+            updateSpriteAlpha(RACE_RESULTS_BACKGROUND, 0, 24);
+            updateSpriteAlpha(RACE_RESULTS_TITLE, 0, 24);
+            updateSpriteAlpha(RACE_RESULTS_LABELS, 0, 24);
+            updateSpriteAlpha(RACE_RESULTS_MEDALS_ROW_1, 0, 24);
+            updateSpriteAlpha(RACE_RESULTS_MEDALS_ROW_2, 0, 24);
             deactivateMessageBox(0);
             deactivateMessageBox(1);
             deactivateMessageBox(2);
@@ -9662,7 +9664,7 @@ void raceResultsScreenCallback(void) {
             deactivateNumberSprites(9);
             initializeMainMessageBoxes();
             
-            overlayScreenTable.screenState = 2;
+            overlayScreenTable.screenState = OVERLAY_STATE_FADE_OUT;
             
             playSfx(CLOSE_SFX);
             
@@ -9686,8 +9688,8 @@ void loadRaceGiftsScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = RACE_GIFTS_LOAD_SPRITES;
     
     setMainLoopCallbackFunctionIndex(HORSE_RACE_GIFTS);
     
@@ -9697,43 +9699,43 @@ void loadRaceGiftsScreenCallback(void) {
 
 void loadRaceGiftsScreenSprites(void) {
 
-    dmaSprite(0x81, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x81, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x81, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x81, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x81, TRUE);
-    startSpriteAnimation(0x81, 0, 0);
+    dmaSprite(PRIZE_SCREEN_BACKGROUND, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(PRIZE_SCREEN_BACKGROUND, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(PRIZE_SCREEN_BACKGROUND, 255, 255, 255, 0);
+    setSpriteBlendMode(PRIZE_SCREEN_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(PRIZE_SCREEN_BACKGROUND, TRUE);
+    startSpriteAnimation(PRIZE_SCREEN_BACKGROUND, 0, 0);
     
-    dmaSprite(0x82, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
+    dmaSprite(PRIZE_SCREEN_GIFTS, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(PRIZE_SCREEN_GIFTS, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(PRIZE_SCREEN_GIFTS, 255, 255, 255, 0);
+    setSpriteBlendMode(PRIZE_SCREEN_GIFTS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(PRIZE_SCREEN_GIFTS, TRUE);
     
     // horse or dog race
     if (checkDailyEventBit(HORSE_RACE)) {
-        startSpriteAnimation(0x82, 2, 0);
+        startSpriteAnimation(PRIZE_SCREEN_GIFTS, 2, 0);
     } else {
-        startSpriteAnimation(0x82, 5, 0);
+        startSpriteAnimation(PRIZE_SCREEN_GIFTS, 5, 0);
     }
     
     // medal count display
-    dmaSprite(0x83, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
-    startSpriteAnimation(0x83, 4, 0);
+    dmaSprite(PRIZE_SCREEN_MEDAL_BALANCE_1, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(PRIZE_SCREEN_MEDAL_BALANCE_1, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(PRIZE_SCREEN_MEDAL_BALANCE_1, 255, 255, 255, 0);
+    setSpriteBlendMode(PRIZE_SCREEN_MEDAL_BALANCE_1, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(PRIZE_SCREEN_MEDAL_BALANCE_1, TRUE);
+    startSpriteAnimation(PRIZE_SCREEN_MEDAL_BALANCE_1, 4, 0);
     
     // medal count display 2
-    dmaSprite(0x84, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x84, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x84, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x84, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x84, TRUE);
-    startSpriteAnimation(0x84, 4, 1);
+    dmaSprite(PRIZE_SCREEN_MEDAL_BALANCE_2, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(PRIZE_SCREEN_MEDAL_BALANCE_2, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(PRIZE_SCREEN_MEDAL_BALANCE_2, 255, 255, 255, 0);
+    setSpriteBlendMode(PRIZE_SCREEN_MEDAL_BALANCE_2, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(PRIZE_SCREEN_MEDAL_BALANCE_2, TRUE);
+    startSpriteAnimation(PRIZE_SCREEN_MEDAL_BALANCE_2, 4, 1);
     
-    setNumberSprites(2, 0x97, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -24.0f, 6.0f, 256.0f, 10);
+    setNumberSprites(2, 151, (u32)&_moneyTextureSegmentRomStart, (u32)&_moneyTextureSegmentRomEnd, (u32)&_moneyAssetsIndexSegmentRomStart, (u32)&_moneyAssetsIndexSegmentRomEnd, (u8*)GOLD_UI_TEXTURE_BUFFER, (u16*)GOLD_UI_PALETTE_BUFFER, (AnimationFrameMetadata*)GOLD_UI_ANIMATION_FRAME_METADATA_BUFFER, (u32*)GOLD_UI_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, 0, 1, 0, -24.0f, 6.0f, 256.0f, 10);
     
     dmaNumberSprites(2, medalBalance, 3, 3);
     setNumberSpritesRGBA(2, 255, 255, 255, 255);
@@ -9750,19 +9752,19 @@ void loadRaceGiftsScreenSprites(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeInRaceGiftsElements);
 
 void fadeInRaceGiftsSprites(void) {
-    updateSpriteAlpha(0x81, 0xFF, 24);
-    updateSpriteAlpha(0x82, 0xFF, 24);
-    updateSpriteAlpha(0x83, 0xFF, 24);
-    updateSpriteAlpha(0x84, 0xFF, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_BACKGROUND, 255, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_GIFTS, 255, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_1, 255, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_2, 255, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeOutRaceGiftsElements);
 
 void fadeOutRaceGiftsSprites(void) {
-    updateSpriteAlpha(0x81, 0, 24);
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0x83, 0, 24);
-    updateSpriteAlpha(0x84, 0, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_BACKGROUND, 0, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_GIFTS, 0, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_1, 0, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_2, 0, 24);
     deactivateNumberSprites(2);
 }
 
@@ -9779,130 +9781,130 @@ void raceGiftsScreenCallback(void) {
     
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case RACE_GIFTS_LOAD_SPRITES:
             loadRaceGiftsScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = RACE_GIFTS_FADE_IN;
             break;
 
-        case 1:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
-                setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
-                setMessageBoxSpriteIndices(0, 0, 0, 0);
-                setMessageBoxInterpolationWithFlags(0, -4, 0);
-                initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 5, 0x40);
-                overlayScreenTable.screenState = 5;
+        case RACE_GIFTS_FADE_IN:
+            if (checkSpriteRGBAUpdateFinished(PRIZE_SCREEN_GIFTS)) {
+                setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
+                setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
+                setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
+                initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 5, DIALOGUE_KEEP_MESSAGE_BOX_OPEN);
+                overlayScreenTable.screenState = RACE_GIFTS_OPENING_DIALOGUE;
             }
             break;
 
-        case 5:    
+        case RACE_GIFTS_OPENING_DIALOGUE:    
             
             if (checkAllDialoguesCompleted()) {
             
                 if (!(getSelectedMenuRow(0))) {
                     
-                    dialogues[0].sessionManager.flags &= ~0x40;
+                    dialogues[0].sessionManager.flags &= ~DIALOGUE_KEEP_MESSAGE_BOX_OPEN;
                     closeDialogueSession(0);
                     setSpriteViewSpacePosition(CURSOR_HAND, -104.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 16), 32.0f);
                     startSpriteAnimation(CURSOR_HAND, 3, 0);
-                    overlayScreenTable.screenState = 9;
+                    overlayScreenTable.screenState = RACE_GIFTS_SELECT;
                     
                 } else {
-                    initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 15, 0);
-                    overlayScreenTable.screenState = 3;
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 15, 0);
+                    overlayScreenTable.screenState = RACE_GIFTS_CLOSING_MESSAGE;
                 }
                 
             }
 
             break;
 
-        case 3:
+        case RACE_GIFTS_CLOSING_MESSAGE:
             
             if (checkAnyMessageBoxTextFinished()) {
-                resetMessageBoxAnimation(0);
+                resetMessageBoxAnimation(MAIN_MESSAGE_BOX_INDEX);
                 resetAnimationState(CURSOR_HAND);
-                updateSpriteAlpha(0x81, 0, 24);
-                updateSpriteAlpha(0x82, 0, 24);
-                updateSpriteAlpha(0x83, 0, 24);
-                updateSpriteAlpha(0x84, 0, 24);
+                updateSpriteAlpha(PRIZE_SCREEN_BACKGROUND, 0, 24);
+                updateSpriteAlpha(PRIZE_SCREEN_GIFTS, 0, 24);
+                updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_1, 0, 24);
+                updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_2, 0, 24);
                 deactivateNumberSprites(2);
-                overlayScreenTable.screenState = 2;
+                overlayScreenTable.screenState = RACE_GIFTS_FADE_OUT;
             }
             
             break;
 
-        case 4:
+        case RACE_GIFTS_ALREADY_HAVE_MESSAGE:
             if (checkAnyMessageBoxTextFinished()) {
-                overlayScreenTable.screenState = 9;
+                overlayScreenTable.screenState = RACE_GIFTS_SELECT;
             }
             break;
         
-        case 2:
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+        case RACE_GIFTS_FADE_OUT:
+            if (checkSpriteRGBAUpdateFinished(PRIZE_SCREEN_GIFTS)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 6;
+                overlayScreenTable.screenState = RACE_GIFTS_EXIT;
             }
             break;
         
-        case 6:
-            deactivateSprite(0x80);
+        case RACE_GIFTS_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
             break;
 
-        case 7:
+        case RACE_GIFTS_CONFIRM_DIALOGUE:
             
             if (checkAllDialoguesCompleted()) {
                 
                 if (!(getSelectedMenuRow(0))) {
                     
-                    resetAnimationState(0x86);
-                    overlayScreenTable.screenState = 8;
+                    resetAnimationState(134);
+                    overlayScreenTable.screenState = RACE_GIFTS_BUY;
                     goto label3;
                     
                 } else {
                     closeDialogueSession(0);
                     setSpriteViewSpacePosition(CURSOR_HAND, -104.0f, (f32)(-(overlayScreenTable.cellIndex * 16) + 16), 32.0f);
                     startSpriteAnimation(CURSOR_HAND, 3, 0);
-                    overlayScreenTable.screenState = 9;
+                    overlayScreenTable.screenState = RACE_GIFTS_SELECT;
                 }
                 
             }
             
             break;
 
-        case 8:
+        case RACE_GIFTS_BUY:
             
             if (checkDailyEventBit(HORSE_RACE)) {
                 
-                if (adjustValue(medalBalance, -horseRacePrizeCosts[overlayScreenTable.cellIndex], 9999) == -horseRacePrizeCosts[overlayScreenTable.cellIndex]) {
-                    medalBalance += adjustValue(medalBalance, -horseRacePrizeCosts[overlayScreenTable.cellIndex], 9999);
-                    initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 13, 0);
-                    overlayScreenTable.screenState = 3;
+                if (adjustValue(medalBalance, -horseRacePrizeCosts[overlayScreenTable.cellIndex], MAX_MEDALS) == -horseRacePrizeCosts[overlayScreenTable.cellIndex]) {
+                    medalBalance += adjustValue(medalBalance, -horseRacePrizeCosts[overlayScreenTable.cellIndex], MAX_MEDALS);
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 13, 0);
+                    overlayScreenTable.screenState = RACE_GIFTS_CLOSING_MESSAGE;
                     handleGetHorseRacePrize(overlayScreenTable.cellIndex);
                 } else {
-                    initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 14, 0);
-                    overlayScreenTable.screenState = 3;
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 14, 0);
+                    overlayScreenTable.screenState = RACE_GIFTS_CLOSING_MESSAGE;
                 }
                 
             } else {
 
-                if (adjustValue(medalBalance, -dogRacePrizeCosts[overlayScreenTable.cellIndex ], 9999) == -dogRacePrizeCosts[overlayScreenTable.cellIndex]) {
-                    medalBalance += adjustValue(medalBalance, -dogRacePrizeCosts[overlayScreenTable.cellIndex], 9999);
-                    initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 13, 0);
-                    overlayScreenTable.screenState = 3;
+                if (adjustValue(medalBalance, -dogRacePrizeCosts[overlayScreenTable.cellIndex ], MAX_MEDALS) == -dogRacePrizeCosts[overlayScreenTable.cellIndex]) {
+                    medalBalance += adjustValue(medalBalance, -dogRacePrizeCosts[overlayScreenTable.cellIndex], MAX_MEDALS);
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 13, 0);
+                    overlayScreenTable.screenState = RACE_GIFTS_CLOSING_MESSAGE;
                     handleGetDogRacePrize(overlayScreenTable.cellIndex);
                 } else {
-                    initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 14, 0);
-                    overlayScreenTable.screenState = 3;
+                    initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 14, 0);
+                    overlayScreenTable.screenState = RACE_GIFTS_CLOSING_MESSAGE;
                 }
             
             }
             
             break;
 
-        case 9:
+        case RACE_GIFTS_SELECT:
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTHEAST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_NORTH)) {
                 
                 if (!set) {
                     
@@ -9917,7 +9919,7 @@ void raceGiftsScreenCallback(void) {
                 }
             }
             
-            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTHWEST)) {
+            if (checkButtonRepeat(CONTROLLER_1, BUTTON_STICK_SOUTH)) {
                 if (!set) {
                     if (overlayScreenTable.cellIndex != 2) {
                         overlayScreenTable.cellIndex++;
@@ -9944,16 +9946,16 @@ void raceGiftsScreenCallback(void) {
                     
                     if (!(checkAlreadyHaveDogRacePrize(overlayScreenTable.cellIndex))) {
 label1:
-                        initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 11, 0x40);
-                        overlayScreenTable.screenState = 7;
+                        initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 11, DIALOGUE_KEEP_MESSAGE_BOX_OPEN);
+                        overlayScreenTable.screenState = RACE_GIFTS_CONFIRM_DIALOGUE;
 label3:
                         playSfx(SELECT_1_SFX);
                         set = TRUE;
                         
                     } else {
 label2:
-                        initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 36, 0);
-                        overlayScreenTable.screenState = 4;
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 36, 0);
+                        overlayScreenTable.screenState = RACE_GIFTS_ALREADY_HAVE_MESSAGE;
                         set = TRUE;
                     }
                     
@@ -9965,14 +9967,14 @@ label2:
                 
     }
 
-    if (overlayScreenTable.screenState >= 9 && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
+    if (overlayScreenTable.screenState >= RACE_GIFTS_SELECT && checkButtonPressed(CONTROLLER_1, BUTTON_B) && !set) {
         resetAnimationState(CURSOR_HAND);
-        updateSpriteAlpha(0x81, 0, 24);
-        updateSpriteAlpha(0x82, 0, 24);
-        updateSpriteAlpha(0x83, 0, 24);
-        updateSpriteAlpha(0x84, 0, 24);
+        updateSpriteAlpha(PRIZE_SCREEN_BACKGROUND, 0, 24);
+        updateSpriteAlpha(PRIZE_SCREEN_GIFTS, 0, 24);
+        updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_1, 0, 24);
+        updateSpriteAlpha(PRIZE_SCREEN_MEDAL_BALANCE_2, 0, 24);
         deactivateNumberSprites(2);
-        overlayScreenTable.screenState = 2;
+        overlayScreenTable.screenState = RACE_GIFTS_FADE_OUT;
         playSfx(CLOSE_SFX);
     }
     
@@ -9986,17 +9988,17 @@ bool checkAlreadyHaveHorseRacePrize(u8 prize) {
     
     switch (prize) {
         
-        case 0:
+        case HORSE_RACE_PRIZE_STABLE:
             if (checkLifeEventBit(HAVE_STABLE)) {
                 result = TRUE;
             }
             break;
-        case 1:
+        case HORSE_RACE_PRIZE_STUFFED_HORSE:
             if (checkLifeEventBit(HAVE_STUFFED_HORSE)) {
                 result = TRUE;
             }
             break;
-        case 2:
+        case HORSE_RACE_PRIZE_STAMINA_CARROT:
             if (checkHaveKeyItem(STAMINA_CARROT)) {
                 result = TRUE;
             }
@@ -10010,17 +10012,17 @@ bool checkAlreadyHaveHorseRacePrize(u8 prize) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", handleGetHorseRacePrize);
 
-void handleGetHorseRacePrize(u8 arg0) {
+void handleGetHorseRacePrize(u8 prize) {
 
-    switch (arg0) {                              
-        case 0:
+    switch (prize) {                              
+        case HORSE_RACE_PRIZE_STABLE:
             setLifeEventBit(HAVE_STABLE);
             adjustHorseAffection(10);
             break;
-        case 1:
+        case HORSE_RACE_PRIZE_STUFFED_HORSE:
             setLifeEventBit(HAVE_STUFFED_HORSE);
             break;
-        case 2:
+        case HORSE_RACE_PRIZE_STAMINA_CARROT:
             acquireKeyItem(STAMINA_CARROT);
             break;
         }
@@ -10033,17 +10035,17 @@ bool checkAlreadyHaveDogRacePrize(u8 prize) {
     bool result = FALSE;
 
     switch (prize) {
-        case 0:
+        case DOG_RACE_PRIZE_DOG_HOUSE:
             if (checkLifeEventBit(HAVE_NEW_DOG_HOUSE)) {
                 result = TRUE;
             }
             break;
-        case 1:
+        case DOG_RACE_PRIZE_CUTE_CLOCK:
             if (checkLifeEventBit(HAVE_CUTE_CLOCK)) {
                 result = TRUE;
             }
             break;
-        case 2:
+        case DOG_RACE_PRIZE_LUMBER:
             break;
     }
 
@@ -10053,17 +10055,17 @@ bool checkAlreadyHaveDogRacePrize(u8 prize) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", handleGetDogRacePrize);
 
-void handleGetDogRacePrize(u8 arg0) {
+void handleGetDogRacePrize(u8 prize) {
 
-    switch (arg0) {                              
-        case 0:
+    switch (prize) {                              
+        case DOG_RACE_PRIZE_DOG_HOUSE:
             setLifeEventBit(HAVE_NEW_DOG_HOUSE);
             adjustDogAffection(10);
             return;
-        case 1:
+        case DOG_RACE_PRIZE_CUTE_CLOCK:
             setLifeEventBit(HAVE_CUTE_CLOCK);
             return;
-        case 2:
+        case DOG_RACE_PRIZE_LUMBER:
             gLumber += adjustValue(gLumber, 500, MAX_LUMBER);
             return;
         }
@@ -10091,8 +10093,8 @@ void loadLotteryScreenCallback(void) {
     overlayScreenTable.cellIndex = 0;
     overlayScreenTable.previousCellIndex = 0;
     overlayScreenTable.pageNumber = 0;
-    overlayScreenTable.unk_3 = 0xFF;
-    overlayScreenTable.screenState = 0;
+    overlayScreenTable.selectedCellIndex = NO_CELL_SELECTED;
+    overlayScreenTable.screenState = LOTTERY_LOAD_SPRITES;
     
     setMainLoopCallbackFunctionIndex(LOTTERY);
     
@@ -10104,30 +10106,30 @@ void loadLotteryScreenCallback(void) {
 
 void loadLotteryScreenSprites(void) {
     
-    dmaSprite(0x81, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x81, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x81, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x81, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x81, TRUE);
-    startSpriteAnimation(0x81, 0, 0);
+    dmaSprite(PRIZE_SCREEN_BACKGROUND, (u32)&_photoLargeTextureSegmentRomStart, (u32)&_photoLargeTextureSegmentRomEnd, (u32)&_photoLargeAssetsIndexSegmentRomStart, (u32)&_photoLargeAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_SNAPSHOT_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_SNAPSHOT_PALETTE, (u16*)OVERLAY_SCREEN_SNAPSHOT_ANIM_METADATA, (u32*)OVERLAY_SCREEN_SNAPSHOT_SPRITESHEET_INDEX, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(PRIZE_SCREEN_BACKGROUND, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(PRIZE_SCREEN_BACKGROUND, 255, 255, 255, 0);
+    setSpriteBlendMode(PRIZE_SCREEN_BACKGROUND, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(PRIZE_SCREEN_BACKGROUND, TRUE);
+    startSpriteAnimation(PRIZE_SCREEN_BACKGROUND, 0, 0);
     
-    dmaSprite(0x82, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x82, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x82, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x82, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x82, TRUE);
-    startSpriteAnimation(0x82, 3, 0);
+    dmaSprite(LOTTERY_PRIZE_RANKS, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(LOTTERY_PRIZE_RANKS, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(LOTTERY_PRIZE_RANKS, 255, 255, 255, 0);
+    setSpriteBlendMode(LOTTERY_PRIZE_RANKS, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(LOTTERY_PRIZE_RANKS, TRUE);
+    startSpriteAnimation(LOTTERY_PRIZE_RANKS, 3, 0);
     
-    dmaSprite(0x83, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
-    setSpriteViewSpacePosition(0x83, 0.0f, 0.0f, 8.0f);
-    setSpriteColor(0x83, 0xFF, 0xFF, 0xFF, 0);
-    setSpriteBlendMode(0x83, SPRITE_BLEND_ALPHA_MODULATED);
-    setBilinearFiltering(0x83, TRUE);
+    dmaSprite(LOTTERY_PRIZE_NAMES, (u32)&_prizeScreenTextureSegmentRomStart, (u32)&_prizeScreenTextureSegmentRomEnd, (u32)&_prizeScreenAssetsIndexSegmentRomStart, (u32)&_prizeScreenAssetsIndexSegmentRomEnd, NULL, NULL, (u8*)OVERLAY_SCREEN_TEXTURE_BUFFER, NULL, (u16*)OVERLAY_SCREEN_PALETTE_BUFFER, (AnimationFrameMetadata*)OVERLAY_SCREEN_ANIMATION_FRAME_METADATA_BUFFER, (u32*)OVERLAY_SCREEN_TEXTURE_TO_PALETTE_LOOKUP_BUFFER, NULL, 0, FALSE);
+    setSpriteViewSpacePosition(LOTTERY_PRIZE_NAMES, 0.0f, 0.0f, 8.0f);
+    setSpriteColor(LOTTERY_PRIZE_NAMES, 255, 255, 255, 0);
+    setSpriteBlendMode(LOTTERY_PRIZE_NAMES, SPRITE_BLEND_ALPHA_MODULATED);
+    setBilinearFiltering(LOTTERY_PRIZE_NAMES, TRUE);
     
     if (gBaseMapIndex == FLOWER_SHOP) {
-        startSpriteAnimation(0x83, 0, 0);
+        startSpriteAnimation(LOTTERY_PRIZE_NAMES, 0, 0);
     } else {
-        startSpriteAnimation(0x83, 1, 0);
+        startSpriteAnimation(LOTTERY_PRIZE_NAMES, 1, 0);
     }
     
     fadeInLotterySprites();
@@ -10137,17 +10139,17 @@ void loadLotteryScreenSprites(void) {
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeInLotteryElements);
 
 void fadeInLotterySprites(void) {
-    updateSpriteAlpha(0x81, 0xFF, 24);
-    updateSpriteAlpha(0x82, 0xFF, 24);
-    updateSpriteAlpha(0x83, 0xFF, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_BACKGROUND, 255, 24);
+    updateSpriteAlpha(LOTTERY_PRIZE_RANKS, 255, 24);
+    updateSpriteAlpha(LOTTERY_PRIZE_NAMES, 255, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", fadeOutLotteryElements);
 
 void fadeOutLotterySprites(void) {
-    updateSpriteAlpha(0x81, 0, 24);
-    updateSpriteAlpha(0x82, 0, 24);
-    updateSpriteAlpha(0x83, 0, 24);
+    updateSpriteAlpha(PRIZE_SCREEN_BACKGROUND, 0, 24);
+    updateSpriteAlpha(LOTTERY_PRIZE_RANKS, 0, 24);
+    updateSpriteAlpha(LOTTERY_PRIZE_NAMES, 0, 24);
 }
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", lotteryScreenCallback);
@@ -10156,60 +10158,60 @@ void lotteryScreenCallback(void) {
 
     switch (overlayScreenTable.screenState) {
 
-        case 0:
+        case LOTTERY_LOAD_SPRITES:
             loadLotteryScreenSprites();
-            overlayScreenTable.screenState = 1;
+            overlayScreenTable.screenState = LOTTERY_FADE_IN;
             break;
         
-        case 1:
+        case LOTTERY_FADE_IN:
             
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+            if (checkSpriteRGBAUpdateFinished(LOTTERY_PRIZE_RANKS)) {
                 
-                setMessageBoxViewSpacePosition(0, 24.0f, -64.0f, 352.0f);
-                setMessageBoxSpriteIndices(0, 0, 0, 0);
-                setMessageBoxInterpolationWithFlags(0, -4, 0);
+                setMessageBoxViewSpacePosition(MAIN_MESSAGE_BOX_INDEX, 24.0f, -64.0f, 352.0f);
+                setMessageBoxSpriteIndices(MAIN_MESSAGE_BOX_INDEX, 0, 0, 0);
+                setMessageBoxInterpolationWithFlags(MAIN_MESSAGE_BOX_INDEX, -4, TEXT_RENDER_MODE_CHARACTER);
                 
                 if (gBaseMapIndex == FLOWER_SHOP) {
-                    initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 4, 0x40);
+                    initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 4, DIALOGUE_KEEP_MESSAGE_BOX_OPEN);
                 } else {
-                    initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 10, 0x40);
+                    initializeDialogueSession(0, DIALOGUE_FESTIVAL_OVERLAY_SELECTIONS, 10, DIALOGUE_KEEP_MESSAGE_BOX_OPEN);
                 }
                 
-                overlayScreenTable.screenState = 4;
+                overlayScreenTable.screenState = LOTTERY_OPENING_DIALOGUE;
 
             }
             
             break;
         
-        case 4:
+        case LOTTERY_OPENING_DIALOGUE:
 
             if (checkAllDialoguesCompleted()) {
                 
                 if (!(getSelectedMenuRow(0))) {
                     
-                    dialogues[0].sessionManager.flags &= ~0x40;
+                    dialogues[0].sessionManager.flags &= ~DIALOGUE_KEEP_MESSAGE_BOX_OPEN;
                     
                     closeDialogueSession(0);
-                    overlayScreenTable.screenState = 6;
+                    overlayScreenTable.screenState = LOTTERY_DRAW_PRIZE;
                     
                     playSfx(BELL_SFX);
                     
                     if (gBaseMapIndex == FLOWER_SHOP) {
-                        flowerShopPoints += adjustValue(flowerShopPoints, -10, 100);
+                        flowerShopPoints += adjustValue(flowerShopPoints, -10, MAX_FLOWER_SHOP_POINTS);
                     } else {
-                        bakeryCardPoints += adjustValue(bakeryCardPoints, -10, 100);
+                        bakeryCardPoints += adjustValue(bakeryCardPoints, -10, MAX_BAKERY_CARD_POINTS);
                     }
                     
 
                 } else {
                     
                     if (gBaseMapIndex == FLOWER_SHOP) {
-                        initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3D, 0);
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 61, 0);
                     } else {
-                        initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x45, 0);
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 69, 0);
                     }
                 
-                    overlayScreenTable.screenState = 3;
+                    overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
 
                 }
                 
@@ -10218,42 +10220,42 @@ void lotteryScreenCallback(void) {
             
             break;
         
-        case 3:
+        case LOTTERY_CLOSING_MESSAGE:
 
             // check if a message box has flag 4 set
             if (checkAnyMessageBoxTextFinished()) {
                 
-                resetMessageBoxAnimation(0);
+                resetMessageBoxAnimation(MAIN_MESSAGE_BOX_INDEX);
                 
                 resetAnimationState(CURSOR_HAND);
                 
-                updateSpriteAlpha(0x81, 0, 24);
-                updateSpriteAlpha(0x82, 0, 24);
-                updateSpriteAlpha(0x83, 0, 24);
+                updateSpriteAlpha(PRIZE_SCREEN_BACKGROUND, 0, 24);
+                updateSpriteAlpha(LOTTERY_PRIZE_RANKS, 0, 24);
+                updateSpriteAlpha(LOTTERY_PRIZE_NAMES, 0, 24);
                 
-                overlayScreenTable.screenState = 2;
+                overlayScreenTable.screenState = LOTTERY_FADE_OUT;
 
             }
             
             break;
         
-        case 2:
+        case LOTTERY_FADE_OUT:
         
-            if (checkSpriteRGBAUpdateFinished(0x82)) {
+            if (checkSpriteRGBAUpdateFinished(LOTTERY_PRIZE_RANKS)) {
                 closeOverlayScreen();
-                overlayScreenTable.screenState = 5;
+                overlayScreenTable.screenState = LOTTERY_EXIT;
             }
 
             break;
         
-        case 5:
-            deactivateSprite(0x80);
+        case LOTTERY_EXIT:
+            deactivateSprite(CHECKERBOARD_BACKGROUND);
             exitOverlayScreen();
             resumeGameplay();
 
             break;
         
-        case 6:
+        case LOTTERY_DRAW_PRIZE:
             
             if (gAudioSequences[1].flags == 0) {
 
@@ -10261,66 +10263,66 @@ void lotteryScreenCallback(void) {
 
                     switch (getRandomNumberInRange(0, 4)) {
 
-                        case 0:     
+                        case FLOWER_SHOP_PRIZE_CUSHION:     
                             
-                            if (!(checkAvailableFlowerShopPrize(0))) {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x38, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetFlowerShopPrize(0);
+                            if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_CUSHION))) {
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 56, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_CUSHION);
                             } else {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3C, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetFlowerShopPrize(4);
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 60, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS);
                             }
                             
                             break;
                         
-                    case 1:               
+                    case FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS:               
                         
-                        if (!(checkAvailableFlowerShopPrize(1))) {
-                            initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x39, 0);
-                            overlayScreenTable.screenState = 3;
-                            handleGetFlowerShopPrize(1);
+                        if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS))) {
+                            initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 57, 0);
+                            overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                            handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS);
                         } else {
-                            initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3C, 0);
-                            overlayScreenTable.screenState = 3;
-                            handleGetFlowerShopPrize(4);
+                            initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 60, 0);
+                            overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                            handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS);
                         }
                         
                         break;
                         
-                    case 2:                             
+                    case FLOWER_SHOP_PRIZE_CALENDAR_STICKERS:                             
                         
-                        if (!(checkAvailableFlowerShopPrize(2))) {
-                            initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3A, 0);
-                            overlayScreenTable.screenState = 3;
-                            handleGetFlowerShopPrize(2);
+                        if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_CALENDAR_STICKERS))) {
+                            initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 58, 0);
+                            overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                            handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_CALENDAR_STICKERS);
                         } else {
-                            initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3C, 0);
-                            overlayScreenTable.screenState = 3;
-                            handleGetFlowerShopPrize(4);
+                            initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 60, 0);
+                            overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                            handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS);
                         }
                         
                         break;
                         
-                    case 3: 
+                    case FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS: 
                         
-                        if (!(checkAvailableFlowerShopPrize(3))) {
-                            initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3B, 0);
-                            overlayScreenTable.screenState = 3;
-                            handleGetFlowerShopPrize(3);
+                        if (!(checkAvailableFlowerShopPrize(FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS))) {
+                            initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 59, 0);
+                            overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                            handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS);
                         } else {
-                            initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3C, 0);
-                            overlayScreenTable.screenState = 3;
-                            handleGetFlowerShopPrize(4);
+                            initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 60, 0);
+                            overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                            handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS);
                         }
                         
                         break;
 
-                    case 4:   
-                        initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x3C, 0);
-                        overlayScreenTable.screenState = 3;
-                        handleGetFlowerShopPrize(4);
+                    case FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS:   
+                        initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 60, 0);
+                        overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                        handleGetFlowerShopPrize(FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS);
                         
                         break;                        
                     
@@ -10330,66 +10332,66 @@ void lotteryScreenCallback(void) {
                     
                     switch (getRandomNumberInRange(0, 4)) {      
                         
-                        case 0:                             
+                        case BAKERY_PRIZE_TABLECLOTH:                             
                             
-                            if (!(checkAvailableBakeryPrize(0))) {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x40, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(0);
+                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_TABLECLOTH))) {
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 64, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_TABLECLOTH);
                             } else {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x44, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(4);
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 68, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_COOKIES);
                             }
                             
                             break;
                         
-                        case 1:                             
+                        case BAKERY_PRIZE_MUG:                             
                             
-                            if (!(checkAvailableBakeryPrize(1))) {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x41, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(1);
+                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_MUG))) {
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 65, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_MUG);
                             } else {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x44, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(4);
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 68, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_COOKIES);
                             }
                         
                             break;
                         
-                        case 2:                             
+                        case BAKERY_PRIZE_LUNCHEON_MAT:                             
                             
-                            if (!(checkAvailableBakeryPrize(2))) {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x42, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(2);
+                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_LUNCHEON_MAT))) {
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 66, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_LUNCHEON_MAT);
                             } else {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x44, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(4);
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 68, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_COOKIES);
                             }
                             
                             break;
                         
-                        case 3:            
+                        case BAKERY_PRIZE_HONEY:            
                             
-                            if (!(checkAvailableBakeryPrize(3))) {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x43, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(3);
+                            if (!(checkAvailableBakeryPrize(BAKERY_PRIZE_HONEY))) {
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 67, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_HONEY);
                             } else {
-                                initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x44, 0);
-                                overlayScreenTable.screenState = 3;
-                                handleGetBakeryPrize(4);
+                                initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 68, 0);
+                                overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                                handleGetBakeryPrize(BAKERY_PRIZE_COOKIES);
                             }
                         
                             break;
                         
-                        case 4:                             
-                            initializeMessageBox(0, FESTIVALS_TEXT_INDEX, 0x44, 0);
-                            overlayScreenTable.screenState = 3;
-                            handleGetBakeryPrize(4);
+                        case BAKERY_PRIZE_COOKIES:                             
+                            initializeMessageBox(MAIN_MESSAGE_BOX_INDEX, FESTIVALS_TEXT_INDEX, 68, 0);
+                            overlayScreenTable.screenState = LOTTERY_CLOSING_MESSAGE;
+                            handleGetBakeryPrize(BAKERY_PRIZE_COOKIES);
 
                             break;
                             
@@ -10409,25 +10411,25 @@ void lotteryScreenCallback(void) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", checkAvailableFlowerShopPrize);
 
-bool checkAvailableFlowerShopPrize(u8 arg0) {
+bool checkAvailableFlowerShopPrize(u8 prize) {
 
     bool result = FALSE;
     
-    switch (arg0) {
-        case 3:
-        case 4:
+    switch (prize) {
+        case FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS:
+        case FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS:
             break;
-        case 0:
+        case FLOWER_SHOP_PRIZE_CUSHION:
             if (checkLifeEventBit(HAVE_CUSHION)) {
                 result = TRUE;
             }
             break;
-        case 1:
+        case FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS:
             if (checkHaveKeyItem(FLOWER_BATH_CRYSTALS)) {
                 result = TRUE;
             }
             break;
-        case 2:
+        case FLOWER_SHOP_PRIZE_CALENDAR_STICKERS:
             if (checkLifeEventBit(WON_CALENDAR_STICKERS_FROM_RAFFLE)) {
                 result = TRUE;
             }
@@ -10440,25 +10442,25 @@ bool checkAvailableFlowerShopPrize(u8 arg0) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", handleGetFlowerShopPrize);
 
-void handleGetFlowerShopPrize(u8 arg0) {
+void handleGetFlowerShopPrize(u8 prize) {
 
-    switch (arg0) {
-        case 0:
+    switch (prize) {
+        case FLOWER_SHOP_PRIZE_CUSHION:
             setLifeEventBit(HAVE_CUSHION);
             break;
-        case 1:
+        case FLOWER_SHOP_PRIZE_FLOWER_BATH_CRYSTALS:
             acquireKeyItem(FLOWER_BATH_CRYSTALS);
             break;
-        case 2:
+        case FLOWER_SHOP_PRIZE_CALENDAR_STICKERS:
             setLifeEventBit(WON_CALENDAR_STICKERS_FROM_RAFFLE);
             break;
-        case 3:
+        case FLOWER_SHOP_PRIZE_PINK_CAT_MINT_SEEDS:
             storeTool(PINK_CAT_MINT_SEEDS);
-            pinkCatMintSeedsQuantity += adjustValue(pinkCatMintSeedsQuantity, 1, 20);
+            pinkCatMintSeedsQuantity += adjustValue(pinkCatMintSeedsQuantity, 1, MAX_SEEDS);
             break;
-        case 4:
+        case FLOWER_SHOP_PRIZE_MOON_DROP_SEEDS:
             storeTool(MOON_DROP_SEEDS);
-            moondropSeedsQuantity += adjustValue(moondropSeedsQuantity, 1, 20);
+            moondropSeedsQuantity += adjustValue(moondropSeedsQuantity, 1, MAX_SEEDS);
         default:
             break;
     }
@@ -10467,35 +10469,35 @@ void handleGetFlowerShopPrize(u8 arg0) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", checkAvailableBakeryPrize);
 
-bool checkAvailableBakeryPrize(u8 arg0) {
+bool checkAvailableBakeryPrize(u8 prize) {
 
     bool result = FALSE;
     
-    switch (arg0) {
+    switch (prize) {
 
-        case 0:
+        case BAKERY_PRIZE_TABLECLOTH:
             if (checkLifeEventBit(HAVE_TABLECLOTH)) {
                 result = TRUE;
             }
             break;
  
-        case 1:
+        case BAKERY_PRIZE_MUG:
              if (checkLifeEventBit(HAVE_MUG)) {
                  result = TRUE;
              }
             break;
         
-        case 2:
+        case BAKERY_PRIZE_LUNCHEON_MAT:
              if (checkLifeEventBit(HAVE_LUNCHEON_MAT)) {
                  result = TRUE;
              }
             break;
-        case 3:
+        case BAKERY_PRIZE_HONEY:
              if (!checkHaveTool(EMPTY_BOTTLE)) {
                  result = TRUE;
              }
             break;
-        case 4:
+        case BAKERY_PRIZE_COOKIES:
             break;
     }
 
@@ -10505,11 +10507,11 @@ bool checkAvailableBakeryPrize(u8 arg0) {
 
 //INCLUDE_ASM("asm/nonmatchings/game/overlayScreens", handleGetBakeryPrize);
 
-void handleGetBakeryPrize(u8 arg0) {
+void handleGetBakeryPrize(u8 prize) {
 
-    switch (arg0) {
+    switch (prize) {
         
-        case 0:
+        case BAKERY_PRIZE_TABLECLOTH:
             
             setLifeEventBit(HAVE_TABLECLOTH);
             
@@ -10526,12 +10528,12 @@ void handleGetBakeryPrize(u8 arg0) {
                 npcAffection[ANN] += adjustValue(npcAffection[ANN], 10, MAX_AFFECTION);
             }
             if (checkLifeEventBit(MARRIED) && gWife == KAREN) {
-                npcAffection[4] += adjustValue(npcAffection[4], 10, MAX_AFFECTION);
+                npcAffection[KAREN] += adjustValue(npcAffection[KAREN], 10, MAX_AFFECTION);
             }
             
             break;
 
-        case 1:
+        case BAKERY_PRIZE_MUG:
             
             setLifeEventBit(HAVE_MUG);
             
@@ -10548,16 +10550,16 @@ void handleGetBakeryPrize(u8 arg0) {
                 npcAffection[ANN] += adjustValue(npcAffection[ANN], 8, MAX_AFFECTION);
             }
             if (checkLifeEventBit(MARRIED) && gWife == KAREN) {
-                npcAffection[4] += adjustValue(npcAffection[4], 8, MAX_AFFECTION);
+                npcAffection[KAREN] += adjustValue(npcAffection[KAREN], 8, MAX_AFFECTION);
             }
             
             break;
 
-        case 2:
+        case BAKERY_PRIZE_LUNCHEON_MAT:
             setLifeEventBit(HAVE_LUNCHEON_MAT);
             break;
         
-        case 3:
+        case BAKERY_PRIZE_HONEY:
             
             if (checkHaveTool(EMPTY_BOTTLE)) {
                 gPlayer.bottleContents = BOTTLE_CONTENTS_HONEY;
@@ -10566,7 +10568,7 @@ void handleGetBakeryPrize(u8 arg0) {
             }
             break;
         
-        case 4:
+        case BAKERY_PRIZE_COOKIES:
             gPlayer.heldItem = COOKIES_HELD_ITEM;
             break;
     
